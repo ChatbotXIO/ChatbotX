@@ -138,6 +138,8 @@ export type CoexistRunProgressInput = {
       | "resumeCursor"
       // Scan progress resets it to 1 (the running claim), so only consecutive failures count.
       | "attempts"
+      // Contact-scan-only: the durable batch (cleared on every terminal write).
+      | "progressCheckpoint"
     >
   >
   /**
@@ -206,7 +208,11 @@ export type IncrementProgressCounters = Partial<
     | "importedContactCount"
     | "importedMessageCount"
     | "skippedCount"
-    | "failedCount",
+    | "failedCount"
+    // Contact scan: what discovery filled and what it could not fully read.
+    | "phoneFilledCount"
+    | "emailFilledCount"
+    | "limitedCoverageCount",
     number
   >
 >
@@ -265,6 +271,7 @@ export class CoexistSyncRunRepository {
         // on every insert. A fresh run is unowned until a worker claims it.
         pendingPatches: null,
         claimToken: null,
+        progressCheckpoint: null,
       })
       .onConflictDoNothing()
       .returning()
@@ -492,9 +499,10 @@ export class CoexistSyncRunRepository {
         status: "failed",
         currentError: input.currentError ?? "Max scheduler retries exceeded",
         finishedAt: new Date(),
-        // Terminal write clears the scan continuation cursor (no-op for
-        // coexist rows, which never set it).
+        // Terminal write clears the scan continuation cursor and batch (no-op
+        // for coexist rows, which never set them).
         resumeCursor: null,
+        progressCheckpoint: null,
         updatedAt: new Date(),
       })
       .where(
@@ -722,6 +730,7 @@ export class CoexistSyncRunRepository {
         currentError: input.currentError,
         finishedAt: new Date(),
         resumeCursor: null,
+        progressCheckpoint: null,
       },
       expect: input.expect,
       tx: input.tx,
@@ -741,6 +750,7 @@ export class CoexistSyncRunRepository {
         currentError: input.currentError,
         finishedAt: new Date(),
         resumeCursor: null,
+        progressCheckpoint: null,
       },
       expect: input.expect,
       tx: input.tx,
@@ -758,6 +768,7 @@ export class CoexistSyncRunRepository {
         status: "succeeded",
         finishedAt: new Date(),
         resumeCursor: null,
+        progressCheckpoint: null,
       },
       expect: input.expect,
       tx: input.tx,
@@ -1197,6 +1208,13 @@ export class CoexistSyncRunRepository {
         pendingPatches: null,
         claimToken: null,
         resumeCursor: null,
+        // A scan counts what it fills and what it could not fully read from 0
+        // (NULL means "this run did not look": a coexist run, or a scan
+        // created before these columns).
+        phoneFilledCount: 0,
+        emailFilledCount: 0,
+        limitedCoverageCount: 0,
+        progressCheckpoint: null,
       })
       .onConflictDoNothing()
       .returning()
@@ -1230,6 +1248,7 @@ export class CoexistSyncRunRepository {
         currentError: input.currentError,
         claimToken: null,
         resumeCursor: null,
+        progressCheckpoint: null,
         finishedAt: now,
         updatedAt: now,
       })
@@ -1278,6 +1297,7 @@ export class CoexistSyncRunRepository {
         currentError: sql`CASE WHEN ${exhausted} THEN ${input.exhaustedError} ELSE ${input.retryError} END`,
         finishedAt: sql`CASE WHEN ${exhausted} THEN NOW() ELSE ${coexistSyncRunModel.finishedAt} END`,
         resumeCursor: sql`CASE WHEN ${exhausted} THEN NULL ELSE ${coexistSyncRunModel.resumeCursor} END`,
+        progressCheckpoint: sql`CASE WHEN ${exhausted} THEN NULL ELSE ${coexistSyncRunModel.progressCheckpoint} END`,
         lastHeartbeatAt: new Date(),
         updatedAt: new Date(),
       })
@@ -1293,6 +1313,92 @@ export class CoexistSyncRunRepository {
       return null
     }
     return row.status === "failed" ? "failed" : "retry"
+  }
+
+  /**
+   * Locks a scan run row (`FOR UPDATE`) for the caller's transaction, only while
+   * the caller still owns it: type `contact_scan` and the `expect` guard
+   * (status + claim token). Whatever else writes the run (a cancel, a takeover)
+   * waits for the transaction, and a run it already changed is not returned.
+   *
+   * @returns the run's checkpoint, or `null` when the run is not the caller's.
+   */
+  async lockContactScanRun(input: {
+    runId: string
+    expect: CoexistRunWriteGuard
+    tx: DatabaseClient
+  }): Promise<Pick<CoexistSyncRunModel, "progressCheckpoint"> | null> {
+    const [run] = await input.tx
+      .select({ progressCheckpoint: coexistSyncRunModel.progressCheckpoint })
+      .from(coexistSyncRunModel)
+      .where(
+        and(
+          eq(coexistSyncRunModel.type, "contact_scan"),
+          ...runWriteFilter(input.runId, input.expect),
+        ),
+      )
+      .for("update")
+    return run ?? null
+  }
+
+  /**
+   * Ends a page of a scan in ONE guarded statement: stores the cursor of the
+   * next page, the watermark and the page number, empties the batch (the
+   * run-wide request budget stays), and, when `terminal`, ends the run. The end
+   * status comes from the persisted counters, not from the caller: any
+   * conversation that could not be fully read (`limitedCoverageCount > 0`) makes
+   * it `partial` with `limitedCoverageError`, otherwise `succeeded`.
+   *
+   * @returns the run's status after the write, or `null` when the `expect`
+   * guard did not hold (claim taken over, run cancelled).
+   */
+  async completeContactScanPage(input: {
+    runId: string
+    expect: CoexistRunWriteGuard
+    /** Provider cursor of the next page; `null` when there is none. */
+    resumeCursor: string | null
+    /** Watermark of this page; `undefined` leaves it as it is. */
+    lastSyncedAt?: Date
+    currentPageNumber: number
+    /** End the run with this write. */
+    terminal: boolean
+    /** `currentError` of a run that ends `partial` because coverage was limited. */
+    limitedCoverageError: string
+    tx?: DatabaseClient
+  }): Promise<CoexistRunStatus | null> {
+    const { tx = db } = input
+    const limited = sql`COALESCE(${coexistSyncRunModel.limitedCoverageCount}, 0) > 0`
+    const [row] = await tx
+      .update(coexistSyncRunModel)
+      .set({
+        currentPageNumber: input.currentPageNumber,
+        ...(input.lastSyncedAt ? { lastSyncedAt: input.lastSyncedAt } : {}),
+        resumeCursor: input.terminal ? null : input.resumeCursor,
+        // The batch is done; a live run keeps its request budget, an ended one
+        // keeps nothing.
+        progressCheckpoint: input.terminal
+          ? null
+          : sql`jsonb_set(COALESCE(${coexistSyncRunModel.progressCheckpoint}, '{"v":1,"discoveryRequests":0}'::jsonb), '{batch}', 'null'::jsonb)`,
+        ...(input.terminal
+          ? {
+              status: sql`CASE WHEN ${limited} THEN 'partial'::"coexistRunStatus" ELSE 'succeeded'::"coexistRunStatus" END`,
+              currentError: sql`CASE WHEN ${limited} THEN ${input.limitedCoverageError} ELSE ${coexistSyncRunModel.currentError} END`,
+              finishedAt: new Date(),
+            }
+          : {}),
+        attempts: 1,
+        lastHeartbeatAt: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(coexistSyncRunModel.type, "contact_scan"),
+          ...runWriteFilter(input.runId, input.expect),
+        ),
+      )
+      .returning({ status: coexistSyncRunModel.status })
+
+    return row?.status ?? null
   }
 
   /** Newest scan run for this integration, workspace-scoped. */

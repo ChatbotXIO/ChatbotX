@@ -15,6 +15,7 @@ import {
 } from "drizzle-orm/pg-core"
 import {
   type CoexistRunType,
+  type ContactScanCheckpoint,
   coexistRunTypes,
 } from "../partials/coexist-sync-run"
 import {
@@ -234,6 +235,18 @@ export const coexistSyncRunModel = pgTable(
     // re-walking page 1. Cleared on terminal write. Coexist keeps its cursor
     // in memory, unchanged — this column is scan-only.
     resumeCursor: text(),
+    // What the scan found and could not fully read, counted per run (NULL on a
+    // coexist run and on a scan created before these existed: it did not look,
+    // so no fake 0). Nullable with NO `.default()` on purpose: every insert
+    // path writes them explicitly (`createContactScanRun` writes 0).
+    phoneFilledCount: integer(),
+    emailFilledCount: integer(),
+    // Conversations whose messages were not all readable (provider gave less
+    // than it could have, a page budget was used, or the thread is gone).
+    limitedCoverageCount: integer(),
+    // The scan's durable batch (see `contactScanCheckpointSchema`). Scan-only,
+    // cleared on every terminal write, never sent to a client.
+    progressCheckpoint: jsonb().$type<ContactScanCheckpoint>(),
   },
   (t) => [
     index("CoexistSyncRun_workspace_idx").on(t.workspaceId),

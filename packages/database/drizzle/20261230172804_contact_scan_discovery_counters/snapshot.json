@@ -1,0 +1,153 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "04713ed6-0307-4db7-8163-8e836d2181c9",
+  "prevIds": [
+    "b3f3a1ef-3efb-4c9b-963c-6e07df94c9a1",
+    "f749fab1-204b-4cd4-8323-0334ee33403a",
+    "175e36c3-39fd-4367-88ea-0f5c8bda3767",
+    "a13c79ca-5c56-4b06-ada8-0da15b44e0c0",
+    "362639dc-dc63-4452-bf09-3d03f0943e83"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "CoexistSyncRun",
+        "phoneFilledCount"
+      ],
+      "writes": [
+        "s|col|public.CoexistSyncRun.phoneFilledCount",
+        "n|col|public.CoexistSyncRun.phoneFilledCount",
+        "e|col|public.CoexistSyncRun.phoneFilledCount"
+      ],
+      "reads": [
+        "n|tbl|public.CoexistSyncRun",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "CoexistSyncRun",
+        "emailFilledCount"
+      ],
+      "writes": [
+        "s|col|public.CoexistSyncRun.emailFilledCount",
+        "n|col|public.CoexistSyncRun.emailFilledCount",
+        "e|col|public.CoexistSyncRun.emailFilledCount"
+      ],
+      "reads": [
+        "n|tbl|public.CoexistSyncRun",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "CoexistSyncRun",
+        "limitedCoverageCount"
+      ],
+      "writes": [
+        "s|col|public.CoexistSyncRun.limitedCoverageCount",
+        "n|col|public.CoexistSyncRun.limitedCoverageCount",
+        "e|col|public.CoexistSyncRun.limitedCoverageCount"
+      ],
+      "reads": [
+        "n|tbl|public.CoexistSyncRun",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "CoexistSyncRun",
+        "progressCheckpoint"
+      ],
+      "writes": [
+        "s|col|public.CoexistSyncRun.progressCheckpoint",
+        "n|col|public.CoexistSyncRun.progressCheckpoint",
+        "e|col|public.CoexistSyncRun.progressCheckpoint"
+      ],
+      "reads": [
+        "n|tbl|public.CoexistSyncRun",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "CoexistSyncRun",
+        "name": "phoneFilledCount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "CoexistSyncRun",
+        "name": "emailFilledCount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "CoexistSyncRun",
+        "name": "limitedCoverageCount",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "CoexistSyncRun",
+        "name": "progressCheckpoint",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

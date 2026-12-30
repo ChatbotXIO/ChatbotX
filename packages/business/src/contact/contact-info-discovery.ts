@@ -1,3 +1,5 @@
+import type { contactInfoDiscoveryStateSchema } from "@chatbotx.io/database/partials"
+import type { z } from "zod"
 import {
   type ExtractedContactInfo,
   extractContactInfo,
@@ -34,14 +36,10 @@ export type DiscoveryRow = {
   hasContent: boolean
 }
 
-/** Serializable: it lives in a checkpoint between jobs. */
-export type ContactInfoDiscoveryState = {
-  contentRowsSeen: number
-  /** Sticky: once a row crossed the window (or the ceiling), it stays true. */
-  pastWindow: boolean
-  pagesPastWindow: number
-  found: ExtractedContactInfo
-}
+/** Serializable: it lives in a checkpoint between jobs (the schema is owned by the database package). */
+export type ContactInfoDiscoveryState = z.infer<
+  typeof contactInfoDiscoveryStateSchema
+>
 
 export const initialDiscoveryState = (): ContactInfoDiscoveryState => ({
   contentRowsSeen: 0,

@@ -77,6 +77,12 @@ export const CONTACT_SCAN_ERRORS = {
    * `partial` + this sentinel; shown as `cancelled` (`resolveContactScanRunStatus`).
    */
   cancelled: "cancelled",
+  /**
+   * The scan read every conversation it could but some were not fully readable
+   * (the provider gave less than it could have, a page budget was used, or the
+   * thread was gone). Stored as `partial` + this sentinel.
+   */
+  limitedCoverage: "limitedCoverage",
 } as const
 
 export type ContactScanErrorSentinel =

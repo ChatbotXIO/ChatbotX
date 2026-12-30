@@ -1,10 +1,12 @@
-import type { DatabaseClient } from "@chatbotx.io/database/client"
+import { type DatabaseClient, db } from "@chatbotx.io/database/client"
 import type { ContactScanRunStatus } from "@chatbotx.io/database/partials"
 import {
   type CoexistRunProgressInput,
+  type CoexistRunStatus,
   type CoexistRunWriteGuard,
   type ContactScanRetryOutcome,
   coexistSyncRunRepository,
+  contactRepository,
   type IncrementProgressCounters,
   type PickedCoexistRun,
 } from "@chatbotx.io/database/repositories"
@@ -14,6 +16,7 @@ import {
   isContactScanChannel,
 } from "@chatbotx.io/utils/channel"
 import { BaseService } from "../base.service"
+import type { ExtractedContactInfo } from "../contact/extract-contact"
 import { ChatbotXException } from "../errors"
 import { inboxService } from "../inbox/service"
 import {
@@ -23,6 +26,11 @@ import {
   resolveContactScanAvailability,
 } from "./availability"
 import { contactScanIntegrationRefs } from "./channel-registry"
+import {
+  findCheckpointItem,
+  markCheckpointItemsDone,
+  readContactScanCheckpoint,
+} from "./checkpoint"
 import {
   CONTACT_SCAN_ERRORS,
   CONTACT_SCAN_MAX_ATTEMPTS,
@@ -48,6 +56,9 @@ export type ContactScanRunView = Pick<
   | "importedContactCount"
   | "currentScan"
   | "currentError"
+  | "phoneFilledCount"
+  | "emailFilledCount"
+  | "limitedCoverageCount"
 > & { status: ContactScanRunStatus }
 
 export type ContactScanStatusView = {
@@ -75,12 +86,29 @@ export type ContactScanHistoryItem = Pick<
   | "createdAt"
   | "requestedByUserId"
   | "currentError"
+  | "phoneFilledCount"
+  | "emailFilledCount"
+  | "limitedCoverageCount"
 > & { status: ContactScanRunStatus }
 
 export type ContactScanHistoryView = {
   data: ContactScanHistoryItem[]
   pageCount: number
 }
+
+/** The run is no longer the caller's (taken over, cancelled): nothing was written. */
+export type ContactScanItemNotCommitted = { committed: false }
+
+/** The item was committed; each flag says whether THIS call filled that field. */
+export type ContactScanItemCommitted = {
+  committed: true
+  phoneFilled: boolean
+  emailFilled: boolean
+}
+
+export type ContactScanItemCommit =
+  | ContactScanItemNotCommitted
+  | ContactScanItemCommitted
 
 /**
  * One `ChatbotXException` factory per `ContactScanAvailability.blockedReason`
@@ -148,6 +176,9 @@ const toRunView = (run: CoexistSyncRunModel): ContactScanRunView => ({
   importedContactCount: run.importedContactCount,
   currentScan: run.currentScan,
   currentError: run.currentError,
+  phoneFilledCount: run.phoneFilledCount,
+  emailFilledCount: run.emailFilledCount,
+  limitedCoverageCount: run.limitedCoverageCount,
 })
 
 const toHistoryItem = (run: CoexistSyncRunModel): ContactScanHistoryItem => ({
@@ -163,6 +194,9 @@ const toHistoryItem = (run: CoexistSyncRunModel): ContactScanHistoryItem => ({
   createdAt: run.createdAt,
   requestedByUserId: run.requestedByUserId,
   currentError: run.currentError,
+  phoneFilledCount: run.phoneFilledCount,
+  emailFilledCount: run.emailFilledCount,
+  limitedCoverageCount: run.limitedCoverageCount,
 })
 
 const IDLE_STATUS_VIEW: ContactScanStatusView = {
@@ -441,6 +475,150 @@ class ContactScanService extends BaseService {
       retryError: input.retryError ?? CONTACT_SCAN_ERRORS.providerRetryable,
       exhaustedError: CONTACT_SCAN_ERRORS.maxAttempts,
       expect: input.expect,
+    })
+  }
+
+  /**
+   * Finishes one conversation of the run's batch in ONE transaction: locks the
+   * run (it must still be this claim's `running` scan), fills the contact's
+   * empty phone / email from what the read found, and records the item: counters,
+   * `done` in the checkpoint, heartbeat, `attempts = 1`. The contact is resolved
+   * from the contact inbox inside this workspace and inbox, so a foreign id
+   * writes nothing. An item already done (a replay) changes nothing and counts
+   * nothing again.
+   *
+   * @returns `{ committed: false }` when the run is no longer the caller's:
+   * nothing at all was written.
+   */
+  commitScanItem(input: {
+    runId: string
+    expect: CoexistRunWriteGuard
+    workspaceId: string
+    inboxId: string
+    contactInboxId: string
+    conversationId: string
+    found: ExtractedContactInfo
+    coverageLimited: boolean
+  }): Promise<ContactScanItemCommit> {
+    return db.transaction(async (tx) => {
+      const run = await coexistSyncRunRepository.lockContactScanRun({
+        runId: input.runId,
+        expect: input.expect,
+        tx,
+      })
+      if (!run) {
+        return { committed: false }
+      }
+      const checkpoint = readContactScanCheckpoint(run.progressCheckpoint)
+      const item = findCheckpointItem(checkpoint, input.conversationId)
+      if (!item) {
+        throw new ChatbotXException(
+          "The conversation is not in the run's batch.",
+          "contactScanItemUnknown",
+          500,
+        )
+      }
+      if (item.done) {
+        return { committed: true, phoneFilled: false, emailFilled: false }
+      }
+      const filled = await contactRepository.enrichIfNullForContactInbox(
+        {
+          workspaceId: input.workspaceId,
+          inboxId: input.inboxId,
+          contactInboxId: input.contactInboxId,
+          // From the locked batch, never from the caller: the contact written
+          // is the one of THIS conversation.
+          sourceId: item.sourceId,
+          phoneNumber: input.found.phoneNumber,
+          email: input.found.email,
+        },
+        tx,
+      )
+      await coexistSyncRunRepository.incrementProgress({
+        runId: input.runId,
+        increments: {
+          currentScan: 1,
+          phoneFilledCount: Number(filled.phoneNumber),
+          emailFilledCount: Number(filled.email),
+          limitedCoverageCount: Number(input.coverageLimited),
+        },
+        fields: {
+          progressCheckpoint: markCheckpointItemsDone(checkpoint, [
+            input.conversationId,
+          ]).checkpoint,
+          lastHeartbeatAt: new Date(),
+          attempts: 1,
+        },
+        expect: input.expect,
+        tx,
+      })
+      return {
+        committed: true,
+        phoneFilled: filled.phoneNumber,
+        emailFilled: filled.email,
+      }
+    })
+  }
+
+  /**
+   * Marks conversations of the batch done WITHOUT a contact write (they have
+   * nothing to fill), in one guarded transaction: only the ones not done yet
+   * count toward `currentScan`.
+   *
+   * @returns `false` when the run is no longer the caller's (nothing written).
+   */
+  markScanItemsDone(input: {
+    runId: string
+    expect: CoexistRunWriteGuard
+    conversationIds: string[]
+  }): Promise<boolean> {
+    return db.transaction(async (tx) => {
+      const run = await coexistSyncRunRepository.lockContactScanRun({
+        runId: input.runId,
+        expect: input.expect,
+        tx,
+      })
+      if (!run) {
+        return false
+      }
+      const marked = markCheckpointItemsDone(
+        readContactScanCheckpoint(run.progressCheckpoint),
+        input.conversationIds,
+      )
+      await coexistSyncRunRepository.incrementProgress({
+        runId: input.runId,
+        increments: { currentScan: marked.newlyDone },
+        fields: {
+          progressCheckpoint: marked.checkpoint,
+          lastHeartbeatAt: new Date(),
+          attempts: 1,
+        },
+        expect: input.expect,
+        tx,
+      })
+      return true
+    })
+  }
+
+  /**
+   * Ends a page of the scan in one guarded write: cursor, watermark, page number,
+   * the batch emptied, and, with `terminal`, the run ended: `partial` +
+   * `limitedCoverage` when any conversation was limited, else `succeeded`.
+   *
+   * @returns the stored status after the write, or `null` when the `expect`
+   * guard did not hold.
+   */
+  completePage(input: {
+    runId: string
+    expect: CoexistRunWriteGuard
+    resumeCursor: string | null
+    lastSyncedAt?: Date
+    currentPageNumber: number
+    terminal: boolean
+  }): Promise<CoexistRunStatus | null> {
+    return coexistSyncRunRepository.completeContactScanPage({
+      ...input,
+      limitedCoverageError: CONTACT_SCAN_ERRORS.limitedCoverage,
     })
   }
 
