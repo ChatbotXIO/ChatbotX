@@ -245,10 +245,11 @@ export async function handleCreateWebchatMessage({
     )
   }
 
-  if ("text" in parsedInput && (parsedInput.text || uploadedFiles.length > 0)) {
+  const text = "text" in parsedInput ? parsedInput.text : null
+  if (text || uploadedFiles.length > 0) {
     const now = new Date()
     const messageInput = {
-      text: parsedInput.text ?? null,
+      text,
       messageType: "incoming" as const,
       workspaceId: conversation.workspaceId,
       conversationId: conversation.id,
@@ -352,10 +353,7 @@ export async function handleCreateWebchatMessage({
       channelType: channelTypes.enum.webchat,
       message: newMessage,
       occurredAt: newMessage.createdAt,
-      tap:
-        flowPostback && "text" in parsedInput && parsedInput.text
-          ? { title: parsedInput.text }
-          : undefined,
+      tap: flowPostback && text ? { title: text } : undefined,
     })
 
     await enqueuePostbackFlow()

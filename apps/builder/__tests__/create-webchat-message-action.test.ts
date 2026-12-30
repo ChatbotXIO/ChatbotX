@@ -180,6 +180,7 @@ vi.mock("@chatbotx.io/business", async () => ({
   },
   messageService: {
     create: mockRepositoryCreate,
+    createWithAttachments: mockCreateWithAttachments,
   },
   quotaEnforcementService: {
     increment: mockQuotaIncrement,
@@ -283,8 +284,15 @@ vi.mock("@chatbotx.io/events", () => ({
   emitContactCreated: mockEmitContactCreated,
 }))
 
+const { mockCreateWithAttachments, mockUploadMultipleFiles } = vi.hoisted(
+  () => ({
+    mockCreateWithAttachments: vi.fn(),
+    mockUploadMultipleFiles: vi.fn(),
+  }),
+)
+
 vi.mock("@chatbotx.io/filesystem", () => ({
-  uploadMultipleFiles: vi.fn(),
+  uploadMultipleFiles: mockUploadMultipleFiles,
 }))
 
 vi.mock("@chatbotx.io/flow-config", async (importOriginal) => {
@@ -1344,5 +1352,92 @@ describe("handleCreateWebchatMessage — contact info capture event", () => {
     await send("+84901234567 a@example.com")
 
     expect(counts()).toEqual(without)
+  })
+})
+
+describe("handleCreateWebchatMessage — files without text", () => {
+  const picture = new File(["jpg-bytes"], "photo.jpg", { type: "image/jpeg" })
+  const uploaded = {
+    originPath: "public/space/ws-1/conversations/conv-1/photo.jpg",
+    fileType: "image",
+    mimeType: "image/jpeg",
+    name: "photo.jpg",
+    size: 9,
+  }
+  const pictureUrl = `https://storage.example.com/${uploaded.originPath}`
+
+  // The shape the `files` option of the request schema yields: no `text` key.
+  const sendPicture = () =>
+    handleCreateWebchatMessage({
+      parsedInput: {
+        files: [picture],
+        clientId: "client-1",
+        workspaceId: "ws-1",
+        webchatId: "webchat-1",
+        guestConversationId: "guest-1",
+      },
+    })
+
+  beforeEach(() => {
+    resetCommonMocks()
+    mockContactInboxFindLatest.mockResolvedValue(contactInbox)
+    mockUploadMultipleFiles.mockResolvedValue([uploaded])
+    mockCreateWithAttachments.mockImplementation(({ message, attachments }) =>
+      Promise.resolve({
+        id: "msg-1",
+        ...message,
+        sourceId: null,
+        attachments,
+      }),
+    )
+  })
+
+  test("returns the stored message with its attachment URL", async () => {
+    const result = await sendPicture()
+
+    expect(result).toMatchObject({
+      id: "msg-1",
+      attachments: [{ originPath: uploaded.originPath, url: pictureUrl }],
+    })
+  })
+
+  test("stores one incoming message with no text and its attachment", async () => {
+    await sendPicture()
+
+    expect(mockUploadMultipleFiles).toHaveBeenCalledWith(
+      [picture],
+      "public/space/ws-1/conversations/conv-1",
+    )
+    expect(mockCreateWithAttachments).toHaveBeenCalledTimes(1)
+    expect(mockCreateWithAttachments).toHaveBeenCalledWith({
+      message: expect.objectContaining({
+        text: null,
+        messageType: "incoming",
+        conversationId: "conv-1",
+        contactInboxId: "ci-1",
+      }),
+      attachments: [
+        { ...uploaded, workspaceId: "ws-1", conversationId: "conv-1" },
+      ],
+    })
+    expect(mockRepositoryCreate).not.toHaveBeenCalled()
+  })
+
+  test("publishes one messageCreated event carrying the attachment URL", async () => {
+    await sendPicture()
+
+    expect(mockQueueWorkspaceRealtimeEvent).toHaveBeenCalledTimes(1)
+    expect(mockQueueWorkspaceRealtimeEvent).toHaveBeenCalledWith(
+      "ws-1",
+      expect.objectContaining({
+        eventType: "messageCreated",
+        data: expect.objectContaining({
+          id: "msg-1",
+          clientId: "client-1",
+          text: null,
+          attachments: [expect.objectContaining({ url: pictureUrl })],
+        }),
+      }),
+    )
   })
 })

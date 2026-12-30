@@ -145,11 +145,31 @@ vi.mock("@/features/messages/actions/create-webchat-message.action", () => ({
 vi.mock("@/features/messages/components/composer-tag-grid", () => ({
   ComposerTagGrid: () => null,
 }))
-vi.mock("@/features/messages/components/file-upload", () => ({
-  FileUploadPreview: forwardRef<HTMLInputElement>((_, ref) => (
-    <input ref={ref} />
-  )),
-}))
+// Stands in for the dropzone: the button puts `pickedFile` on the composer's
+// form, as picking a file does.
+const pickedFile = vi.hoisted(
+  () => new File(["jpg-bytes"], "photo.jpg", { type: "image/jpeg" }),
+)
+vi.mock("@/features/messages/components/file-upload", async () => {
+  const { useFormContext } = await import("react-hook-form")
+
+  return {
+    FileUploadPreview: forwardRef<HTMLInputElement>((_, ref) => {
+      const { setValue } = useFormContext()
+
+      return (
+        <>
+          <input ref={ref} />
+          <button
+            data-testid="pick-file"
+            onClick={() => setValue("files", [pickedFile])}
+            type="button"
+          />
+        </>
+      )
+    }),
+  }
+})
 vi.mock(
   "@/features/meta-conversions/components/manual-capi-signal-popover",
   () => ({ ManualCapiSignalPopover: () => null }),
@@ -917,5 +937,47 @@ describe("message composers", () => {
       expect.any(String),
       "Guest session expired",
     )
+  })
+
+  test("appends a picture sent without text once and clears the file", async () => {
+    const sentMessage = {
+      id: "message-1",
+      attachments: [{ url: "https://storage.example.com/photo.jpg" }],
+    }
+    action.executeAsync.mockResolvedValueOnce({ data: sentMessage })
+    act(() =>
+      root.render(<WebchatMessageInput webchatId="1" workspaceId="1" />),
+    )
+    const form = container.querySelector("form")
+    const pickFile = container.querySelector('[data-testid="pick-file"]')
+    if (!(form && pickFile)) {
+      throw new Error("Expected the webchat composer file controls")
+    }
+
+    await act(async () => {
+      pickFile.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+      await Promise.resolve()
+    })
+    // The text box gives way to the picked file.
+    expect(container.querySelector("textarea")).toBeNull()
+
+    await act(async () => {
+      form.dispatchEvent(
+        new Event("submit", { bubbles: true, cancelable: true }),
+      )
+      await Promise.resolve()
+    })
+
+    await vi.waitFor(() => {
+      expect(container.querySelector("textarea")).not.toBeNull()
+    })
+    expect(action.executeAsync).toHaveBeenCalledTimes(1)
+    expect(action.executeAsync.mock.calls[0]?.[0]).toMatchObject({
+      files: [pickedFile],
+    })
+    expect(action.executeAsync.mock.calls[0]?.[0]).not.toHaveProperty("text")
+    expect(guestStore.appendMessage).toHaveBeenCalledTimes(1)
+    expect(guestStore.appendMessage).toHaveBeenCalledWith(sentMessage)
+    expect(guestStore.sendMessage).not.toHaveBeenCalled()
   })
 })
