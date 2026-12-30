@@ -951,6 +951,37 @@ describe("runContactScan — phone and email discovery", () => {
       expect(mocks.commitScanItem).not.toHaveBeenCalled()
     })
 
+    it("a transient read error then a resume finishes the run on the stored batch, with the error cleared by every write on the way", async () => {
+      mocks.listPage.mockResolvedValue({ entries: [conversation("u1")] })
+      mocks.readMessagePage.mockRejectedValueOnce(new Error("socket hang up"))
+      mocks.classifyError.mockReturnValue("retryable")
+      await go()
+      expect(mocks.retryOrFail).toHaveBeenCalledOnce()
+      mocks.listPage.mockClear()
+      mocks.readMessagePage.mockResolvedValue(
+        messagePage([{ text: PHONE_TEXT }]),
+      )
+
+      await go()
+
+      expect(mocks.listPage).not.toHaveBeenCalled()
+      expect(mocks.retryOrFail).toHaveBeenCalledOnce()
+      expect(mocks.commitScanItem).toHaveBeenCalledOnce()
+      expect(mocks.completePage).toHaveBeenCalledWith(
+        expect.objectContaining({ terminal: true }),
+      )
+    })
+
+    it("the write that stores a batch clears an error an earlier failure left", async () => {
+      mocks.listPage.mockResolvedValue({ entries: [conversation("u1")] })
+
+      await go()
+
+      expect(mocks.updateProgress.mock.calls[0][0].fields).toMatchObject({
+        currentError: null,
+      })
+    })
+
     it("a contact import that throws hands the page back for a retry; the batch stays stored", async () => {
       mocks.listPage.mockResolvedValue({ entries: [conversation("u1")] })
       mocks.bulkImport.mockRejectedValue(new Error("db down"))

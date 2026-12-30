@@ -1379,10 +1379,14 @@ export class CoexistSyncRunRepository {
         progressCheckpoint: input.terminal
           ? null
           : sql`jsonb_set(COALESCE(${coexistSyncRunModel.progressCheckpoint}, '{"v":1,"discoveryRequests":0}'::jsonb), '{batch}', 'null'::jsonb)`,
+        // A page that ends well clears an earlier transient error (as the old
+        // page write did); only limited coverage leaves a sentinel.
+        currentError: input.terminal
+          ? sql`CASE WHEN ${limited} THEN ${input.limitedCoverageError} ELSE NULL END`
+          : null,
         ...(input.terminal
           ? {
               status: sql`CASE WHEN ${limited} THEN 'partial'::"coexistRunStatus" ELSE 'succeeded'::"coexistRunStatus" END`,
-              currentError: sql`CASE WHEN ${limited} THEN ${input.limitedCoverageError} ELSE ${coexistSyncRunModel.currentError} END`,
               finishedAt: new Date(),
             }
           : {}),

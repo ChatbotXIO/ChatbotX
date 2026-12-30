@@ -203,6 +203,14 @@ describe("contactScanService.commitScanItem", () => {
     })
   })
 
+  test("a committed item clears a transient error left by an earlier failed read", async () => {
+    await contactScanService.commitScanItem(commitInput)
+
+    expect(mocks.incrementProgress.mock.calls[0][0].fields).toMatchObject({
+      currentError: null,
+    })
+  })
+
   test("a run that is no longer the caller's writes nothing", async () => {
     mocks.lockContactScanRun.mockResolvedValue(null)
 
@@ -293,6 +301,18 @@ describe("contactScanService.markScanItemsDone", () => {
     expect(mocks.incrementProgress).toHaveBeenCalledOnce()
     expect(mocks.incrementProgress.mock.calls[0][0].increments).toEqual({
       currentScan: 1,
+    })
+  })
+
+  test("marking items done clears a transient error left by an earlier failed read", async () => {
+    await contactScanService.markScanItemsDone({
+      runId: "run-1",
+      expect: EXPECT,
+      conversationIds: ["conv-1"],
+    })
+
+    expect(mocks.incrementProgress.mock.calls[0][0].fields).toMatchObject({
+      currentError: null,
     })
   })
 

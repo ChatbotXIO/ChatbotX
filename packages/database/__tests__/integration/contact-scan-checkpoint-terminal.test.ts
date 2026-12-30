@@ -55,7 +55,10 @@ describe.skipIf(!databaseUrl)("scan checkpoint and counters", async () => {
   }
 
   /** A claimed scan holding a batch, with the counters it should end from. */
-  const runningScan = async (limitedCoverageCount = 0) => {
+  const runningScan = async (
+    limitedCoverageCount = 0,
+    currentError: string | null = null,
+  ) => {
     const run = await repository.createContactScanRun({
       workspaceId,
       integrationId: createId(),
@@ -75,7 +78,11 @@ describe.skipIf(!databaseUrl)("scan checkpoint and counters", async () => {
     await repository.incrementProgress({
       runId: run.id,
       increments: { limitedCoverageCount },
-      fields: { progressCheckpoint: checkpoint, resumeCursor: "cursor" },
+      fields: {
+        progressCheckpoint: checkpoint,
+        resumeCursor: "cursor",
+        currentError,
+      },
       expect,
     })
     return { runId: run.id, expect }
@@ -227,6 +234,63 @@ describe.skipIf(!databaseUrl)("scan checkpoint and counters", async () => {
       status: "partial",
       currentError: LIMITED,
       progressCheckpoint: null,
+    })
+  })
+
+  test("a terminal page end clears a transient error left by an earlier failed read", async () => {
+    const { runId, expect: guard } = await runningScan(0, "providerRetryable")
+
+    const status = await repository.completeContactScanPage({
+      runId,
+      expect: guard,
+      resumeCursor: null,
+      currentPageNumber: 5,
+      terminal: true,
+      limitedCoverageError: LIMITED,
+    })
+
+    expect(status).toBe("succeeded")
+    expect(await readRun(runId)).toMatchObject({
+      status: "succeeded",
+      currentError: null,
+    })
+  })
+
+  test("a terminal page end with limited coverage replaces a transient error with the sentinel", async () => {
+    const { runId, expect: guard } = await runningScan(1, "providerRetryable")
+
+    const status = await repository.completeContactScanPage({
+      runId,
+      expect: guard,
+      resumeCursor: null,
+      currentPageNumber: 5,
+      terminal: true,
+      limitedCoverageError: LIMITED,
+    })
+
+    expect(status).toBe("partial")
+    expect(await readRun(runId)).toMatchObject({
+      status: "partial",
+      currentError: LIMITED,
+    })
+  })
+
+  test("a non-terminal page end clears a transient error and keeps the run going", async () => {
+    const { runId, expect: guard } = await runningScan(0, "providerRetryable")
+
+    const status = await repository.completeContactScanPage({
+      runId,
+      expect: guard,
+      resumeCursor: "next",
+      currentPageNumber: 2,
+      terminal: false,
+      limitedCoverageError: LIMITED,
+    })
+
+    expect(status).toBe("running")
+    expect(await readRun(runId)).toMatchObject({
+      status: "running",
+      currentError: null,
     })
   })
 

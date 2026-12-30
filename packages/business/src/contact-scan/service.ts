@@ -557,6 +557,7 @@ class ContactScanService extends BaseService {
             [input.conversationId],
           ).checkpoint,
           lastHeartbeatAt: new Date(),
+          currentError: null,
           attempts: 1,
         },
         expect: input.expect,
@@ -601,6 +602,7 @@ class ContactScanService extends BaseService {
         fields: {
           progressCheckpoint: marked.checkpoint,
           lastHeartbeatAt: new Date(),
+          currentError: null,
           attempts: 1,
         },
         expect: input.expect,

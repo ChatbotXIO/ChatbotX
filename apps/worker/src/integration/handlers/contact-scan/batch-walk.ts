@@ -121,6 +121,7 @@ const saveCheckpoint = async (
       progressCheckpoint: checkpoint,
       lastHeartbeatAt: new Date(),
       // A saved step ends any run of failures, as a finished page always did.
+      currentError: null,
       attempts: 1,
     },
     expect: deps.expect,
