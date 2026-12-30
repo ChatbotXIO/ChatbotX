@@ -9298,7 +9298,7 @@
         "cancelled": "Annullata"
       },
       "empty": "Non è ancora stata eseguita alcuna scansione.",
-      "limitedCoverage": "Alcuni messaggi più vecchi non è stato possibile leggerli"
+      "limitedCoverage": "Non è stato possibile leggere alcuni messaggi più vecchi"
     },
     "cancel": {
       "button": "Annulla scansione",

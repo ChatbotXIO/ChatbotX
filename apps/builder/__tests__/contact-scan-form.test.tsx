@@ -440,6 +440,45 @@ describe("ContactScanForm", () => {
     expect(el.textContent).not.toContain("contactScan.status.filled")
   })
 
+  describe.each([
+    ["running"],
+    ["partial"],
+    ["cancelled"],
+  ] as const)("a %s scan", (status) => {
+    const renderRun = (phone: number | null, email: number | null) => {
+      currentQueryData = {
+        status,
+        latest: {
+          ...RUN_BASE,
+          status,
+          finishedAt:
+            status === "running" ? null : new Date("2024-01-01T01:00:00Z"),
+          importedContactCount: 2,
+          phoneFilledCount: phone,
+          emailFilledCount: email,
+        },
+        availability: {
+          canScan: false,
+          blockedReason: status === "running" ? "running" : "cooldown",
+          nextScanAt: new Date("2024-01-02T00:00:00Z"),
+        },
+      }
+      return renderForm()
+    }
+
+    test("shows the filled line when both counters are set", () => {
+      expect(renderRun(5, 2).textContent).toContain(
+        `contactScan.status.filled:${JSON.stringify({ phone: 5, email: 2 })}`,
+      )
+    })
+
+    test("hides the filled line when the counters are null", () => {
+      expect(renderRun(null, null).textContent).not.toContain(
+        "contactScan.status.filled",
+      )
+    })
+  })
+
   test("the estimated finish stays the fixed 4 hours after the scan was created", () => {
     currentQueryData = {
       status: "running",
