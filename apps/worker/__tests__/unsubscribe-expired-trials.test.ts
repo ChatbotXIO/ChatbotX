@@ -108,6 +108,23 @@ describe("unsubscribeExpiredTrials", () => {
     expect(jobIds.every((jobId: string) => !jobId.includes(":"))).toBe(true)
   })
 
+  test("scans with a cutoff exactly 7 days back", async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date("2026-09-08T12:00:00.000Z"))
+
+    try {
+      await unsubscribeExpiredTrials()
+    } finally {
+      vi.useRealTimers()
+    }
+
+    expect(listDueExpiredTrials).toHaveBeenCalledExactlyOnceWith({
+      cutoff: new Date("2026-09-01T12:00:00.000Z"),
+      cursor: undefined,
+      limit: 500,
+    })
+  })
+
   test("does not enqueue a continuation for a short page", async () => {
     listDueExpiredTrials.mockResolvedValue({ userIds: ["owner-1"] })
 

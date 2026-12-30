@@ -5,9 +5,9 @@ import {
   scheduleQueue,
   teardownExpiredTrialJobId,
 } from "@chatbotx.io/worker-config"
+import { getTrialTeardownCutoff } from "../trial-teardown-cutoff"
 
 const SCAN_PAGE_SIZE = 500
-const GRACE_DAYS = 7
 const LOCK_TTL_SECONDS = 55
 
 export async function unsubscribeExpiredTrials(cursor?: string): Promise<void> {
@@ -22,10 +22,9 @@ export async function unsubscribeExpiredTrials(cursor?: string): Promise<void> {
     key: "schedule:unsubscribe-expired-trials",
     timeoutInSeconds: LOCK_TTL_SECONDS,
     fn: async () => {
-      const cutoff = new Date(Date.now() - GRACE_DAYS * 24 * 60 * 60 * 1000)
       const { userIds, nextCursor } =
         await userQuotaService.listDueExpiredTrials({
-          cutoff,
+          cutoff: getTrialTeardownCutoff(),
           cursor,
           limit: SCAN_PAGE_SIZE,
         })

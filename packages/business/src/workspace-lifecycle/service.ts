@@ -24,6 +24,7 @@ import {
 import { adsLeadBackfillRepository } from "@chatbotx.io/database/repositories/ads-lead"
 import {
   coexistSyncRunModel,
+  integrationApiModel,
   integrationInstagramModel,
   integrationLineModel,
   integrationMessengerModel,
@@ -1014,6 +1015,17 @@ class WorkspaceLifecycleService extends BaseService {
             .where(eq(integrationSmtpModel.id, inbox.integrationSmtp.id))
         }
         await finish(integrations?.smtp)
+        return
+      }
+      case channelTypes.enum.api: {
+        // By `inboxId`: the inbox list never loads this row, so there is no
+        // `inbox.integrationApi` to check or read an id from.
+        if (removeIntegrationRow) {
+          await tx
+            .delete(integrationApiModel)
+            .where(eq(integrationApiModel.inboxId, inbox.id))
+        }
+        await finish()
         return
       }
       default:
