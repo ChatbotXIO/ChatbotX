@@ -11728,7 +11728,8 @@
       "rotateToken": "החלף אסימון",
       "status": {
         "enabled": "מופעל",
-        "disabled": "מושבת"
+        "disabled": "מושבת",
+        "disconnected": "מנותק"
       },
       "tokenReveal": {
         "title": "העתיקו את אסימון ה-API שלכם",

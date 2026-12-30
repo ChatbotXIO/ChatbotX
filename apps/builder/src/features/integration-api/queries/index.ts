@@ -1,10 +1,13 @@
 import { notFoundException } from "@chatbotx.io/business/errors"
-import { integrationApiRepository } from "@chatbotx.io/database/repositories"
+import {
+  type IntegrationApiWithInboxStatus,
+  integrationApiRepository,
+} from "@chatbotx.io/database/repositories"
 import type { IntegrationApiModel } from "@chatbotx.io/database/types"
 import { assertCurrentUserCanAccessChatbot } from "@/lib/auth/utils"
 import type { ApiResource } from "../schema/resource"
 
-const toResource = (row: IntegrationApiModel): ApiResource => ({
+const toResource = (row: IntegrationApiWithInboxStatus): ApiResource => ({
   id: row.id,
   name: row.name,
   tokenPrefix: row.tokenPrefix,
@@ -12,6 +15,7 @@ const toResource = (row: IntegrationApiModel): ApiResource => ({
   callbackUrl: row.callbackUrl,
   enabled: row.enabled,
   createdAt: row.createdAt,
+  connected: row.inbox.status === "connected",
 })
 
 export const listIntegrationApis = async ({
@@ -41,7 +45,7 @@ export const findIntegrationApiByWorkspaceAndId = async ({
 }: {
   workspaceId: string
   id: string
-}): Promise<IntegrationApiModel> => {
+}): Promise<IntegrationApiWithInboxStatus> => {
   const row = await integrationApiRepository.findWorkspaceIntegration({
     workspaceId,
     id,

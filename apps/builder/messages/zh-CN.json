@@ -5963,7 +5963,8 @@
       "rotateToken": "重新生成代币",
       "status": {
         "enabled": "已激活",
-        "disabled": "已停用"
+        "disabled": "已停用",
+        "disconnected": "已断开"
       },
       "tokenReveal": {
         "title": "拷贝您的 API 代币",

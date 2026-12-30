@@ -3252,7 +3252,8 @@
       "rotateToken": "Jetonu yenile",
       "status": {
         "enabled": "Etkin",
-        "disabled": "Devre Dışı"
+        "disabled": "Devre Dışı",
+        "disconnected": "Bağlantı kesildi"
       },
       "tokenReveal": {
         "title": "API jetonunuzu kopyalayın",

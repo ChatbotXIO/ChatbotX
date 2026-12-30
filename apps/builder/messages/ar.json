@@ -3252,7 +3252,8 @@
       "rotateToken": "تجديد الرمز المميز",
       "status": {
         "enabled": "مفعّل",
-        "disabled": "معطّلة"
+        "disabled": "معطّلة",
+        "disconnected": "غير متصل"
       },
       "tokenReveal": {
         "title": "انسخ رمز API المميز الخاص بك",
