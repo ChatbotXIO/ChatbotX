@@ -1,15 +1,17 @@
 import type { NextRequest } from "next/server"
 import { NextResponse } from "next/server"
 
+/** The format of a Zalo domain verification code. */
+const ZALO_VERIFIER_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ verifier: string }> },
 ) {
   const { verifier } = await params
 
-  // Validate that the verifier parameter exists and is not empty
-  if (!verifier) {
-    return new NextResponse("Verifier parameter is required", { status: 400 })
+  if (!ZALO_VERIFIER_PATTERN.test(verifier)) {
+    return new NextResponse(null, { status: 404 })
   }
 
   // Return the HTML with the verifier meta tag
