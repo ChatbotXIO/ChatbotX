@@ -7,16 +7,28 @@ import type {
   IntegrationInstagramModel,
 } from "@chatbotx.io/database/types"
 import { mapToChannelError as mapInstagramError } from "@chatbotx.io/integration-instagram"
-import { listInstagramConversations } from "@chatbotx.io/integration-instagram/apis/sync"
+import {
+  fetchInstagramConversationMessages,
+  listInstagramConversations,
+} from "@chatbotx.io/integration-instagram/apis/sync"
 import { mapToChannelError as mapInstagramFacebookError } from "@chatbotx.io/integration-instagram-facebook"
-import { listInstagramFacebookConversations } from "@chatbotx.io/integration-instagram-facebook/apis/sync"
+import {
+  fetchInstagramFacebookConversationMessages,
+  listInstagramFacebookConversations,
+} from "@chatbotx.io/integration-instagram-facebook/apis/sync"
 import { z } from "zod"
 import {
   findCustomerParticipant,
+  type GraphHistoryMessage,
   parseInstagramApiDate,
+  toDiscoveryRow,
   toIncomingContact,
 } from "../../coexist/instagram-normalize"
-import type { ContactScanAdapter, ContactScanPage } from "../adapter"
+import type {
+  ContactScanAdapter,
+  ContactScanMessagePage,
+  ContactScanPage,
+} from "../adapter"
 import { classifyChannelErrorForScan } from "../graph-error"
 import { peakUsagePercent, readBackoffFromErrorResponse } from "../usage-signal"
 
@@ -120,17 +132,19 @@ const listConversationsByProviderType: Record<
     version: string | undefined
     loginType: "direct" | "unified" | undefined
     cursor: string | undefined
+    limit: number | undefined
   }) => ReturnType<typeof listInstagramConversations>
 > = {
-  instagram: ({ igId, accessToken, version, loginType, cursor }) =>
+  instagram: ({ igId, accessToken, version, loginType, cursor, limit }) =>
     listInstagramConversations({
       igUserId: igId,
       accessToken,
       version,
       loginType,
       after: cursor,
+      limit,
     }),
-  facebook: ({ pageId, accessToken, version, cursor }) => {
+  facebook: ({ pageId, accessToken, version, cursor, limit }) => {
     if (!pageId) {
       return Promise.reject(
         new Error(
@@ -143,9 +157,76 @@ const listConversationsByProviderType: Record<
       accessToken,
       version,
       after: cursor,
+      limit,
     })
   },
 }
+
+/**
+ * One page of a conversation's messages from the correct Graph API. Details of
+ * ref-only messages are NOT looked up (that is up to 20 calls a page): a page
+ * that holds one is reported as incomplete instead.
+ */
+const readMessagesByProviderType: Record<
+  InstagramIntegrationType,
+  (input: {
+    conversationId: string
+    accessToken: string
+    version: string | undefined
+    loginType: "direct" | "unified" | undefined
+    cursor: string | undefined
+  }) => ReturnType<typeof fetchInstagramConversationMessages>
+> = {
+  instagram: ({ conversationId, accessToken, version, loginType, cursor }) =>
+    fetchInstagramConversationMessages({
+      conversationId,
+      accessToken,
+      version,
+      loginType,
+      after: cursor,
+      hydrateDetails: false,
+    }),
+  facebook: ({ conversationId, accessToken, version, cursor }) =>
+    fetchInstagramFacebookConversationMessages({
+      conversationId,
+      accessToken,
+      version,
+      after: cursor,
+      hydrateDetails: false,
+    }),
+}
+
+/** Instagram via Facebook answers a deleted conversation with this code (HTTP 400, OAuthException). */
+const INSTAGRAM_FACEBOOK_MESSAGE_DELETED_CODE = 9_000_001
+const HTTP_BAD_REQUEST = 400
+
+/**
+ * Whether a failed MESSAGE read means the thread is gone, per provider. Only
+ * the answer a real Graph response proved unambiguous: Instagram via Facebook
+ * `9000001` ("This Message has been deleted by the user or the business").
+ * Instagram Login has no probed answer, so none counts as gone.
+ */
+const isConversationUnavailableByProviderType: Record<
+  InstagramIntegrationType,
+  (error: unknown) => boolean
+> = {
+  instagram: () => false,
+  facebook: (error) => {
+    const mapped = mapInstagramFacebookError(error)
+    return (
+      mapped.code === INSTAGRAM_FACEBOOK_MESSAGE_DELETED_CODE &&
+      mapped.httpStatusCode === HTTP_BAD_REQUEST
+    )
+  },
+}
+
+/** A message the page listed by id only: no time, author, text or media came with it. */
+const isRefOnly = (message: GraphHistoryMessage): boolean =>
+  message.created_time === undefined &&
+  message.from === undefined &&
+  message.to === undefined &&
+  message.message === undefined &&
+  message.attachments === undefined
 
 /**
  * Each Instagram provider has its own error mapper (the two packages carry
@@ -198,7 +279,7 @@ export const instagramContactScanAdapter: ContactScanAdapter<InstagramContactSca
       return buildContextByProviderType[integration.type](shared, integration)
     },
 
-    async listPage({ context, cursor }): Promise<ContactScanPage> {
+    async listPage({ context, cursor, limit }): Promise<ContactScanPage> {
       // No inline retry: a transient failure or a rate limit is handed back to
       // the engine, which waits through the queue instead of sleeping here.
       const page = await listConversationsByProviderType[context.providerType]({
@@ -210,6 +291,7 @@ export const instagramContactScanAdapter: ContactScanAdapter<InstagramContactSca
         loginType:
           context.providerType === "instagram" ? context.loginType : undefined,
         cursor,
+        limit,
       })
 
       const entries: ContactScanPage["entries"] = []
@@ -223,6 +305,7 @@ export const instagramContactScanAdapter: ContactScanAdapter<InstagramContactSca
           continue
         }
         entries.push({
+          conversationId: conversation.id,
           contact: toIncomingContact(participant),
           updatedAt: parseInstagramApiDate(conversation.updated_time) ?? null,
         })
@@ -242,6 +325,41 @@ export const instagramContactScanAdapter: ContactScanAdapter<InstagramContactSca
           : null,
       }
     },
+
+    async readMessagePage({
+      context,
+      conversationId,
+      peerId,
+      cursor,
+      signal,
+    }): Promise<ContactScanMessagePage> {
+      signal.throwIfAborted()
+      const page = await readMessagesByProviderType[context.providerType]({
+        conversationId,
+        accessToken: context.accessToken,
+        version: context.version,
+        loginType:
+          context.providerType === "instagram" ? context.loginType : undefined,
+        cursor,
+      })
+      return {
+        rows: page.data.map((message) => toDiscoveryRow({ message, peerId })),
+        after: page.after,
+        usageSignal: page.appUsage
+          ? {
+              usagePercent: peakUsagePercent({
+                callCount: page.appUsage.call_count,
+                totalCputime: page.appUsage.total_cputime,
+                totalTime: page.appUsage.total_time,
+              }),
+            }
+          : null,
+        complete: !page.data.some(isRefOnly),
+      }
+    },
+
+    isConversationUnavailable: ({ error, context }) =>
+      isConversationUnavailableByProviderType[context.providerType](error),
 
     classifyError: ({ error, context }) =>
       classifyChannelErrorForScan({

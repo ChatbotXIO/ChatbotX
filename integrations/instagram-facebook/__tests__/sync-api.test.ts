@@ -157,4 +157,48 @@ describe("Instagram (Facebook) coexist sync API", () => {
       },
     ])
   })
+
+  it("lists conversations with the given page size, and the default without one", async () => {
+    mockGetWithHeaders.mockResolvedValue({
+      data: { data: [] },
+      headers: new Headers(),
+    })
+
+    await listInstagramFacebookConversations({
+      pageId: "page-1",
+      accessToken: "t",
+      limit: 25,
+    })
+    await listInstagramFacebookConversations({
+      pageId: "page-1",
+      accessToken: "t",
+    })
+
+    const limits = mockGetWithHeaders.mock.calls.map(
+      ([, options]) => options.searchParams.limit,
+    )
+    expect(limits).toEqual(["25", "100"])
+  })
+
+  it("hydrateDetails:false keeps ref-only messages and makes no detail call; the default still hydrates", async () => {
+    mockGetWithHeaders.mockResolvedValue({
+      data: { id: "conv-1", messages: { data: [{ id: "msg-1" }] } },
+      headers: new Headers(),
+    })
+    mockGet.mockResolvedValue({ id: "msg-1", message: "hi", created_time: "x" })
+
+    const light = await fetchInstagramFacebookConversationMessages({
+      conversationId: "conv-1",
+      accessToken: "t",
+      hydrateDetails: false,
+    })
+    expect(light.data).toEqual([{ id: "msg-1" }])
+    expect(mockGet).not.toHaveBeenCalled()
+
+    await fetchInstagramFacebookConversationMessages({
+      conversationId: "conv-1",
+      accessToken: "t",
+    })
+    expect(mockGet).toHaveBeenCalledOnce()
+  })
 })

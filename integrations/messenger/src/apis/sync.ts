@@ -100,6 +100,8 @@ export const isSharesRequestRejected = (error: unknown): boolean =>
   SHARES_REJECTED_CODES.includes(Number(error.code))
 
 const PAGE_LIMIT = 499
+/** What a read that only needs the text, the author and the time asks for. */
+const LIGHT_MESSAGE_FIELDS = "id,message,from,created_time"
 const MESSAGE_MEDIA_FIELDS =
   "attachments{id,name,mime_type,size,image_data,video_data,file_url}"
 
@@ -156,6 +158,8 @@ export const listConversations = (props: {
   after?: string
   /** A PSID: narrows the list to the Page's one thread with that user. */
   userId?: string
+  /** Conversations per page (default: the sync's own page size). */
+  limit?: number
 }): Promise<PaginatedResult<MessengerConversation>> => {
   const {
     pageId,
@@ -163,6 +167,7 @@ export const listConversations = (props: {
     version = DEFAULT_API_VERSION,
     after,
     userId,
+    limit = PAGE_LIMIT,
   } = props
   const endpoint = `${version}/${pageId}/conversations`
 
@@ -175,7 +180,7 @@ export const listConversations = (props: {
         searchParams: {
           fields: "id,participants,updated_time",
           platform: "MESSENGER",
-          limit: String(PAGE_LIMIT),
+          limit: String(limit),
           ...(after ? { after } : {}),
           ...(userId ? { user_id: userId } : {}),
         },
@@ -199,6 +204,8 @@ export const listMessages = (props: {
   after?: string
   /** Also ask for each message's `shares`, in English, to recognise orders. */
   withShares?: boolean
+  /** Only `id,message,from,created_time`: no attachments, nothing to store. */
+  light?: boolean
 }): Promise<PaginatedResult<MessengerHistoryMessage>> => {
   const {
     conversationId,
@@ -206,6 +213,7 @@ export const listMessages = (props: {
     version = DEFAULT_API_VERSION,
     after,
     withShares = false,
+    light = false,
   } = props
   const endpoint = `${version}/${conversationId}/messages`
 
@@ -216,9 +224,11 @@ export const listMessages = (props: {
       >(endpoint, {
         headers: { Authorization: `Bearer ${accessToken}` },
         searchParams: {
-          fields: `id,message,from,created_time,attachments{id,name,mime_type,size,image_data,video_data,file_url,generic_template}${
-            withShares ? `,${CHANNEL_ORDER_SHARES_EDGE}` : ""
-          }`,
+          fields: light
+            ? LIGHT_MESSAGE_FIELDS
+            : `id,message,from,created_time,attachments{id,name,mime_type,size,image_data,video_data,file_url,generic_template}${
+                withShares ? `,${CHANNEL_ORDER_SHARES_EDGE}` : ""
+              }`,
           ...(withShares ? { locale: CHANNEL_ORDER_LOCALE } : {}),
           limit: String(PAGE_LIMIT),
           ...(after ? { after } : {}),

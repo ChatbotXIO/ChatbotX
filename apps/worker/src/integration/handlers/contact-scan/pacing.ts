@@ -8,6 +8,16 @@ const MS_PER_MINUTE = 60_000
  * Plain constants: changing them is a code change and a deploy.
  */
 export const CONTACT_SCAN_PACING = {
+  /** Conversations listed per provider page: small, so one page is a small batch. */
+  conversationsPerPage: 25,
+  /** Most message pages read for ONE conversation; more left over = limited coverage. */
+  maxMessagePagesPerConversation: 20,
+  /**
+   * Message requests one run makes in total for discovery. At the pacing a run
+   * keeps (one request in flight, usage waits) this bounds a run to hours, not
+   * days; past it the run goes on importing contacts and ends `partial`.
+   */
+  maxDiscoveryRequestsPerRun: 20_000,
   /** A chunk ends after this many pages... */
   chunkMaxPages: 5,
   /** ...or after this much wall time, whichever comes first. */

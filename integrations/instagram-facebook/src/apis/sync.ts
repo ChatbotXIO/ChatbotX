@@ -51,6 +51,8 @@ export const listInstagramFacebookConversations = (props: {
   after?: string
   /** An IGSID: narrows the list to the account's one thread with that user. */
   userId?: string
+  /** Conversations per page (default: the sync's own page size). */
+  limit?: number
 }): Promise<GraphSyncPaginatedResult<InstagramFacebookConversation>> =>
   sync.listConversations({
     node: props.pageId,
@@ -59,6 +61,7 @@ export const listInstagramFacebookConversations = (props: {
     after: props.after,
     searchParams: {
       platform: "instagram",
+      ...(props.limit ? { limit: String(props.limit) } : {}),
       ...(props.userId ? { user_id: props.userId } : {}),
     },
   })
@@ -68,6 +71,8 @@ export const fetchInstagramFacebookConversationMessages = (props: {
   accessToken: string
   version?: string
   after?: string
+  /** Look up ref-only messages' details (default true). */
+  hydrateDetails?: boolean
 }): Promise<GraphSyncPaginatedResult<InstagramFacebookHistoryMessage>> =>
   sync.fetchConversationMessages(props)
 

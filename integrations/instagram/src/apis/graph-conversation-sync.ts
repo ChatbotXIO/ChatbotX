@@ -179,6 +179,12 @@ export type GraphConversationSync = {
     accessToken: string
     version?: string
     after?: string
+    /**
+     * Look up the details of messages the page listed by id only (default
+     * true). A read that can live with ref-only messages turns it off and
+     * saves the extra calls.
+     */
+    hydrateDetails?: boolean
   }): Promise<GraphSyncPaginatedResult<GraphSyncHistoryMessage>>
   // Resolve a participant's display name from the user node. The conversations
   // participants edge only returns `{id, username}` for Instagram, so the real
@@ -286,7 +292,13 @@ export const createGraphConversationSync = (
         }
       })
     },
-    fetchConversationMessages({ conversationId, accessToken, version, after }) {
+    fetchConversationMessages({
+      conversationId,
+      accessToken,
+      version,
+      after,
+      hydrateDetails = true,
+    }) {
       const apiVersion = version ?? defaultVersion
       const endpoint = `${apiVersion}/${conversationId}`
       // Paginate the NESTED `messages` edge with the field-level `.after(CURSOR)`
@@ -306,11 +318,13 @@ export const createGraphConversationSync = (
             searchParams: { fields: messagesEdge },
           })
         const parsed = conversationMessagesSchema.parse(response)
-        const messages = await hydrateMissingDetails({
-          messages: parsed.messages?.data ?? [],
-          accessToken,
-          version: apiVersion,
-        })
+        const messages = hydrateDetails
+          ? await hydrateMissingDetails({
+              messages: parsed.messages?.data ?? [],
+              accessToken,
+              version: apiVersion,
+            })
+          : (parsed.messages?.data ?? [])
         return {
           data: messages,
           after: nextCursor(parsed.messages?.paging),

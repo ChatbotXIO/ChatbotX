@@ -46,6 +46,12 @@ const checkpoint = (doneIds: string[] = []): ContactScanCheckpoint => ({
       conversationId,
       sourceId: `src-${conversationId}`,
       updatedAt: "2026-12-01T00:00:00.000Z",
+      contact: { sourceId: `src-${conversationId}`, firstName: "Name" },
+      contactId: `c-${conversationId}`,
+      contactInboxId: `ci-${conversationId}`,
+      messageCursor: "m2",
+      pagesRead: 1,
+      seenCursors: ["m2"],
       done: doneIds.includes(conversationId),
     })),
   },
@@ -61,6 +67,7 @@ const commitInput = {
   conversationId: "conv-1",
   found: { phoneNumber: "+84912345678", email: "a@b.co" },
   coverageLimited: false,
+  discoveryRequests: 9,
 }
 
 beforeEach(() => {
@@ -119,6 +126,44 @@ describe("contactScanService.commitScanItem", () => {
         (item: { done: boolean }) => item.done,
       ),
     ).toEqual([true, false, false])
+  })
+
+  test("the other items keep their contact and contact inbox through the stored-checkpoint round trip; the finished one keeps only its identity", async () => {
+    await contactScanService.commitScanItem(commitInput)
+
+    const written = mocks.incrementProgress.mock.calls[0][0].fields
+      .progressCheckpoint as ContactScanCheckpoint
+    const [finished, ...others] = written.batch?.items ?? []
+    expect(finished).toEqual({
+      conversationId: "conv-1",
+      sourceId: "src-conv-1",
+      updatedAt: "2026-12-01T00:00:00.000Z",
+      done: true,
+    })
+    expect(others).toEqual(checkpoint().batch?.items.slice(1))
+    expect(others.map((item) => item.contactInboxId)).toEqual([
+      "ci-conv-2",
+      "ci-conv-3",
+    ])
+    expect(others.map((item) => item.contact?.firstName)).toEqual([
+      "Name",
+      "Name",
+    ])
+  })
+
+  test("stores the run-wide request count in the same write, and never lowers it", async () => {
+    await contactScanService.commitScanItem(commitInput)
+    await contactScanService.commitScanItem({
+      ...commitInput,
+      discoveryRequests: 2,
+    })
+
+    const counts = mocks.incrementProgress.mock.calls.map(
+      ([call]) => call.fields.progressCheckpoint.discoveryRequests,
+    )
+    // The stored count is 4: 9 raises it, 2 does not lower it.
+    expect(counts).toEqual([9, 4])
+    expect(mocks.incrementProgress).toHaveBeenCalledTimes(2)
   })
 
   test("takes the participant from the locked batch item, never from the caller", async () => {
@@ -213,6 +258,25 @@ describe("contactScanService.commitScanItem", () => {
 })
 
 describe("contactScanService.markScanItemsDone", () => {
+  test("the items it leaves open keep their contact and contact inbox; the ones it marks keep only their identity", async () => {
+    await contactScanService.markScanItemsDone({
+      runId: "run-1",
+      expect: EXPECT,
+      conversationIds: ["conv-1"],
+    })
+
+    const written = mocks.incrementProgress.mock.calls[0][0].fields
+      .progressCheckpoint as ContactScanCheckpoint
+    const [marked, ...open] = written.batch?.items ?? []
+    expect(marked).toEqual({
+      conversationId: "conv-1",
+      sourceId: "src-conv-1",
+      updatedAt: "2026-12-01T00:00:00.000Z",
+      done: true,
+    })
+    expect(open).toEqual(checkpoint().batch?.items.slice(1))
+  })
+
   test("marks the items without a contact write and counts the new ones once", async () => {
     mocks.lockContactScanRun.mockResolvedValue({
       progressCheckpoint: checkpoint(["conv-2"]),

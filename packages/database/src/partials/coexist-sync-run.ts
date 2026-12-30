@@ -81,7 +81,23 @@ export const contactScanCheckpointItemSchema = z.object({
   conversationId: z.string(),
   sourceId: z.string(),
   updatedAt: z.string(),
+  /**
+   * What the contact import needs, kept so a batch stored before its import
+   * (a crash in between) is imported from the checkpoint, without listing the
+   * page again.
+   */
+  contact: z
+    .object({
+      sourceId: z.string(),
+      firstName: z.string().optional(),
+      lastName: z.string().optional(),
+      displayName: z.string().optional(),
+      sourceUsername: z.string().optional(),
+    })
+    .optional(),
+  /** Set by the batch's import: the contact and its contact inbox. */
   contactId: z.string().optional(),
+  contactInboxId: z.string().optional(),
   done: z.boolean(),
   messageCursor: z.string().optional(),
   pagesRead: z.number().int().optional(),
@@ -93,6 +109,21 @@ export const contactScanCheckpointItemSchema = z.object({
 export type ContactScanCheckpointItem = z.infer<
   typeof contactScanCheckpointItemSchema
 >
+
+/**
+ * An item once its conversation is done: only what identifies it stays. The
+ * reading state (cursors, discovery state, the contact to import) is dropped,
+ * because the whole batch is rewritten on every save and a finished item needs
+ * none of it.
+ */
+export const finishedContactScanCheckpointItem = (
+  item: ContactScanCheckpointItem,
+): ContactScanCheckpointItem => ({
+  conversationId: item.conversationId,
+  sourceId: item.sourceId,
+  updatedAt: item.updatedAt,
+  done: true,
+})
 
 export const contactScanCheckpointBatchSchema = z.object({
   pageNumber: z.number().int(),

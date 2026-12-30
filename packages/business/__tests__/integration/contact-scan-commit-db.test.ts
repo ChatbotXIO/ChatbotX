@@ -145,6 +145,14 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
               conversationId,
               sourceId: sourceOf(runId, conversationId),
               updatedAt: "2026-12-01T00:00:00.000Z",
+              contact: {
+                sourceId: sourceOf(runId, conversationId),
+                firstName: "Name",
+              },
+              contactInboxId: `ci-${conversationId}`,
+              contactId: `c-${conversationId}`,
+              messageCursor: "m2",
+              seenCursors: ["m2"],
               done: false,
             })),
           },
@@ -165,6 +173,7 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
     overrides: {
       found?: { phoneNumber?: string; email?: string }
       coverageLimited?: boolean
+      discoveryRequests?: number
       /** Leave the contact inbox as it is: another participant than the item's. */
       otherParticipant?: boolean
     } = {},
@@ -188,6 +197,7 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
         email: "a@b.co",
       },
       coverageLimited: overrides.coverageLimited ?? false,
+      discoveryRequests: overrides.discoveryRequests ?? 0,
     })
   }
 
@@ -262,6 +272,55 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
       false,
     ])
     expect(run.progressCheckpoint?.discoveryRequests).toBe(3)
+  })
+
+  test("through the real stored checkpoint, the other items keep their contact and contact inbox, the finished one keeps only its identity, and the request count is stored", async () => {
+    const scan = await runningScan(["c1", "c2"])
+    const { contactInboxId } = await newContactInbox(workspaceId, inboxId)
+
+    await commit(scan, contactInboxId, "c1", { discoveryRequests: 11 })
+
+    const stored = (await runOf(scan.runId)).progressCheckpoint
+    expect(stored?.discoveryRequests).toBe(11)
+    const [finished, open] = stored?.batch?.items ?? []
+    expect(finished).toEqual({
+      conversationId: "c1",
+      sourceId: sourceOf(scan.runId, "c1"),
+      updatedAt: "2026-12-01T00:00:00.000Z",
+      done: true,
+    })
+    expect(open).toMatchObject({
+      conversationId: "c2",
+      contact: { sourceId: sourceOf(scan.runId, "c2"), firstName: "Name" },
+      contactInboxId: "ci-c2",
+      contactId: "c-c2",
+      messageCursor: "m2",
+      seenCursors: ["m2"],
+      done: false,
+    })
+  })
+
+  test("marking items done keeps the open items' contact and contact inbox in the stored checkpoint", async () => {
+    const scan = await runningScan(["c1", "c2"])
+
+    await contactScanService.markScanItemsDone({
+      runId: scan.runId,
+      expect: scan.expect,
+      conversationIds: ["c1"],
+    })
+
+    const items =
+      (await runOf(scan.runId)).progressCheckpoint?.batch?.items ?? []
+    expect(items[0]).toEqual({
+      conversationId: "c1",
+      sourceId: sourceOf(scan.runId, "c1"),
+      updatedAt: "2026-12-01T00:00:00.000Z",
+      done: true,
+    })
+    expect(items[1]).toMatchObject({
+      contact: { firstName: "Name" },
+      contactInboxId: "ci-c2",
+    })
   })
 
   test("a replayed item counts once", async () => {

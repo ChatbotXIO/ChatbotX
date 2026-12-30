@@ -1,4 +1,7 @@
-import type { ContactScanCheckpoint } from "@chatbotx.io/database/partials"
+import type {
+  ContactScanCheckpoint,
+  ContactScanCheckpointItem,
+} from "@chatbotx.io/database/partials"
 import { describe, expect, test } from "vitest"
 import {
   findCheckpointItem,
@@ -14,7 +17,7 @@ const item = (conversationId: string, done = false) => ({
 })
 
 const checkpoint = (
-  items: ReturnType<typeof item>[],
+  items: ContactScanCheckpointItem[],
 ): ContactScanCheckpoint => ({
   v: 1,
   batch: {
@@ -75,6 +78,38 @@ describe("markCheckpointItemsDone", () => {
       true,
       true,
       false,
+    ])
+  })
+
+  test("a finished item drops its reading state; an open one keeps everything", () => {
+    const reading = {
+      ...item("a"),
+      contact: { sourceId: "src-a", firstName: "Ann" },
+      contactId: "c-a",
+      contactInboxId: "ci-a",
+      messageCursor: "m2",
+      pagesRead: 3,
+      seenCursors: ["m1", "m2"],
+      coverageLimited: true,
+      discovery: {
+        contentRowsSeen: 4,
+        pastWindow: false,
+        pagesPastWindow: 0,
+        found: { phoneNumber: "+84912345678" },
+      },
+    }
+    const open = { ...reading, conversationId: "b", sourceId: "src-b" }
+
+    const result = markCheckpointItemsDone(checkpoint([reading, open]), ["a"])
+
+    expect(result.checkpoint.batch?.items).toEqual([
+      {
+        conversationId: "a",
+        sourceId: "src-a",
+        updatedAt: "2026-12-01T00:00:00.000Z",
+        done: true,
+      },
+      open,
     ])
   })
 

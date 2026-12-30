@@ -2,6 +2,7 @@ import {
   type ContactScanCheckpoint,
   type ContactScanCheckpointItem,
   contactScanCheckpointSchema,
+  finishedContactScanCheckpointItem,
 } from "@chatbotx.io/database/partials"
 import { ChatbotXException } from "../errors"
 
@@ -32,7 +33,8 @@ export const findCheckpointItem = (
 /**
  * The checkpoint with these conversations marked done, and how many of them
  * were not done before: only those count toward the run's progress, so a
- * replayed write never counts an item twice. A conversation the batch does not
+ * replayed write never counts an item twice. A finished item keeps only what
+ * identifies it (`finishedContactScanCheckpointItem`). A conversation the batch does not
  * hold is left out of the count.
  */
 export const markCheckpointItemsDone = (
@@ -50,7 +52,7 @@ export const markCheckpointItemsDone = (
       return item
     }
     newlyDone += 1
-    return { ...item, done: true }
+    return finishedContactScanCheckpointItem(item)
   })
   return {
     checkpoint: { ...checkpoint, batch: { ...batch, items } },

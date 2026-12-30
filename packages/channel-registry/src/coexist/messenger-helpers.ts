@@ -204,7 +204,7 @@ const listMessagesPage = async (props: {
   return await listMessages(listProps)
 }
 
-const parseApiDate = (value: string | undefined): Date | undefined => {
+export const parseApiDate = (value: string | undefined): Date | undefined => {
   if (!value) {
     return
   }

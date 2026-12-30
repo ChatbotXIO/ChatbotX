@@ -220,3 +220,59 @@ describe("nextCursor sub-cases via returned .after", () => {
     expect(result.after).toBe("exact-cursor")
   })
 })
+
+describe("scan reads: page size and light fields", () => {
+  beforeEach(() => {
+    mockGet.mockReset()
+    mockGet.mockResolvedValue({ data: [], paging: {} })
+  })
+
+  test("listConversations asks for the given page size, 499 without one", async () => {
+    await listConversations({
+      pageId: PAGE_ID,
+      accessToken: ACCESS_TOKEN,
+      limit: 25,
+    })
+    await listConversations({ pageId: PAGE_ID, accessToken: ACCESS_TOKEN })
+
+    expect(mockGet.mock.calls[0][1].searchParams.limit).toBe("25")
+    expect(mockGet.mock.calls[1][1].searchParams.limit).toBe("499")
+  })
+
+  test("listMessages with light asks only for id, message, from and created_time", async () => {
+    await listMessages({
+      conversationId: CONVERSATION_ID,
+      accessToken: ACCESS_TOKEN,
+      light: true,
+    })
+
+    expect(mockGet.mock.calls[0][1].searchParams.fields).toBe(
+      "id,message,from,created_time",
+    )
+    expect(mockGet.mock.calls[0][1].searchParams.limit).toBe("499")
+  })
+
+  test("listMessages without light still asks for attachments (unchanged)", async () => {
+    await listMessages({
+      conversationId: CONVERSATION_ID,
+      accessToken: ACCESS_TOKEN,
+    })
+
+    expect(mockGet.mock.calls[0][1].searchParams.fields).toContain(
+      "attachments{",
+    )
+  })
+
+  test("light wins over withShares: no shares edge is asked for", async () => {
+    await listMessages({
+      conversationId: CONVERSATION_ID,
+      accessToken: ACCESS_TOKEN,
+      light: true,
+      withShares: true,
+    })
+
+    expect(mockGet.mock.calls[0][1].searchParams.fields).toBe(
+      "id,message,from,created_time",
+    )
+  })
+})

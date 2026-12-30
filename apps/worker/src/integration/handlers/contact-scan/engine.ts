@@ -6,11 +6,15 @@ import {
 } from "@chatbotx.io/business"
 import {
   CONTACT_SCAN_ERRORS,
+  CONTACT_SCAN_MAX_DISCOVERY_PAGES,
   CONTACT_SCAN_MAX_PAGES,
 } from "@chatbotx.io/business/contact-scan"
 import { logProviderError } from "@chatbotx.io/business/error-log"
 import { sanitizePublicText } from "@chatbotx.io/business/errors"
-import { supportsProfileSnapshot } from "@chatbotx.io/database/partials"
+import {
+  contactScanCheckpointSchema,
+  supportsProfileSnapshot,
+} from "@chatbotx.io/database/partials"
 import type { CoexistRunWriteGuard } from "@chatbotx.io/database/repositories"
 import type { CoexistSyncRunModel } from "@chatbotx.io/database/types"
 import { isContactScanChannel } from "@chatbotx.io/utils/channel"
@@ -25,6 +29,13 @@ import { filterConversationWindow } from "../coexist/conversation-window"
 import { enqueueProfileSnapshotJobs } from "../profile-snapshot/queue"
 import type { ContactScanErrorClassification } from "./adapter"
 import { contactScanAdapters } from "./adapter"
+import {
+  type BatchWalkDeps,
+  buildBatch,
+  emptyCheckpoint,
+  runBatch,
+  storeBatch,
+} from "./batch-walk"
 import { CONTACT_SCAN_PACING, resolveScanPacing } from "./pacing"
 
 const sleep = (ms: number): Promise<void> =>
@@ -259,7 +270,35 @@ export const runContactScan = async (
   let pagesInChunk = 0
   let nextChunkDelayMs: number = CONTACT_SCAN_PACING.chunkGapMs
 
+  // A scan created before discovery existed has no counters: it keeps the plain
+  // walk (no batches, no message reads).
+  const discoveryEnabled = run.phoneFilledCount != null
+  // The same ~2.5M-conversation ceiling, counted in the pages this run lists.
+  const maxPages = discoveryEnabled
+    ? CONTACT_SCAN_MAX_DISCOVERY_PAGES
+    : CONTACT_SCAN_MAX_PAGES
+  const abort = new AbortController()
+  const pacing = { waitMs: 0 }
+  // A wait or the chunk deadline in the middle of a batch continues the SAME page.
+  let yieldedSamePage = false
+  let checkpoint = emptyCheckpoint()
+  const batchDeps: BatchWalkDeps = {
+    adapter,
+    context,
+    runId,
+    workspaceId,
+    expect,
+    defaultCountry: workspace?.targetCountry ?? null,
+    deadline: jobStart + CONTACT_SCAN_PACING.chunkBudgetMs,
+    signal: abort.signal,
+    pacing,
+    ownerId,
+  }
+
   try {
+    if (discoveryEnabled && run.progressCheckpoint != null) {
+      checkpoint = contactScanCheckpointSchema.parse(run.progressCheckpoint)
+    }
     while (true) {
       // Runaway guard (v1 ported its own hard lookback cap): bound the total
       // number of pages a single run may walk across every chunk
@@ -267,7 +306,7 @@ export const runContactScan = async (
       // can't turn into unbounded Graph calls / DB writes. Checked BEFORE the
       // chunk-budget check so a run that is already at the ceiling stops with
       // a clear reason instead of silently yielding one more continuation.
-      if (pageNumber >= CONTACT_SCAN_MAX_PAGES) {
+      if (pageNumber >= maxPages) {
         logger.warn(
           { runId, pageNumber },
           "[contact-scan] hit CONTACT_SCAN_MAX_PAGES — stopping as partial",
@@ -291,14 +330,28 @@ export const runContactScan = async (
         break
       }
 
-      if (pagesInChunk > 0) {
-        await sleep(CONTACT_SCAN_PACING.pageGapMs)
+      // A batch stored by an earlier job (or a yielded one) is continued, not listed again.
+      const storedBatch = discoveryEnabled ? checkpoint.batch : null
+      if (storedBatch) {
+        pageNumber = storedBatch.pageNumber
+      } else {
+        if (pagesInChunk > 0) {
+          await sleep(CONTACT_SCAN_PACING.pageGapMs)
+        }
+        pageNumber += 1
       }
-      pageNumber += 1
 
-      let page: Awaited<ReturnType<typeof adapter.listPage>>
+      let page: Awaited<ReturnType<typeof adapter.listPage>> | null = null
       try {
-        page = await adapter.listPage({ context, cursor })
+        if (!storedBatch) {
+          page = await adapter.listPage({
+            context,
+            cursor,
+            ...(discoveryEnabled
+              ? { limit: CONTACT_SCAN_PACING.conversationsPerPage }
+              : {}),
+          })
+        }
       } catch (error) {
         // Only a cursor the provider REJECTS is cleared: a rate limit or a
         // transient failure says nothing about the cursor.
@@ -330,6 +383,87 @@ export const runContactScan = async (
         throw error
       }
       firstPageCursorRecoveryAvailable = false
+
+      if (discoveryEnabled) {
+        if (page) {
+          pagesInChunk += 1
+          const listed = filterConversationWindow({
+            items: page.entries,
+            getUpdatedAt: (entry) => entry.updatedAt,
+            frontier,
+            ceiling,
+            currentOldest: oldestProcessed,
+          })
+          pacing.waitMs = resolveScanPacing({ signal: page.usageSignal })
+          const batch = buildBatch({
+            pageNumber,
+            page,
+            items: listed.itemsToProcess,
+            oldestProcessed: listed.oldestProcessed,
+            stopAll: listed.stopAll,
+          })
+          if (!(await storeBatch(batchDeps, checkpoint, batch))) {
+            abandoned = true
+            break
+          }
+          checkpoint = { ...checkpoint, batch }
+        }
+
+        const step = await runBatch(batchDeps, checkpoint)
+        if (step.kind === "abandoned") {
+          abandoned = true
+          break
+        }
+        if (step.kind === "stopped") {
+          return
+        }
+        if (step.kind === "yield") {
+          nextChunkDelayMs = step.delayMs
+          yieldedSamePage = true
+          continueLater = true
+          break
+        }
+        const finished = step.checkpoint.batch
+        if (!finished) {
+          throw new Error("Contact scan batch finished without a batch")
+        }
+        const terminal = finished.stopAll || !finished.nextCursor
+        const status = await contactScanService.completePage({
+          runId,
+          expect,
+          resumeCursor: finished.nextCursor,
+          lastSyncedAt: finished.oldestUpdatedAt
+            ? new Date(finished.oldestUpdatedAt)
+            : undefined,
+          currentPageNumber: finished.pageNumber,
+          terminal,
+        })
+        if (status === null) {
+          abandoned = true
+          break
+        }
+        checkpoint = terminal
+          ? emptyCheckpoint()
+          : { ...step.checkpoint, batch: null }
+        if (finished.oldestUpdatedAt) {
+          oldestProcessed = new Date(finished.oldestUpdatedAt)
+        }
+        cursor = finished.nextCursor ?? undefined
+        if (terminal) {
+          logger.info({ runId, status }, "[contact-scan] run complete")
+          return
+        }
+        if (pacing.waitMs > 0) {
+          nextChunkDelayMs = pacing.waitMs
+          continueLater = true
+          break
+        }
+        continue
+      }
+
+      if (!page) {
+        break
+      }
       pagesInChunk += 1
 
       const filtered = filterConversationWindow({
@@ -475,7 +609,8 @@ export const runContactScan = async (
         pageNumber,
         expect,
         delayMs: nextChunkDelayMs,
-        retriesSamePage: walkRestarted,
+        retriesSamePage: walkRestarted || yieldedSamePage,
+        resetAttempts: yieldedSamePage,
       })
       return
     }
@@ -507,5 +642,7 @@ export const runContactScan = async (
         rateLimited: classification === "rateLimited",
       }),
     })
+  } finally {
+    abort.abort()
   }
 }

@@ -182,4 +182,70 @@ describe("Instagram coexist sync API", () => {
     )
     expect(options?.searchParams).not.toHaveProperty("after")
   })
+
+  it("lists conversations with the given page size, in both login modes, and none by default", async () => {
+    mockGetWithHeaders.mockResolvedValue({
+      data: { data: [] },
+      headers: new Headers(),
+    })
+
+    await listInstagramConversations({
+      igUserId: "ig-1",
+      accessToken: "t",
+      limit: 25,
+    })
+    await listInstagramConversations({
+      igUserId: "ig-1",
+      accessToken: "t",
+      limit: 25,
+      loginType: "unified",
+    })
+    await listInstagramConversations({ igUserId: "ig-1", accessToken: "t" })
+
+    const limits = mockGetWithHeaders.mock.calls.map(
+      ([, options]) => options.searchParams.limit,
+    )
+    // The default is the sync's own page size, not an override.
+    expect(limits).toEqual(["25", "25", "100"])
+  })
+
+  it("keeps a user_id filter together with a page size", async () => {
+    mockGetWithHeaders.mockResolvedValue({
+      data: { data: [] },
+      headers: new Headers(),
+    })
+
+    await listInstagramConversations({
+      igUserId: "ig-1",
+      accessToken: "t",
+      userId: "igsid-1",
+      limit: 25,
+    })
+
+    expect(mockGetWithHeaders.mock.calls[0][1].searchParams).toMatchObject({
+      user_id: "igsid-1",
+      limit: "25",
+    })
+  })
+
+  it.each([
+    ["direct", undefined],
+    ["unified", "unified" as const],
+  ])("hydrateDetails:false keeps ref-only messages and makes no detail call (%s login)", async (_name, loginType) => {
+    mockGetWithHeaders.mockResolvedValue({
+      data: { id: "conv-1", messages: { data: [{ id: "msg-1" }] } },
+      headers: new Headers(),
+    })
+
+    const result = await fetchInstagramConversationMessages({
+      conversationId: "conv-1",
+      accessToken: "token-1",
+      version: "v22.0",
+      loginType,
+      hydrateDetails: false,
+    })
+
+    expect(result.data).toEqual([{ id: "msg-1" }])
+    expect(mockGet).not.toHaveBeenCalled()
+  })
 })

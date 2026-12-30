@@ -38,9 +38,18 @@ export const CONTACT_SCAN_TRIGGER_SOURCE = "contact-scan-manual"
  * pages/DB writes. At the provider's ~499-conversations-per-page ceiling
  * (see `messenger-helpers.ts`/Graph's own page-size limit), 5000 pages is
  * ~2.5M conversations — comfortably above any real workspace's inbox size,
- * so this only ever trips on a pathological/misconfigured scan.
+ * so this only ever trips on a pathological/misconfigured scan. It is the
+ * ceiling of a run created before discovery existed, which still lists full
+ * pages; unchanged.
  */
 export const CONTACT_SCAN_MAX_PAGES = 5000
+
+/**
+ * The same ceiling for a run that reads messages for phone and email: it lists
+ * 25 conversations a page (`CONTACT_SCAN_PACING.conversationsPerPage`), so
+ * 100,000 pages is the same ~2.5M conversations.
+ */
+export const CONTACT_SCAN_MAX_DISCOVERY_PAGES = 100_000
 
 /**
  * `currentError` sentinels a scan run can be terminalized/reset with. Kept as

@@ -482,7 +482,8 @@ class ContactScanService extends BaseService {
    * Finishes one conversation of the run's batch in ONE transaction: locks the
    * run (it must still be this claim's `running` scan), fills the contact's
    * empty phone / email from what the read found, and records the item: counters,
-   * `done` in the checkpoint, heartbeat, `attempts = 1`. The contact is resolved
+   * `done` in the checkpoint (the item keeps only its identity), the run-wide
+   * request count the caller reports, heartbeat, `attempts = 1`. The contact is resolved
    * from the contact inbox inside this workspace and inbox, so a foreign id
    * writes nothing. An item already done (a replay) changes nothing and counts
    * nothing again.
@@ -499,6 +500,8 @@ class ContactScanService extends BaseService {
     conversationId: string
     found: ExtractedContactInfo
     coverageLimited: boolean
+    /** Past-the-window requests the run has made so far; the stored count never goes down. */
+    discoveryRequests: number
   }): Promise<ContactScanItemCommit> {
     return db.transaction(async (tx) => {
       const run = await coexistSyncRunRepository.lockContactScanRun({
@@ -543,9 +546,16 @@ class ContactScanService extends BaseService {
           limitedCoverageCount: Number(input.coverageLimited),
         },
         fields: {
-          progressCheckpoint: markCheckpointItemsDone(checkpoint, [
-            input.conversationId,
-          ]).checkpoint,
+          progressCheckpoint: markCheckpointItemsDone(
+            {
+              ...checkpoint,
+              discoveryRequests: Math.max(
+                checkpoint.discoveryRequests,
+                input.discoveryRequests,
+              ),
+            },
+            [input.conversationId],
+          ).checkpoint,
           lastHeartbeatAt: new Date(),
           attempts: 1,
         },

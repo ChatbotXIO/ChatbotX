@@ -1,3 +1,4 @@
+import type { DiscoveryRow } from "@chatbotx.io/business/contact-info-discovery"
 import type { InboxModel } from "@chatbotx.io/database/types"
 import type { IncomingContact } from "@chatbotx.io/sdk"
 import type { ContactScanChannel } from "@chatbotx.io/utils/channel"
@@ -18,11 +19,31 @@ export type ContactScanUsageSignal = {
 }
 
 export type ContactScanPage = {
-  entries: Array<{ contact: IncomingContact; updatedAt: Date | null }>
+  entries: Array<{
+    /** The provider's conversation (thread) id: what its messages are read by. */
+    conversationId: string
+    contact: IncomingContact
+    updatedAt: Date | null
+  }>
   /** Provider pagination cursor for the next page; absent/undefined on the
    *  last page. */
   after?: string
   usageSignal?: ContactScanUsageSignal | null
+}
+
+/** One page of a conversation's messages, as the discovery policy reads it. */
+export type ContactScanMessagePage = {
+  /** Newest first, as the provider lists them. */
+  rows: DiscoveryRow[]
+  /** Cursor of the next (older) page; absent on the last one. */
+  after?: string
+  usageSignal: ContactScanUsageSignal | null
+  /**
+   * `false` when the provider listed messages without the text it could have
+   * given (Instagram ref-only rows when details are not looked up): the page
+   * counts as limited coverage.
+   */
+  complete: boolean
 }
 
 /** How a thrown provider error should be handled by the engine — a table
@@ -55,8 +76,33 @@ export type ContactScanAdapter<Ctx extends { inbox: InboxModel }> = {
     workspaceId: string
     integrationId: string
   }): Promise<Ctx | null>
-  /** Lists one page of conversations/contacts, newest → oldest. */
-  listPage(input: { context: Ctx; cursor?: string }): Promise<ContactScanPage>
+  /**
+   * Lists one page of conversations/contacts, newest → oldest. `limit` is the
+   * page size; without one the provider call keeps its own default (runs that
+   * started before discovery existed).
+   */
+  listPage(input: {
+    context: Ctx
+    cursor?: string
+    limit?: number
+  }): Promise<ContactScanPage>
+  /**
+   * Reads one page of one conversation's messages. `peerId` is the contact's
+   * channel id: a row is `fromCustomer` only when its author is that id.
+   */
+  readMessagePage(input: {
+    context: Ctx
+    conversationId: string
+    peerId: string
+    cursor?: string
+    signal: AbortSignal
+  }): Promise<ContactScanMessagePage>
+  /**
+   * Whether a failed MESSAGE read means this conversation is gone, as opposed to
+   * a problem of the whole account. Only answers the codes a real provider
+   * response proved unambiguous; everything else stays with `classifyError`.
+   */
+  isConversationUnavailable(input: { error: unknown; context: Ctx }): boolean
   /**
    * Classifies a thrown provider error into the engine's table, through the
    * channel's own error mapper. Takes the context because a channel may have
