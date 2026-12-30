@@ -58,6 +58,10 @@ vi.mock("@chatbotx.io/auth/server", () => ({
   warnIfGenericOAuthUnlicensed,
 }))
 
+vi.mock("@chatbotx.io/auth/mobile-discover", () => ({
+  isMobileDiscoverAvailable: () => false,
+}))
+
 vi.mock("@chatbotx.io/auth/tenant", () => ({
   resolveOAuthStateCallbackURL: mockResolveOAuthStateCallbackURL,
   resolveTenantByDomain: mockResolveTenantByDomain,
