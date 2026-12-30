@@ -1,0 +1,51 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "24590c56-1632-4d91-8288-74e89d54e4b6",
+  "prevIds": [
+    "b3f3a1ef-3efb-4c9b-963c-6e07df94c9a1",
+    "f749fab1-204b-4cd4-8323-0334ee33403a",
+    "175e36c3-39fd-4367-88ea-0f5c8bda3767",
+    "a13c79ca-5c56-4b06-ada8-0da15b44e0c0",
+    "362639dc-dc63-4452-bf09-3d03f0943e83"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "UserDeviceToken",
+        "expoProjectId"
+      ],
+      "writes": [
+        "s|col|public.UserDeviceToken.expoProjectId",
+        "n|col|public.UserDeviceToken.expoProjectId",
+        "e|col|public.UserDeviceToken.expoProjectId"
+      ],
+      "reads": [
+        "n|tbl|public.UserDeviceToken",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "UserDeviceToken",
+        "name": "expoProjectId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

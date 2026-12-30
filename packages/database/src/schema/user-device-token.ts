@@ -38,6 +38,9 @@ export const userDeviceTokenModel = pgTable(
     }),
     platform: devicePlatform().notNull(),
     token: text().notNull(),
+    // Expo project (app) that issued the token. Expo rejects a push request that
+    // mixes projects. Null for app builds that do not send it.
+    expoProjectId: text(),
     lastSeenAt: timestamp(timestampConfig).defaultNow().notNull(),
   },
   (table) => [

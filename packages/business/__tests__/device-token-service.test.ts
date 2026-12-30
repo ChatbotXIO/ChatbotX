@@ -111,6 +111,34 @@ describe("deviceTokenService", () => {
       )
       expect(result).toEqual(row)
     })
+
+    test("writes expoProjectId on insert and when the token is registered again", async () => {
+      await deviceTokenService.upsert({
+        userId: "user-1",
+        platform: "ios",
+        token: "expo-token-1",
+        expoProjectId: "project-a",
+      })
+
+      expect(mockDbValues.mock.calls[0][0].expoProjectId).toBe("project-a")
+      expect(mockDbOnConflictDoUpdate.mock.calls[0][0].set.expoProjectId).toBe(
+        "project-a",
+      )
+    })
+
+    test("a registration without expoProjectId does not clear the stored one", async () => {
+      await deviceTokenService.upsert({
+        userId: "user-1",
+        platform: "ios",
+        token: "expo-token-1",
+      })
+
+      expect(mockDbValues.mock.calls[0][0].expoProjectId).toBeUndefined()
+      // `undefined` is left out of the UPDATE; `null` would overwrite the column.
+      expect(
+        mockDbOnConflictDoUpdate.mock.calls[0][0].set.expoProjectId,
+      ).toBeUndefined()
+    })
   })
 
   describe("deleteByToken", () => {

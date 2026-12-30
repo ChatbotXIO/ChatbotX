@@ -37,6 +37,7 @@ const mocks = vi.hoisted(() => {
     registerDeviceToken: vi.fn(),
     resolveTenantSettings: vi.fn(),
     unregisterDeviceToken: vi.fn(),
+    upsertDeviceToken: vi.fn(),
     userService: { requestAccountDeletion: vi.fn() },
     mintMemberConnectToken: vi.fn(),
   }
@@ -69,6 +70,7 @@ vi.mock("@/features/realtime/lib/mint-member-connect-token", () => ({
   mintMemberConnectToken: mocks.mintMemberConnectToken,
 }))
 vi.mock("@chatbotx.io/business", () => ({
+  deviceTokenService: { upsert: mocks.upsertDeviceToken },
   logger: { error: vi.fn() },
   resolveTenantSettings: mocks.resolveTenantSettings,
   userService: mocks.userService,
@@ -77,6 +79,15 @@ vi.mock("@chatbotx.io/business", () => ({
 const { APIError } = await import("better-auth/api")
 await import("@/features/me/api/public")
 await import("@/features/realtime/api/public")
+const { registerMyDeviceTokenRequest } = await import(
+  "@/features/me/schema/public"
+)
+const { registerDeviceTokenRequest } = await import(
+  "@/features/device-tokens/schema/action"
+)
+const { registerDeviceToken } = await vi.importActual<
+  typeof import("@/features/device-tokens/lib/device-tokens")
+>("@/features/device-tokens/lib/device-tokens")
 
 const findProcedure = (method: string, path: string) => {
   const found = mocks.capturedProcedures.find(
@@ -186,6 +197,46 @@ describe("/v1/me/device-tokens", () => {
       token: "t",
       workspaceId: undefined,
     })
+  })
+
+  test("stores the expoProjectId sent by the app", async () => {
+    mocks.registerDeviceToken.mockImplementation(registerDeviceToken)
+
+    await register().handler?.({
+      context: withContext(),
+      input: registerMyDeviceTokenRequest.parse({
+        platform: "ios",
+        token: "t",
+        expoProjectId: "project-a",
+      }),
+    })
+
+    expect(mocks.upsertDeviceToken).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: "7",
+        token: "t",
+        expoProjectId: "project-a",
+      }),
+    )
+  })
+
+  test.each([
+    ["mobile", registerMyDeviceTokenRequest],
+    ["session", registerDeviceTokenRequest],
+  ])("expoProjectId is optional in the %s request", (_name, schema) => {
+    const input = { platform: "ios", token: "t" }
+    const expoProjectId = "3f2b8c1e-9d47-4a6b-8e15-7c0d2f9a4b63"
+
+    expect(schema.parse(input)).toEqual(input)
+    expect(schema.parse({ ...input, expoProjectId })).toEqual({
+      ...input,
+      expoProjectId,
+    })
+    for (const invalid of ["", " ", "p".repeat(129)]) {
+      expect(
+        schema.safeParse({ ...input, expoProjectId: invalid }).success,
+      ).toBe(false)
+    }
   })
 
   test("a non-numeric workspace header is rejected before touching the database", async () => {
