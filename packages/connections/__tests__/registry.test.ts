@@ -26,6 +26,27 @@ describe("CONNECTION_REGISTRY", () => {
     }
   })
 
+  it("registers leadConnector with its own credential, teardown and failed-connect cleanup", () => {
+    const adapter = CONNECTION_REGISTRY.leadConnector
+    expect(adapter?.credentialType).toBe("leadConnector")
+    expect(adapter?.provider).toMatchObject({
+      autoConnectSingle: true,
+      kind: "integration",
+      refreshBeforeVerify: true,
+      strategy: "oauth_redirect",
+    })
+    expect(adapter?.store?.locksConnectionFirst).toBe(true)
+    expect(adapter?.teardown).toBeTypeOf("function")
+    expect(adapter?.releaseFailedConnect).toBeTypeOf("function")
+  })
+
+  it("returns teardown errors from a disconnect for leadConnector only", () => {
+    const providers = Object.entries(CONNECTION_REGISTRY)
+      .filter(([, adapter]) => adapter?.returnsTeardownErrors)
+      .map(([provider]) => provider)
+    expect(providers).toEqual(["leadConnector"])
+  })
+
   it("registers googleAds as a multi-account Google OAuth integration with its own googleAds platform credential and with its own satellite", () => {
     const adapter = CONNECTION_REGISTRY.googleAds
     expect(adapter?.provider.multiAccount).toBe(true)

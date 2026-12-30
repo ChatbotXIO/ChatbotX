@@ -93,6 +93,13 @@ describe("errorLogProviderLabel", () => {
   })
 })
 
+describe("the leadconnector provider", () => {
+  it("is accepted and labelled LeadConnector", () => {
+    expect(errorLogProviders.safeParse("leadconnector").success).toBe(true)
+    expect(errorLogProviderLabel("leadconnector")).toBe("LeadConnector")
+  })
+})
+
 describe("errorLogProvidersMatchingLabel", () => {
   // The table renders the label while `action` stores the slug, so the search
   // has to bridge the two or the visible value is unsearchable.

@@ -2394,7 +2394,8 @@
       "label": "Clientgeheim",
       "keepHint": "Laat leeg om het opgeslagen clientgeheim te behouden.",
       "isSet": "Er is een clientgeheim ingesteld.",
-      "isNotSet": "Geen clientgeheim ingesteld."
+      "isNotSet": "Geen clientgeheim ingesteld.",
+      "required": "Voer het clientgeheim in: er is er geen opgeslagen voor deze client-ID."
     },
     "verifyToken": {
       "label": "Verificatietoken voor webhook"
@@ -10948,6 +10949,10 @@
         "description": "Voeg aangepaste CSS of JavaScript aan elke pagina toe"
       }
     }
+  },
+  "platformLeadConnectorName": {
+    "title": "Naam van {defaultName}",
+    "description": "De naam die je gebruikers zien voor de {defaultName}-integratie. Laat leeg om \"{defaultName}\" te gebruiken. De goedkeuringspagina toont de eigen naam van de marketplace-app, die je met deze instelling niet kunt wijzigen."
   },
   "platformSignup": {
     "title": "Zelf registreren",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Opnieuw beginnen",
     "startAgainDescription": "Deze pagina is verouderd of de koppelpoging is beëindigd. Ga terug naar de link om opnieuw te beginnen.",
     "startAgainButton": "Opnieuw beginnen"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "Koppel je {name}-account aan deze workspace.",
+    "connected": "Gekoppeld: {account}",
+    "paused": "Gepauzeerd: {account}",
+    "needsReconnect": "{account} · Opnieuw koppelen vereist",
+    "needsReconnectHint": "Meld je opnieuw aan om {name} te herstellen. Kun je je account niet selecteren, verwijder dan eerst in je CRM de app uit dat account en koppel daarna opnieuw.",
+    "disconnectConfirmation": "Weet je zeker dat je {name} wilt loskoppelen? Hierbij wordt ook de app uit dat account verwijderd.",
+    "removalUnconfirmed": "{name} is losgekoppeld, maar we konden niet bevestigen dat de app uit dat account is verwijderd. Is de app nog geïnstalleerd, verwijder hem dan in je CRM voordat je dat account opnieuw koppelt.",
+    "notConnected": "{name} is hier niet meer gekoppeld.",
+    "reconnect": "Opnieuw koppelen",
+    "dismiss": "Negeren",
+    "errorTitle": "{name} kon niet worden gekoppeld",
+    "errors": {
+      "accountInUse": "Dit {name}-account is al gekoppeld aan een andere workspace. Koppel het daar los of koppel een ander account. Kun je dit account de volgende keer niet selecteren, verwijder dan eerst in je CRM de app uit dat account.",
+      "alreadyConnected": "Aan deze workspace is al een {name}-account gekoppeld. Koppel het los voordat je een ander koppelt.",
+      "accountMismatch": "Dat is een ander {name}-account. Koppel opnieuw en kies hetzelfde account als eerder. Wil je een ander account gebruiken, koppel dan eerst los.",
+      "multipleAccounts": "Er is meer dan één account goedgekeurd. Koppel {name} opnieuw en kies slechts één account. Kun je het niet selecteren, verwijder dan eerst in je CRM de app uit dat account.",
+      "noAccount": "Er is geen account goedgekeurd. Koppel {name} opnieuw en kies één account. Kun je het gewenste account niet selecteren, verwijder dan eerst in je CRM de app uit dat account.",
+      "scopeMissing": "Niet alle machtigingen zijn toegestaan. Koppel {name} opnieuw en sta alle machtigingen toe.",
+      "exchangeFailed": "{name} heeft de aanmelding niet geaccepteerd. Koppel opnieuw en neem contact op met support als het blijft mislukken. Kun je het account niet selecteren, verwijder dan eerst in je CRM de app uit dat account.",
+      "providerDenied": "De aanmelding is geannuleerd. Koppel {name} opnieuw om door te gaan.",
+      "providerError": "{name} meldde een probleem tijdens het aanmelden. Wacht een paar minuten en koppel daarna opnieuw.",
+      "providerUnavailable": "{name} reageerde niet. Wacht even en koppel daarna opnieuw. Kun je het account niet selecteren, verwijder dan eerst in je CRM de app uit dat account.",
+      "expired": "Het aanmelden duurde te lang. Koppel {name} opnieuw. Mogelijk is de app nog geïnstalleerd op het gekozen account: kun je dat account niet selecteren, verwijder dan eerst de app eruit en koppel daarna opnieuw.",
+      "general": "Er ging iets mis bij het koppelen van {name}. Probeer het opnieuw. Kun je het account niet selecteren, verwijder dan eerst in je CRM de app uit dat account."
+    },
+    "actions": {
+      "searchContacts": "Contacten zoeken",
+      "searchDuplicateContact": "Dubbel contact zoeken",
+      "getContact": "Contact ophalen",
+      "createContact": "Contact maken",
+      "updateContact": "Contact bijwerken",
+      "upsertContact": "Contact maken of bijwerken",
+      "deleteContact": "Contact verwijderen",
+      "searchOpportunities": "Verkoopkansen zoeken",
+      "getPipelines": "Pijplijnen ophalen",
+      "getOpportunity": "Verkoopkans ophalen",
+      "createOpportunity": "Verkoopkans maken",
+      "updateOpportunity": "Verkoopkans bijwerken",
+      "upsertOpportunity": "Verkoopkans maken of bijwerken",
+      "deleteOpportunity": "Verkoopkans verwijderen",
+      "updateOpportunityStatus": "Status van verkoopkans bijwerken"
+    },
+    "testErrors": {
+      "contactNotAllowed": "Je kunt niet met een contact testen, omdat je de e-mail en telefoon van contacten niet kunt zien.",
+      "contactRequired": "Kies een contact om mee te testen: de velden bevatten variabelen.",
+      "secretVariable": "Een test kan de API-sleutelvariabele niet verzenden.",
+      "contactNotFound": "Contact niet gevonden."
+    },
+    "editor": {
+      "action": "Actie",
+      "groups": {
+        "opportunities": "Verkoopkansen"
+      },
+      "fields": {
+        "query": "Zoektekst",
+        "limit": "Limiet",
+        "opportunityId": "Verkoopkans-ID",
+        "pipelineId": "Pijplijn-ID",
+        "stageId": "ID van pijplijnfase",
+        "assignedTo": "Toegewezen aan (gebruikers-ID)",
+        "campaignId": "Campagne-ID",
+        "address": "Adres",
+        "city": "Plaats",
+        "state": "Provincie",
+        "postalCode": "Postcode",
+        "country": "Land",
+        "website": "Website",
+        "monetaryValue": "Geldwaarde",
+        "calendarEvents": "Agenda-afspraken ophalen",
+        "keysToRemove": "Te verwijderen sleutels"
+      },
+      "statuses": {
+        "open": "Open",
+        "won": "Gewonnen",
+        "lost": "Verloren",
+        "abandoned": "Opgegeven",
+        "all": "Alle",
+        "variable": "Een variabele gebruiken"
+      },
+      "calendarDefault": "Standaard",
+      "help": {
+        "tags": "Scheid tags met komma's. Ze worden toegevoegd aan de bestaande tags van het contact.",
+        "customFields": "Een JSON-lijst. Geef van elk veld de id of key op en de waarde als fieldValue. Voorbeeld: {example}",
+        "keysToRemove": "Namen van sleutels die uit het antwoord worden weggelaten, gescheiden door komma's. Ze worden op elk niveau verwijderd voordat het antwoord wordt getoond of opgeslagen.",
+        "emailOrPhone": "Voer een e-mailadres of telefoonnummer in.",
+        "pickValue": "Klik op een waarde in het antwoord om het pad in te vullen.",
+        "fallback": "De terugvalwaarde wordt opgeslagen als het antwoord geen waarde heeft op het pad. Laat leeg om het aangepaste veld ongewijzigd te laten."
+      },
+      "notConnected": "{name} is niet gekoppeld aan deze werkruimte, dus je kunt geen test uitvoeren. Je kunt deze stap nog wel bewerken en opslaan.",
+      "needsReconnect": "{name} moet opnieuw worden gekoppeld, dus je kunt geen test uitvoeren. Je kunt deze stap nog wel bewerken en opslaan.",
+      "openSettings": "Instellingen openen",
+      "testWith": "Testen met",
+      "chooseContact": "Een contact kiezen",
+      "typedValuesOnly": "De velden bevatten variabelen en je kunt geen contact kiezen om ze in te vullen. Typ echte waarden om een test uit te voeren.",
+      "testRequest": "Verzoek testen",
+      "result": {
+        "nothingFound": "Niets gevonden",
+        "tagsNotAdded": "Het contact is opgeslagen, maar de tags zijn niet toegevoegd"
+      },
+      "noJson": "Er is geen JSON-antwoord om te tonen.",
+      "shortened": "Lange waarden en lijsten zijn hier ingekort. De stap leest het volledige antwoord.",
+      "testFailed": "De test kon niet worden uitgevoerd. Probeer het opnieuw.",
+      "confirm": {
+        "title": "\"{action}\" uitvoeren?",
+        "write": "Dit wijzigt echte gegevens in {name}.",
+        "deleteContact": "Dit verwijdert het contact uit {name}, samen met de verkoopkansen van het contact. Dit kan hier niet ongedaan worden gemaakt.",
+        "deleteOpportunity": "Dit verwijdert de verkoopkans uit {name}. Het zijn echte gegevens, geen testkopie."
+      },
+      "mapping": {
+        "title": "Het antwoord opslaan in aangepaste velden",
+        "check": "Controleren",
+        "saveTo": "Opslaan in",
+        "fallback": "Terugvalwaarde",
+        "nothingFound": "Niets gevonden op dit pad.",
+        "runTestFirst": "Voer eerst een test uit om een pad te controleren.",
+        "jsonPath": "JSON-pad"
+      },
+      "errors": {
+        "limit": "Voer een geheel getal van 1 tot en met {max} in, of een variabele.",
+        "status": "Kies een status uit de lijst of gebruik een variabele.",
+        "monetaryValue": "Voer een getal van 0 of hoger in, of een variabele.",
+        "path": "Dit is geen geldig JSON-pad.",
+        "tooLong": "Gebruik maximaal {max} tekens."
+      },
+      "changeContact": "Wijzigen",
+      "failures": {
+        "notConnected": "Het CRM is niet gekoppeld.",
+        "needsReconnect": "Het CRM moet opnieuw worden gekoppeld.",
+        "fieldRequired": "Dit verplichte veld was leeg: {fields}.",
+        "oneFieldRequired": "Vul minstens een van deze velden in: {fields}.",
+        "contactEmpty": "Vul minstens één contactveld in.",
+        "queryTooShort": "{fields}: gebruik minstens {min} tekens.",
+        "limitInvalid": "{fields}: gebruik een geheel getal van {min} tot en met {max}.",
+        "statusInvalid": "{fields}: gebruik een van deze waarden: {allowed}.",
+        "monetaryValueInvalid": "{fields}: gebruik een getal van 0 of hoger.",
+        "customFieldsInvalid": "{fields}: gebruik een JSON-lijst met van elk veld de id of key en de waarde als fieldValue.",
+        "invalidId": "De id van het CRM-record is ongeldig.",
+        "unreachable": "Het CRM was niet bereikbaar.",
+        "unreachableWrite": "Het CRM was niet bereikbaar. De wijziging is mogelijk opgeslagen, dus controleer het CRM voordat je dit opnieuw uitvoert.",
+        "timeout": "Het CRM antwoordde niet op tijd.",
+        "timeoutWrite": "Het CRM antwoordde niet op tijd. De wijziging is mogelijk opgeslagen, dus controleer het CRM voordat je dit opnieuw uitvoert.",
+        "httpError": "Het CRM gaf een fout terug (HTTP {status}).",
+        "httpErrorWrite": "Het CRM gaf een fout terug (HTTP {status}). De wijziging is mogelijk opgeslagen, dus controleer het CRM voordat je dit opnieuw uitvoert.",
+        "crmErrorWrite": "{message}\nDe wijziging is mogelijk opgeslagen, dus controleer het CRM voordat je dit opnieuw uitvoert.",
+        "unreadable": "Het CRM gaf een onleesbaar antwoord terug.",
+        "unreadableWrite": "Het CRM gaf een onleesbaar antwoord terug. De wijziging is mogelijk opgeslagen, dus controleer het CRM voordat je dit opnieuw uitvoert.",
+        "responseTooLarge": "Het CRM gaf een te groot antwoord terug.",
+        "tagsAddedNotRead": "De tags zijn toegevoegd, maar het contact kon niet worden gelezen.",
+        "unexpected": "De CRM-actie kon niet worden voltooid."
+      },
+      "earlierTest": {
+        "succeeded": "Een eerdere test van \"{action}\" is klaar en geslaagd. De wijziging staat al in het CRM.",
+        "failed": "Een eerdere test van \"{action}\" is klaar, maar niet geslaagd. Controleer het CRM voordat je de test opnieuw uitvoert."
+      }
+    }
   }
 }

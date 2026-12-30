@@ -305,6 +305,14 @@ export const connectTargets = async (input: {
   workspaceId: string
   targetIds: string[]
   actorUserId?: string | null
+  /**
+   * Do not record a `duplicated` outcome, which would complete the session: the
+   * caller ends it. For a provider with no picker, where "already connected"
+   * is the failure to report.
+   */
+  keepsDuplicateOpen?: boolean
+  /** Lets the caller tell its own claims from another request's afterwards. */
+  claimToken?: string
 }): Promise<{
   session: ConnectSessionModel
   connections: ConnectionModel[]
@@ -382,7 +390,7 @@ export const connectTargets = async (input: {
         continue
       }
 
-      const claimToken = createId()
+      const claimToken = input.claimToken ?? createId()
       const claimed = await connectSessionService.claimTarget({
         id: session.id,
         workspaceId: session.workspaceId,
@@ -450,7 +458,9 @@ export const connectTargets = async (input: {
 
   const connectionIds = connections.map((connection) => connection.id)
   const durableOutcomes = outcomes.filter(
-    (outcome) => outcome.reason !== "inProgress",
+    (outcome) =>
+      outcome.reason !== "inProgress" &&
+      !(input.keepsDuplicateOpen && outcome.status === "duplicated"),
   )
   try {
     updatedSession = await connectSessionService.recordResults({

@@ -43,6 +43,7 @@ import {
 } from "react-hook-form"
 import { useCustomFields } from "@/features/custom-fields/provider/custom-field-hook"
 import { useInboxListState } from "@/features/inboxes/provider/inbox-hook"
+import { useLeadConnectorStatus } from "@/features/integration-lead-connector/hooks/use-lead-connector-status"
 import { useWorkspaceId } from "@/hooks/routing"
 import RecursiveDropdownMenu from "../components/recursive-dropdown-menu"
 import { resolveFlowValidationCodeKey } from "../flow-validation-message"
@@ -200,6 +201,7 @@ const NodeEditorMenu = memo(
     const messengerTemplates = useFlowTemplate((s) => s.messengerTemplates)
     const beforeStep = useWatch({ name: "beforeStep" })
     const aiPlatform = useMenuAiPlatform()
+    const leadConnector = useLeadConnectorStatus()
 
     const [nodeMenus, setNodeMenus] = useState<MenuItem[]>([])
 
@@ -214,6 +216,7 @@ const NodeEditorMenu = memo(
             flows: { waFlows: whatsappFlows },
             beforeStep,
             aiPlatform,
+            leadConnector,
           }),
         )
       } else {
@@ -229,6 +232,7 @@ const NodeEditorMenu = memo(
       messengerTemplates,
       beforeStep,
       aiPlatform,
+      leadConnector,
     ])
 
     return (

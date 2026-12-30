@@ -25,10 +25,25 @@ import { findOrThrow, guardAuthWrite, resolveAdapter } from "./internal"
 import { logger } from "./logger"
 
 const REFRESH_LOCK_TIMEOUT_SECONDS = 10
+/** The margin the SDK's own refresh uses (`ensureFreshAuth`). */
+const REFRESH_MARGIN_MS = 5 * 60 * 1000
 
-/** Whether two reads of a satellite row's auth are the same credential. */
-const isSameAuth = (a: AuthValue, b: AuthValue): boolean =>
-  JSON.stringify(a) === JSON.stringify(b)
+/**
+ * Whether two reads of a satellite row's auth are the same credential. The
+ * client secret is left out only for a store that resolves it on load (see
+ * `ConnectionStoreBinding.resolvesClientSecret`).
+ */
+const isSameAuth = (
+  a: AuthValue,
+  b: AuthValue,
+  store: { resolvesClientSecret?: boolean },
+): boolean => {
+  const comparable = (auth: AuthValue) =>
+    JSON.stringify(
+      store.resolvesClientSecret ? { ...auth, clientSecret: undefined } : auth,
+    )
+  return comparable(a) === comparable(b)
+}
 
 const loadActiveConnectionStore = async (input: {
   connectionId: string
@@ -49,13 +64,65 @@ const loadActiveConnectionStore = async (input: {
   return { connection, adapter, foreignKey, store: adapter.store }
 }
 
+type ActiveConnectionStore = Awaited<
+  ReturnType<typeof loadActiveConnectionStore>
+>
+
+/**
+ * Locks the Connection row, then the satellite row (the order every writer
+ * uses), and returns the stored auth.
+ */
+const lockStoredAuth = async (
+  { connection, foreignKey, store }: ActiveConnectionStore,
+  tx: DatabaseClient,
+): Promise<AuthValue> => {
+  await connectionRepository.findByIdForUpdateById({ id: connection.id }, tx)
+  return await store.loadAuthByForeignKey(
+    foreignKey,
+    connection.workspaceId,
+    tx,
+    { lockForUpdate: true },
+  )
+}
+
+/**
+ * Records a revoked auth while `isUnchanged` still holds in the same
+ * transaction, so a result that lands after a reconnect never flips the new
+ * auth's connection. `undefined` when the auth had changed.
+ */
+const markRevokedIfUnchanged = async (input: {
+  connection: ConnectionModel
+  ownerId: string | undefined
+  isUnchanged: (tx: DatabaseClient) => Promise<boolean>
+}): Promise<ConnectionModel | undefined> => {
+  const pendingRelease = createPendingRelease()
+  const updated = await db.transaction(async (tx) => {
+    if (!(await input.isUnchanged(tx))) {
+      return
+    }
+    return await connectionStateService.transition({
+      connectionId: input.connection.id,
+      event: "auth.revoked",
+      reason: "token_revoked",
+      ownerId: input.ownerId,
+      tx,
+      pendingRelease,
+    })
+  })
+  if (updated) {
+    await connectionStateService.releasePendingQuota(pendingRelease.current)
+  }
+  return updated
+}
+
 /**
  * User-initiated teardown: local state ALWAYS finalizes (FSM transition +
  * satellite row delete) regardless of provider-side disconnect/webhook-
  * unsubscribe outcome — a flaky/down third-party API must never trap a
  * workspace into being unable to remove a channel it no longer wants. Every
  * provider-side failure is recorded on `Connection.lastError` for
- * observability instead.
+ * observability instead. A provider whose row is deleted here can have it
+ * returned as well (`ConnectionAdapter.returnsTeardownErrors`).
  *
  * This generic path does not port bespoke provider teardown side effects;
  * existing per-channel disconnect actions retain those responsibilities.
@@ -207,7 +274,9 @@ export const disconnect = async (input: {
         "connection disconnect: post-commit teardown failed",
       )
     })
-    return updated
+    return adapter.returnsTeardownErrors
+      ? { ...updated, lastError: teardownErrors.join("; ") || null }
+      : updated
   } catch (err) {
     const lastError = [
       ...teardownErrors,
@@ -238,8 +307,8 @@ export const refresh = async (input: {
   connectionId: string
   workspaceId: string
 }): Promise<ConnectionModel> => {
-  const { connection, adapter, foreignKey, store } =
-    await loadActiveConnectionStore(input)
+  const active = await loadActiveConnectionStore(input)
+  const { connection, adapter, foreignKey, store } = active
   if (!adapter.integration?.refreshAuth) {
     throw connectionNotRefreshableException(connection.provider)
   }
@@ -254,20 +323,13 @@ export const refresh = async (input: {
   }
   // The auth this refresh attempt started from (the last one `load` read).
   let attemptedAuth: AuthValue = auth
-  // Locks the Connection row, then the satellite row (the order every writer
-  // uses), and says whether the stored auth is still the one this attempt
+  // Under both locks: whether the stored auth is still the one this attempt
   // started from and not a pasted token.
   const lockIfAuthUnchanged = async (tx: DatabaseClient): Promise<boolean> => {
-    await connectionRepository.findByIdForUpdateById({ id: connection.id }, tx)
-    const stored = await store.loadAuthByForeignKey(
-      foreignKey,
-      connection.workspaceId,
-      tx,
-      { lockForUpdate: true },
-    )
+    const stored = await lockStoredAuth(active, tx)
     return (
       !adapter.provider.isManualTokenAuth?.(stored) &&
-      isSameAuth(stored, attemptedAuth)
+      isSameAuth(stored, attemptedAuth, store)
     )
   }
   const authStore: AuthStore<AuthValue> = {
@@ -344,27 +406,13 @@ export const refresh = async (input: {
       // A terminal failure of THIS attempt: it is recorded only while the
       // stored auth is still the one the attempt started from and is not a
       // pasted token, so a failure that lands after a reconnect or a
-      // conversion never flips the new auth's connection. Connection first,
-      // then the Page row, the order every writer uses.
-      const ownerId = await resolveOwnerId(connection)
-      const pendingRelease = createPendingRelease()
-      const applied = await db.transaction(async (tx) => {
-        if (!(await lockIfAuthUnchanged(tx))) {
-          return false
-        }
-        await connectionStateService.transition({
-          connectionId: connection.id,
-          event: "auth.revoked",
-          reason: "token_revoked",
-          ownerId,
-          tx,
-          pendingRelease,
-        })
-        return true
+      // conversion never flips the new auth's connection.
+      const updated = await markRevokedIfUnchanged({
+        connection,
+        ownerId: await resolveOwnerId(connection),
+        isUnchanged: lockIfAuthUnchanged,
       })
-      if (applied) {
-        await connectionStateService.releasePendingQuota(pendingRelease.current)
-      } else {
+      if (!updated) {
         logger.info(
           { connectionId: connection.id },
           "connection refresh: terminal failure ignored, the auth changed while the refresh ran",
@@ -400,34 +448,107 @@ export const refresh = async (input: {
   return refreshed
 }
 
-/** Live health check without a refresh cycle — `POST /v1/connections/{id}/verify`. */
+const isAccessTokenExpiring = (auth: AuthValue, marginMs: number): boolean =>
+  auth.authType === "oauth2" &&
+  Boolean(auth.tokens.expiresAt) &&
+  Date.parse(auth.tokens.expiresAt as string) - Date.now() < marginMs
+
+/**
+ * The stored auth to probe with, refreshed first when a `refreshBeforeVerify`
+ * provider's access token is expiring. `undefined` when there is nothing to
+ * probe: the grant is dead, or the token has expired and could not be refreshed
+ * (probing with it would look like a revoked connection).
+ */
+const loadAuthForVerify = async (
+  input: { connectionId: string; workspaceId: string },
+  load: () => Promise<AuthValue>,
+  refreshesFirst: boolean | undefined,
+): Promise<AuthValue | undefined> => {
+  const auth = await load()
+  if (!(refreshesFirst && isAccessTokenExpiring(auth, REFRESH_MARGIN_MS))) {
+    return auth
+  }
+  try {
+    await refresh(input)
+  } catch (err) {
+    logger.warn(
+      { err, connectionId: input.connectionId },
+      "connection verify: the refresh before the check failed",
+    )
+    // `refresh` has already recorded a dead grant: a probe that still succeeds
+    // must not revive the connection.
+    const current = await connectionRepository.findById({
+      id: input.connectionId,
+    })
+    if (!(current && isActiveConnectionStatus(current.status))) {
+      return
+    }
+  }
+  // Read again: a reconnect may have replaced the auth meanwhile.
+  const latest = await load()
+  return isAccessTokenExpiring(latest, 0) ? undefined : latest
+}
+
+/**
+ * Live health check — `POST /v1/connections/{id}/verify`. Never refreshes,
+ * except for a provider that asks for it (`refreshBeforeVerify`).
+ */
 export const verify = async (input: {
   connectionId: string
   workspaceId: string
 }): Promise<ConnectionModel> => {
-  const { connection, adapter, foreignKey, store } =
-    await loadActiveConnectionStore(input)
+  const active = await loadActiveConnectionStore(input)
+  const { connection, adapter, foreignKey, store } = active
 
-  const [ownerId, health] = await Promise.all([
+  const [ownerId, checked] = await Promise.all([
     resolveOwnerId(connection),
-    store
-      .loadAuthByForeignKey(foreignKey, connection.workspaceId)
-      .then(async (auth) => await adapter.provider.verify({ auth })),
+    loadAuthForVerify(
+      input,
+      () => store.loadAuthByForeignKey(foreignKey, connection.workspaceId),
+      adapter.provider.refreshBeforeVerify,
+    ).then(async (auth) =>
+      auth
+        ? { auth, health: await adapter.provider.verify({ auth }) }
+        : undefined,
+    ),
   ])
+  const health = checked?.health
 
-  if (health.ok) {
+  if (!checked) {
+    const current = await connectionRepository.findById({ id: connection.id })
+    if (!current) {
+      throw notFoundException("Connection not found")
+    }
+    if (!isActiveConnectionStatus(current.status)) {
+      return current
+    }
+  }
+  if (health?.ok) {
     return await connectionStateService.transition({
       connectionId: connection.id,
       event: "verify.ok",
       ownerId,
     })
   }
-  if (health.revoked) {
-    return await connectionStateService.markUnhealthy({
-      connectionId: connection.id,
-      reason: "token_revoked",
+  if (checked && health?.revoked) {
+    const updated = await markRevokedIfUnchanged({
+      connection,
       ownerId,
+      isUnchanged: async (tx) =>
+        isSameAuth(await lockStoredAuth(active, tx), checked.auth, store),
     })
+    if (updated) {
+      return updated
+    }
+    logger.info(
+      { connectionId: connection.id },
+      "connection verify: revoked result ignored, the auth changed while the check ran",
+    )
+    const current = await connectionRepository.findById({ id: connection.id })
+    if (!current) {
+      throw notFoundException("Connection not found")
+    }
+    return current
   }
   return await connectionStateService.transition({
     connectionId: connection.id,

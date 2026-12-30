@@ -26,6 +26,13 @@ export type ConnectionTeardownHook = (input: {
   auth: AuthValue
 }) => Promise<ConnectionTeardownResult>
 
+/** Undoes what a sign-in that connected nothing left at the provider. */
+export type FailedConnectReleaseHook = (input: {
+  auth: AuthValue
+  /** The account the sign-in was for. */
+  sourceId: string
+}) => Promise<void>
+
 /**
  * Provider check run inside the transaction that writes a connection's auth,
  * right before the write; it throws to refuse the write, which rolls the
@@ -107,6 +114,20 @@ export type ConnectionAdapter = {
    * `MetaCapiEvent`/tag rows the generic store binding doesn't know about.
    */
   teardown?: ConnectionTeardownHook
+  /**
+   * `disconnect` returns what the provider-side teardown failed on as the
+   * connection's `lastError`, or null. For a provider that has to report a
+   * failed teardown although its Connection row is gone: deleting a workspace
+   * integration cascades to it, so there is nothing to read back.
+   */
+  returnsTeardownErrors?: boolean
+  /**
+   * For a provider whose sign-in already changes the account (LeadConnector
+   * installs an app on it): called after a sign-in ended without a connection,
+   * never for a replay or a retryable failure. Runs outside any transaction; a
+   * failure is logged and never replaces the reason the connect failed.
+   */
+  releaseFailedConnect?: FailedConnectReleaseHook
   /**
    * Provider-specific refusal of an auth write, evaluated in the write's own
    * transaction (see {@link AuthWriteGuard}). Messenger uses it so a login can

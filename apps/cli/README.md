@@ -784,6 +784,27 @@ An OAuth callback completes automatically when exactly one target is
 selectable. If several targets are selectable, poll until
 `awaiting_selection`, then connect the chosen IDs.
 
+LeadConnector connects one account with
+`chatbotx connections create --provider leadConnector`; a person approves the
+returned URL, and there is no target to pick. `connections verify add <id>`
+refreshes an expired token before checking, and `connections delete <id>` also
+removes the app from that account. Read `lastError` in the delete response: it
+says if removing the app failed, and it then has to be removed from the account
+by hand. The connection is gone afterwards, so `connections get` cannot find it. LeadConnector is not offered on connect links.
+
+A failed LeadConnector sign-in has a coarse `errorCode` on
+`connect-sessions get <id>`:
+
+| `errorCode` | Meaning | What to do |
+|---|---|---|
+| `exchange_failed` | No sub-account or several were approved, a permission was not approved, or the app keys were rejected | Start again, approving one sub-account and every permission; if an account cannot be chosen, remove the app from it in the CRM first; if it keeps failing, have the app keys checked |
+| `already_connected` | This workspace already has a LeadConnector connection, or the approved account is connected elsewhere | Reconnect the existing connection, delete it before using another account, or approve a different account; if an account connected elsewhere cannot be chosen next time, remove the app from it in the CRM first |
+| `provider_denied` | The approval was cancelled, or a reconnect approved a different account | Approve again with the same account, or delete the connection first |
+
+A session that ends `expired` was not completed: start again. If the account
+could not be selected, or may already have the app, remove the app from it in
+the CRM first, then start again.
+
 Instagram Unified Login is enabled by the platform administrator, not through
 a workspace CLI flag. In **Admin → Platform credentials → Instagram**, the
 optional `unifiedLoginConfigId` is Meta's Login for Business `config_id`. When
@@ -884,6 +905,27 @@ chatbotx inbound-webhooks delete <id>
 chatbotx inbound-webhooks bulk-delete --ids <ids>
 chatbotx inbound-webhook-channels list               # Per-channel inbox identifiers, example paths and creationIdentities
 ```
+
+---
+
+### `leadconnector` (scope `integrations`)
+
+```bash
+chatbotx leadconnector test-request --request '{"action":"searchContacts","fields":{"query":"jane@example.com","limit":"5"}}'
+                                                     # [--keysToRemove <names>] search and get actions only
+                                                     # [--contactId <id>] fills {{variables}}; also needs the contacts scope
+```
+
+Runs one action of the flow's LeadConnector step against the connected CRM
+account. **Write and delete actions change real data at once**, without a
+confirmation, and deleting a contact also deletes its opportunities. Every field
+value is text. Read `status` in the reply, not only `statusCode`: a CRM error or
+a missing connection is still a successful command. `chatbotx leadconnector
+test-request --help` lists the rules for variables.
+
+To put the same action in a flow, add a `leadConnector` step to a
+`performAction` node with `flows create --nodes`, `flows draft update --nodes` or
+`flows publish add --nodes`. The flow-spec DSL (`--spec`) does not have this step.
 
 ---
 

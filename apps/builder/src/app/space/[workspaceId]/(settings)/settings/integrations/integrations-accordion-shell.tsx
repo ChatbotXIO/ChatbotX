@@ -10,12 +10,15 @@ type IntegrationsAccordionShellProps = {
   readonly children?: ReactNode
   /** Rows the server decided this workspace must not see. */
   readonly hiddenSlugs?: readonly string[]
+  /** Row titles the workspace names itself, by slug; shown as plain text. */
+  readonly labelOverrides?: Readonly<Record<string, string>>
 }
 
 /** Integrations settings list — see `RouteAccordionShell` for navigation shape. */
 export function IntegrationsAccordionShell({
   children,
   hiddenSlugs = [],
+  labelOverrides = {},
 }: IntegrationsAccordionShellProps) {
   const t = useTranslations()
   const params = useParams<{ workspaceId: string }>()
@@ -30,7 +33,8 @@ export function IntegrationsAccordionShell({
         label: (
           <div className="flex items-center gap-2">
             <integration.icon size={24} />
-            {t(integration.titleKey as Parameters<typeof t>[0])}
+            {labelOverrides[integration.slug] ??
+              t(integration.titleKey as Parameters<typeof t>[0])}
           </div>
         ),
       }))}

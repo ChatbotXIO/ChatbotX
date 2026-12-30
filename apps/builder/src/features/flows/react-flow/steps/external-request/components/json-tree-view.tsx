@@ -7,7 +7,7 @@ import { useState } from "react"
 import { buildDotPropPath, type JsonPathSegment } from "./json-path"
 
 const DEFAULT_MAX_DEPTH = 6
-const MAX_VISIBLE_CHILDREN = 100
+export const MAX_VISIBLE_CHILDREN = 100
 
 type JsonTreeViewProps = {
   data: unknown
@@ -17,14 +17,26 @@ type JsonTreeViewProps = {
   formatPath?: (segments: JsonPathSegment[]) => string
   /** Text of the root row; defaults to `{ }` / `[ ]`. */
   rootLabel?: string
+  /**
+   * For large payloads: names and strings are cut to this many characters, and
+   * "show more" adds one batch of children at a time instead of all of them.
+   */
+  maxTextLength?: number
+  /** Picks a plain value by its whole row, not by its name alone. */
+  selectByValue?: boolean
 }
 
-const formatPrimitive = (value: unknown): string => {
+const shorten = (text: string, maxLength: number | undefined): string =>
+  maxLength !== undefined && text.length > maxLength
+    ? `${text.slice(0, maxLength)}…`
+    : text
+
+const formatPrimitive = (value: unknown, maxTextLength?: number): string => {
   if (value === null) {
     return "null"
   }
   if (typeof value === "string") {
-    return `"${value}"`
+    return `"${shorten(value, maxTextLength)}"`
   }
   return String(value)
 }
@@ -40,6 +52,8 @@ export const JsonTreeView = ({
   maxDepth = DEFAULT_MAX_DEPTH,
   formatPath = buildDotPropPath,
   rootLabel,
+  maxTextLength,
+  selectByValue,
 }: JsonTreeViewProps) => (
   <div className="flex flex-col gap-0.5 font-mono text-xs">
     <JsonTreeNode
@@ -47,9 +61,11 @@ export const JsonTreeView = ({
       formatPath={formatPath}
       label={null}
       maxDepth={maxDepth}
+      maxTextLength={maxTextLength}
       onSelectPath={onSelectPath}
       rootLabel={rootLabel}
       segments={[]}
+      selectByValue={selectByValue}
       value={data}
     />
   </div>
@@ -64,10 +80,12 @@ type JsonTreeNodeProps = {
   onSelectPath: (path: string) => void
   formatPath: (segments: JsonPathSegment[]) => string
   rootLabel?: string
+  maxTextLength?: number
+  selectByValue?: boolean
 }
 
 const JsonTreeNode = ({
-  label,
+  label: name,
   value,
   segments,
   depth,
@@ -75,12 +93,29 @@ const JsonTreeNode = ({
   onSelectPath,
   formatPath,
   rootLabel,
+  maxTextLength,
+  selectByValue = false,
 }: JsonTreeNodeProps) => {
   const t = useTranslations()
   const [expanded, setExpanded] = useState(depth < 1)
-  const [showAllChildren, setShowAllChildren] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(MAX_VISIBLE_CHILDREN)
 
   const path = formatPath(segments)
+  const label = typeof name === "string" ? shorten(name, maxTextLength) : name
+
+  if (selectByValue && label !== null && !isExpandable(value)) {
+    return (
+      <button
+        className="cursor-pointer break-all ps-4 text-start text-muted-foreground hover:underline"
+        onClick={() => onSelectPath(path)}
+        type="button"
+      >
+        <span className="text-foreground">{label}</span>
+        {": "}
+        {formatPrimitive(value, maxTextLength)}
+      </button>
+    )
+  }
 
   if (!isExpandable(value)) {
     return (
@@ -96,7 +131,7 @@ const JsonTreeNode = ({
         )}
         <span className="text-muted-foreground">
           {label === null ? "" : ": "}
-          {formatPrimitive(value)}
+          {formatPrimitive(value, maxTextLength)}
         </span>
       </div>
     )
@@ -129,10 +164,12 @@ const JsonTreeNode = ({
     )
   }
 
-  const visibleEntries = showAllChildren
-    ? entries
-    : entries.slice(0, MAX_VISIBLE_CHILDREN)
+  const visibleEntries = entries.slice(0, visibleCount)
   const hiddenCount = entries.length - visibleEntries.length
+  const showsAllNext = maxTextLength === undefined
+  const nextCount = showsAllNext
+    ? hiddenCount
+    : Math.min(hiddenCount, MAX_VISIBLE_CHILDREN)
 
   return (
     <div className={cn(depth > 0 && "ps-4")}>
@@ -173,18 +210,27 @@ const JsonTreeNode = ({
               key={key}
               label={key}
               maxDepth={maxDepth}
+              maxTextLength={maxTextLength}
               onSelectPath={onSelectPath}
               segments={[...segments, key]}
+              selectByValue={selectByValue}
               value={childValue}
             />
           ))}
           {hiddenCount > 0 && (
             <button
               className="ps-4 text-start text-muted-foreground italic hover:underline"
-              onClick={() => setShowAllChildren(true)}
+              onClick={() =>
+                setVisibleCount(
+                  // Not today's count: children added later are shown too.
+                  showsAllNext
+                    ? Number.POSITIVE_INFINITY
+                    : visibleCount + nextCount,
+                )
+              }
               type="button"
             >
-              {t("fields.jsonSource.showMoreCount", { count: hiddenCount })}
+              {t("fields.jsonSource.showMoreCount", { count: nextCount })}
             </button>
           )}
         </div>

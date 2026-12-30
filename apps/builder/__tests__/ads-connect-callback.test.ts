@@ -96,7 +96,9 @@ vi.mock("@chatbotx.io/connections", () => ({
     completeAuthorization: mockCompleteAuthorization,
     connectTargets: mockConnectTargets,
   },
-  CONNECTION_REGISTRY: { messenger: { credentialType: "messenger" } },
+  CONNECTION_REGISTRY: {
+    messenger: { credentialType: "messenger", provider: {} },
+  },
   failSession: mockFailSession,
 }))
 

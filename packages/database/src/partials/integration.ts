@@ -12,6 +12,7 @@ export const integrationTypes = z.enum([
   "gemini",
   "getResponse",
   "klaviyo",
+  "leadConnector",
   "googleAds",
   "googleCalendar",
   "googleSheets",

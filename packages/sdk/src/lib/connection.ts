@@ -72,6 +72,14 @@ type ConnectionProviderCommon<IAuth extends AuthValue> = {
   kind: ConnectionKind
   configFields: readonly ConnectionConfigField[]
   multiInstance?: boolean
+  /**
+   * Connect the single account as soon as sign-in returns, with no confirm step.
+   * No page reads the session then, so every failed sign-in is also told to the
+   * return page through `connect_error`.
+   */
+  autoConnectSingle?: boolean
+  /** A health check refreshes an expired access token (under the lock) before probing. */
+  refreshBeforeVerify?: boolean
   describe: (auth: IAuth) => ConnectionDescriptor
   candidateToConfig?: (auth: IAuth) => Record<string, unknown>
   verify: Handler<{ auth: IAuth }, ConnectionHealth>
@@ -127,7 +135,13 @@ type OAuthStrategy<IAuth extends AuthValue, ICreds> = {
     state: string
   }) => string
   exchangeCode: Handler<
-    { code: string; callbackUrl: string; credential: ICreds },
+    {
+      code: string
+      callbackUrl: string
+      credential: ICreds
+      /** When this sign-in began (the connect session's creation). */
+      startedAt?: Date
+    },
     IAuth
   >
   fromCredentials?: never

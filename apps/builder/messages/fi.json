@@ -2668,7 +2668,8 @@
       "label": "Asiakassalaisuus",
       "keepHint": "Jätä tyhjäksi, jos haluat säilyttää tallennetun asiakassalaisuuden.",
       "isSet": "Asiakassalaisuus on asetettu.",
-      "isNotSet": "Asiakassalaisuutta ei ole asetettu."
+      "isNotSet": "Asiakassalaisuutta ei ole asetettu.",
+      "required": "Anna asiakassalaisuus: tälle asiakastunnukselle ei ole tallennettu sellaista."
     },
     "verifyToken": {
       "label": "Webhook-vahvistustunnus"
@@ -10948,6 +10949,10 @@
         "description": "Lisää mukautettua CSS:ää tai JavaScriptiä jokaiselle sivulle"
       }
     }
+  },
+  "platformLeadConnectorName": {
+    "title": "{defaultName}-nimi",
+    "description": "Nimi, jonka käyttäjäsi näkevät {defaultName}-integraatiolle. Jätä tyhjäksi, niin käytetään nimeä \"{defaultName}\". Hyväksyntäsivulla näkyy kauppapaikkasovelluksen oma nimi, jota tämä asetus ei voi muuttaa."
   },
   "platformSignup": {
     "title": "Itserekisteröityminen",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Aloita alusta",
     "startAgainDescription": "Tämä sivu on vanhentunut tai yhdistämisyritys on päättynyt. Palaa linkkiin aloittaaksesi alusta.",
     "startAgainButton": "Aloita alusta"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM-järjestelmä",
+    "description": "Yhdistä {name}-tilisi tähän työtilaan.",
+    "connected": "Yhdistetty: {account}",
+    "paused": "Keskeytetty: {account}",
+    "needsReconnect": "{account} · Vaatii uudelleenyhdistämisen",
+    "needsReconnectHint": "Palauta {name} kirjautumalla uudelleen. Jos tiliäsi ei voi valita, poista ensin sovellus kyseiseltä tililtä CRM-järjestelmässäsi ja yhdistä sitten uudelleen.",
+    "disconnectConfirmation": "Haluatko varmasti katkaista kohteen {name} yhteyden? Samalla sovellus poistetaan kyseiseltä tililtä.",
+    "removalUnconfirmed": "Kohteen {name} yhteys katkaistiin, mutta emme voineet vahvistaa, että sovellus poistettiin kyseiseltä tililtä. Jos se on edelleen asennettuna, poista se CRM-järjestelmässäsi ennen kuin yhdistät tilin uudelleen.",
+    "notConnected": "{name} ei ole enää yhdistetty tähän.",
+    "reconnect": "Yhdistä uudelleen",
+    "dismiss": "Hylkää",
+    "errorTitle": "Kohteen {name} yhdistäminen epäonnistui",
+    "errors": {
+      "accountInUse": "Tämä {name}-tili on yhdistetty jo toiseen työtilaan. Katkaise yhteys siellä tai yhdistä toinen tili. Jos tätä tiliä ei voi valita seuraavalla kerralla, poista ensin sovellus siltä CRM-järjestelmässäsi.",
+      "alreadyConnected": "Tähän työtilaan on jo yhdistetty {name}-tili. Katkaise sen yhteys ennen kuin yhdistät toisen.",
+      "accountMismatch": "Tämä on eri {name}-tili. Yhdistä uudelleen ja valitse sama tili kuin aiemmin. Jos haluat käyttää toista tiliä, katkaise ensin yhteys.",
+      "multipleAccounts": "Useampi kuin yksi tili hyväksyttiin. Yhdistä {name} uudelleen ja valitse vain yksi tili. Jos sitä ei voi valita, poista ensin sovellus tililtä CRM-järjestelmässäsi.",
+      "noAccount": "Yhtään tiliä ei hyväksytty. Yhdistä {name} uudelleen ja valitse yksi tili. Jos haluamaasi tiliä ei voi valita, poista ensin sovellus siltä CRM-järjestelmässäsi.",
+      "scopeMissing": "Kaikkia käyttöoikeuksia ei hyväksytty. Yhdistä {name} uudelleen ja hyväksy kaikki käyttöoikeudet.",
+      "exchangeFailed": "{name} ei hyväksynyt kirjautumista. Yhdistä uudelleen ja ota yhteyttä tukeen, jos virhe toistuu. Jos tiliä ei voi valita, poista ensin sovellus siltä CRM-järjestelmässäsi.",
+      "providerDenied": "Kirjautuminen peruutettiin. Jatka yhdistämällä {name} uudelleen.",
+      "providerError": "{name} ilmoitti ongelmasta kirjautumisen aikana. Odota muutama minuutti ja yhdistä sitten uudelleen.",
+      "providerUnavailable": "{name} ei vastannut. Odota hetki ja yhdistä sitten uudelleen. Jos tiliä ei voi valita, poista ensin sovellus siltä CRM-järjestelmässäsi.",
+      "expired": "Kirjautuminen kesti liian kauan. Yhdistä {name} uudelleen. Sovellus voi olla edelleen asennettuna valitsemallesi tilille: jos tiliä ei voi valita, poista ensin sovellus siltä ja yhdistä sitten uudelleen.",
+      "general": "Jokin meni vikaan yhdistettäessä kohdetta {name}. Yritä uudelleen. Jos tiliä ei voi valita, poista ensin sovellus siltä CRM-järjestelmässäsi."
+    },
+    "actions": {
+      "searchContacts": "Hae yhteystietoja",
+      "searchDuplicateContact": "Hae päällekkäistä yhteystietoa",
+      "getContact": "Nouda yhteystieto",
+      "createContact": "Luo yhteystieto",
+      "updateContact": "Päivitä yhteystieto",
+      "upsertContact": "Luo tai päivitä yhteystieto",
+      "deleteContact": "Poista yhteystieto",
+      "searchOpportunities": "Hae myyntimahdollisuuksia",
+      "getPipelines": "Nouda myyntiputket",
+      "getOpportunity": "Nouda myyntimahdollisuus",
+      "createOpportunity": "Luo myyntimahdollisuus",
+      "updateOpportunity": "Päivitä myyntimahdollisuus",
+      "upsertOpportunity": "Luo tai päivitä myyntimahdollisuus",
+      "deleteOpportunity": "Poista myyntimahdollisuus",
+      "updateOpportunityStatus": "Päivitä myyntimahdollisuuden tila"
+    },
+    "testErrors": {
+      "contactNotAllowed": "Et voi testata yhteystiedolla, koska et näe yhteystietojen sähköpostia ja puhelinnumeroa.",
+      "contactRequired": "Valitse testattava yhteystieto: kentissä on muuttujia.",
+      "secretVariable": "Testi ei voi lähettää API-avaimen muuttujaa.",
+      "contactNotFound": "Yhteystietoa ei löytynyt."
+    },
+    "editor": {
+      "action": "Toiminto",
+      "groups": {
+        "opportunities": "Myyntimahdollisuudet"
+      },
+      "fields": {
+        "query": "Hakuteksti",
+        "limit": "Raja",
+        "opportunityId": "Myyntimahdollisuuden tunnus",
+        "pipelineId": "Myyntiputken tunnus",
+        "stageId": "Myyntiputken vaiheen tunnus",
+        "assignedTo": "Vastuuhenkilö (käyttäjätunnus)",
+        "campaignId": "Kampanjan tunnus",
+        "address": "Osoite",
+        "city": "Kaupunki",
+        "state": "Osavaltio/maakunta",
+        "postalCode": "Postinumero",
+        "country": "Maa",
+        "website": "Verkkosivusto",
+        "monetaryValue": "Rahallinen arvo",
+        "calendarEvents": "Nouda kalenteritapahtumat",
+        "keysToRemove": "Poistettavat avaimet"
+      },
+      "statuses": {
+        "open": "Avoin",
+        "won": "Voitettu",
+        "lost": "Hävitty",
+        "abandoned": "Hylätty",
+        "all": "Kaikki",
+        "variable": "Käytä muuttujaa"
+      },
+      "calendarDefault": "Oletus",
+      "help": {
+        "tags": "Erota tunnisteet pilkuilla. Ne lisätään yhteystiedon nykyisiin tunnisteisiin.",
+        "customFields": "JSON-luettelo. Anna kunkin kentän id tai key ja arvo muodossa fieldValue. Esimerkki: {example}",
+        "keysToRemove": "Vastauksesta pois jätettävien avainten nimet pilkuilla eroteltuina. Ne poistetaan kaikilta tasoilta ennen kuin vastaus näytetään tai tallennetaan.",
+        "emailOrPhone": "Anna sähköpostiosoite tai puhelinnumero.",
+        "pickValue": "Täytä arvon polku napsauttamalla arvoa vastauksessa.",
+        "fallback": "Vara-arvo tallennetaan, kun vastauksessa ei ole arvoa polussa. Jätä se tyhjäksi, jos mukautettu kenttä saa pysyä ennallaan."
+      },
+      "notConnected": "{name} ei ole yhdistetty tähän työtilaan, joten et voi tehdä testiä. Voit silti muokata tätä vaihetta ja tallentaa sen.",
+      "needsReconnect": "{name} on yhdistettävä uudelleen, joten et voi tehdä testiä. Voit silti muokata tätä vaihetta ja tallentaa sen.",
+      "openSettings": "Avaa asetukset",
+      "testWith": "Testaa yhteystiedolla",
+      "chooseContact": "Valitse yhteystieto",
+      "typedValuesOnly": "Kentissä on muuttujia, etkä voi valita yhteystietoa niiden täyttämiseen. Kirjoita oikeat arvot, jotta voit tehdä testin.",
+      "testRequest": "Testaa pyyntö",
+      "result": {
+        "nothingFound": "Mitään ei löytynyt",
+        "tagsNotAdded": "Yhteystieto tallennettiin, mutta tunnisteita ei lisätty"
+      },
+      "noJson": "Näytettävää JSON-vastausta ei ole.",
+      "shortened": "Pitkät arvot ja luettelot on lyhennetty tässä. Vaihe lukee koko vastauksen.",
+      "testFailed": "Testiä ei voitu tehdä. Yritä uudelleen.",
+      "confirm": {
+        "title": "Suoritetaanko ”{action}”?",
+        "write": "Tämä muuttaa oikeita tietoja kohteessa {name}.",
+        "deleteContact": "Tämä poistaa yhteystiedon ja sen myyntimahdollisuudet kohteesta {name}. Poistoa ei voi kumota täältä.",
+        "deleteOpportunity": "Tämä poistaa myyntimahdollisuuden kohteesta {name}. Kyseessä ovat oikeat tiedot, ei testikopio."
+      },
+      "mapping": {
+        "title": "Tallenna vastaus mukautettuihin kenttiin",
+        "check": "Tarkista",
+        "saveTo": "Tallenna kenttään",
+        "fallback": "Vara-arvo",
+        "nothingFound": "Tästä polusta ei löytynyt mitään.",
+        "runTestFirst": "Tee ensin testi, jotta voit tarkistaa polun.",
+        "jsonPath": "JSON-polku"
+      },
+      "errors": {
+        "limit": "Anna kokonaisluku väliltä 1–{max} tai muuttuja.",
+        "status": "Valitse tila luettelosta tai käytä muuttujaa.",
+        "monetaryValue": "Anna luku, joka on vähintään 0, tai muuttuja.",
+        "path": "Tämä ei ole kelvollinen JSON-polku.",
+        "tooLong": "Käytä enintään {max} merkkiä."
+      },
+      "changeContact": "Vaihda",
+      "failures": {
+        "notConnected": "CRM-järjestelmää ei ole yhdistetty.",
+        "needsReconnect": "CRM-yhteys on muodostettava uudelleen.",
+        "fieldRequired": "Tämä pakollinen kenttä oli tyhjä: {fields}.",
+        "oneFieldRequired": "Täytä vähintään yksi näistä kentistä: {fields}.",
+        "contactEmpty": "Täytä vähintään yksi yhteystiedon kenttä.",
+        "queryTooShort": "{fields}: käytä vähintään {min} merkkiä.",
+        "limitInvalid": "{fields}: käytä kokonaislukua väliltä {min}–{max}.",
+        "statusInvalid": "{fields}: käytä jotakin näistä arvoista: {allowed}.",
+        "monetaryValueInvalid": "{fields}: käytä lukua, joka on vähintään 0.",
+        "customFieldsInvalid": "{fields}: käytä JSON-luetteloa, jossa on kunkin kentän id tai key ja arvo muodossa fieldValue.",
+        "invalidId": "CRM-tietueen tunnus ei kelpaa.",
+        "unreachable": "CRM-järjestelmään ei saatu yhteyttä.",
+        "unreachableWrite": "CRM-järjestelmään ei saatu yhteyttä. Muutos on voinut tallentua, joten tarkista CRM-järjestelmä ennen kuin suoritat tämän uudelleen.",
+        "timeout": "CRM-järjestelmä ei vastannut ajoissa.",
+        "timeoutWrite": "CRM-järjestelmä ei vastannut ajoissa. Muutos on voinut tallentua, joten tarkista CRM-järjestelmä ennen kuin suoritat tämän uudelleen.",
+        "httpError": "CRM-järjestelmä palautti virheen (HTTP {status}).",
+        "httpErrorWrite": "CRM-järjestelmä palautti virheen (HTTP {status}). Muutos on voinut tallentua, joten tarkista CRM-järjestelmä ennen kuin suoritat tämän uudelleen.",
+        "crmErrorWrite": "{message}\nMuutos on voinut tallentua, joten tarkista CRM-järjestelmä ennen kuin suoritat tämän uudelleen.",
+        "unreadable": "CRM-järjestelmä palautti vastauksen, jota ei voi lukea.",
+        "unreadableWrite": "CRM-järjestelmä palautti vastauksen, jota ei voi lukea. Muutos on voinut tallentua, joten tarkista CRM-järjestelmä ennen kuin suoritat tämän uudelleen.",
+        "responseTooLarge": "CRM-järjestelmä palautti liian suuren vastauksen.",
+        "tagsAddedNotRead": "Tunnisteet lisättiin, mutta yhteystietoa ei voitu lukea.",
+        "unexpected": "CRM-toimintoa ei voitu suorittaa loppuun."
+      },
+      "earlierTest": {
+        "succeeded": "Toiminnon ”{action}” aiempi testi valmistui ja onnistui. Muutos on jo CRM-järjestelmässä.",
+        "failed": "Toiminnon ”{action}” aiempi testi valmistui, mutta ei onnistunut. Tarkista CRM-järjestelmä ennen kuin suoritat sen uudelleen."
+      }
+    }
   }
 }

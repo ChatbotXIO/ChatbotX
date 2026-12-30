@@ -7,6 +7,7 @@ import type {
 import type { QueryStatus } from "@tanstack/react-query"
 import type { LucideIcon } from "lucide-react"
 import type { useTranslations } from "next-intl"
+import type { LeadConnectorStatus } from "@/features/integration-lead-connector/schema"
 import type { FlowMessengerTemplateResource } from "@/features/integration-messenger/message-templates/schema/resource"
 import type { WhatsappFlowResource } from "@/features/integration-whatsapp/flows/schema/resource"
 import type { FlowTemplateResource } from "@/features/integration-whatsapp/message-templates/schema/resource"
@@ -48,4 +49,5 @@ export type MenuData = {
   flows: FlowMenuData
   beforeStep: ChooseChannelStepSchema
   aiPlatform?: MenuAiPlatform
+  leadConnector?: LeadConnectorStatus
 }

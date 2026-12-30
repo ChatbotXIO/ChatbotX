@@ -11,6 +11,7 @@ import {
   AudioLinesIcon,
   BotIcon,
   CodeIcon,
+  ContactIcon,
   MailIcon,
   PlugIcon,
   SparklesIcon,
@@ -43,7 +44,7 @@ export type IntegrationSettingsEntry = {
    * Shown only when the workspace's platform offers it; the layout resolves
    * this on the server and passes the hidden slugs to the shell.
    */
-  onlyWhen?: "aiPlatformAvailable"
+  onlyWhen?: "aiPlatformAvailable" | "leadConnectorAvailable"
 }
 
 export const INTEGRATION_SETTINGS_REGISTRY: readonly IntegrationSettingsEntry[] =
@@ -79,6 +80,14 @@ export const INTEGRATION_SETTINGS_REGISTRY: readonly IntegrationSettingsEntry[] 
       icon: BotIcon,
     },
     { slug: "google-sheets", titleKey: "googleSheets.title", icon: TableIcon },
+    {
+      // Neutral slug and icon; the layout replaces the title with the
+      // workspace's own name for this integration.
+      slug: "crm",
+      titleKey: "leadConnector.title",
+      icon: ContactIcon,
+      onlyWhen: "leadConnectorAvailable",
+    },
     { slug: "facebook-ads", titleKey: "facebookAds.title", icon: SiFacebook },
     { slug: "google-ads", titleKey: "googleAds.title", icon: SiGoogleads },
     {

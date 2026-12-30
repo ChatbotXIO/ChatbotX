@@ -53,6 +53,11 @@ export const GOOGLE_ADS_FAILURE_MESSAGES: Record<ConnectFailureCause, string> =
       "Google Ads and Data Manager permissions were not both granted",
     legacy_upload_not_allowed:
       "Google does not allow the legacy upload API for this account: switch the credential to Data Manager and reconnect this workspace",
+    // Another provider's causes: Google Ads never produces them.
+    multiple_accounts: "Google Ads account selection failed",
+    no_account: "Google Ads account selection failed",
+    account_in_use: "Google Ads account selection failed",
+    account_mismatch: "Google Ads account selection failed",
   }
 
 const classifyGoogleAdsException = (

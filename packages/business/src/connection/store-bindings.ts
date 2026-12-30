@@ -90,6 +90,19 @@ export type ConnectionStoreBinding<TConfigColumn extends string = string> = {
   /** Unique-constraint name a duplicate insert violates — lets callers map it to `alreadyConnected` instead of a raw DB error. */
   duplicateConstraint?: string
   /**
+   * The auth's `clientSecret` may be the currently configured one instead of
+   * the stored one, and a `lockForUpdate` read returns the stored one. Two reads
+   * of an unchanged row can then differ in that field only.
+   */
+  resolvesClientSecret?: boolean
+  /**
+   * Reconnect and revive lock the existing `Connection` row before they write
+   * the satellite row. Only for a provider whose every writer of both rows,
+   * disconnect included, locks in that order: many channel disconnects delete
+   * the satellite row first, and would deadlock against it.
+   */
+  locksConnectionFirst?: boolean
+  /**
    * Allow-list of extra satellite columns a credential-strategy `connect`
    * request may set via `config` beyond the provider's own `configFields`
    * (e.g. an AI provider's `model`/`temperature`/`maxOutputTokens`).
@@ -361,7 +374,14 @@ export const makeChannelBinding = <TTable extends ChannelSatelliteTable>(opts: {
 /** See `makeWorkspaceIntegrationBinding`'s `authCodec`. */
 export type WorkspaceAuthCodec = {
   encode: (auth: AuthValue, workspaceId: string) => Promise<unknown>
-  decode: (stored: unknown, workspaceId: string) => Promise<AuthValue>
+  decode: (
+    stored: unknown,
+    workspaceId: string,
+    /** `storedSecretOnly`: no lookup of the configured app, for a read that holds a row lock. */
+    options?: { storedSecretOnly?: boolean },
+  ) => Promise<AuthValue>
+  /** See `ConnectionStoreBinding.resolvesClientSecret`. */
+  resolvesClientSecret?: boolean
 }
 
 type WorkspaceSatelliteTable = PgTable & {
@@ -400,6 +420,8 @@ export const makeWorkspaceIntegrationBinding = <
    * the auth value is stored as is.
    */
   authCodec?: WorkspaceAuthCodec
+  /** See `ConnectionStoreBinding.locksConnectionFirst`. */
+  locksConnectionFirst?: boolean
 }): ConnectionStoreBinding<WorkspaceConfigColumn<TTable>> => {
   const { table } = opts
   // `.from()`/`.insert()` reject a generic `TTable` param — see the same
@@ -414,10 +436,16 @@ export const makeWorkspaceIntegrationBinding = <
   ] as unknown as AnyPgColumn
   const encodeAuth = async (auth: AuthValue, workspaceId: string) =>
     opts.authCodec ? await opts.authCodec.encode(auth, workspaceId) : auth
-  const decodeAuth = async (stored: unknown, workspaceId: string) =>
+  const decodeAuth = async (
+    stored: unknown,
+    workspaceId: string,
+    storedSecretOnly?: boolean,
+  ) =>
     asAuthValue(
       opts.authCodec
-        ? await opts.authCodec.decode(stored, workspaceId)
+        ? await opts.authCodec.decode(stored, workspaceId, {
+            storedSecretOnly,
+          })
         : stored,
     )
 
@@ -444,7 +472,11 @@ export const makeWorkspaceIntegrationBinding = <
           `Unable to load auth for ${opts.tableName} integration ${integrationId}`,
         )
       }
-      const auth = await decodeAuth(row.auth, workspaceId)
+      const auth = await decodeAuth(
+        row.auth,
+        workspaceId,
+        options?.lockForUpdate,
+      )
       if (!("baseURL" in row) || typeof row.baseURL !== "string") {
         return auth
       }
@@ -532,6 +564,8 @@ export const makeWorkspaceIntegrationBinding = <
     },
     duplicateConstraint: opts.duplicateConstraint,
     configColumns: opts.configColumns,
+    resolvesClientSecret: opts.authCodec?.resolvesClientSecret,
+    locksConnectionFirst: opts.locksConnectionFirst,
   }
 }
 

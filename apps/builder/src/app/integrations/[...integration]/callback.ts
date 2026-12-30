@@ -62,6 +62,7 @@ import {
   reconnectInstagramFacebookHandler,
   reconnectInstagramHandler,
 } from "@/features/integration-instagram/actions/reconnect-callback"
+import { recordLeadConnectorConnectAudit } from "@/features/integration-lead-connector/lib/record-connect-audit"
 import { reconnectMessengerHandler } from "@/features/integration-messenger/actions/reconnect-callback"
 import { reconnectThreadsHandler } from "@/features/integration-threads/actions/reconnect-callback"
 import { connectTiktokHandler } from "@/features/integration-tiktok/actions/connect.action"
@@ -112,6 +113,11 @@ import {
   completeCommentHelperInvite,
 } from "./callback-comment-helper"
 import { completeMetaCapiConnect } from "./callback-meta-capi"
+import {
+  connectsSingleAccount,
+  endedSessionErrorCode,
+  unnamedRejectionErrorCode,
+} from "./callback-single-account"
 import {
   completeSocialAccountConnect,
   isOwnSocialAccountCallback,
@@ -486,6 +492,15 @@ const unexpectedConnectErrorCode = (
   return "internal_error"
 }
 
+/** Our own configuration is missing: only a page without a session reader is told. */
+const misconfiguredOutcome = (
+  session: ConnectSessionModel,
+  returnUrl: string,
+): ConnectCallbackOutcome =>
+  connectsSingleAccount(session)
+    ? redirectTo(appendConnectError(returnUrl, "internal_error"))
+    : NOT_FOUND_OUTCOME
+
 /**
  * Whether this browser is signed in as the person who started the session.
  * A browser-bound session was already matched to its starting browser; an
@@ -593,10 +608,10 @@ const runConnectSessionCallback = async ({
     const failure =
       oauthError === "access_denied" ? "provider_denied" : "provider_error"
     await failSession(session, failure, ["pending"])
-    // Ads return pages have no `?session=` to read the failure from, so they
+    // These return pages have no `?session=` to read the failure from, so they
     // are told through `?connect_error=`.
     return redirectTo(
-      isAdsConnectSession(session)
+      isAdsConnectSession(session) || connectsSingleAccount(session)
         ? appendConnectError(returnUrl, failure)
         : returnUrl,
     )
@@ -647,7 +662,7 @@ const runConnectSessionCallback = async ({
     // until its TTL lapses and the completion page polls the whole time —
     // a server-side misconfiguration, not a recoverable state.
     await failSession(session, "internal_error", ["pending"])
-    return NOT_FOUND_OUTCOME
+    return misconfiguredOutcome(session, returnUrl)
   }
 
   // Same helper the session's start route used, so the `redirect_uri` sent
@@ -666,7 +681,7 @@ const runConnectSessionCallback = async ({
       "connect session platform credential missing",
     )
     await failSession(session, "internal_error", ["pending"])
-    return NOT_FOUND_OUTCOME
+    return misconfiguredOutcome(session, returnUrl)
   }
 
   const code = url.searchParams.get("code") ?? ""
@@ -674,6 +689,8 @@ const runConnectSessionCallback = async ({
   // returns to can say so (the session row alone is not enough: a retryable
   // failure leaves it active, and a failure may carry a provider-specific cause).
   let connectErrorCode: ConnectErrorQueryCode | undefined
+  // The session whose one account this very callback connected.
+  let connectedSession: ConnectSessionModel | undefined
 
   try {
     const completed = await connectionService.completeAuthorization({
@@ -696,7 +713,11 @@ const runConnectSessionCallback = async ({
     const selectableTargets = completed.targets.filter(
       (target) => target.selectable,
     )
-    if (
+    if (connectsSingleAccount(completed)) {
+      const single = await connectionService.connectSingleAccount(completed)
+      connectErrorCode = single.errorCode
+      connectedSession = single.connected ? completed : undefined
+    } else if (
       completed.status === "awaiting_selection" &&
       selectableTargets.length === 1 &&
       !completed.actorUserId
@@ -736,6 +757,7 @@ const runConnectSessionCallback = async ({
         { err, sessionId: session.id, provider: session.provider },
         "connect session completeAuthorization replay ignored",
       )
+      connectErrorCode = await endedSessionErrorCode(session)
     } else if (isRetryable) {
       connectErrorCode = "provider_unavailable"
       logger.warn(
@@ -759,8 +781,13 @@ const runConnectSessionCallback = async ({
         "connect session completeAuthorization failed",
       )
       await failSession(session, "internal_error")
-      connectErrorCode = unexpectedConnectErrorCode(err)
+      connectErrorCode =
+        unexpectedConnectErrorCode(err) ?? unnamedRejectionErrorCode(session)
     }
+  }
+
+  if (connectedSession?.provider === "leadConnector") {
+    await recordLeadConnectorConnectAudit(connectedSession, headers)
   }
 
   return redirectTo(

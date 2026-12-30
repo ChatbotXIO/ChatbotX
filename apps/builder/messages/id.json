@@ -2668,7 +2668,8 @@
       "label": "Rahasia Klien",
       "keepHint": "Kosongkan untuk mempertahankan rahasia klien yang tersimpan.",
       "isSet": "Rahasia klien sudah diatur.",
-      "isNotSet": "Rahasia klien belum diatur."
+      "isNotSet": "Rahasia klien belum diatur.",
+      "required": "Masukkan rahasia klien: belum ada yang disimpan untuk ID klien ini."
     },
     "verifyToken": {
       "label": "Token Verifikasi Webhook"
@@ -10948,6 +10949,10 @@
         "description": "Sisipkan CSS atau JavaScript khusus ke setiap halaman"
       }
     }
+  },
+  "platformLeadConnectorName": {
+    "title": "Nama {defaultName}",
+    "description": "Nama yang dilihat pengguna Anda untuk integrasi {defaultName}. Kosongkan untuk memakai \"{defaultName}\". Halaman persetujuan menampilkan nama asli aplikasi marketplace, yang tidak dapat diubah oleh pengaturan ini."
   },
   "platformSignup": {
     "title": "Pendaftaran mandiri",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Mulai lagi",
     "startAgainDescription": "Halaman ini sudah usang atau percobaan koneksi telah berakhir. Kembali ke tautan untuk memulai lagi.",
     "startAgainButton": "Mulai lagi"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "Hubungkan akun {name} Anda ke workspace ini.",
+    "connected": "Terhubung: {account}",
+    "paused": "Dijeda: {account}",
+    "needsReconnect": "{account} · Perlu dihubungkan ulang",
+    "needsReconnectHint": "Masuk lagi untuk memulihkan {name}. Jika akun Anda tidak dapat dipilih, hapus dulu aplikasi dari akun tersebut di CRM Anda, lalu hubungkan ulang.",
+    "disconnectConfirmation": "Apakah Anda yakin ingin memutuskan {name}? Tindakan ini juga menghapus aplikasi dari akun tersebut.",
+    "removalUnconfirmed": "{name} telah diputuskan, tetapi kami tidak dapat memastikan aplikasi sudah dihapus dari akun tersebut. Jika masih terpasang, hapus di CRM Anda sebelum menghubungkan akun itu lagi.",
+    "notConnected": "{name} tidak lagi terhubung di sini.",
+    "reconnect": "Hubungkan ulang",
+    "dismiss": "Tutup",
+    "errorTitle": "Tidak dapat menghubungkan {name}",
+    "errors": {
+      "accountInUse": "Akun {name} ini sudah terhubung ke workspace lain. Putuskan di sana, atau hubungkan akun lain. Jika akun ini tidak dapat dipilih lain kali, hapus dulu aplikasi dari akun tersebut di CRM Anda.",
+      "alreadyConnected": "Workspace ini sudah memiliki akun {name} yang terhubung. Putuskan dulu sebelum menghubungkan akun lain.",
+      "accountMismatch": "Itu akun {name} yang berbeda. Hubungkan ulang dan pilih akun yang sama seperti sebelumnya. Untuk memakai akun lain, putuskan dulu.",
+      "multipleAccounts": "Lebih dari satu akun disetujui. Hubungkan {name} lagi dan pilih satu akun saja. Jika tidak dapat dipilih, hapus dulu aplikasi dari akun tersebut di CRM Anda.",
+      "noAccount": "Tidak ada akun yang disetujui. Hubungkan {name} lagi dan pilih satu akun. Jika akun yang Anda inginkan tidak dapat dipilih, hapus dulu aplikasi dari akun itu di CRM Anda.",
+      "scopeMissing": "Tidak semua izin disetujui. Hubungkan {name} lagi dan setujui semua izin.",
+      "exchangeFailed": "{name} tidak menerima proses masuk. Hubungkan lagi, dan hubungi dukungan jika terus gagal. Jika akun tidak dapat dipilih, hapus dulu aplikasi dari akun tersebut di CRM Anda.",
+      "providerDenied": "Proses masuk dibatalkan. Hubungkan {name} lagi untuk melanjutkan.",
+      "providerError": "{name} melaporkan masalah saat proses masuk. Tunggu beberapa menit, lalu hubungkan lagi.",
+      "providerUnavailable": "{name} tidak merespons. Tunggu sebentar, lalu hubungkan lagi. Jika akun tidak dapat dipilih, hapus dulu aplikasi dari akun tersebut di CRM Anda.",
+      "expired": "Proses masuk terlalu lama. Hubungkan {name} lagi. Aplikasi mungkin masih terpasang di akun yang Anda pilih: jika akun itu tidak dapat dipilih, hapus dulu aplikasi darinya, lalu hubungkan lagi.",
+      "general": "Terjadi kesalahan saat menghubungkan {name}. Coba lagi. Jika akun tidak dapat dipilih, hapus dulu aplikasi dari akun tersebut di CRM Anda."
+    },
+    "actions": {
+      "searchContacts": "Cari kontak",
+      "searchDuplicateContact": "Cari kontak duplikat",
+      "getContact": "Ambil kontak",
+      "createContact": "Buat kontak",
+      "updateContact": "Perbarui kontak",
+      "upsertContact": "Buat atau perbarui kontak",
+      "deleteContact": "Hapus kontak",
+      "searchOpportunities": "Cari peluang",
+      "getPipelines": "Ambil pipeline",
+      "getOpportunity": "Ambil peluang",
+      "createOpportunity": "Buat peluang",
+      "updateOpportunity": "Perbarui peluang",
+      "upsertOpportunity": "Buat atau perbarui peluang",
+      "deleteOpportunity": "Hapus peluang",
+      "updateOpportunityStatus": "Perbarui status peluang"
+    },
+    "testErrors": {
+      "contactNotAllowed": "Anda tidak bisa menguji dengan kontak karena tidak bisa melihat email dan telepon kontak.",
+      "contactRequired": "Pilih kontak untuk pengujian: kolom berisi variabel.",
+      "secretVariable": "Pengujian tidak bisa mengirim variabel kunci API.",
+      "contactNotFound": "Kontak tidak ditemukan."
+    },
+    "editor": {
+      "action": "Tindakan",
+      "groups": {
+        "opportunities": "Peluang"
+      },
+      "fields": {
+        "query": "Teks pencarian",
+        "limit": "Batas",
+        "opportunityId": "ID peluang",
+        "pipelineId": "ID pipeline",
+        "stageId": "ID tahap pipeline",
+        "assignedTo": "Ditugaskan ke (ID pengguna)",
+        "campaignId": "ID kampanye",
+        "address": "Alamat",
+        "city": "Kota",
+        "state": "Provinsi",
+        "postalCode": "Kode pos",
+        "country": "Negara",
+        "website": "Situs web",
+        "monetaryValue": "Nilai uang",
+        "calendarEvents": "Ambil acara kalender",
+        "keysToRemove": "Kunci yang dihapus"
+      },
+      "statuses": {
+        "open": "Terbuka",
+        "won": "Menang",
+        "lost": "Kalah",
+        "abandoned": "Ditinggalkan",
+        "all": "Semua",
+        "variable": "Gunakan variabel"
+      },
+      "calendarDefault": "Default",
+      "help": {
+        "tags": "Pisahkan tag dengan koma. Tag ditambahkan ke tag kontak yang sudah ada.",
+        "customFields": "Daftar JSON. Isi id atau key setiap kolom, dan nilainya sebagai fieldValue. Contoh: {example}",
+        "keysToRemove": "Nama kunci yang tidak disertakan dalam respons, dipisahkan dengan koma. Kunci dihapus di semua tingkat sebelum respons ditampilkan atau disimpan.",
+        "emailOrPhone": "Masukkan email atau nomor telepon.",
+        "pickValue": "Klik nilai dalam respons untuk mengisi path-nya.",
+        "fallback": "Nilai cadangan disimpan jika respons tidak memiliki nilai di path tersebut. Kosongkan agar kolom kustom tidak berubah."
+      },
+      "notConnected": "{name} tidak terhubung ke ruang kerja ini, jadi Anda tidak dapat menjalankan pengujian. Anda tetap dapat mengedit dan menyimpan langkah ini.",
+      "needsReconnect": "{name} perlu dihubungkan ulang, jadi Anda tidak dapat menjalankan pengujian. Anda tetap dapat mengedit dan menyimpan langkah ini.",
+      "openSettings": "Buka pengaturan",
+      "testWith": "Uji dengan",
+      "chooseContact": "Pilih kontak",
+      "typedValuesOnly": "Kolom berisi variabel, dan Anda tidak dapat memilih kontak untuk mengisinya. Ketik nilai sebenarnya untuk menjalankan pengujian.",
+      "testRequest": "Uji permintaan",
+      "result": {
+        "nothingFound": "Tidak ada yang ditemukan",
+        "tagsNotAdded": "Kontak disimpan, tetapi tag tidak ditambahkan"
+      },
+      "noJson": "Tidak ada respons JSON untuk ditampilkan.",
+      "shortened": "Nilai dan daftar yang panjang dipersingkat di sini. Langkah ini membaca respons lengkap.",
+      "testFailed": "Pengujian tidak dapat dijalankan. Coba lagi.",
+      "confirm": {
+        "title": "Jalankan \"{action}\"?",
+        "write": "Tindakan ini mengubah data nyata di {name}.",
+        "deleteContact": "Tindakan ini menghapus kontak dari {name}, beserta peluang milik kontak tersebut. Tidak dapat dibatalkan dari sini.",
+        "deleteOpportunity": "Tindakan ini menghapus peluang dari {name}. Ini data nyata, bukan salinan pengujian."
+      },
+      "mapping": {
+        "title": "Simpan respons ke kolom kustom",
+        "check": "Periksa",
+        "saveTo": "Simpan ke",
+        "fallback": "Nilai cadangan",
+        "nothingFound": "Tidak ada yang ditemukan di path ini.",
+        "runTestFirst": "Jalankan pengujian dahulu untuk memeriksa path.",
+        "jsonPath": "Path JSON"
+      },
+      "errors": {
+        "limit": "Masukkan bilangan bulat dari 1 sampai {max}, atau variabel.",
+        "status": "Pilih status dari daftar atau gunakan variabel.",
+        "monetaryValue": "Masukkan angka 0 atau lebih, atau variabel.",
+        "path": "Ini bukan path JSON yang valid.",
+        "tooLong": "Gunakan maksimal {max} karakter."
+      },
+      "changeContact": "Ubah",
+      "failures": {
+        "notConnected": "CRM belum terhubung.",
+        "needsReconnect": "Koneksi CRM perlu dihubungkan ulang.",
+        "fieldRequired": "Kolom wajib ini kosong: {fields}.",
+        "oneFieldRequired": "Isi setidaknya salah satu kolom ini: {fields}.",
+        "contactEmpty": "Isi setidaknya satu kolom kontak.",
+        "queryTooShort": "{fields}: gunakan minimal {min} karakter.",
+        "limitInvalid": "{fields}: gunakan bilangan bulat dari {min} sampai {max}.",
+        "statusInvalid": "{fields}: gunakan salah satu nilai ini: {allowed}.",
+        "monetaryValueInvalid": "{fields}: gunakan angka 0 atau lebih.",
+        "customFieldsInvalid": "{fields}: gunakan daftar JSON yang berisi id atau key setiap kolom, dan nilainya sebagai fieldValue.",
+        "invalidId": "ID data CRM tidak valid.",
+        "unreachable": "CRM tidak dapat dijangkau.",
+        "unreachableWrite": "CRM tidak dapat dijangkau. Perubahan mungkin sudah tersimpan, jadi periksa CRM sebelum menjalankannya lagi.",
+        "timeout": "CRM tidak merespons tepat waktu.",
+        "timeoutWrite": "CRM tidak merespons tepat waktu. Perubahan mungkin sudah tersimpan, jadi periksa CRM sebelum menjalankannya lagi.",
+        "httpError": "CRM mengembalikan kesalahan (HTTP {status}).",
+        "httpErrorWrite": "CRM mengembalikan kesalahan (HTTP {status}). Perubahan mungkin sudah tersimpan, jadi periksa CRM sebelum menjalankannya lagi.",
+        "crmErrorWrite": "{message}\nPerubahan mungkin sudah tersimpan, jadi periksa CRM sebelum menjalankannya lagi.",
+        "unreadable": "CRM mengembalikan respons yang tidak dapat dibaca.",
+        "unreadableWrite": "CRM mengembalikan respons yang tidak dapat dibaca. Perubahan mungkin sudah tersimpan, jadi periksa CRM sebelum menjalankannya lagi.",
+        "responseTooLarge": "CRM mengembalikan respons yang terlalu besar.",
+        "tagsAddedNotRead": "Tag ditambahkan, tetapi kontak tidak dapat dibaca.",
+        "unexpected": "Tindakan CRM tidak dapat diselesaikan."
+      },
+      "earlierTest": {
+        "succeeded": "Pengujian \"{action}\" sebelumnya selesai dan berhasil. Perubahannya sudah ada di CRM.",
+        "failed": "Pengujian \"{action}\" sebelumnya selesai, tetapi tidak berhasil. Periksa CRM sebelum menjalankannya lagi."
+      }
+    }
   }
 }

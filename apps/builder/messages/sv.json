@@ -4566,7 +4566,8 @@
       "label": "Klienthemlighet",
       "keepHint": "Lämna tomt för att behålla den sparade klienthemligheten.",
       "isSet": "En klienthemlighet är angiven.",
-      "isNotSet": "Ingen klienthemlighet är angiven."
+      "isNotSet": "Ingen klienthemlighet är angiven.",
+      "required": "Ange klienthemligheten: ingen har sparats för detta klient-ID."
     },
     "code": {
       "label": "Kod",
@@ -9324,6 +9325,10 @@
       }
     },
     "title": "Plattformens varumärke"
+  },
+  "platformLeadConnectorName": {
+    "title": "Namn för {defaultName}",
+    "description": "Namnet som dina användare ser för {defaultName}-integrationen. Lämna tomt för att använda \"{defaultName}\". Godkännandesidan visar marknadsplatsappens eget namn, som den här inställningen inte kan ändra."
   },
   "platformSignup": {
     "title": "Självregistrering",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Börja om",
     "startAgainDescription": "Den här sidan är föråldrad eller anslutningsförsöket har avslutats. Gå tillbaka till länken för att börja om.",
     "startAgainButton": "Börja om"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM-system",
+    "description": "Anslut ditt {name}-konto till den här arbetsytan.",
+    "connected": "Ansluten: {account}",
+    "paused": "Pausad: {account}",
+    "needsReconnect": "{account} · Måste anslutas igen",
+    "needsReconnectHint": "Logga in igen för att återställa {name}. Om ditt konto inte går att välja tar du först bort appen från kontot i ditt CRM och ansluter sedan igen.",
+    "disconnectConfirmation": "Är du säker på att du vill koppla från {name}? Appen tas också bort från det kontot.",
+    "removalUnconfirmed": "{name} har kopplats från, men vi kunde inte bekräfta att appen togs bort från kontot. Om den fortfarande är installerad tar du bort den i ditt CRM innan du ansluter kontot igen.",
+    "notConnected": "{name} är inte längre anslutet här.",
+    "reconnect": "Anslut igen",
+    "dismiss": "Avfärda",
+    "errorTitle": "Det gick inte att ansluta {name}",
+    "errors": {
+      "accountInUse": "Det här {name}-kontot är redan anslutet till en annan arbetsyta. Koppla från det där eller anslut ett annat konto. Om det här kontot inte går att välja nästa gång tar du först bort appen från det i ditt CRM.",
+      "alreadyConnected": "Den här arbetsytan har redan ett anslutet {name}-konto. Koppla från det innan du ansluter ett annat.",
+      "accountMismatch": "Det där är ett annat {name}-konto. Anslut igen och välj samma konto som förut. Koppla först från om du vill använda ett annat konto.",
+      "multipleAccounts": "Mer än ett konto godkändes. Anslut {name} igen och välj bara ett konto. Om det inte går att välja tar du först bort appen från kontot i ditt CRM.",
+      "noAccount": "Inget konto godkändes. Anslut {name} igen och välj ett konto. Om kontot du vill använda inte går att välja tar du först bort appen från det i ditt CRM.",
+      "scopeMissing": "Alla behörigheter godkändes inte. Anslut {name} igen och godkänn alla behörigheter.",
+      "exchangeFailed": "{name} godtog inte inloggningen. Anslut igen och kontakta supporten om det fortsätter att misslyckas. Om kontot inte går att välja tar du först bort appen från det i ditt CRM.",
+      "providerDenied": "Inloggningen avbröts. Anslut {name} igen för att fortsätta.",
+      "providerError": "{name} rapporterade ett problem vid inloggningen. Vänta några minuter och anslut sedan igen.",
+      "providerUnavailable": "{name} svarade inte. Vänta en stund och anslut sedan igen. Om kontot inte går att välja tar du först bort appen från det i ditt CRM.",
+      "expired": "Inloggningen tog för lång tid. Anslut {name} igen. Appen kan fortfarande vara installerad på kontot du valde: om det kontot inte går att välja tar du först bort appen från det och ansluter sedan igen.",
+      "general": "Något gick fel när {name} skulle anslutas. Försök igen. Om kontot inte går att välja tar du först bort appen från det i ditt CRM."
+    },
+    "actions": {
+      "searchContacts": "Sök kontakter",
+      "searchDuplicateContact": "Sök dubblettkontakt",
+      "getContact": "Hämta kontakt",
+      "createContact": "Skapa kontakt",
+      "updateContact": "Uppdatera kontakt",
+      "upsertContact": "Skapa eller uppdatera kontakt",
+      "deleteContact": "Ta bort kontakt",
+      "searchOpportunities": "Sök affärsmöjligheter",
+      "getPipelines": "Hämta pipelines",
+      "getOpportunity": "Hämta affärsmöjlighet",
+      "createOpportunity": "Skapa affärsmöjlighet",
+      "updateOpportunity": "Uppdatera affärsmöjlighet",
+      "upsertOpportunity": "Skapa eller uppdatera affärsmöjlighet",
+      "deleteOpportunity": "Ta bort affärsmöjlighet",
+      "updateOpportunityStatus": "Uppdatera status för affärsmöjlighet"
+    },
+    "testErrors": {
+      "contactNotAllowed": "Du kan inte testa med en kontakt eftersom du inte kan se kontakters e-post och telefon.",
+      "contactRequired": "Välj en kontakt att testa med: fälten innehåller variabler.",
+      "secretVariable": "Ett test kan inte skicka API-nyckelvariabeln.",
+      "contactNotFound": "Kontakten hittades inte."
+    },
+    "editor": {
+      "action": "Åtgärd",
+      "groups": {
+        "opportunities": "Affärsmöjligheter"
+      },
+      "fields": {
+        "query": "Söktext",
+        "limit": "Gräns",
+        "opportunityId": "Affärsmöjlighetens ID",
+        "pipelineId": "Pipeline-ID",
+        "stageId": "ID för pipelinefas",
+        "assignedTo": "Tilldelad till (användar-ID)",
+        "campaignId": "Kampanj-ID",
+        "address": "Adress",
+        "city": "Stad",
+        "state": "Län",
+        "postalCode": "Postnummer",
+        "country": "Land",
+        "website": "Webbplats",
+        "monetaryValue": "Penningvärde",
+        "calendarEvents": "Hämta kalenderhändelser",
+        "keysToRemove": "Nycklar att ta bort"
+      },
+      "statuses": {
+        "open": "Öppen",
+        "won": "Vunnen",
+        "lost": "Förlorad",
+        "abandoned": "Övergiven",
+        "all": "Alla",
+        "variable": "Använd en variabel"
+      },
+      "calendarDefault": "Standard",
+      "help": {
+        "tags": "Skilj taggar åt med kommatecken. De läggs till i kontaktens befintliga taggar.",
+        "customFields": "En JSON-lista. Ange id eller key för varje fält och värdet som fieldValue. Exempel: {example}",
+        "keysToRemove": "Namn på nycklar som ska utelämnas från svaret, åtskilda med kommatecken. De tas bort på alla nivåer innan svaret visas eller sparas.",
+        "emailOrPhone": "Ange en e-postadress eller ett telefonnummer.",
+        "pickValue": "Klicka på ett värde i svaret för att fylla i dess sökväg.",
+        "fallback": "Reservvärdet sparas när svaret saknar värde på sökvägen. Lämna det tomt för att behålla det anpassade fältet oförändrat."
+      },
+      "notConnected": "{name} är inte anslutet till den här arbetsytan, så du kan inte köra ett test. Du kan fortfarande redigera och spara det här steget.",
+      "needsReconnect": "{name} måste anslutas igen, så du kan inte köra ett test. Du kan fortfarande redigera och spara det här steget.",
+      "openSettings": "Öppna inställningar",
+      "testWith": "Testa med",
+      "chooseContact": "Välj en kontakt",
+      "typedValuesOnly": "Fälten innehåller variabler och du kan inte välja en kontakt som fyller i dem. Skriv riktiga värden för att köra ett test.",
+      "testRequest": "Testa begäran",
+      "result": {
+        "nothingFound": "Inget hittades",
+        "tagsNotAdded": "Kontakten sparades, men taggarna lades inte till"
+      },
+      "noJson": "Det finns inget JSON-svar att visa.",
+      "shortened": "Långa värden och listor är förkortade här. Steget läser hela svaret.",
+      "testFailed": "Testet kunde inte köras. Försök igen.",
+      "confirm": {
+        "title": "Köra ”{action}”?",
+        "write": "Detta ändrar riktiga data i {name}.",
+        "deleteContact": "Detta tar bort kontakten från {name}, tillsammans med kontaktens affärsmöjligheter. Det går inte att ångra härifrån.",
+        "deleteOpportunity": "Detta tar bort affärsmöjligheten från {name}. Det är riktiga data, inte en testkopia."
+      },
+      "mapping": {
+        "title": "Spara svaret i anpassade fält",
+        "check": "Kontrollera",
+        "saveTo": "Spara i",
+        "fallback": "Reservvärde",
+        "nothingFound": "Inget hittades på den här sökvägen.",
+        "runTestFirst": "Kör ett test först för att kontrollera en sökväg.",
+        "jsonPath": "JSON-sökväg"
+      },
+      "errors": {
+        "limit": "Ange ett heltal från 1 till {max} eller en variabel.",
+        "status": "Välj en status i listan eller använd en variabel.",
+        "monetaryValue": "Ange ett tal som är 0 eller högre, eller en variabel.",
+        "path": "Det här är inte en giltig JSON-sökväg.",
+        "tooLong": "Använd högst {max} tecken."
+      },
+      "changeContact": "Ändra",
+      "failures": {
+        "notConnected": "CRM-systemet är inte anslutet.",
+        "needsReconnect": "CRM-systemet måste anslutas igen.",
+        "fieldRequired": "Det här obligatoriska fältet var tomt: {fields}.",
+        "oneFieldRequired": "Fyll i minst ett av de här fälten: {fields}.",
+        "contactEmpty": "Fyll i minst ett kontaktfält.",
+        "queryTooShort": "{fields}: använd minst {min} tecken.",
+        "limitInvalid": "{fields}: använd ett heltal från {min} till {max}.",
+        "statusInvalid": "{fields}: använd något av de här värdena: {allowed}.",
+        "monetaryValueInvalid": "{fields}: använd ett tal som är 0 eller högre.",
+        "customFieldsInvalid": "{fields}: använd en JSON-lista med id eller key för varje fält och värdet som fieldValue.",
+        "invalidId": "CRM-postens id är inte giltigt.",
+        "unreachable": "Det gick inte att nå CRM-systemet.",
+        "unreachableWrite": "Det gick inte att nå CRM-systemet. Ändringen kan ha sparats, så kontrollera CRM-systemet innan du kör detta igen.",
+        "timeout": "CRM-systemet svarade inte i tid.",
+        "timeoutWrite": "CRM-systemet svarade inte i tid. Ändringen kan ha sparats, så kontrollera CRM-systemet innan du kör detta igen.",
+        "httpError": "CRM-systemet returnerade ett fel (HTTP {status}).",
+        "httpErrorWrite": "CRM-systemet returnerade ett fel (HTTP {status}). Ändringen kan ha sparats, så kontrollera CRM-systemet innan du kör detta igen.",
+        "crmErrorWrite": "{message}\nÄndringen kan ha sparats, så kontrollera CRM-systemet innan du kör detta igen.",
+        "unreadable": "CRM-systemet returnerade ett oläsligt svar.",
+        "unreadableWrite": "CRM-systemet returnerade ett oläsligt svar. Ändringen kan ha sparats, så kontrollera CRM-systemet innan du kör detta igen.",
+        "responseTooLarge": "CRM-systemet returnerade ett för stort svar.",
+        "tagsAddedNotRead": "Taggarna lades till, men kontakten kunde inte läsas.",
+        "unexpected": "CRM-åtgärden kunde inte slutföras."
+      },
+      "earlierTest": {
+        "succeeded": "Ett tidigare test av ”{action}” är klart och lyckades. Ändringen finns redan i CRM-systemet.",
+        "failed": "Ett tidigare test av ”{action}” är klart men lyckades inte. Kontrollera CRM-systemet innan du kör det igen."
+      }
+    }
   }
 }

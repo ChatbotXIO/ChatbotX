@@ -296,6 +296,10 @@ export const upsertConnectionRow = async (input: {
     provider,
   })
   const revived = existing ?? replaced
+  // Connection, then satellite: the lock order of LeadConnector's writers.
+  if (revived && store.locksConnectionFirst) {
+    await connectionRepository.findByIdForUpdateById({ id: revived.id }, tx)
+  }
 
   const integrationId = await saveOrInsertSatellite({
     tx,

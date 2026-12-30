@@ -75,6 +75,7 @@ import { channelsPublicRouter } from "@/features/integration-api/api/public"
 import { elevenlabsPublicRouter } from "@/features/integration-elevenlabs/api/public"
 import { googleAdsPublicRouter } from "@/features/integration-google-ads/api/public"
 import { instagramChannelsPublicRouter } from "@/features/integration-instagram/api/public"
+import { leadConnectorPublicRouter } from "@/features/integration-lead-connector/api/public"
 import { lineChannelsPublicRouter } from "@/features/integration-line/api/public"
 import { messengerChannelsPublicRouter } from "@/features/integration-messenger/api/public"
 import { messengerTemplatesPublicRouter } from "@/features/integration-messenger/message-templates/api/public"
@@ -244,6 +245,7 @@ export const publicRouter = {
   inboxTeams: inboxTeamsPublicRouter,
   inboxes: inboxesPublicRouter,
   integrations: integrationsPublicRouter,
+  leadConnector: leadConnectorPublicRouter,
   keywords: keywordsPublicRouter,
   magicLinks: magicLinksPublicRouter,
   me: mePublicRouter,

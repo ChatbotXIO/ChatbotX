@@ -247,7 +247,7 @@ export const connectionsPublicRouter = {
       path: "/v1/connections/{id}",
       summary: "Disconnect connection",
       description:
-        "Best-effort provider-side teardown (revoke/unsubscribe) that never fails the local disconnect on an upstream API error, then marks the connection disconnected — a failure to persist that locally still rejects the request.",
+        "Best-effort provider-side teardown (revoke/unsubscribe) that never fails the local disconnect on an upstream API error, then marks the connection disconnected — a failure to persist that locally still rejects the request. For `leadConnector` the teardown removes the app from the connected account (unless another workspace still uses that account), so the account can be approved again; if the removal fails, `lastError` in this response says so and the app must be removed from that account by hand before connecting it again. Read it here: the connection is deleted, so it cannot be fetched afterwards.",
       tags: ["Connections"],
     })
     .input(getConnectionRequest)
@@ -291,7 +291,7 @@ export const connectionsPublicRouter = {
       path: "/v1/connections/{id}/verify",
       summary: "Run live connection health check",
       description:
-        "Calls the provider's health check without refreshing auth, and updates the connection's status from the result. 409 if the connection is not active.",
+        "Calls the provider's health check and updates the connection's status from the result. Auth is not refreshed, except for a provider whose short-lived access token would otherwise look revoked (`leadConnector`): a token that has expired, or is about to, is refreshed first. 409 if the connection is not active.",
       tags: ["Connections"],
     })
     .input(getConnectionRequest)
@@ -344,7 +344,7 @@ export const connectSessionsPublicRouter = {
       path: "/v1/connect-sessions/{id}",
       summary: "Get connect session",
       description:
-        "Poll this after `connections.create` or `connections.reconnect` returns a `session`. Once the OAuth round trip finishes, `status` moves from `pending` straight to `completed` when exactly one target is selectable, or to `awaiting_selection` when several selectable targets remain (or none is selectable); it may also become `failed`, `expired`, or `cancelled`. Call `connectSessions.connectTargets` once `awaiting_selection`, passing only `targets[]` entries with `selectable: true`. A target with `selectable: false` is listed for display only: `alreadyConnected` marks one that is already connected, `disabledReason` explains why it cannot be connected. If no target is selectable, cancel the session (`connectSessions.cancel`), then start a new connect with `connections.create` (or `connections.reconnect` for an existing connection) and have the user grant access to the missing accounts. Clients must tolerate unknown future values in `status`/`nextAction.type`.",
+        "Poll this after `connections.create` or `connections.reconnect` returns a `session`. Once the OAuth round trip finishes, `status` moves from `pending` straight to `completed` when exactly one target is selectable, or to `awaiting_selection` when several selectable targets remain (or none is selectable); it may also become `failed`, `expired`, or `cancelled`. Call `connectSessions.connectTargets` once `awaiting_selection`, passing only `targets[]` entries with `selectable: true`. A target with `selectable: false` is listed for display only: `alreadyConnected` marks one that is already connected, `disabledReason` explains why it cannot be connected. If no target is selectable, cancel the session (`connectSessions.cancel`), then start a new connect with `connections.create` (or `connections.reconnect` for an existing connection) and have the user grant access to the missing accounts. Clients must tolerate unknown future values in `status`/`nextAction.type`. A `leadConnector` session (one account, no picker) that cannot connect ends `failed`, and `errorCode` is coarser than the cause. `exchange_failed`: the sign-in was refused (no sub-account or several were approved, a permission was not approved, or the app keys were rejected); start again with `connections.create` or `connections.reconnect`, approving one sub-account and every permission; an account that already has the app cannot be chosen, so remove the app from it in the CRM first; if it keeps failing, the platform administrator must check the app keys. `already_connected`: this workspace already has a LeadConnector connection (find it with `connections.list`, then reconnect it, or disconnect it before using another account), or the approved account is connected elsewhere (approve a different one; if that account cannot be chosen next time, remove the app from it in the CRM first). `provider_denied`: the approval was cancelled, or a reconnect approved a different account than the connected one (approve the same account, or disconnect first). A session that ends `expired` was not completed: start again. If the account could not be selected, or may already have the app, remove the app from it in the CRM first, then start again (such an account cannot be chosen, so the session only expires).",
       tags: ["Connections"],
       spec: mcpSpec({
         destructiveHint: false,

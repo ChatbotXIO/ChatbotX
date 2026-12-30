@@ -6,8 +6,10 @@ import { type AuthStore, type AuthValue, SdkException } from "@chatbotx.io/sdk"
 import { authExpiresAtOf } from "../connection/auth-expiry"
 import { InvalidConnectionTransitionException } from "../connection/state"
 import { connectionStateService } from "../connection/state-service"
+import type { WorkspaceAuthCodec } from "../connection/store-bindings"
 import { logger } from "../logger"
 import { workspaceMemberService } from "../workspace-member/service"
+import { makeEncryptedAuthStore } from "./encrypted-auth-store"
 
 const REFRESH_LOCK_TIMEOUT_SECONDS = 10
 
@@ -40,11 +42,16 @@ export type AuthStoreIntegrationRow = {
  * `MessagingAdsConnection` row through `makeAuthStore` would read/write the
  * WRONG table (`channelToIntegrationTable` would derive
  * `IntegrationMessagingAdsConnection`, which does not exist).
+ *
+ * With `codec` (a workspace-integration table whose store binding encrypts the
+ * auth column) the store is {@link makeEncryptedAuthStore}'s instead, under the
+ * same lock. Without it the column is read and written as is.
  */
 export const makeAuthStoreForTable = <TAuth extends AuthValue = AuthValue>(
   tableName: string,
   lockKeyPrefix: string,
   integration: AuthStoreIntegrationRow,
+  codec?: WorkspaceAuthCodec,
 ): AuthStore<TAuth> => {
   const fallbackLockKey = `auth:refresh:${lockKeyPrefix}:${integration.id}`
   /**
@@ -73,6 +80,39 @@ export const makeAuthStoreForTable = <TAuth extends AuthValue = AuthValue>(
       })
     }
     return
+  }
+
+  // With a codec the Connection is looked up once, for the lock key, and reused:
+  // once a single-use refresh token is spent, saving must not depend on another
+  // read.
+  let lockedConnection: ReturnType<typeof resolveConnection> | undefined
+  const connectionOf = codec
+    ? () => {
+        lockedConnection ??= resolveConnection()
+        return lockedConnection
+      }
+    : resolveConnection
+
+  const withLock = async <T>(fn: () => Promise<T>): Promise<T> => {
+    const connection = await connectionOf()
+    return await distributedLock.runExclusive({
+      key: connection
+        ? `auth:refresh:connection:${connection.id}`
+        : fallbackLockKey,
+      timeoutInSeconds: REFRESH_LOCK_TIMEOUT_SECONDS,
+      fn,
+    })
+  }
+
+  if (codec) {
+    return makeEncryptedAuthStore<TAuth>({
+      tableName,
+      lockKeyPrefix,
+      rowId: integration.id,
+      codec,
+      resolveConnection: connectionOf,
+      withLock,
+    })
   }
 
   return {
@@ -127,16 +167,7 @@ export const makeAuthStoreForTable = <TAuth extends AuthValue = AuthValue>(
         throw err
       }
     },
-    withLock: async (fn) => {
-      const connection = await resolveConnection()
-      return await distributedLock.runExclusive({
-        key: connection
-          ? `auth:refresh:connection:${connection.id}`
-          : fallbackLockKey,
-        timeoutInSeconds: REFRESH_LOCK_TIMEOUT_SECONDS,
-        fn,
-      })
-    },
+    withLock,
     markOffline: async () => {
       const connection = await resolveConnection()
       if (connection) {
@@ -174,6 +205,12 @@ export const makeAuthStore = <TAuth extends AuthValue = AuthValue>(
   channel: string,
   integration: AuthStoreIntegrationRow,
 ): AuthStore<TAuth> => {
+  // This store has no codec, so it would hand back ciphertext typed as auth.
+  if (channel === "leadConnector") {
+    throw new SdkException(
+      "LeadConnector auth is stored encrypted: use integrationLeadConnectorService.getFreshAuth",
+    )
+  }
   const integrationTable = channelToIntegrationTable(channel)
   return makeAuthStoreForTable<TAuth>(integrationTable, channel, integration)
 }

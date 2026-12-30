@@ -343,7 +343,9 @@ then. Workspace deletion cascades (`ConnectLink.workspaceId` is indexed).
 | WhatsApp | Embedded signup via `ConnectSession` (builder only) | builder session reconnect | phone number id |
 
 Credential-only integrations are outside this flow. Facebook Ads rides
-Messenger's callback and is refused.
+Messenger's callback and is refused. LeadConnector is refused too: it is
+connected from the workspace's settings or with `connections.create` (see
+[LeadConnector](leadconnector.md)).
 
 **WhatsApp** uses `ConnectSession` for the builder connect, reconnect and CAPI
 transport, and its own `WhatsappSignupSession` for number selection. It is not

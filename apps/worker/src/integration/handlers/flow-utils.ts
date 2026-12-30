@@ -226,6 +226,9 @@ export const STEP_PRODUCES_MESSAGE: Record<StepType, boolean> = {
   spreadsheetUpdateRow: false,
   spreadsheetClearRow: false,
 
+  // LeadConnector (CRM) Operations
+  leadConnector: false,
+
   // Mail Marketing Operations (M_)
   activeCampaignSyncContact: false,
   getResponseAddContact: false,

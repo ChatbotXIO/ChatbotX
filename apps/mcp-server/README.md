@@ -137,6 +137,31 @@ selectable target. If several targets are selectable, poll
 `connect_sessions_connect_targets` operation with `search_tools`, and call it
 with the chosen target IDs.
 
+`connections_create` with `provider: "leadConnector"` returns a URL a person
+must approve; the single account then connects by itself. The hidden verify
+operation refreshes an expired token before checking, and the hidden disconnect
+operation also removes the app from that account. Read `lastError` in the
+disconnect response: it says if removing the app failed, and it then has to be
+removed from the account by hand. The connection is gone afterwards, so the get
+operation cannot find it.
+
+A failed LeadConnector session has a coarse `errorCode`:
+
+- `exchange_failed`: no sub-account or several were approved, a permission was
+  not approved, or the app keys were rejected. Start again, approving one
+  sub-account and every permission. An account that already has the app cannot
+  be chosen: remove the app from it in the CRM first.
+- `already_connected`: this workspace already has a LeadConnector connection
+  (reconnect it, or disconnect it before using another account), or the approved
+  account is connected elsewhere (approve a different one; if that account
+  cannot be chosen next time, remove the app from it in the CRM first).
+- `provider_denied`: the approval was cancelled, or a reconnect approved a
+  different account than the connected one.
+
+A session that ends `expired` was not completed: start again. If the account
+could not be selected, or may already have the app, remove the app from it in
+the CRM first, then start again.
+
 Instagram Unified Login is configured by a platform administrator in
 **Admin → Platform credentials → Instagram**. Its optional
 `unifiedLoginConfigId` is Meta's Login for Business `config_id`; leaving it
@@ -193,6 +218,14 @@ offer fails with `instagramLoginUnavailable`.
 | `flows_update_draft` | Update flow draft |
 | `flows_publish` | Publish flow |
 | `flows_validate` | Compile and validate flow spec without publishing |
+
+A flow can read and change contacts and opportunities in the connected CRM with a
+`leadConnector` step, written as raw `nodes`/`edges` (the flow-spec DSL does not
+have it); call `get_guide` for flows and automation for its shape. The hidden
+`lead_connector_test_request` operation (scope `integrations`) runs one such
+action at once against real CRM data. Two of its actions delete records, so it
+asks for confirmation as destructive (`confirm_destructive`). Find it with
+`search_tools`.
 
 ### Keywords
 

@@ -294,6 +294,11 @@ export const router = {
       default: m.integrationInstagramAPIs,
     })),
   ),
+  leadConnectorAPI: lazy(() =>
+    import("@/features/integration-lead-connector/api/private").then((m) => ({
+      default: m.leadConnectorAPI,
+    })),
+  ),
   integrationKlaviyoAPI: lazy(() =>
     import("@/features/integration-klaviyo/api").then((m) => ({
       default: m.integrationKlaviyoAPI,

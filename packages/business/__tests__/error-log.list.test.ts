@@ -94,4 +94,54 @@ describe("listErrorLogs", () => {
 
     expect(whereClause()).toEqual({ workspaceId: "ws-1" })
   })
+
+  describe("in a workspace that renamed LeadConnector", () => {
+    const search = (keyword: string) =>
+      listErrorLogs({
+        workspaceId: "ws-1",
+        keyword,
+        leadConnectorName: "Acme CRM",
+      })
+
+    test("finds its rows by the custom name", async () => {
+      await search("acme")
+
+      expect(whereClause().OR).toContainEqual({
+        action: { in: ["leadconnector"] },
+      })
+    })
+
+    // The table shows "Acme CRM", so neither the replaced name nor the stored
+    // id is something the user can see.
+    test("does not find them by the name it replaced", async () => {
+      await search("LeadConnector")
+
+      expect(whereClause().OR).toEqual([
+        { action: { ilike: "%LeadConnector%", ne: "leadconnector" } },
+        { detail: { ilike: "%LeadConnector%" } },
+      ])
+    })
+
+    test("does not find them by another tenant's name", async () => {
+      await search("Globex")
+
+      expect(whereClause().OR).not.toContainEqual({
+        action: { in: ["leadconnector"] },
+      })
+    })
+  })
+
+  test("searches the default name as before", async () => {
+    await listErrorLogs({
+      workspaceId: "ws-1",
+      keyword: "LeadConnector",
+      leadConnectorName: "LeadConnector",
+    })
+
+    expect(whereClause().OR).toEqual([
+      { action: { ilike: "%LeadConnector%" } },
+      { detail: { ilike: "%LeadConnector%" } },
+      { action: { in: ["leadconnector"] } },
+    ])
+  })
 })

@@ -1,0 +1,406 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "45686ada-4952-472f-b95f-39381874e8d6",
+  "prevIds": [
+    "1c12cdac-2d88-44bd-a0b5-69ef0fe16552",
+    "dddb2875-80cb-4aee-bc88-aa46b5b3141e",
+    "6ee03687-6698-45ba-962c-ade7289aa01e"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationLeadConnector"
+      ],
+      "writes": [
+        "s|tbl|public.IntegrationLeadConnector",
+        "n|tbl|public.IntegrationLeadConnector",
+        "e|tbl|public.IntegrationLeadConnector",
+        "n|rel|public.IntegrationLeadConnector",
+        "n|type|public.IntegrationLeadConnector",
+        "n|rel|public.IntegrationLeadConnector_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "Tenant",
+        "leadConnectorName"
+      ],
+      "writes": [
+        "s|col|public.Tenant.leadConnectorName",
+        "n|col|public.Tenant.leadConnectorName",
+        "e|col|public.Tenant.leadConnectorName"
+      ],
+      "reads": [
+        "n|tbl|public.Tenant",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationLeadConnector",
+        "IntegrationLeadConnector_integrationId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationLeadConnector_integrationId_key",
+        "n|idx|public.IntegrationLeadConnector_integrationId_key",
+        "e|idx|public.IntegrationLeadConnector_integrationId_key",
+        "n|rel|public.IntegrationLeadConnector_integrationId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationLeadConnector",
+        "n|sch|public",
+        "n|col|public.IntegrationLeadConnector.integrationId"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "IntegrationLeadConnector",
+        "IntegrationLeadConnector_workspaceId_key"
+      ],
+      "writes": [
+        "s|idx|public.IntegrationLeadConnector_workspaceId_key",
+        "n|idx|public.IntegrationLeadConnector_workspaceId_key",
+        "e|idx|public.IntegrationLeadConnector_workspaceId_key",
+        "n|rel|public.IntegrationLeadConnector_workspaceId_key"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationLeadConnector",
+        "n|sch|public",
+        "n|col|public.IntegrationLeadConnector.workspaceId"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationLeadConnector"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationLeadConnector.IntegrationLeadConnector_workspaceId_Workspace_id_fkey",
+        "n|fk|public.IntegrationLeadConnector.IntegrationLeadConnector_workspaceId_Workspace_id_fkey",
+        "e|fk|public.IntegrationLeadConnector.IntegrationLeadConnector_workspaceId_Workspace_id_fkey",
+        "n|con|public.IntegrationLeadConnector.IntegrationLeadConnector_workspaceId_Workspace_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationLeadConnector",
+        "n|sch|public",
+        "n|tbl|public.Workspace",
+        "n|sch|public",
+        "n|col|public.IntegrationLeadConnector.workspaceId",
+        "n|col|public.Workspace.id",
+        "e|uniqueness|public.Workspace.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "IntegrationLeadConnector"
+      ],
+      "writes": [
+        "s|fk|public.IntegrationLeadConnector.IntegrationLeadConnector_integrationId_Integration_id_fkey",
+        "n|fk|public.IntegrationLeadConnector.IntegrationLeadConnector_integrationId_Integration_id_fkey",
+        "e|fk|public.IntegrationLeadConnector.IntegrationLeadConnector_integrationId_Integration_id_fkey",
+        "n|con|public.IntegrationLeadConnector.IntegrationLeadConnector_integrationId_Integration_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.IntegrationLeadConnector",
+        "n|sch|public",
+        "n|tbl|public.Integration",
+        "n|sch|public",
+        "n|col|public.IntegrationLeadConnector.integrationId",
+        "n|col|public.Integration.id",
+        "e|uniqueness|public.Integration.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "IntegrationLeadConnector",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "Tenant",
+        "name": "leadConnectorName",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "id",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "workspaceId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "integrationId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "auth",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "locationId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "companyId",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "locationName",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "IntegrationLeadConnector_integrationId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "integrationId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "IntegrationLeadConnector_workspaceId_key",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": true,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "IntegrationLeadConnector_workspaceId_Workspace_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "workspaceId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Workspace",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "IntegrationLeadConnector_integrationId_Integration_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "integrationId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Integration",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "IntegrationLeadConnector",
+        "name": "IntegrationLeadConnector_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    }
+  ]
+}

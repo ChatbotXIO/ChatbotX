@@ -113,6 +113,11 @@ export const connectErrorKey = {
   credentials_invalid: "googleAds.picker.errors.credentialsInvalid",
   scope_missing: "googleAds.picker.errors.scopeMissing",
   legacy_upload_not_allowed: "googleAds.picker.errors.legacyUploadNotAllowed",
+  // Another provider's causes: never returned by a Google Ads connect.
+  multiple_accounts: "googleAds.picker.errors.internalError",
+  no_account: "googleAds.picker.errors.internalError",
+  account_in_use: "googleAds.picker.errors.internalError",
+  account_mismatch: "googleAds.picker.errors.internalError",
 } as const satisfies Record<ConnectErrorQueryCode, string>
 
 /** Semantic tone of a status badge; the badge also carries an icon and text, so colour is never the only signal. */

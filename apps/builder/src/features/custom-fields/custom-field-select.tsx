@@ -46,6 +46,8 @@ type CustomFieldSelectProps = {
    * v1 surfaces only — see `useCustomFieldSelectOptions`.
    */
   includeBotFields?: boolean
+  /** Accessible name of the picker where no label is shown. */
+  ariaLabel?: string
   /** Locks the picker (e.g. inside a View-only template copy). */
   disabled?: boolean
 }
@@ -71,6 +73,7 @@ export const CustomFieldSelect = (props: CustomFieldSelectProps) => {
     clearable,
     includeBotFields,
     disabled,
+    ariaLabel,
   } = props
 
   const workspaceId = useWorkspaceId()
@@ -133,6 +136,7 @@ export const CustomFieldSelect = (props: CustomFieldSelectProps) => {
         </div>
       )}
       <ComboboxField
+        ariaLabel={ariaLabel}
         disabled={disabled}
         emptyText={t("actions.noRecordFound")}
         name={name}

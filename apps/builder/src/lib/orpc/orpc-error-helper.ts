@@ -405,6 +405,29 @@ export const possibleErrorsOnMutatingResource = {
   ...possibleIdempotencyErrors,
 } satisfies ErrorMap
 
+/** `leadConnector.testRequest`: a CRM failure is data, not one of these. */
+export const possibleErrorsOnTestingLeadConnector = {
+  ...possibleErrorsOnMutatingResource,
+  leadConnectorContactNotAllowed: {
+    message:
+      "Testing with a contact needs permission to see contacts' email and phone",
+    status: 403,
+  },
+  leadConnectorContactRequired: {
+    message: "Pass contactId: the field values contain {{variables}}",
+    status: 422,
+  },
+  leadConnectorSecretVariable: {
+    message: "A test cannot send the API key variable",
+    status: 422,
+  },
+  leadConnectorVariableNotAllowed: {
+    message:
+      "Without the automation scope, a test may only use the contact's profile variables and custom fields",
+    status: 403,
+  },
+} satisfies ErrorMap
+
 /** Zalo ZNS templates: an OA Zalo refuses ZNS for answers `permission: "denied"`. */
 export const possibleErrorsOnListingZnsTemplates = {
   ...possibleErrorsOnListingResource,

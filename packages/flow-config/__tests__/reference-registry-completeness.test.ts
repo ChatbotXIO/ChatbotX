@@ -47,6 +47,12 @@ const NOT_A_WORKSPACE_REFERENCE: Readonly<Record<string, string>> = {
   listId: "third-party list",
   listIds: "third-party lists",
   zaloUserId: "a Zalo account id on Zalo's side",
+  crmCampaignId: "CRM campaign (LeadConnector step)",
+  crmContactId: "CRM contact (LeadConnector step)",
+  crmOpportunityId: "CRM opportunity (LeadConnector step)",
+  crmPipelineId: "CRM pipeline, not a ChatbotX pipeline",
+  crmStageId: "CRM pipeline stage, not a ChatbotX stage",
+  crmUserId: "CRM user, not a workspace member",
   // Ids inside a WhatsApp / Meta payload.
   buttonId: "button within the message",
   flowSourceId: "Meta WhatsApp flow id",

@@ -37,6 +37,7 @@ import { generateCodeStepSchema } from "./steps/generate-code"
 import { getDataFromJsonStepSchema } from "./steps/get-data-from-json"
 import { getResponseAddContactSchema } from "./steps/get-response-add-contact"
 import { klaviyoSyncProfileSchema } from "./steps/klaviyo-sync-profile"
+import { leadConnectorStepSchema } from "./steps/lead-connector"
 import { mailchimpAddMemberSchema } from "./steps/mailchimp-add-member"
 import { mailerLiteAddSubscriberSchema } from "./steps/mailer-lite-add-subscriber"
 import { makeStepSchema } from "./steps/make"
@@ -130,6 +131,7 @@ const toolSteps = [
   generateCodeStepSchema,
   countCharactersStepSchema,
   externalRequestStepSchema,
+  leadConnectorStepSchema,
   executeJavascriptStepSchema,
   evaluateDecisionStepSchema,
 ]

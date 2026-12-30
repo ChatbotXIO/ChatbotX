@@ -15,6 +15,7 @@ import {
   integrationGoogleSheetsModel,
   integrationInstagramModel,
   integrationKlaviyoModel,
+  integrationLeadConnectorModel,
   integrationLineModel,
   integrationMailchimpModel,
   integrationMailerLiteModel,
@@ -41,6 +42,7 @@ import {
 } from "@chatbotx.io/database/schema"
 import { encryptUtils } from "@chatbotx.io/encryption"
 import { decryptFacebookAdsAuth } from "../integration-facebook-ads/connection-handle"
+import { leadConnectorAuthCodec } from "../integration-lead-connector/auth-codec"
 import type {
   ConnectionStoreBinding,
   makeChannelBinding,
@@ -59,6 +61,20 @@ type MakeWorkspaceIntegrationBinding = typeof makeWorkspaceIntegrationBinding
 const facebookAdsAuthCodec: WorkspaceAuthCodec = {
   encode: (auth) => encryptUtils.encryptObject(auth),
   decode: decryptFacebookAdsAuth,
+}
+
+/**
+ * The codec is read at call time, never while the bindings are built: its module
+ * is on an import cycle with this one (through the workspace services), so it
+ * can still be loading then, and a binding built without it would store the
+ * tokens in clear.
+ */
+const lazyLeadConnectorAuthCodec: WorkspaceAuthCodec = {
+  encode: (auth, workspaceId) =>
+    leadConnectorAuthCodec.encode(auth, workspaceId),
+  decode: (stored, workspaceId, options) =>
+    leadConnectorAuthCodec.decode(stored, workspaceId, options),
+  resolvesClientSecret: true,
 }
 
 /**
@@ -212,6 +228,17 @@ export const buildConnectionStoreBindings = (
     tableName: "IntegrationDrip",
     integrationType: "drip",
     duplicateConstraint: "IntegrationDrip_workspaceId_key",
+  }),
+  leadConnector: makeWorkspaceIntegrationBinding({
+    table: integrationLeadConnectorModel,
+    tableName: "IntegrationLeadConnector",
+    integrationType: "leadConnector",
+    duplicateConstraint: "IntegrationLeadConnector_workspaceId_key",
+    // Written from `candidateToConfig` on connect (and on reconnect).
+    configColumns: ["locationId", "companyId", "locationName"],
+    authCodec: lazyLeadConnectorAuthCodec,
+    // Its refresh and disconnect lock the Connection row first too.
+    locksConnectionFirst: true,
   }),
   facebookAds: makeWorkspaceIntegrationBinding({
     table: integrationFacebookAdsModel,

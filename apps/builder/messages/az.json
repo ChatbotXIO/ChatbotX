@@ -2967,7 +2967,8 @@
       "label": "Müştərinin məxfi açarı",
       "keepHint": "Saxlanmış müştəri məxfi açarını saxlamaq üçün boş buraxın.",
       "isSet": "Müştəri məxfi açarı təyin edilib.",
-      "isNotSet": "Müştəri məxfi açarı təyin edilməyib."
+      "isNotSet": "Müştəri məxfi açarı təyin edilməyib.",
+      "required": "Müştərinin məxfi açarını daxil edin: bu müştəri ID-si üçün heç biri saxlanılmayıb."
     },
     "verifyToken": {
       "label": "Webhook doğrulama tokeni"
@@ -11883,6 +11884,10 @@
       }
     }
   },
+  "platformLeadConnectorName": {
+    "title": "{defaultName} adı",
+    "description": "İstifadəçilərinizin {defaultName} inteqrasiyası üçün gördüyü ad. \"{defaultName}\" istifadə etmək üçün boş saxlayın. Təsdiq səhifəsi marketplace tətbiqinin öz adını göstərir və bu ayar onu dəyişə bilməz."
+  },
   "platformSignup": {
     "title": "Özünüqeydiyyat",
     "label": "Özünüqeydiyyata icazə ver",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Yenidən başla",
     "startAgainDescription": "Bu səhifə köhnəlib və ya qoşulma cəhdi başa çatıb. Yenidən başlamaq üçün keçidə qayıdın.",
     "startAgainButton": "Yenidən başla"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "{name} hesabınızı bu iş sahəsinə qoşun.",
+    "connected": "Qoşulub: {account}",
+    "paused": "Dayandırılıb: {account}",
+    "needsReconnect": "{account} · Yenidən qoşulma lazımdır",
+    "needsReconnectHint": "{name} bağlantısını bərpa etmək üçün yenidən daxil olun. Hesabınızı seçmək mümkün deyilsə, əvvəlcə CRM sisteminizdə tətbiqi həmin hesabdan silin, sonra yenidən qoşun.",
+    "disconnectConfirmation": "{name} üçün əlaqəni ayırmaq istədiyinizə əminsiniz? Bu, tətbiqi həmin hesabdan da silir.",
+    "removalUnconfirmed": "{name} ayrıldı, lakin tətbiqin həmin hesabdan silindiyini təsdiqləyə bilmədik. Tətbiq hələ də quraşdırılıbsa, həmin hesabı yenidən qoşmazdan əvvəl onu CRM sisteminizdə silin.",
+    "notConnected": "{name} artıq burada qoşulu deyil.",
+    "reconnect": "Yenidən qoş",
+    "dismiss": "Bağla",
+    "errorTitle": "{name} qoşula bilmədi",
+    "errors": {
+      "accountInUse": "Bu {name} hesabı artıq başqa iş sahəsinə qoşulub. Orada əlaqəni ayırın və ya başqa hesab qoşun. Növbəti dəfə bu hesabı seçmək mümkün deyilsə, əvvəlcə CRM sisteminizdə tətbiqi ondan silin.",
+      "alreadyConnected": "Bu iş sahəsinə artıq bir {name} hesabı qoşulub. Başqa hesab qoşmazdan əvvəl onu ayırın.",
+      "accountMismatch": "Bu, başqa {name} hesabıdır. Yenidən qoşun və əvvəlki hesabı seçin. Başqa hesabdan istifadə etmək üçün əvvəlcə əlaqəni ayırın.",
+      "multipleAccounts": "Birdən çox hesab təsdiqləndi. {name} hesabını yenidən qoşun və yalnız bir hesab seçin. Onu seçmək mümkün deyilsə, əvvəlcə CRM sisteminizdə tətbiqi həmin hesabdan silin.",
+      "noAccount": "Heç bir hesab təsdiqlənmədi. {name} hesabını yenidən qoşun və bir hesab seçin. İstədiyiniz hesabı seçmək mümkün deyilsə, əvvəlcə CRM sisteminizdə tətbiqi ondan silin.",
+      "scopeMissing": "Bütün icazələr təsdiqlənmədi. {name} hesabını yenidən qoşun və bütün icazələri verin.",
+      "exchangeFailed": "{name} girişi qəbul etmədi. Yenidən qoşun, problem davam edərsə dəstək xidməti ilə əlaqə saxlayın. Hesabı seçmək mümkün deyilsə, əvvəlcə CRM sisteminizdə tətbiqi ondan silin.",
+      "providerDenied": "Giriş ləğv edildi. Davam etmək üçün {name} hesabını yenidən qoşun.",
+      "providerError": "{name} giriş zamanı problem barədə məlumat verdi. Bir neçə dəqiqə gözləyin, sonra yenidən qoşun.",
+      "providerUnavailable": "{name} cavab vermədi. Bir az gözləyin, sonra yenidən qoşun. Hesabı seçmək mümkün deyilsə, əvvəlcə CRM sisteminizdə tətbiqi ondan silin.",
+      "expired": "Giriş çox uzun çəkdi. {name} hesabını yenidən qoşun. Tətbiq seçdiyiniz hesabda hələ də quraşdırılmış ola bilər: həmin hesabı seçmək mümkün deyilsə, əvvəlcə tətbiqi ondan silin, sonra yenidən qoşun.",
+      "general": "{name} qoşularkən xəta baş verdi. Yenidən cəhd edin. Hesabı seçmək mümkün deyilsə, əvvəlcə CRM sisteminizdə tətbiqi ondan silin."
+    },
+    "actions": {
+      "searchContacts": "Kontaktları axtar",
+      "searchDuplicateContact": "Təkrarlanan kontaktı axtar",
+      "getContact": "Kontaktı əldə et",
+      "createContact": "Kontakt yarat",
+      "updateContact": "Kontaktı yenilə",
+      "upsertContact": "Kontaktı yarat və ya yenilə",
+      "deleteContact": "Kontaktı sil",
+      "searchOpportunities": "Fürsətləri axtar",
+      "getPipelines": "Satış xətlərini əldə et",
+      "getOpportunity": "Fürsəti əldə et",
+      "createOpportunity": "Fürsət yarat",
+      "updateOpportunity": "Fürsəti yenilə",
+      "upsertOpportunity": "Fürsəti yarat və ya yenilə",
+      "deleteOpportunity": "Fürsəti sil",
+      "updateOpportunityStatus": "Fürsət statusunu yenilə"
+    },
+    "testErrors": {
+      "contactNotAllowed": "Kontaktların e-poçt və telefonunu görə bilmədiyiniz üçün kontaktla test edə bilməzsiniz.",
+      "contactRequired": "Test üçün kontakt seçin: sahələrdə dəyişənlər var.",
+      "secretVariable": "Test API açarı dəyişənini göndərə bilməz.",
+      "contactNotFound": "Kontakt tapılmadı."
+    },
+    "editor": {
+      "action": "Əməliyyat",
+      "groups": {
+        "opportunities": "Fürsətlər"
+      },
+      "fields": {
+        "query": "Axtarış mətni",
+        "limit": "Limit",
+        "opportunityId": "Fürsət ID-si",
+        "pipelineId": "Satış xətti ID-si",
+        "stageId": "Satış xətti mərhələsinin ID-si",
+        "assignedTo": "Təyin olunub (istifadəçi ID-si)",
+        "campaignId": "Kampaniya ID-si",
+        "address": "Ünvan",
+        "city": "Şəhər",
+        "state": "Ştat/Region",
+        "postalCode": "Poçt indeksi",
+        "country": "Ölkə",
+        "website": "Veb sayt",
+        "monetaryValue": "Pul dəyəri",
+        "calendarEvents": "Təqvim hadisələrini əldə et",
+        "keysToRemove": "Silinəcək açarlar"
+      },
+      "statuses": {
+        "open": "Açıq",
+        "won": "Qazanılıb",
+        "lost": "İtirilib",
+        "abandoned": "Tərk edilib",
+        "all": "Hamısı",
+        "variable": "Dəyişən istifadə et"
+      },
+      "calendarDefault": "Defolt",
+      "help": {
+        "tags": "Etiketləri vergüllə ayırın. Onlar kontaktın mövcud etiketlərinə əlavə olunur.",
+        "customFields": "JSON siyahısı. Hər sahənin id və ya key dəyərini, qiymətini isə fieldValue kimi göstərin. Nümunə: {example}",
+        "keysToRemove": "Cavabdan çıxarılacaq açar adları, vergüllə ayrılmış. Cavab göstərilməzdən və ya saxlanmazdan əvvəl bütün səviyyələrdən silinir.",
+        "emailOrPhone": "E-poçt və ya telefon nömrəsi daxil edin.",
+        "pickValue": "Yolunu doldurmaq üçün cavabdakı dəyərə klikləyin.",
+        "fallback": "Cavabda bu yolda dəyər olmadıqda ehtiyat dəyər saxlanılır. Fərdi sahənin dəyişməməsi üçün boş buraxın."
+      },
+      "notConnected": "{name} bu iş sahəsinə qoşulmayıb, ona görə test edə bilməzsiniz. Bu addımı yenə də redaktə edib saxlaya bilərsiniz.",
+      "needsReconnect": "{name} yenidən qoşulmalıdır, ona görə test edə bilməzsiniz. Bu addımı yenə də redaktə edib saxlaya bilərsiniz.",
+      "openSettings": "Parametrləri aç",
+      "testWith": "Test üçün kontakt",
+      "chooseContact": "Kontakt seçin",
+      "typedValuesOnly": "Sahələrdə dəyişənlər var və onları doldurmaq üçün kontakt seçə bilməzsiniz. Test etmək üçün real dəyərlər yazın.",
+      "testRequest": "Sorğunu test et",
+      "result": {
+        "nothingFound": "Heç nə tapılmadı",
+        "tagsNotAdded": "Kontakt saxlanıldı, lakin etiketlər əlavə olunmadı"
+      },
+      "noJson": "Göstəriləcək JSON cavabı yoxdur.",
+      "shortened": "Uzun dəyərlər və siyahılar burada qısaldılıb. Addım tam cavabı oxuyur.",
+      "testFailed": "Testi icra etmək mümkün olmadı. Yenidən cəhd edin.",
+      "confirm": {
+        "title": "\"{action}\" icra edilsin?",
+        "write": "Bu, {name} daxilində real məlumatları dəyişir.",
+        "deleteContact": "Bu, kontaktı fürsətləri ilə birlikdə {name} hesabından silir. Bunu buradan geri qaytarmaq mümkün deyil.",
+        "deleteOpportunity": "Bu, fürsəti {name} hesabından silir. Bu, test nüsxəsi deyil, real məlumatdır."
+      },
+      "mapping": {
+        "title": "Cavabı fərdi sahələrdə saxla",
+        "check": "Yoxla",
+        "saveTo": "Saxlanılacaq sahə",
+        "fallback": "Ehtiyat dəyər",
+        "nothingFound": "Bu yolda heç nə tapılmadı.",
+        "runTestFirst": "Yolu yoxlamaq üçün əvvəlcə test edin.",
+        "jsonPath": "JSON yolu"
+      },
+      "errors": {
+        "limit": "1 ilə {max} arasında tam ədəd və ya dəyişən daxil edin.",
+        "status": "Siyahıdan status seçin və ya dəyişən istifadə edin.",
+        "monetaryValue": "0 və ya daha böyük ədəd, yaxud dəyişən daxil edin.",
+        "path": "Bu, düzgün JSON yolu deyil.",
+        "tooLong": "Ən çoxu {max} simvol istifadə edin."
+      },
+      "changeContact": "Dəyiş",
+      "failures": {
+        "notConnected": "CRM qoşulmayıb.",
+        "needsReconnect": "CRM bağlantısı yenidən qurulmalıdır.",
+        "fieldRequired": "Bu məcburi sahə boş idi: {fields}.",
+        "oneFieldRequired": "Bu sahələrdən ən azı birini doldurun: {fields}.",
+        "contactEmpty": "Ən azı bir kontakt sahəsini doldurun.",
+        "queryTooShort": "{fields}: ən azı {min} simvol istifadə edin.",
+        "limitInvalid": "{fields}: {min} ilə {max} arasında tam ədəd istifadə edin.",
+        "statusInvalid": "{fields}: bu dəyərlərdən birini istifadə edin: {allowed}.",
+        "monetaryValueInvalid": "{fields}: 0 və ya daha böyük ədəd istifadə edin.",
+        "customFieldsInvalid": "{fields}: hər sahənin id və ya key dəyərini, qiymətini isə fieldValue kimi göstərən JSON siyahısı istifadə edin.",
+        "invalidId": "CRM qeydinin ID-si düzgün deyil.",
+        "unreachable": "CRM ilə əlaqə yaratmaq mümkün olmadı.",
+        "unreachableWrite": "CRM ilə əlaqə yaratmaq mümkün olmadı. Dəyişiklik yadda saxlanılmış ola bilər, ona görə yenidən icra etməzdən əvvəl CRM-i yoxlayın.",
+        "timeout": "CRM vaxtında cavab vermədi.",
+        "timeoutWrite": "CRM vaxtında cavab vermədi. Dəyişiklik yadda saxlanılmış ola bilər, ona görə yenidən icra etməzdən əvvəl CRM-i yoxlayın.",
+        "httpError": "CRM xəta qaytardı (HTTP {status}).",
+        "httpErrorWrite": "CRM xəta qaytardı (HTTP {status}). Dəyişiklik yadda saxlanılmış ola bilər, ona görə yenidən icra etməzdən əvvəl CRM-i yoxlayın.",
+        "crmErrorWrite": "{message}\nDəyişiklik yadda saxlanılmış ola bilər, ona görə yenidən icra etməzdən əvvəl CRM-i yoxlayın.",
+        "unreadable": "CRM oxuna bilməyən cavab qaytardı.",
+        "unreadableWrite": "CRM oxuna bilməyən cavab qaytardı. Dəyişiklik yadda saxlanılmış ola bilər, ona görə yenidən icra etməzdən əvvəl CRM-i yoxlayın.",
+        "responseTooLarge": "CRM həddindən artıq böyük cavab qaytardı.",
+        "tagsAddedNotRead": "Etiketlər əlavə olundu, lakin kontaktı oxumaq mümkün olmadı.",
+        "unexpected": "CRM əməliyyatını tamamlamaq mümkün olmadı."
+      },
+      "earlierTest": {
+        "succeeded": "\"{action}\" üçün əvvəlki test uğurla başa çatdı. Dəyişiklik artıq CRM-dədir.",
+        "failed": "\"{action}\" üçün əvvəlki test başa çatdı, lakin uğurlu olmadı. Yenidən icra etməzdən əvvəl CRM-i yoxlayın."
+      }
+    }
   }
 }

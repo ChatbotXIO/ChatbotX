@@ -28,6 +28,7 @@ import { integration as integrationGoogleSheets } from "@chatbotx.io/integration
 import { integration as integrationInstagram } from "@chatbotx.io/integration-instagram"
 import { integration as integrationInstagramFacebook } from "@chatbotx.io/integration-instagram-facebook"
 import { integration as integrationKlaviyo } from "@chatbotx.io/integration-klaviyo"
+import { integration as integrationLeadConnector } from "@chatbotx.io/integration-leadconnector"
 import { integration as integrationLine } from "@chatbotx.io/integration-line"
 import { integration as integrationMailchimp } from "@chatbotx.io/integration-mailchimp"
 import { integration as integrationMailerLite } from "@chatbotx.io/integration-mailer-lite"
@@ -47,6 +48,10 @@ import { integration as integrationZalo } from "@chatbotx.io/integration-zalo"
 import { integration as integrationZaloPersonal } from "@chatbotx.io/integration-zalo-personal"
 import type { Integration, IntegrationDefinition } from "@chatbotx.io/sdk"
 import { facebookAdsConnectionTeardownHook } from "./facebook-ads-teardown"
+import {
+  leadConnectorTeardownHook,
+  releaseFailedLeadConnectorConnect,
+} from "./lead-connector-teardown"
 import { messengerAuthWriteGuard } from "./messenger-auth-write-guard"
 import { messengerConnectionTeardownHook } from "./messenger-teardown"
 
@@ -186,6 +191,16 @@ export const CONNECTION_REGISTRY: StoreBoundConnectionRegistry = {
     "instagramFacebook",
   ),
   klaviyo: fromIntegration(integrationKlaviyo, "klaviyo"),
+  leadConnector: {
+    ...fromIntegration(
+      integrationLeadConnector,
+      "leadConnector",
+      "leadConnector",
+    ),
+    teardown: leadConnectorTeardownHook,
+    returnsTeardownErrors: true,
+    releaseFailedConnect: releaseFailedLeadConnectorConnect,
+  },
   mailchimp: fromIntegration(integrationMailchimp, "mailchimp"),
   mailerLite: fromIntegration(integrationMailerLite, "mailerLite"),
   messenger: {

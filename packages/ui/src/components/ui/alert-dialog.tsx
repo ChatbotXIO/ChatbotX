@@ -46,11 +46,15 @@ function AlertDialogOverlay({
 
 function AlertDialogContent({
   className,
+  overlayProps,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Popup>) {
+}: React.ComponentProps<typeof AlertDialogPrimitive.Popup> & {
+  /** Base UI skips a nested dialog's backdrop; pass `{ forceRender: true }` to keep it. */
+  overlayProps?: React.ComponentProps<typeof AlertDialogPrimitive.Backdrop>
+}) {
   return (
     <AlertDialogPortal>
-      <AlertDialogOverlay />
+      <AlertDialogOverlay {...overlayProps} />
       <AlertDialogPrimitive.Popup
         data-slot="alert-dialog-content"
         className={cn(

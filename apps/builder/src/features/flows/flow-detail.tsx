@@ -23,6 +23,7 @@ type FlowDetailProps = {
   canRevertToPublished: boolean
   hasPublishedVersion: boolean
   workspaceTargetCountry: string | null
+  canTestWithContact: boolean
   isTemplateLocked: boolean
 }
 
@@ -33,6 +34,7 @@ export function FlowDetail({
   canRevertToPublished,
   hasPublishedVersion,
   workspaceTargetCountry,
+  canTestWithContact,
   isTemplateLocked,
 }: FlowDetailProps) {
   return (
@@ -41,6 +43,7 @@ export function FlowDetail({
         initialState={{
           activeFlowId: flow.id,
           workspaceTargetCountry,
+          canTestWithContact,
         }}
       >
         <FlowTemplateStoreProvider

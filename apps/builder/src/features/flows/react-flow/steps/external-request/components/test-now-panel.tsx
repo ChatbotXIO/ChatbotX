@@ -1,11 +1,10 @@
 "use client"
 
 import type { ExternalRequestStepSchema } from "@chatbotx.io/flow-config"
-import { Button } from "@chatbotx.io/ui/components/ui/button"
-import { Loader2Icon, PlayIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useFormContext } from "react-hook-form"
 import { useJsonSourceContext } from "./json-source-context"
+import { ResponseMeta, RunTestButton } from "./run-test"
 
 export const TestNowPanel = () => {
   const t = useTranslations()
@@ -19,29 +18,16 @@ export const TestNowPanel = () => {
 
   return (
     <div className="flex flex-col gap-2">
-      <Button
-        disabled={isPending}
-        onClick={handleTestNow}
-        size="sm"
-        type="button"
-        variant="outline"
-      >
-        {isPending ? (
-          <Loader2Icon className="me-2 size-4 animate-spin" />
-        ) : (
-          <PlayIcon className="me-2 size-4" />
-        )}
+      <RunTestButton isRunning={isPending} onClick={handleTestNow}>
         {t("actions.testNow")}
-      </Button>
+      </RunTestButton>
 
       {testResult && (
         <div className="flex flex-col gap-1 rounded-md border bg-muted/50 p-3 text-xs">
-          <div className="flex gap-2 font-medium">
-            <span>
-              {t("fields.statusCode.label")}: {testResult.statusCode}
-            </span>
-            <span>{testResult.durationMs}ms</span>
-          </div>
+          <ResponseMeta
+            durationMs={testResult.durationMs}
+            statusCode={testResult.statusCode}
+          />
           <pre className="max-h-40 overflow-auto whitespace-pre-wrap break-all">
             {testResult.responseBody}
           </pre>

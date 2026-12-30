@@ -2967,7 +2967,8 @@
       "label": "Client Secret",
       "keepHint": "Leave blank to keep the stored client secret.",
       "isSet": "A client secret is set.",
-      "isNotSet": "No client secret set."
+      "isNotSet": "No client secret set.",
+      "required": "Enter the client secret: none is stored for this client ID."
     },
     "verifyToken": {
       "label": "Webhook Verify Token"
@@ -11883,6 +11884,10 @@
       }
     }
   },
+  "platformLeadConnectorName": {
+    "title": "{defaultName} name",
+    "description": "The name your users see for the {defaultName} integration. Leave it blank to use “{defaultName}”. The approval page shows the marketplace app's own name, which this setting cannot change."
+  },
   "platformSignup": {
     "title": "Self sign-up",
     "label": "Allow self sign-up",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Start again",
     "startAgainDescription": "This page is out of date or the connection attempt has ended. Go back to the link to start again.",
     "startAgainButton": "Start again"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "Connect your {name} account to this workspace.",
+    "connected": "Connected: {account}",
+    "paused": "Paused: {account}",
+    "needsReconnect": "{account} · Needs reconnecting",
+    "needsReconnectHint": "Sign in again to restore {name}. If your account can't be selected, remove the app from it in your CRM first, then reconnect.",
+    "disconnectConfirmation": "Are you sure you want to disconnect {name}? This also removes the app from that account.",
+    "removalUnconfirmed": "{name} was disconnected, but we couldn't confirm the app was removed from that account. If it's still installed, remove it in your CRM before connecting that account again.",
+    "notConnected": "{name} is no longer connected here.",
+    "reconnect": "Reconnect",
+    "dismiss": "Dismiss",
+    "errorTitle": "Couldn't connect {name}",
+    "errors": {
+      "accountInUse": "This {name} account is already connected to another workspace. Disconnect it there, or connect a different account. If this account can't be selected next time, remove the app from it in your CRM first.",
+      "alreadyConnected": "This workspace already has a {name} account connected. Disconnect it before connecting another one.",
+      "accountMismatch": "That is a different {name} account. Reconnect and choose the same account as before. To use another account, disconnect first.",
+      "multipleAccounts": "More than one account was approved. Connect {name} again and choose only one account. If it can't be selected, remove the app from it in your CRM first.",
+      "noAccount": "No account was approved. Connect {name} again and choose one account. If the account you want can't be selected, remove the app from it in your CRM first.",
+      "scopeMissing": "Not all permissions were approved. Connect {name} again and approve every permission.",
+      "exchangeFailed": "{name} didn't accept the sign-in. Connect again, and contact support if it keeps failing. If the account can't be selected, remove the app from it in your CRM first.",
+      "providerDenied": "The sign-in was cancelled. Connect {name} again to continue.",
+      "providerError": "{name} reported a problem during sign-in. Wait a few minutes, then connect again.",
+      "providerUnavailable": "{name} didn't respond. Wait a moment, then connect again. If the account can't be selected, remove the app from it in your CRM first.",
+      "expired": "The sign-in took too long. Connect {name} again. The app may still be installed on the account you chose: if that account can't be selected, remove the app from it first, then connect again.",
+      "general": "Something went wrong while connecting {name}. Try again. If the account can't be selected, remove the app from it in your CRM first."
+    },
+    "actions": {
+      "searchContacts": "Search contacts",
+      "searchDuplicateContact": "Search duplicate contact",
+      "getContact": "Get contact",
+      "createContact": "Create contact",
+      "updateContact": "Update contact",
+      "upsertContact": "Upsert contact",
+      "deleteContact": "Delete contact",
+      "searchOpportunities": "Search opportunities",
+      "getPipelines": "Get pipelines",
+      "getOpportunity": "Get opportunity",
+      "createOpportunity": "Create opportunity",
+      "updateOpportunity": "Update opportunity",
+      "upsertOpportunity": "Upsert opportunity",
+      "deleteOpportunity": "Delete opportunity",
+      "updateOpportunityStatus": "Update opportunity status"
+    },
+    "testErrors": {
+      "contactNotAllowed": "You can't test with a contact because you can't see contacts' email and phone.",
+      "contactRequired": "Choose a contact to test with: the fields contain variables.",
+      "secretVariable": "A test can't send the API key variable.",
+      "contactNotFound": "Contact not found."
+    },
+    "editor": {
+      "action": "Action",
+      "groups": {
+        "opportunities": "Opportunities"
+      },
+      "fields": {
+        "query": "Query",
+        "limit": "Limit",
+        "opportunityId": "Opportunity ID",
+        "pipelineId": "Pipeline ID",
+        "stageId": "Pipeline stage ID",
+        "assignedTo": "Assigned to (user ID)",
+        "campaignId": "Campaign ID",
+        "address": "Address",
+        "city": "City",
+        "state": "State",
+        "postalCode": "ZIP / postal code",
+        "country": "Country",
+        "website": "Website",
+        "monetaryValue": "Monetary value",
+        "calendarEvents": "Get calendar events",
+        "keysToRemove": "Keys to remove"
+      },
+      "statuses": {
+        "open": "Open",
+        "won": "Won",
+        "lost": "Lost",
+        "abandoned": "Abandoned",
+        "all": "All",
+        "variable": "Use a variable"
+      },
+      "calendarDefault": "Default",
+      "help": {
+        "tags": "Separate tags with commas. They are added to the contact's existing tags.",
+        "customFields": "A JSON list. Give each field's id or key, and its value as fieldValue. Example: {example}",
+        "keysToRemove": "Key names to leave out of the response, separated by commas. They are removed at every level before the response is shown or saved.",
+        "emailOrPhone": "Enter an email or a phone number.",
+        "pickValue": "Click a value in the response to fill in its path.",
+        "fallback": "The fallback is saved when the response has no value at the path. Leave it blank to keep the custom field unchanged."
+      },
+      "notConnected": "{name} isn't connected to this workspace, so you can't run a test. You can still edit and save this step.",
+      "needsReconnect": "{name} needs reconnecting, so you can't run a test. You can still edit and save this step.",
+      "openSettings": "Open settings",
+      "testWith": "Test with",
+      "chooseContact": "Choose a contact",
+      "typedValuesOnly": "The fields contain variables, and you can't choose a contact to fill them in. Type real values to run a test.",
+      "testRequest": "Test request",
+      "result": {
+        "nothingFound": "Nothing was found",
+        "tagsNotAdded": "The contact was saved, but the tags were not added"
+      },
+      "noJson": "There is no JSON response to show.",
+      "shortened": "Long values and lists are shortened here. The step reads the full response.",
+      "testFailed": "The test couldn't be run. Try again.",
+      "confirm": {
+        "title": "Run \"{action}\"?",
+        "write": "This changes real data in {name}.",
+        "deleteContact": "This deletes the contact from {name}, along with the contact's opportunities. It can't be undone from here.",
+        "deleteOpportunity": "This deletes the opportunity from {name}. It is real data, not a test copy."
+      },
+      "mapping": {
+        "title": "Save the response to custom fields",
+        "check": "Check",
+        "saveTo": "Save to",
+        "fallback": "Fallback value",
+        "nothingFound": "Nothing was found at this path.",
+        "runTestFirst": "Run a test first to check a path.",
+        "jsonPath": "JSON path"
+      },
+      "errors": {
+        "limit": "Enter a whole number from 1 to {max}, or a variable.",
+        "status": "Choose a status from the list or use a variable.",
+        "monetaryValue": "Enter a number of 0 or more, or a variable.",
+        "path": "This is not a valid JSON path.",
+        "tooLong": "Use {max} characters or fewer."
+      },
+      "changeContact": "Change",
+      "failures": {
+        "notConnected": "The CRM isn't connected.",
+        "needsReconnect": "The CRM connection needs reconnecting.",
+        "fieldRequired": "This required field was blank: {fields}.",
+        "oneFieldRequired": "Fill in at least one of these fields: {fields}.",
+        "contactEmpty": "Fill in at least one contact field.",
+        "queryTooShort": "{fields}: use at least {min} characters.",
+        "limitInvalid": "{fields}: use a whole number from {min} to {max}.",
+        "statusInvalid": "{fields}: use one of these values: {allowed}.",
+        "monetaryValueInvalid": "{fields}: use a number of 0 or more.",
+        "customFieldsInvalid": "{fields}: use a JSON list that gives each field's id or key, and its value as fieldValue.",
+        "invalidId": "The CRM record ID isn't valid.",
+        "unreachable": "The CRM couldn't be reached.",
+        "unreachableWrite": "The CRM couldn't be reached. The change may have been saved, so check the CRM before you run this again.",
+        "timeout": "The CRM didn't answer in time.",
+        "timeoutWrite": "The CRM didn't answer in time. The change may have been saved, so check the CRM before you run this again.",
+        "httpError": "The CRM returned an error (HTTP {status}).",
+        "httpErrorWrite": "The CRM returned an error (HTTP {status}). The change may have been saved, so check the CRM before you run this again.",
+        "crmErrorWrite": "{message}\nThe change may have been saved, so check the CRM before you run this again.",
+        "unreadable": "The CRM returned an unreadable response.",
+        "unreadableWrite": "The CRM returned an unreadable response. The change may have been saved, so check the CRM before you run this again.",
+        "responseTooLarge": "The CRM returned a response that is too large.",
+        "tagsAddedNotRead": "The tags were added, but the contact couldn't be read.",
+        "unexpected": "The CRM action couldn't be completed."
+      },
+      "earlierTest": {
+        "succeeded": "An earlier test of \"{action}\" finished and succeeded. Its change is already in the CRM.",
+        "failed": "An earlier test of \"{action}\" finished, but it didn't succeed. Check the CRM before you run it again."
+      }
+    }
   }
 }

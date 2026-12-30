@@ -29,6 +29,7 @@ import {
   WorkflowIcon,
   ZapIcon,
 } from "lucide-react"
+import type { LeadConnectorStatus } from "@/features/integration-lead-connector/schema"
 import { performActionMenus } from "../perform-action/menu"
 import type {
   MenuAiPlatform,
@@ -175,6 +176,7 @@ const ALL_MENU_ITEMS = (
       t,
       menuData?.beforeStep?.channel as ChannelType | undefined,
       menuData?.aiPlatform,
+      menuData?.leadConnector,
     ),
   },
 })
@@ -282,4 +284,5 @@ export const sendMessageEditorMenusWithButton = (
   t: TranslationFn,
   channel?: ChannelType | string | null,
   aiPlatform?: MenuAiPlatform,
-): MenuItem[] => performActionMenus(t, channel, aiPlatform)
+  leadConnector?: LeadConnectorStatus,
+): MenuItem[] => performActionMenus(t, channel, aiPlatform, leadConnector)

@@ -2668,7 +2668,8 @@
       "label": "Segredo do cliente",
       "keepHint": "Deixe em branco para manter o segredo do cliente armazenado.",
       "isSet": "Um segredo do cliente está definido.",
-      "isNotSet": "Nenhum segredo do cliente definido."
+      "isNotSet": "Nenhum segredo do cliente definido.",
+      "required": "Insira o segredo do cliente: nenhum foi salvo para este ID do cliente."
     },
     "verifyToken": {
       "label": "Token de verificação do webhook"
@@ -10948,6 +10949,10 @@
         "description": "Injete CSS ou JavaScript personalizado em todas as páginas"
       }
     }
+  },
+  "platformLeadConnectorName": {
+    "title": "Nome do {defaultName}",
+    "description": "O nome que seus usuários veem para a integração {defaultName}. Deixe em branco para usar \"{defaultName}\". A página de aprovação mostra o nome do próprio aplicativo do marketplace, que esta configuração não pode alterar."
   },
   "platformSignup": {
     "title": "Cadastro próprio",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Começar de novo",
     "startAgainDescription": "Esta página está desatualizada ou a tentativa de conexão terminou. Volte ao link para começar de novo.",
     "startAgainButton": "Começar de novo"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "Conecte sua conta {name} a este workspace.",
+    "connected": "Conectado: {account}",
+    "paused": "Pausado: {account}",
+    "needsReconnect": "{account} · Requer reconexão",
+    "needsReconnectHint": "Entre novamente para restaurar o {name}. Se não for possível selecionar sua conta, primeiro remova o aplicativo dela no seu CRM e depois reconecte.",
+    "disconnectConfirmation": "Tem certeza de que deseja desconectar {name}? Isso também remove o aplicativo dessa conta.",
+    "removalUnconfirmed": "{name} foi desconectado, mas não foi possível confirmar que o aplicativo foi removido dessa conta. Se ele ainda estiver instalado, remova-o no seu CRM antes de conectar essa conta novamente.",
+    "notConnected": "{name} não está mais conectado aqui.",
+    "reconnect": "Reconectar",
+    "dismiss": "Dispensar",
+    "errorTitle": "Não foi possível conectar o {name}",
+    "errors": {
+      "accountInUse": "Esta conta {name} já está conectada a outro workspace. Desconecte-a lá ou conecte outra conta. Se não for possível selecionar esta conta na próxima vez, primeiro remova o aplicativo dela no seu CRM.",
+      "alreadyConnected": "Este workspace já tem uma conta {name} conectada. Desconecte-a antes de conectar outra.",
+      "accountMismatch": "Essa é outra conta {name}. Reconecte e escolha a mesma conta de antes. Para usar outra conta, desconecte primeiro.",
+      "multipleAccounts": "Mais de uma conta foi autorizada. Conecte o {name} novamente e escolha apenas uma conta. Se não for possível selecioná-la, primeiro remova o aplicativo dela no seu CRM.",
+      "noAccount": "Nenhuma conta foi autorizada. Conecte o {name} novamente e escolha uma conta. Se não for possível selecionar a conta desejada, primeiro remova o aplicativo dela no seu CRM.",
+      "scopeMissing": "Nem todas as permissões foram concedidas. Conecte o {name} novamente e conceda todas as permissões.",
+      "exchangeFailed": "O {name} não aceitou o login. Conecte novamente e fale com o suporte se continuar falhando. Se não for possível selecionar a conta, primeiro remova o aplicativo dela no seu CRM.",
+      "providerDenied": "O login foi cancelado. Conecte o {name} novamente para continuar.",
+      "providerError": "O {name} informou um problema durante o login. Aguarde alguns minutos e conecte novamente.",
+      "providerUnavailable": "O {name} não respondeu. Aguarde um momento e conecte novamente. Se não for possível selecionar a conta, primeiro remova o aplicativo dela no seu CRM.",
+      "expired": "O login demorou demais. Conecte o {name} novamente. O aplicativo ainda pode estar instalado na conta escolhida: se não for possível selecionar essa conta, primeiro remova o aplicativo dela e depois conecte novamente.",
+      "general": "Algo deu errado ao conectar o {name}. Tente novamente. Se não for possível selecionar a conta, primeiro remova o aplicativo dela no seu CRM."
+    },
+    "actions": {
+      "searchContacts": "Buscar contatos",
+      "searchDuplicateContact": "Buscar contato duplicado",
+      "getContact": "Obter contato",
+      "createContact": "Criar contato",
+      "updateContact": "Atualizar contato",
+      "upsertContact": "Criar ou atualizar contato",
+      "deleteContact": "Excluir contato",
+      "searchOpportunities": "Buscar oportunidades",
+      "getPipelines": "Obter funis",
+      "getOpportunity": "Obter oportunidade",
+      "createOpportunity": "Criar oportunidade",
+      "updateOpportunity": "Atualizar oportunidade",
+      "upsertOpportunity": "Criar ou atualizar oportunidade",
+      "deleteOpportunity": "Excluir oportunidade",
+      "updateOpportunityStatus": "Atualizar status da oportunidade"
+    },
+    "testErrors": {
+      "contactNotAllowed": "Você não pode testar com um contato porque não pode ver o e-mail e o telefone dos contatos.",
+      "contactRequired": "Escolha um contato para testar: os campos contêm variáveis.",
+      "secretVariable": "Um teste não pode enviar a variável da chave de API.",
+      "contactNotFound": "Contato não encontrado."
+    },
+    "editor": {
+      "action": "Ação",
+      "groups": {
+        "opportunities": "Oportunidades"
+      },
+      "fields": {
+        "query": "Texto da busca",
+        "limit": "Limite",
+        "opportunityId": "ID da oportunidade",
+        "pipelineId": "ID do funil",
+        "stageId": "ID da etapa do funil",
+        "assignedTo": "Atribuído a (ID do usuário)",
+        "campaignId": "ID da campanha",
+        "address": "Endereço",
+        "city": "Cidade",
+        "state": "Estado",
+        "postalCode": "CEP",
+        "country": "País",
+        "website": "Site",
+        "monetaryValue": "Valor monetário",
+        "calendarEvents": "Obter eventos do calendário",
+        "keysToRemove": "Chaves a remover"
+      },
+      "statuses": {
+        "open": "Aberto",
+        "won": "Ganho",
+        "lost": "Perdido",
+        "abandoned": "Abandonado",
+        "all": "Todos",
+        "variable": "Usar uma variável"
+      },
+      "calendarDefault": "Padrão",
+      "help": {
+        "tags": "Separe as tags com vírgulas. Elas são adicionadas às tags que o contato já tem.",
+        "customFields": "Uma lista JSON. Informe o id ou a key de cada campo e o valor como fieldValue. Exemplo: {example}",
+        "keysToRemove": "Nomes das chaves a excluir da resposta, separados por vírgulas. Elas são removidas em todos os níveis antes de a resposta ser exibida ou salva.",
+        "emailOrPhone": "Digite um e-mail ou um número de telefone.",
+        "pickValue": "Clique em um valor da resposta para preencher o caminho dele.",
+        "fallback": "O valor alternativo é salvo quando a resposta não tem um valor no caminho. Deixe em branco para manter o campo personalizado como está."
+      },
+      "notConnected": "{name} não está conectado a este espaço de trabalho, então não é possível fazer um teste. Você ainda pode editar e salvar esta etapa.",
+      "needsReconnect": "{name} precisa ser reconectado, então não é possível fazer um teste. Você ainda pode editar e salvar esta etapa.",
+      "openSettings": "Abrir configurações",
+      "testWith": "Testar com",
+      "chooseContact": "Escolher um contato",
+      "typedValuesOnly": "Os campos contêm variáveis, e você não pode escolher um contato para preenchê-las. Digite valores reais para fazer um teste.",
+      "testRequest": "Testar solicitação",
+      "result": {
+        "nothingFound": "Nada foi encontrado",
+        "tagsNotAdded": "O contato foi salvo, mas as tags não foram adicionadas"
+      },
+      "noJson": "Não há resposta JSON para mostrar.",
+      "shortened": "Valores e listas longos aparecem encurtados aqui. A etapa lê a resposta completa.",
+      "testFailed": "Não foi possível fazer o teste. Tente novamente.",
+      "confirm": {
+        "title": "Executar \"{action}\"?",
+        "write": "Isso altera dados reais em {name}.",
+        "deleteContact": "Isso exclui o contato de {name}, junto com as oportunidades dele. Não é possível desfazer por aqui.",
+        "deleteOpportunity": "Isso exclui a oportunidade de {name}. São dados reais, não uma cópia de teste."
+      },
+      "mapping": {
+        "title": "Salvar a resposta em campos personalizados",
+        "check": "Verificar",
+        "saveTo": "Salvar em",
+        "fallback": "Valor alternativo",
+        "nothingFound": "Nada foi encontrado neste caminho.",
+        "runTestFirst": "Faça um teste primeiro para verificar um caminho.",
+        "jsonPath": "Caminho JSON"
+      },
+      "errors": {
+        "limit": "Digite um número inteiro de 1 a {max} ou uma variável.",
+        "status": "Escolha um status da lista ou use uma variável.",
+        "monetaryValue": "Digite um número igual ou maior que 0 ou uma variável.",
+        "path": "Este não é um caminho JSON válido.",
+        "tooLong": "Use no máximo {max} caracteres."
+      },
+      "changeContact": "Alterar",
+      "failures": {
+        "notConnected": "O CRM não está conectado.",
+        "needsReconnect": "O CRM precisa ser reconectado.",
+        "fieldRequired": "Este campo obrigatório estava vazio: {fields}.",
+        "oneFieldRequired": "Preencha pelo menos um destes campos: {fields}.",
+        "contactEmpty": "Preencha pelo menos um campo do contato.",
+        "queryTooShort": "{fields}: use pelo menos {min} caracteres.",
+        "limitInvalid": "{fields}: use um número inteiro de {min} a {max}.",
+        "statusInvalid": "{fields}: use um destes valores: {allowed}.",
+        "monetaryValueInvalid": "{fields}: use um número igual ou maior que 0.",
+        "customFieldsInvalid": "{fields}: use uma lista JSON com o id ou a key de cada campo e o valor como fieldValue.",
+        "invalidId": "O ID do registro do CRM não é válido.",
+        "unreachable": "Não foi possível acessar o CRM.",
+        "unreachableWrite": "Não foi possível acessar o CRM. A alteração pode ter sido salva, então verifique o CRM antes de executar de novo.",
+        "timeout": "O CRM não respondeu a tempo.",
+        "timeoutWrite": "O CRM não respondeu a tempo. A alteração pode ter sido salva, então verifique o CRM antes de executar de novo.",
+        "httpError": "O CRM retornou um erro (HTTP {status}).",
+        "httpErrorWrite": "O CRM retornou um erro (HTTP {status}). A alteração pode ter sido salva, então verifique o CRM antes de executar de novo.",
+        "crmErrorWrite": "{message}\nA alteração pode ter sido salva, então verifique o CRM antes de executar de novo.",
+        "unreadable": "O CRM retornou uma resposta ilegível.",
+        "unreadableWrite": "O CRM retornou uma resposta ilegível. A alteração pode ter sido salva, então verifique o CRM antes de executar de novo.",
+        "responseTooLarge": "O CRM retornou uma resposta grande demais.",
+        "tagsAddedNotRead": "As tags foram adicionadas, mas não foi possível ler o contato.",
+        "unexpected": "Não foi possível concluir a ação do CRM."
+      },
+      "earlierTest": {
+        "succeeded": "Um teste anterior de \"{action}\" terminou com sucesso. A alteração já está no CRM.",
+        "failed": "Um teste anterior de \"{action}\" terminou, mas não teve sucesso. Verifique o CRM antes de executar de novo."
+      }
+    }
   }
 }

@@ -31,4 +31,8 @@ export const adsConnectErrorKey = {
   credentials_invalid: GENERIC,
   scope_missing: GENERIC,
   legacy_upload_not_allowed: GENERIC,
+  multiple_accounts: GENERIC,
+  no_account: GENERIC,
+  account_in_use: GENERIC,
+  account_mismatch: GENERIC,
 } as const satisfies Record<ConnectErrorQueryCode, string>

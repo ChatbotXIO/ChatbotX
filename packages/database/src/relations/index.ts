@@ -139,6 +139,7 @@ import { integrationGoogleCalendarRelations } from "./integration-google-calenda
 import { integrationGoogleSheetsRelations } from "./integration-google-sheets"
 import { integrationInstagramRelations } from "./integration-instagram"
 import { integrationKlaviyoRelations } from "./integration-klaviyo"
+import { integrationLeadConnectorRelations } from "./integration-lead-connector"
 import { integrationLineRelations } from "./integration-line"
 import { integrationMailchimpRelations } from "./integration-mailchimp"
 import { integrationMailerLiteRelations } from "./integration-mailer-lite"
@@ -471,6 +472,7 @@ export const relations = {
   ...integrationThreadsRelations,
   ...integrationActiveCampaignRelations,
   ...integrationKlaviyoRelations,
+  ...integrationLeadConnectorRelations,
   ...integrationMailchimpRelations,
   ...integrationMailerLiteRelations,
   ...integrationMoosendRelations,

@@ -24,6 +24,7 @@ import {
   CloudDownloadIcon,
   CodeIcon,
   CogIcon,
+  ContactIcon,
   EllipsisIcon,
   GlobeIcon,
   KeyboardIcon,
@@ -64,6 +65,7 @@ import {
   WebhookIcon,
   ZapIcon,
 } from "lucide-react"
+import type { LeadConnectorStatus } from "@/features/integration-lead-connector/schema"
 import { OpenAIIcon } from "@/icons/openai"
 import { isAdEventStepAvailable } from "../../lib/ad-event-step-channels"
 import type { MenuAiPlatform, MenuItem, TranslationFn } from "../types"
@@ -470,9 +472,29 @@ function buildProviderMenus(t: TranslationFn): MenuItem[] {
   }))
 }
 
+/**
+ * One entry under the workspace's own name, never a translation: the name is
+ * plain text that may hold anything.
+ */
+function buildLeadConnectorMenu(
+  leadConnector: LeadConnectorStatus | undefined,
+): MenuItem[] {
+  if (!leadConnector?.available) {
+    return []
+  }
+  return [
+    {
+      label: leadConnector.name,
+      icon: ContactIcon,
+      stepType: stepTypes.enum.leadConnector,
+    },
+  ]
+}
+
 const allActionMenus = (
   t: TranslationFn,
   aiPlatform?: MenuAiPlatform,
+  leadConnector?: LeadConnectorStatus,
 ): MenuItem[] => [
   {
     label: t("flows.actions.inboxActions"),
@@ -702,6 +724,7 @@ const allActionMenus = (
     stepType: null,
     children: sheetsMenus(t),
   },
+  ...buildLeadConnectorMenu(leadConnector),
   {
     label: t("flows.actions.flowActions"),
     icon: CircleEllipsisIcon,
@@ -910,6 +933,7 @@ const VOICE_ACTION_GROUP_LABEL_KEYS = [
 const voiceActionMenus = (
   t: TranslationFn,
   aiPlatform?: MenuAiPlatform,
+  leadConnector?: LeadConnectorStatus,
 ): MenuItem[] => {
   const allowed = new Set<string>(
     VOICE_ACTION_GROUP_LABEL_KEYS.map((key) => t(key)),
@@ -919,8 +943,12 @@ const voiceActionMenus = (
       (m) => m.label,
     ),
   )
-  const groups = allActionMenus(t, aiPlatform).filter(
-    (item) => allowed.has(item.label) || providerLabels.has(item.label),
+  const groups = allActionMenus(t, aiPlatform, leadConnector).filter(
+    (item) =>
+      allowed.has(item.label) ||
+      providerLabels.has(item.label) ||
+      // By step type: its label is the workspace's own name.
+      item.stepType === stepTypes.enum.leadConnector,
   )
 
   return [
@@ -949,10 +977,11 @@ export const performActionMenus = (
   t: TranslationFn,
   channel?: ChannelType | string | null,
   aiPlatform?: MenuAiPlatform,
+  leadConnector?: LeadConnectorStatus,
 ): MenuItem[] =>
   channel === channelTypes.enum.voice
-    ? voiceActionMenus(t, aiPlatform)
+    ? voiceActionMenus(t, aiPlatform, leadConnector)
     : // Ad-event steps only where they can run (a Meta step is never offered on Zalo).
-      allActionMenus(t, aiPlatform).filter((item) =>
+      allActionMenus(t, aiPlatform, leadConnector).filter((item) =>
         isAdEventStepAvailable(item.stepType, channel),
       )

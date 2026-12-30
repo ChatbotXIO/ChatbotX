@@ -1250,7 +1250,8 @@
       "label": "客戶端密碼",
       "keepHint": "留空以保留已儲存的客戶端密碼。",
       "isSet": "已設定客戶端密碼。",
-      "isNotSet": "尚未設定客戶端密碼。"
+      "isNotSet": "尚未設定客戶端密碼。",
+      "required": "請輸入客戶端密碼：尚未儲存此 Client ID 的客戶端密碼。"
     },
     "verifyToken": {
       "label": "Webhook 驗證權杖"
@@ -10995,6 +10996,10 @@
       }
     }
   },
+  "platformLeadConnectorName": {
+    "title": "{defaultName} 名稱",
+    "description": "您的使用者看到的 {defaultName} 整合名稱。留空則使用「{defaultName}」。授權頁面顯示的是應用程式市集中應用程式本身的名稱，此設定無法變更。"
+  },
   "platformSignup": {
     "title": "自助註冊",
     "label": "允許自助註冊",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "重新開始",
     "startAgainDescription": "此頁面已過期，或連結嘗試已結束。請返回連結重新開始。",
     "startAgainButton": "重新開始"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "將您的 {name} 帳戶連接到此工作區。",
+    "connected": "已連接：{account}",
+    "paused": "已暫停：{account}",
+    "needsReconnect": "{account} · 需要重新連接",
+    "needsReconnectHint": "請重新登入以恢復 {name}。如果無法選取您的帳戶，請先在您的 CRM 中從該帳戶移除應用程式，再重新連接。",
+    "disconnectConfirmation": "您確定要中斷 {name} 的連線嗎？此操作也會從該帳戶移除應用程式。",
+    "removalUnconfirmed": "{name} 已中斷連線，但我們無法確認應用程式是否已從該帳戶移除。如果仍安裝著，請先在您的 CRM 中移除，再重新連接該帳戶。",
+    "notConnected": "此處已不再連接 {name}。",
+    "reconnect": "重新連接",
+    "dismiss": "忽略",
+    "errorTitle": "無法連接 {name}",
+    "errors": {
+      "accountInUse": "此 {name} 帳戶已連接至其他工作區。請在該處中斷連線，或連接其他帳戶。如果下次無法選取此帳戶，請先在您的 CRM 中從該帳戶移除應用程式。",
+      "alreadyConnected": "此工作區已連接一個 {name} 帳戶。請先中斷連線，再連接其他帳戶。",
+      "accountMismatch": "這是另一個 {name} 帳戶。請重新連接並選取與先前相同的帳戶。如需使用其他帳戶，請先中斷連線。",
+      "multipleAccounts": "授權了多個帳戶。請重新連接 {name}，並且只選取一個帳戶。如果無法選取該帳戶，請先在您的 CRM 中從該帳戶移除應用程式。",
+      "noAccount": "未授權任何帳戶。請重新連接 {name} 並選取一個帳戶。如果無法選取您要的帳戶，請先在您的 CRM 中從該帳戶移除應用程式。",
+      "scopeMissing": "未授予全部權限。請重新連接 {name} 並授予所有權限。",
+      "exchangeFailed": "{name} 未接受此次登入。請重新連接；如果仍然失敗，請聯絡支援團隊。如果無法選取該帳戶，請先在您的 CRM 中從該帳戶移除應用程式。",
+      "providerDenied": "登入已取消。請重新連接 {name} 以繼續。",
+      "providerError": "{name} 在登入時回報了問題。請等待幾分鐘後重新連接。",
+      "providerUnavailable": "{name} 沒有回應。請稍候再重新連接。如果無法選取該帳戶，請先在您的 CRM 中從該帳戶移除應用程式。",
+      "expired": "登入耗時過長。請重新連接 {name}。應用程式可能仍安裝在您所選的帳戶上：如果無法選取該帳戶，請先從該帳戶移除應用程式，再重新連接。",
+      "general": "連接 {name} 時發生錯誤。請再試一次。如果無法選取該帳戶，請先在您的 CRM 中從該帳戶移除應用程式。"
+    },
+    "actions": {
+      "searchContacts": "搜尋聯絡人",
+      "searchDuplicateContact": "搜尋重複聯絡人",
+      "getContact": "取得聯絡人",
+      "createContact": "建立聯絡人",
+      "updateContact": "更新聯絡人",
+      "upsertContact": "建立或更新聯絡人",
+      "deleteContact": "刪除聯絡人",
+      "searchOpportunities": "搜尋商機",
+      "getPipelines": "取得銷售管道",
+      "getOpportunity": "取得商機",
+      "createOpportunity": "建立商機",
+      "updateOpportunity": "更新商機",
+      "upsertOpportunity": "建立或更新商機",
+      "deleteOpportunity": "刪除商機",
+      "updateOpportunityStatus": "更新商機狀態"
+    },
+    "testErrors": {
+      "contactNotAllowed": "您無法檢視聯絡人的電子郵件和電話，因此無法使用聯絡人進行測試。",
+      "contactRequired": "請選擇用於測試的聯絡人：欄位中包含變數。",
+      "secretVariable": "測試無法傳送 API 金鑰變數。",
+      "contactNotFound": "找不到聯絡人。"
+    },
+    "editor": {
+      "action": "操作",
+      "groups": {
+        "opportunities": "商機"
+      },
+      "fields": {
+        "query": "搜尋內容",
+        "limit": "限額",
+        "opportunityId": "商機 ID",
+        "pipelineId": "銷售管道 ID",
+        "stageId": "銷售管道階段 ID",
+        "assignedTo": "指派給（使用者 ID）",
+        "campaignId": "行銷活動 ID",
+        "address": "地址",
+        "city": "城市",
+        "state": "州/省",
+        "postalCode": "郵遞區號",
+        "country": "國家/地區",
+        "website": "網站",
+        "monetaryValue": "金額",
+        "calendarEvents": "取得行事曆活動",
+        "keysToRemove": "要移除的鍵"
+      },
+      "statuses": {
+        "open": "進行中",
+        "won": "成交",
+        "lost": "失敗",
+        "abandoned": "已放棄",
+        "all": "全部",
+        "variable": "使用變數"
+      },
+      "calendarDefault": "預設值",
+      "help": {
+        "tags": "請用逗號分隔標籤。這些標籤會加入聯絡人現有的標籤中。",
+        "customFields": "JSON 清單。請填寫每個欄位的 id 或 key，並以 fieldValue 填寫值。範例：{example}",
+        "keysToRemove": "要從回應中排除的鍵名，以逗號分隔。在顯示或儲存回應之前，會從所有層級移除這些鍵。",
+        "emailOrPhone": "請輸入電子郵件或電話號碼。",
+        "pickValue": "點擊回應中的值即可填入其路徑。",
+        "fallback": "如果回應在該路徑沒有值，則儲存備用值。留空則自訂欄位保持不變。"
+      },
+      "notConnected": "{name} 未連接到此工作區，因此無法執行測試。您仍可編輯並儲存此步驟。",
+      "needsReconnect": "{name} 需要重新連接，因此無法執行測試。您仍可編輯並儲存此步驟。",
+      "openSettings": "開啟設定",
+      "testWith": "測試聯絡人",
+      "chooseContact": "選擇聯絡人",
+      "typedValuesOnly": "欄位中包含變數，而您無法選擇聯絡人來填入。請輸入實際值以執行測試。",
+      "testRequest": "測試請求",
+      "result": {
+        "nothingFound": "找不到任何內容",
+        "tagsNotAdded": "聯絡人已儲存，但未能加入標籤"
+      },
+      "noJson": "沒有可顯示的 JSON 回應。",
+      "shortened": "較長的值和清單在此處已縮短。此步驟會讀取完整回應。",
+      "testFailed": "無法執行測試。請再試一次。",
+      "confirm": {
+        "title": "執行「{action}」？",
+        "write": "此操作會變更 {name} 中的真實資料。",
+        "deleteContact": "此操作會從 {name} 中刪除該聯絡人及其商機，且無法在此處復原。",
+        "deleteOpportunity": "此操作會從 {name} 中刪除該商機。這是真實資料，不是測試副本。"
+      },
+      "mapping": {
+        "title": "將回應儲存到自訂欄位",
+        "check": "檢查",
+        "saveTo": "儲存到",
+        "fallback": "備用值",
+        "nothingFound": "在此路徑找不到任何內容。",
+        "runTestFirst": "請先執行測試，再檢查路徑。",
+        "jsonPath": "JSON 路徑"
+      },
+      "errors": {
+        "limit": "請輸入 1 到 {max} 之間的整數，或使用變數。",
+        "status": "請從清單中選擇狀態，或使用變數。",
+        "monetaryValue": "請輸入大於或等於 0 的數字，或使用變數。",
+        "path": "這不是有效的 JSON 路徑。",
+        "tooLong": "最多使用 {max} 個字元。"
+      },
+      "changeContact": "變更",
+      "failures": {
+        "notConnected": "CRM 未連接。",
+        "needsReconnect": "CRM 需要重新連接。",
+        "fieldRequired": "此必填欄位為空：{fields}。",
+        "oneFieldRequired": "請至少填寫以下欄位之一：{fields}。",
+        "contactEmpty": "請至少填寫一個聯絡人欄位。",
+        "queryTooShort": "{fields}：請至少使用 {min} 個字元。",
+        "limitInvalid": "{fields}：請使用 {min} 到 {max} 之間的整數。",
+        "statusInvalid": "{fields}：請使用以下值之一：{allowed}。",
+        "monetaryValueInvalid": "{fields}：請使用大於或等於 0 的數字。",
+        "customFieldsInvalid": "{fields}：請使用 JSON 清單，填寫每個欄位的 id 或 key，並以 fieldValue 填寫值。",
+        "invalidId": "CRM 記錄 ID 無效。",
+        "unreachable": "無法連線到 CRM。",
+        "unreachableWrite": "無法連線到 CRM。變更可能已儲存，請先檢查 CRM 再重新執行。",
+        "timeout": "CRM 未及時回應。",
+        "timeoutWrite": "CRM 未及時回應。變更可能已儲存，請先檢查 CRM 再重新執行。",
+        "httpError": "CRM 傳回錯誤（HTTP {status}）。",
+        "httpErrorWrite": "CRM 傳回錯誤（HTTP {status}）。變更可能已儲存，請先檢查 CRM 再重新執行。",
+        "crmErrorWrite": "{message}\n變更可能已儲存，請先檢查 CRM 再重新執行。",
+        "unreadable": "CRM 傳回無法讀取的回應。",
+        "unreadableWrite": "CRM 傳回無法讀取的回應。變更可能已儲存，請先檢查 CRM 再重新執行。",
+        "responseTooLarge": "CRM 傳回的回應過大。",
+        "tagsAddedNotRead": "標籤已加入，但無法讀取聯絡人。",
+        "unexpected": "無法完成 CRM 動作。"
+      },
+      "earlierTest": {
+        "succeeded": "先前的「{action}」測試已完成並成功。變更已在 CRM 中。",
+        "failed": "先前的「{action}」測試已完成，但未成功。請先檢查 CRM 再重新執行。"
+      }
+    }
   }
 }

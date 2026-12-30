@@ -39,6 +39,7 @@ import {
   useFormContext,
   useWatch,
 } from "react-hook-form"
+import { useLeadConnectorStatus } from "@/features/integration-lead-connector/hooks/use-lead-connector-status"
 import { setProperty } from "@/lib/object-util"
 import {
   ButtonEditorChannelContext,
@@ -162,6 +163,7 @@ function ButtonSteps({
 }) {
   const t = useTranslations()
   const aiPlatform = useMenuAiPlatform()
+  const leadConnector = useLeadConnectorStatus()
   const { control } = useFormContext()
   const allowsSteps = useMemo(
     () =>
@@ -226,7 +228,12 @@ function ButtonSteps({
         />
         <DropdownMenuContent className="w-max">
           <RecursiveDropdownMenu
-            data={sendMessageEditorMenusWithButton(t, channel, aiPlatform)}
+            data={sendMessageEditorMenusWithButton(
+              t,
+              channel,
+              aiPlatform,
+              leadConnector,
+            )}
             onClick={onAddAction}
           />
         </DropdownMenuContent>

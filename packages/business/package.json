@@ -290,6 +290,7 @@
     "@chatbotx.io/integration-facebook-ads": "workspace:*",
     "@chatbotx.io/integration-google-ads": "workspace:*",
     "@chatbotx.io/integration-google-calendar": "workspace:*",
+    "@chatbotx.io/integration-leadconnector": "workspace:*",
     "@chatbotx.io/integration-meta-business-agent": "workspace:*",
     "@chatbotx.io/integration-meta-conversions": "workspace:*",
     "@chatbotx.io/integration-shopify": "workspace:*",

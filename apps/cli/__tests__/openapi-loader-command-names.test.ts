@@ -1522,3 +1522,11 @@ describe("pathAndMethodToCommandName — standing connect links", () => {
     ])
   })
 })
+
+describe("pathAndMethodToCommandName — CRM test request", () => {
+  test("POST /v1/leadconnector/test-request is leadconnector test-request", () => {
+    expect(
+      pathAndMethodToCommandName("/v1/leadconnector/test-request", "POST"),
+    ).toBe("leadconnector:test-request")
+  })
+})

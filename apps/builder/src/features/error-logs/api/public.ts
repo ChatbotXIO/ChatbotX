@@ -2,6 +2,7 @@ import { listErrorLogs } from "@chatbotx.io/business/error-log"
 import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import { possibleErrorsOnListingResource } from "@/lib/orpc/orpc-error-helper"
 import { withPublicPaging } from "@/lib/public-api/list"
+import { resolveLeadConnectorName } from "@/lib/workspace/resolve-lead-connector-name"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import {
   listErrorLogsRequest,
@@ -49,6 +50,12 @@ export const errorLogsPublicRouter = {
         await listErrorLogs({
           ...input,
           workspaceId: context.workspace.id,
+          // Rows carry the provider id, so it stays searchable; the name the
+          // workspace shows for it matches too.
+          matchProviderId: true,
+          leadConnectorName: input.keyword
+            ? await resolveLeadConnectorName(context.workspace.id)
+            : undefined,
           // Pinned here rather than left to the fallback order `listErrorLogs`
           // applies when no sort survives: paging stability on a route that
           // cannot pass `sort` is this route's contract, not something to

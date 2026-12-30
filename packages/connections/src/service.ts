@@ -8,6 +8,7 @@ import { connectFromCredentials, reconnect } from "./credentials"
 import { attachIntegrationConnectionRow } from "./internal"
 import { disconnect, refresh, verify } from "./lifecycle"
 import { connectSelfServeChannel } from "./self-serve"
+import { connectSingleAccount } from "./single-account-connect"
 
 /**
  * Registry-aware orchestration over the `Connection` domain: provider-side
@@ -28,6 +29,8 @@ import { connectSelfServeChannel } from "./self-serve"
  *   `listAndAttachCandidates` plus the private `completeReconnect` helper.
  * - `connect-targets.ts` — `connectTargets` plus its private
  *   `connectCandidate`/`failSession`/`toFailureOutcome` helpers.
+ * - `single-account-connect.ts` — `connectSingleAccount`, for providers with no
+ *   picker (`autoConnectSingle`).
  *
  * This object is the one public surface (`connectionService`) every caller
  * imports; the split above is purely a file-organization concern.
@@ -43,5 +46,6 @@ export const connectionService = {
   completeAuthorization,
   listAndAttachCandidates,
   connectTargets,
+  connectSingleAccount,
   attachIntegrationConnectionRow,
 }

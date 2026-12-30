@@ -31,11 +31,14 @@ type GetColumnsProps = {
   setRowAction: Dispatch<
     SetStateAction<DataTableRowAction<ErrorLogResource> | null>
   >
+  /** The workspace's own name for the `leadconnector` provider. */
+  leadConnectorName?: string
 }
 
 export function getColumns({
   t,
   setRowAction,
+  leadConnectorName,
 }: GetColumnsProps): ColumnDef<ErrorLogResource>[] {
   return [
     {
@@ -70,7 +73,11 @@ export function getColumns({
         <DataTableColumnHeader column={column} title={t("fields.type.label")} />
       ),
       cell: ({ row }) => (
-        <div>{errorLogProviderLabel(row.original.action)}</div>
+        <div>
+          {errorLogProviderLabel(row.original.action, {
+            leadconnector: leadConnectorName,
+          })}
+        </div>
       ),
       meta: {
         label: t("fields.type.label"),

@@ -12,11 +12,13 @@ import { assertChannelCreatable } from "@/features/connections/lib/connect-flow"
 import { resolveOAuthCredential } from "@/features/connections/lib/resolve-connect-credential"
 
 /**
- * Providers that never connect through the generic `ConnectSession` path
- * (Facebook Ads uses its own Ads session in `features/ads-connect`).
+ * Providers a login-free connect link never offers: Facebook Ads uses its own
+ * Ads session (`features/ads-connect`), and LeadConnector is connected only from
+ * the workspace's settings.
  */
 const NOT_SESSION_OAUTH: ReadonlySet<IntegrationType> = new Set([
   "facebookAds",
+  "leadConnector",
 ] satisfies IntegrationType[])
 
 /** True when the provider connects through the shared `ConnectSession` OAuth path. */

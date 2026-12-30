@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
   connectionRepositoryUpdate: vi.fn(),
   connectionRepositoryInsert: vi.fn(),
   connectionRepositoryFindByInboxId: vi.fn(),
+  connectionRepositoryLock: vi.fn(),
   transition: vi.fn(),
   compensateQuotaConsumption: vi.fn(async () => undefined),
   compensateWorkspaceQuota: vi.fn(async () => undefined),
@@ -33,6 +34,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
     update: mocks.connectionRepositoryUpdate,
     insert: mocks.connectionRepositoryInsert,
     findByInboxId: mocks.connectionRepositoryFindByInboxId,
+    findByIdForUpdateById: mocks.connectionRepositoryLock,
   },
 }))
 
@@ -463,5 +465,89 @@ describe("toChannelType", () => {
 
   it("passes other channel providers through unchanged", () => {
     expect(toChannelType("messenger")).toBe("messenger")
+  })
+})
+
+describe("upsertConnectionRow — lock order", () => {
+  const connect = async (input: {
+    existing?: ConnectionModel
+    locksConnectionFirst?: boolean
+    inboxId?: string
+  }) => {
+    const store: ConnectionStoreBinding = {
+      loadAuthByForeignKey: vi.fn(),
+      saveAuthByForeignKey: vi.fn(async () => true),
+      insertRow: vi.fn(async () => ({ id: "satellite-1" })),
+      deleteRowByForeignKey: vi.fn(),
+      locksConnectionFirst: input.locksConnectionFirst,
+    }
+    mocks.connectionRepositoryInsert.mockResolvedValue({ id: "connection-2" })
+    await upsertConnectionRow({
+      tx: "tx" as never,
+      workspaceId: "workspace-1",
+      provider: "instagram",
+      kind: input.inboxId ? "channel" : "integration",
+      descriptor: { sourceId: "source-1", displayName: "Name" },
+      auth,
+      extraConfig: {},
+      existing: input.existing,
+      inboxId: input.inboxId,
+      store,
+      ownerId: "owner-1",
+      quotaConsumption: { consumed: false, workspaceUsageIncremented: false },
+    })
+    return store
+  }
+
+  it("locks the existing row before the satellite write when the store asks for it", async () => {
+    const store = await connect({
+      existing: existingConnection,
+      locksConnectionFirst: true,
+    })
+
+    expect(mocks.connectionRepositoryLock).toHaveBeenCalledWith(
+      { id: "connection-1" },
+      "tx",
+    )
+    expect(
+      mocks.connectionRepositoryLock.mock.invocationCallOrder[0],
+    ).toBeLessThan(
+      vi.mocked(store.saveAuthByForeignKey).mock.invocationCallOrder[0],
+    )
+  })
+
+  it("locks the row it takes over before the satellite write", async () => {
+    mocks.connectionRepositoryFindByInboxId.mockResolvedValue({
+      id: "connection-replaced",
+      workspaceId: "workspace-1",
+      provider: "instagramFacebook",
+      inboxId: "inbox-1",
+      status: "disconnected",
+    })
+
+    const store = await connect({
+      inboxId: "inbox-1",
+      locksConnectionFirst: true,
+    })
+
+    expect(mocks.connectionRepositoryLock).toHaveBeenCalledWith(
+      { id: "connection-replaced" },
+      "tx",
+    )
+    expect(
+      mocks.connectionRepositoryLock.mock.invocationCallOrder[0],
+    ).toBeLessThan(vi.mocked(store.insertRow).mock.invocationCallOrder[0])
+  })
+
+  it("takes no lock for any other store", async () => {
+    await connect({ existing: existingConnection })
+
+    expect(mocks.connectionRepositoryLock).not.toHaveBeenCalled()
+  })
+
+  it("locks nothing for a brand-new connection", async () => {
+    await connect({ locksConnectionFirst: true })
+
+    expect(mocks.connectionRepositoryLock).not.toHaveBeenCalled()
   })
 })

@@ -48,6 +48,7 @@ import { getDataFromJsonStep } from "./get-data-from-json"
 import { getResponseAddContactStep } from "./get-response-add-contact"
 import { getUserDataStep } from "./get-user-data"
 import { klaviyoSyncProfileStep } from "./klaviyo-sync-profile"
+import { leadConnectorStep } from "./lead-connector"
 import { mailchimpAddMemberStep } from "./mailchimp-add-member"
 import { mailerLiteAddSubscriberStep } from "./mailer-lite-add-subscriber"
 import { makeStep } from "./make"
@@ -242,6 +243,7 @@ export const allSteps: Record<StepType, StepDefinition<any> | undefined> = {
   [stepTypes.enum.zaloPersonalFriendRequest]: zaloPersonalFriendRequestStep,
   [stepTypes.enum.updateMessengerContactData]: updateMessengerContactDataStep,
   [stepTypes.enum.evaluateDecision]: evaluateDecisionStep,
+  [stepTypes.enum.leadConnector]: leadConnectorStep,
 }
 
 export const DynamicStepEditor = memo(

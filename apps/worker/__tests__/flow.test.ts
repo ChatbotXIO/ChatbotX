@@ -4217,3 +4217,63 @@ describe("runStepsAndQuickReplies — instruction text before a Get User Data qu
     expect(props.precedesStepQuestion).toBe(false)
   })
 })
+
+describe("LeadConnector step routing", () => {
+  const states = [
+    { id: "state-ok", stateType: "success" },
+    { id: "state-error", stateType: "error" },
+  ] as BaseStepSchema["states"]
+
+  async function runFailingStep(edges: EdgeSchema[]) {
+    const { flowStepHandlers } = await import(
+      "../src/integration/handlers/step"
+    )
+    mockSpy(flowStepHandlers, stepTypes.enum.leadConnector).mockResolvedValue({
+      status: "error",
+      result: null,
+    })
+    await runStepsAndQuickReplies({
+      ...makeBaseProps(makeFlowVersion([], edges)),
+      details: {
+        steps: [
+          { ...makeStep("leadConnector", states), id: "step-1" },
+          { ...makeStep("sendText"), id: "step-2" },
+        ],
+      },
+      triggerNextNode: true,
+    })
+    return integrationQueueAdd.mock.calls.map(
+      (call) =>
+        (
+          call as unknown as [
+            string,
+            { data: { nodeId?: string; startFromStepId?: string } },
+          ]
+        )[1].data,
+    )
+  }
+
+  beforeEach(() => integrationQueueAdd.mockClear())
+
+  test("with no Error connection the next step runs", async () => {
+    const jobs = await runFailingStep([])
+
+    expect(jobs).toHaveLength(1)
+    expect(jobs[0]?.startFromStepId).toBe("step-2")
+  })
+
+  test("with an Error connection the flow takes it", async () => {
+    const jobs = await runFailingStep([
+      {
+        id: "e-error",
+        source: "node-1",
+        sourceHandle: "state-error",
+        target: "error-node",
+        targetHandle: "input",
+      },
+    ])
+
+    expect(jobs.map((job) => job.nodeId)).toEqual(["error-node"])
+    expect(jobs[0]?.startFromStepId).toBeUndefined()
+  })
+})

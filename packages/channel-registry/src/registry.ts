@@ -27,6 +27,7 @@ import { integration as integrationGoogleSheets } from "@chatbotx.io/integration
 import { integration as integrationInstagram } from "@chatbotx.io/integration-instagram"
 import { integration as integrationInstagramFacebook } from "@chatbotx.io/integration-instagram-facebook"
 import { integration as integrationKlaviyo } from "@chatbotx.io/integration-klaviyo"
+import { integration as integrationLeadConnector } from "@chatbotx.io/integration-leadconnector"
 import { integration as integrationLine } from "@chatbotx.io/integration-line"
 import { integration as integrationMailchimp } from "@chatbotx.io/integration-mailchimp"
 import { integration as integrationMailerLite } from "@chatbotx.io/integration-mailer-lite"
@@ -73,6 +74,7 @@ export const integrations = {
   instagram: integrationInstagram,
   instagramFacebook: integrationInstagramFacebook,
   klaviyo: integrationKlaviyo,
+  leadConnector: integrationLeadConnector,
   line: integrationLine,
   mailchimp: integrationMailchimp,
   mailerLite: integrationMailerLite,

@@ -26,6 +26,12 @@ const logoField = z.object({
   mode: z.enum(["file", "url"]).default("file"),
 })
 
+export const LEAD_CONNECTOR_NAME_MAX_LENGTH = 50
+
+export const updateLeadConnectorNameSchema = z.object({
+  leadConnectorName: z.string().trim().max(LEAD_CONNECTOR_NAME_MAX_LENGTH),
+})
+
 export const updatePlatformBrandingSchema = z.object({
   brandName: z.string().trim().min(1).nullable(),
   logoLight: logoField,

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from "vitest"
-import { disconnect, refresh } from "../src/lifecycle"
+import { disconnect, refresh, verify } from "../src/lifecycle"
 
 const mocks = vi.hoisted(() => ({
   deleteRowByForeignKey: vi.fn(),
@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   integrationDisconnect: vi.fn(),
   isManualTokenAuth: vi.fn(),
   loadAuthByForeignKey: vi.fn(),
+  providerVerify: vi.fn(),
   recordAuthSaved: vi.fn(),
   resolveAdapter: vi.fn(),
   resolveForeignKey: vi.fn(),
@@ -30,13 +31,14 @@ vi.mock("@chatbotx.io/business/connection", () => ({
   createPendingRelease: () => ({ current: null }),
   authExpiresAtOf: vi.fn(() => null),
   connectionStateService: {
-    markUnhealthy: vi.fn(),
     recordAuthSaved: mocks.recordAuthSaved,
     releasePendingQuota: mocks.releasePendingQuota,
     transition: mocks.transition,
   },
   InvalidConnectionTransitionException: Error,
-  isActiveConnectionStatus: vi.fn(() => true),
+  isActiveConnectionStatus: vi.fn(
+    (status: string) => status === "connected" || status === "degraded",
+  ),
   resolveForeignKey: mocks.resolveForeignKey,
   resolveOwnerId: mocks.resolveOwnerId,
 }))
@@ -237,6 +239,48 @@ describe("refresh saves through the write guard", () => {
     expect(mocks.recordAuthSaved).not.toHaveBeenCalled()
   })
 
+  const runSaveAfterSecretChange = async (resolvesClientSecret: boolean) => {
+    runSave()
+    mocks.saveAuthByForeignKey.mockResolvedValue(true)
+    mocks.recordAuthSaved.mockResolvedValue(connection)
+    const read = (clientSecret: string) => ({
+      authType: "oauth2",
+      clientSecret,
+      tokens: { accessToken: "old" },
+    })
+    mocks.loadAuthByForeignKey
+      .mockResolvedValueOnce(read("first"))
+      .mockResolvedValue(read("second"))
+    mocks.resolveAdapter.mockReturnValue({
+      integration: {
+        ensureFreshAuth: mocks.ensureFreshAuth,
+        refreshAuth: vi.fn(),
+      },
+      provider: { isManualTokenAuth: mocks.isManualTokenAuth },
+      store: {
+        loadAuthByForeignKey: mocks.loadAuthByForeignKey,
+        saveAuthByForeignKey: mocks.saveAuthByForeignKey,
+        resolvesClientSecret,
+      },
+    })
+
+    await refresh({ connectionId: "conn-1", workspaceId: "ws-1" })
+  }
+
+  // The locked read of such a store returns the stored secret, not the
+  // configured one the refresh started with.
+  test("a store that resolves the client secret on load is compared without it", async () => {
+    await runSaveAfterSecretChange(true)
+
+    expect(mocks.saveAuthByForeignKey).toHaveBeenCalled()
+  })
+
+  test("every other store still counts a changed client secret as a changed auth", async () => {
+    await runSaveAfterSecretChange(false)
+
+    expect(mocks.saveAuthByForeignKey).not.toHaveBeenCalled()
+  })
+
   test("a refused write (the Page was converted to a pasted token while the refresh ran) is never saved", async () => {
     runSave()
     mocks.guardAuthWrite.mockRejectedValue(new Error("manual token"))
@@ -402,6 +446,36 @@ describe("disconnect", () => {
     expect(order).toEqual(["committed", "afterCommit"])
   })
 
+  describe("for a provider whose row is deleted by the disconnect", () => {
+    const run = () =>
+      disconnect({ connectionId: "conn-1", workspaceId: "ws-1" })
+
+    beforeEach(() => {
+      mocks.resolveAdapter.mockReturnValue({
+        ...mocks.resolveAdapter(),
+        returnsTeardownErrors: true,
+      })
+      mocks.transition.mockResolvedValue({ ...connection, lastError: "stale" })
+    })
+
+    test("returns the teardown errors as lastError", async () => {
+      mocks.teardown.mockResolvedValue({
+        skipGenericRemoteTeardown: true,
+        withinTransaction: mocks.withinTransaction,
+        remoteErrors: ["first", "second"],
+      })
+
+      expect(await run()).toEqual({
+        ...connection,
+        lastError: "first; second",
+      })
+    })
+
+    test("returns no lastError when nothing failed, not an older one", async () => {
+      expect(await run()).toEqual({ ...connection, lastError: null })
+    })
+  })
+
   test("persists a provider-side teardown failure to Connection.lastError instead of failing the disconnect", async () => {
     mocks.teardown.mockRejectedValue(new Error("Graph API down"))
 
@@ -457,5 +531,213 @@ describe("disconnect", () => {
     ).rejects.toThrow("constraint violation")
 
     expect(mocks.releasePendingQuota).not.toHaveBeenCalled()
+  })
+})
+
+describe("a revoked verify result is recorded only for the auth it checked", () => {
+  const input = { connectionId: "conn-1", workspaceId: "ws-1" }
+  const checked = { authType: "oauth2", tokens: { accessToken: "old" } }
+  const revoked = { ...connection, status: "needs_reauth" }
+
+  beforeEach(() => {
+    mocks.loadAuthByForeignKey.mockResolvedValue(checked)
+    mocks.providerVerify.mockResolvedValue({ ok: false, revoked: true })
+    mocks.transition.mockResolvedValue(revoked)
+    mocks.resolveAdapter.mockReturnValue({
+      provider: {
+        isManualTokenAuth: mocks.isManualTokenAuth,
+        verify: mocks.providerVerify,
+      },
+      store: { loadAuthByForeignKey: mocks.loadAuthByForeignKey },
+    })
+  })
+
+  // A pasted token has no refresh, so this check is how its death is noticed.
+  test.each([
+    false,
+    true,
+  ])("marks it under both locks while the auth is unchanged (pasted token: %s)", async (isManual) => {
+    mocks.isManualTokenAuth.mockReturnValue(isManual)
+
+    await expect(verify(input)).resolves.toEqual(revoked)
+
+    expect(mocks.loadAuthByForeignKey).toHaveBeenLastCalledWith(
+      "inbox-1",
+      "ws-1",
+      mocks.tx,
+      { lockForUpdate: true },
+    )
+    expect(mocks.transition).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: "auth.revoked",
+        reason: "token_revoked",
+        ownerId: "owner-1",
+        tx: mocks.tx,
+      }),
+    )
+    expect(
+      mocks.findByIdForUpdateById.mock.invocationCallOrder[0],
+    ).toBeLessThan(mocks.transition.mock.invocationCallOrder[0])
+    expect(mocks.releasePendingQuota).toHaveBeenCalledTimes(1)
+  })
+
+  test("a reconnect that lands during the check stays connected", async () => {
+    mocks.providerVerify.mockImplementation(() => {
+      mocks.loadAuthByForeignKey.mockResolvedValue({
+        authType: "oauth2",
+        tokens: { accessToken: "reconnected" },
+      })
+      return Promise.resolve({ ok: false, revoked: true })
+    })
+
+    await expect(verify(input)).resolves.toEqual(connection)
+
+    expect(mocks.transition).not.toHaveBeenCalled()
+    expect(mocks.releasePendingQuota).not.toHaveBeenCalled()
+  })
+})
+
+describe("verify with refreshBeforeVerify", () => {
+  const input = { connectionId: "conn-1", workspaceId: "ws-1" }
+  const authExpiringIn = (ms: number, accessToken = "old") => ({
+    authType: "oauth2",
+    tokens: {
+      accessToken,
+      expiresAt: new Date(Date.now() + ms).toISOString(),
+    },
+  })
+  const HOUR = 3_600_000
+
+  const useAdapter = (refreshBeforeVerify?: boolean) =>
+    mocks.resolveAdapter.mockReturnValue({
+      integration: {
+        ensureFreshAuth: mocks.ensureFreshAuth,
+        refreshAuth: vi.fn(),
+      },
+      provider: { refreshBeforeVerify, verify: mocks.providerVerify },
+      store: {
+        loadAuthByForeignKey: mocks.loadAuthByForeignKey,
+        saveAuthByForeignKey: mocks.saveAuthByForeignKey,
+      },
+    })
+
+  beforeEach(() => {
+    mocks.providerVerify.mockResolvedValue({ ok: true })
+    mocks.transition.mockResolvedValue(connection)
+  })
+
+  test("refreshes an expired token once, then checks with the new one", async () => {
+    useAdapter(true)
+    const fresh = authExpiringIn(HOUR, "new")
+    let stored = authExpiringIn(-1000)
+    mocks.loadAuthByForeignKey.mockImplementation(async () => stored)
+    mocks.ensureFreshAuth.mockImplementation(() => {
+      stored = fresh
+      return Promise.resolve()
+    })
+
+    await verify(input)
+
+    expect(mocks.ensureFreshAuth).toHaveBeenCalledTimes(1)
+    expect(mocks.providerVerify).toHaveBeenCalledTimes(1)
+    expect(mocks.providerVerify).toHaveBeenCalledWith({ auth: fresh })
+    expect(mocks.transition).toHaveBeenCalledWith(
+      expect.objectContaining({ event: "verify.ok" }),
+    )
+  })
+
+  test("refreshes a token about to expire, but not one that is still good", async () => {
+    useAdapter(true)
+    mocks.loadAuthByForeignKey.mockResolvedValue(authExpiringIn(60_000))
+    await verify(input)
+    expect(mocks.ensureFreshAuth).toHaveBeenCalledTimes(1)
+
+    mocks.ensureFreshAuth.mockClear()
+    mocks.loadAuthByForeignKey.mockResolvedValue(authExpiringIn(HOUR))
+    await verify(input)
+    expect(mocks.ensureFreshAuth).not.toHaveBeenCalled()
+  })
+
+  test("never refreshes without the flag", async () => {
+    useAdapter()
+    const expired = authExpiringIn(-1000)
+    mocks.loadAuthByForeignKey.mockResolvedValue(expired)
+
+    await verify(input)
+
+    expect(mocks.ensureFreshAuth).not.toHaveBeenCalled()
+    expect(mocks.providerVerify).toHaveBeenCalledWith({ auth: expired })
+  })
+
+  test("a dead refresh token leaves the connection needing a reconnect", async () => {
+    useAdapter(true)
+    const offline = { ...connection, status: "needs_reauth" }
+    mocks.loadAuthByForeignKey.mockResolvedValue(authExpiringIn(-1000))
+    mocks.ensureFreshAuth.mockRejectedValue(new Error("grant is dead"))
+    mocks.findById.mockResolvedValue(offline)
+
+    await expect(verify(input)).resolves.toEqual(offline)
+
+    expect(mocks.providerVerify).not.toHaveBeenCalled()
+    expect(mocks.transition).not.toHaveBeenCalled()
+  })
+
+  test("a passing refresh failure is unhealthy, never revoked", async () => {
+    useAdapter(true)
+    mocks.loadAuthByForeignKey.mockResolvedValue(authExpiringIn(-1000))
+    mocks.ensureFreshAuth.mockRejectedValue(new Error("503"))
+
+    await verify(input)
+
+    expect(mocks.providerVerify).not.toHaveBeenCalled()
+    expect(mocks.transition).not.toHaveBeenCalledWith(
+      expect.objectContaining({ event: "auth.revoked" }),
+    )
+    expect(mocks.transition).toHaveBeenCalledWith(
+      expect.objectContaining({
+        event: "verify.failed_non_auth",
+        reason: "verify_failed",
+      }),
+    )
+  })
+
+  test("a passing refresh failure still checks a token that has not expired", async () => {
+    useAdapter(true)
+    const usable = authExpiringIn(60_000)
+    mocks.loadAuthByForeignKey.mockResolvedValue(usable)
+    mocks.ensureFreshAuth.mockRejectedValue(new Error("503"))
+
+    await verify(input)
+
+    expect(mocks.providerVerify).toHaveBeenCalledWith({ auth: usable })
+    expect(mocks.transition).toHaveBeenCalledWith(
+      expect.objectContaining({ event: "verify.ok" }),
+    )
+  })
+
+  test("a dead refresh token is final even while the access token works", async () => {
+    useAdapter(true)
+    const offline = { ...connection, status: "needs_reauth" }
+    mocks.loadAuthByForeignKey.mockResolvedValue(authExpiringIn(60_000))
+    mocks.ensureFreshAuth.mockRejectedValue(new Error("grant is dead"))
+    mocks.findById.mockResolvedValue(offline)
+
+    await expect(verify(input)).resolves.toEqual(offline)
+    expect(mocks.providerVerify).not.toHaveBeenCalled()
+  })
+
+  test("a refresh that lost to a reconnect checks the reconnected token", async () => {
+    useAdapter(true)
+    const reconnected = authExpiringIn(HOUR, "reconnected")
+    let stored = authExpiringIn(-1000)
+    mocks.loadAuthByForeignKey.mockImplementation(async () => stored)
+    mocks.ensureFreshAuth.mockImplementation(() => {
+      stored = reconnected
+      return Promise.reject(new Error("the old token was replaced"))
+    })
+
+    await verify(input)
+
+    expect(mocks.providerVerify).toHaveBeenCalledWith({ auth: reconnected })
   })
 })

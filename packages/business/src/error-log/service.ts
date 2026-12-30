@@ -13,6 +13,7 @@ import { scrubSecretsInString } from "@chatbotx.io/logger"
 import { createId } from "@chatbotx.io/utils"
 import {
   type ErrorLogProvider,
+  errorLogProviderLabel,
   errorLogProviders,
   errorLogProvidersMatchingLabel,
   MAX_STACK_LENGTH,
@@ -32,6 +33,17 @@ type ListErrorLogsInput = {
   perPage?: number | null
   sort?: { id: string; desc: boolean }[] | null
   keyword?: string | null
+  /**
+   * The name the workspace shows for the `leadconnector` provider, resolved on
+   * the server from its tenant. Searching matches this instead of the default.
+   */
+  leadConnectorName?: string
+  /**
+   * Set by a caller whose rows show the provider id (the public API): the id of
+   * a renamed provider then stays searchable, beside its name. Leave unset for
+   * a table that shows names.
+   */
+  matchProviderId?: boolean
 }
 
 /**
@@ -358,13 +370,23 @@ export const logProviderErrorForChannel = async (
  * `action` stores the provider slug (`smtp`, `meta-catalog`) while the Type
  * column renders its label ("Email", "Meta catalog"), so an `ilike` on the
  * column alone cannot match what the user is looking at. Searching the labels
- * too keeps the visible value searchable.
+ * too keeps the visible value searchable. A provider the workspace renames is
+ * matched by that name only, since neither its default label nor its id is on
+ * screen; unless the caller shows ids (`matchProviderId`).
  */
 export const listErrorLogs = async (
   input: ListErrorLogsInput,
 ): Promise<ListErrorLogsResult> => {
+  const { leadConnectorName } = input
+  const hidesLeadConnectorId =
+    !input.matchProviderId &&
+    !!leadConnectorName &&
+    leadConnectorName !== errorLogProviderLabel("leadconnector")
   const providersByLabel = input.keyword
-    ? errorLogProvidersMatchingLabel(input.keyword)
+    ? errorLogProvidersMatchingLabel(
+        input.keyword,
+        leadConnectorName ? { leadconnector: leadConnectorName } : undefined,
+      )
     : []
 
   const where = {
@@ -372,7 +394,12 @@ export const listErrorLogs = async (
     ...(input.keyword
       ? {
           OR: [
-            { action: { ilike: likeContains(input.keyword) } },
+            {
+              action: {
+                ilike: likeContains(input.keyword),
+                ...(hidesLeadConnectorId ? { ne: "leadconnector" } : {}),
+              },
+            },
             { detail: { ilike: likeContains(input.keyword) } },
             // Deliberately NOT `sourceId`: the channel-side contact id is not
             // rendered by this table, and the `analytics`-scoped public route

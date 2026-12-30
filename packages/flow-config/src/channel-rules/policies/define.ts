@@ -106,6 +106,7 @@ export const stepExecutionKinds = {
   spreadsheetGetRandomRow: "worker",
   spreadsheetUpdateRow: "worker",
   spreadsheetClearRow: "worker",
+  leadConnector: "worker",
   activeCampaignSyncContact: "worker",
   getResponseAddContact: "worker",
   mailchimpAddMember: "worker",

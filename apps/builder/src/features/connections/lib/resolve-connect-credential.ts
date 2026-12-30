@@ -20,25 +20,12 @@ import {
   instagramLoginTypeFromAuthorizeUrl,
   resolveInstagramReconnectApp,
 } from "@chatbotx.io/integration-instagram/apis/login-type"
-import { buildProviderCallbackUrl } from "@/lib/provider-origin"
+import { buildOAuthCallbackUrl } from "./oauth-callback-url"
 
-/**
- * The registered OAuth `redirect_uri` path per provider — matches the
- * existing per-provider `case` branches in
- * `apps/builder/src/app/integrations/[...integration]/callback.ts` exactly.
- * Most `IntegrationType` keys are already the callback slug (`messenger`,
- * `instagram`, `tiktok`, `zalo`); four are camelCase registry keys with a
- * kebab-case callback path already registered with the provider (changing
- * either would need a new `redirect_uri` allow-listed with each provider,
- * so this map — not a generic `camelCase -> kebab-case` transform — is the
- * source of truth).
- */
-export const OAUTH_CALLBACK_SLUG: Partial<Record<IntegrationType, string>> = {
-  instagramFacebook: "instagram-facebook",
-  googleAds: "google-ads",
-  googleCalendar: "google-calendar",
-  googleSheets: "google-sheets",
-}
+export {
+  integrationTypeFromSlug,
+  OAUTH_CALLBACK_SLUG,
+} from "./oauth-callback-slug"
 
 /**
  * Resolves the tenant-aware platform credential + callback URL an OAuth
@@ -87,11 +74,7 @@ export async function resolveOAuthCredential(input: {
   if (!credential) {
     return null
   }
-  const slug = OAUTH_CALLBACK_SLUG[input.provider] ?? input.provider
-  const callbackUrl = await buildProviderCallbackUrl(
-    resolved,
-    `/integrations/${slug}/callback`,
-  )
+  const callbackUrl = await buildOAuthCallbackUrl(input.provider, resolved)
   return { credential, callbackUrl }
 }
 

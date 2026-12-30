@@ -2668,7 +2668,8 @@
       "label": "Segredo do cliente",
       "keepHint": "Deixe em branco para manter o segredo do cliente guardado.",
       "isSet": "Um segredo do cliente está definido.",
-      "isNotSet": "Nenhum segredo do cliente definido."
+      "isNotSet": "Nenhum segredo do cliente definido.",
+      "required": "Introduza o segredo do cliente: não há nenhum guardado para este ID do cliente."
     },
     "verifyToken": {
       "label": "Token de verificação do webhook"
@@ -10948,6 +10949,10 @@
         "description": "Insira CSS ou JavaScript personalizado em todas as páginas"
       }
     }
+  },
+  "platformLeadConnectorName": {
+    "title": "Nome do {defaultName}",
+    "description": "O nome que os seus utilizadores veem para a integração {defaultName}. Deixe em branco para utilizar \"{defaultName}\". A página de aprovação mostra o nome da própria aplicação do marketplace, que esta definição não pode alterar."
   },
   "platformSignup": {
     "title": "Registo próprio",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Começar de novo",
     "startAgainDescription": "Esta página está desatualizada ou a tentativa de ligação terminou. Volte à ligação para começar de novo.",
     "startAgainButton": "Começar de novo"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "Ligue a sua conta {name} a este espaço de trabalho.",
+    "connected": "Ligado: {account}",
+    "paused": "Em pausa: {account}",
+    "needsReconnect": "{account} · Requer nova ligação",
+    "needsReconnectHint": "Inicie sessão novamente para restaurar o {name}. Se não for possível selecionar a sua conta, remova primeiro a aplicação dessa conta no seu CRM e depois volte a ligá-la.",
+    "disconnectConfirmation": "Tem a certeza de que pretende desligar {name}? Esta ação também remove a aplicação dessa conta.",
+    "removalUnconfirmed": "{name} foi desligado, mas não foi possível confirmar que a aplicação foi removida dessa conta. Se ainda estiver instalada, remova-a no seu CRM antes de voltar a ligar essa conta.",
+    "notConnected": "{name} já não está ligado aqui.",
+    "reconnect": "Voltar a ligar",
+    "dismiss": "Dispensar",
+    "errorTitle": "Não foi possível ligar o {name}",
+    "errors": {
+      "accountInUse": "Esta conta {name} já está ligada a outro espaço de trabalho. Desligue-a aí ou ligue outra conta. Se não for possível selecionar esta conta da próxima vez, remova primeiro a aplicação dessa conta no seu CRM.",
+      "alreadyConnected": "Este espaço de trabalho já tem uma conta {name} ligada. Desligue-a antes de ligar outra.",
+      "accountMismatch": "Essa é outra conta {name}. Volte a ligar e escolha a mesma conta de antes. Para usar outra conta, desligue primeiro.",
+      "multipleAccounts": "Foi autorizada mais do que uma conta. Volte a ligar o {name} e escolha apenas uma conta. Se não for possível selecioná-la, remova primeiro a aplicação dessa conta no seu CRM.",
+      "noAccount": "Não foi autorizada nenhuma conta. Volte a ligar o {name} e escolha uma conta. Se não for possível selecionar a conta pretendida, remova primeiro a aplicação dessa conta no seu CRM.",
+      "scopeMissing": "Nem todas as permissões foram concedidas. Volte a ligar o {name} e conceda todas as permissões.",
+      "exchangeFailed": "O {name} não aceitou o início de sessão. Volte a ligar e contacte o suporte se continuar a falhar. Se não for possível selecionar a conta, remova primeiro a aplicação dessa conta no seu CRM.",
+      "providerDenied": "O início de sessão foi cancelado. Volte a ligar o {name} para continuar.",
+      "providerError": "O {name} comunicou um problema durante o início de sessão. Aguarde alguns minutos e volte a ligar.",
+      "providerUnavailable": "O {name} não respondeu. Aguarde um momento e volte a ligar. Se não for possível selecionar a conta, remova primeiro a aplicação dessa conta no seu CRM.",
+      "expired": "O início de sessão demorou demasiado. Volte a ligar o {name}. A aplicação pode continuar instalada na conta escolhida: se não for possível selecionar essa conta, remova primeiro a aplicação dessa conta e depois volte a ligar.",
+      "general": "Ocorreu um erro ao ligar o {name}. Tente novamente. Se não for possível selecionar a conta, remova primeiro a aplicação dessa conta no seu CRM."
+    },
+    "actions": {
+      "searchContacts": "Pesquisar contactos",
+      "searchDuplicateContact": "Pesquisar contacto duplicado",
+      "getContact": "Obter contacto",
+      "createContact": "Criar contacto",
+      "updateContact": "Atualizar contacto",
+      "upsertContact": "Criar ou atualizar contacto",
+      "deleteContact": "Eliminar contacto",
+      "searchOpportunities": "Pesquisar oportunidades",
+      "getPipelines": "Obter funis",
+      "getOpportunity": "Obter oportunidade",
+      "createOpportunity": "Criar oportunidade",
+      "updateOpportunity": "Atualizar oportunidade",
+      "upsertOpportunity": "Criar ou atualizar oportunidade",
+      "deleteOpportunity": "Eliminar oportunidade",
+      "updateOpportunityStatus": "Atualizar estado da oportunidade"
+    },
+    "testErrors": {
+      "contactNotAllowed": "Não pode testar com um contacto porque não pode ver o e-mail e o telefone dos contactos.",
+      "contactRequired": "Escolha um contacto para testar: os campos contêm variáveis.",
+      "secretVariable": "Um teste não pode enviar a variável da chave de API.",
+      "contactNotFound": "Contacto não encontrado."
+    },
+    "editor": {
+      "action": "Ação",
+      "groups": {
+        "opportunities": "Oportunidades"
+      },
+      "fields": {
+        "query": "Texto da pesquisa",
+        "limit": "Limite",
+        "opportunityId": "ID da oportunidade",
+        "pipelineId": "ID do funil",
+        "stageId": "ID da fase do funil",
+        "assignedTo": "Atribuído a (ID do utilizador)",
+        "campaignId": "ID da campanha",
+        "address": "Morada",
+        "city": "Cidade",
+        "state": "Distrito",
+        "postalCode": "Código postal",
+        "country": "País",
+        "website": "Site",
+        "monetaryValue": "Valor monetário",
+        "calendarEvents": "Obter eventos do calendário",
+        "keysToRemove": "Chaves a remover"
+      },
+      "statuses": {
+        "open": "Aberto",
+        "won": "Ganho",
+        "lost": "Perdido",
+        "abandoned": "Abandonado",
+        "all": "Todos",
+        "variable": "Usar uma variável"
+      },
+      "calendarDefault": "Predefinição",
+      "help": {
+        "tags": "Separe as etiquetas com vírgulas. São adicionadas às etiquetas que o contacto já tem.",
+        "customFields": "Uma lista JSON. Indique o id ou a key de cada campo e o valor como fieldValue. Exemplo: {example}",
+        "keysToRemove": "Nomes das chaves a excluir da resposta, separados por vírgulas. São removidas em todos os níveis antes de a resposta ser apresentada ou guardada.",
+        "emailOrPhone": "Introduza um e-mail ou um número de telefone.",
+        "pickValue": "Clique num valor da resposta para preencher o respetivo caminho.",
+        "fallback": "O valor alternativo é guardado quando a resposta não tem um valor no caminho. Deixe em branco para manter o campo personalizado inalterado."
+      },
+      "notConnected": "{name} não está ligado a este espaço de trabalho, por isso não pode fazer um teste. Ainda pode editar e guardar este passo.",
+      "needsReconnect": "{name} precisa de uma nova ligação, por isso não pode fazer um teste. Ainda pode editar e guardar este passo.",
+      "openSettings": "Abrir definições",
+      "testWith": "Testar com",
+      "chooseContact": "Escolher um contacto",
+      "typedValuesOnly": "Os campos contêm variáveis e não pode escolher um contacto para as preencher. Introduza valores reais para fazer um teste.",
+      "testRequest": "Testar pedido",
+      "result": {
+        "nothingFound": "Nada foi encontrado",
+        "tagsNotAdded": "O contacto foi guardado, mas as etiquetas não foram adicionadas"
+      },
+      "noJson": "Não há resposta JSON para mostrar.",
+      "shortened": "Os valores e as listas longos aparecem abreviados aqui. O passo lê a resposta completa.",
+      "testFailed": "Não foi possível fazer o teste. Tente novamente.",
+      "confirm": {
+        "title": "Executar \"{action}\"?",
+        "write": "Isto altera dados reais em {name}.",
+        "deleteContact": "Isto elimina o contacto de {name}, juntamente com as respetivas oportunidades. Não pode ser anulado a partir daqui.",
+        "deleteOpportunity": "Isto elimina a oportunidade de {name}. São dados reais, não uma cópia de teste."
+      },
+      "mapping": {
+        "title": "Guardar a resposta em campos personalizados",
+        "check": "Verificar",
+        "saveTo": "Guardar em",
+        "fallback": "Valor alternativo",
+        "nothingFound": "Nada foi encontrado neste caminho.",
+        "runTestFirst": "Faça primeiro um teste para verificar um caminho.",
+        "jsonPath": "Caminho JSON"
+      },
+      "errors": {
+        "limit": "Introduza um número inteiro de 1 a {max} ou uma variável.",
+        "status": "Escolha um estado da lista ou use uma variável.",
+        "monetaryValue": "Introduza um número igual ou superior a 0 ou uma variável.",
+        "path": "Este não é um caminho JSON válido.",
+        "tooLong": "Use no máximo {max} caracteres."
+      },
+      "changeContact": "Alterar",
+      "failures": {
+        "notConnected": "O CRM não está ligado.",
+        "needsReconnect": "O CRM precisa de uma nova ligação.",
+        "fieldRequired": "Este campo obrigatório estava vazio: {fields}.",
+        "oneFieldRequired": "Preencha pelo menos um destes campos: {fields}.",
+        "contactEmpty": "Preencha pelo menos um campo do contacto.",
+        "queryTooShort": "{fields}: utilize pelo menos {min} caracteres.",
+        "limitInvalid": "{fields}: utilize um número inteiro de {min} a {max}.",
+        "statusInvalid": "{fields}: utilize um destes valores: {allowed}.",
+        "monetaryValueInvalid": "{fields}: utilize um número igual ou superior a 0.",
+        "customFieldsInvalid": "{fields}: utilize uma lista JSON com o id ou a key de cada campo e o valor como fieldValue.",
+        "invalidId": "O ID do registo do CRM não é válido.",
+        "unreachable": "Não foi possível contactar o CRM.",
+        "unreachableWrite": "Não foi possível contactar o CRM. A alteração pode ter sido guardada, por isso verifique o CRM antes de executar novamente.",
+        "timeout": "O CRM não respondeu a tempo.",
+        "timeoutWrite": "O CRM não respondeu a tempo. A alteração pode ter sido guardada, por isso verifique o CRM antes de executar novamente.",
+        "httpError": "O CRM devolveu um erro (HTTP {status}).",
+        "httpErrorWrite": "O CRM devolveu um erro (HTTP {status}). A alteração pode ter sido guardada, por isso verifique o CRM antes de executar novamente.",
+        "crmErrorWrite": "{message}\nA alteração pode ter sido guardada, por isso verifique o CRM antes de executar novamente.",
+        "unreadable": "O CRM devolveu uma resposta ilegível.",
+        "unreadableWrite": "O CRM devolveu uma resposta ilegível. A alteração pode ter sido guardada, por isso verifique o CRM antes de executar novamente.",
+        "responseTooLarge": "O CRM devolveu uma resposta demasiado grande.",
+        "tagsAddedNotRead": "As etiquetas foram adicionadas, mas não foi possível ler o contacto.",
+        "unexpected": "Não foi possível concluir a ação do CRM."
+      },
+      "earlierTest": {
+        "succeeded": "Um teste anterior de \"{action}\" terminou com sucesso. A alteração já está no CRM.",
+        "failed": "Um teste anterior de \"{action}\" terminou, mas não teve êxito. Verifique o CRM antes de o executar novamente."
+      }
+    }
   }
 }

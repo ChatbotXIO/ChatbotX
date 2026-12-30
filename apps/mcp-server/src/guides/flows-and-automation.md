@@ -6,6 +6,8 @@ A trigger's `startExternalStep` action needs a `flowId` and a `nodeId` from `flo
 
 Use `flows.validate` for a FlowSpec before a requested publish. Validation does not save or publish. A draft-only request may use `flows.updateDraft` but must never publish or send. Publishing is a separate confirmed action.
 
+A `leadConnector` step reads or changes contacts and opportunities in the connected CRM. FlowSpec does not have it: put it in `data.details.steps` of a `performAction` node in raw `nodes`/`edges`. Shape: `{"id":"101","stepType":"leadConnector","request":{"action":"upsertContact","fields":{"email":"{{email}}","tags":"vip"}},"mapping":[{"jsonPath":"contact.id","outputFieldId":"<custom field id>"}],"states":[{"id":"102","stateType":"success"},{"id":"103","stateType":"error"}]}`. Every field value is text; pipeline and stage ids come from the `getPipelines` action. `connections.list` shows whether the CRM is connected. Try an action with `leadConnector.testRequest` first; its write and delete actions change real data, so confirm them with the user.
+
 For broadcasts, resolve content, channel or inbox, audience, timezone, and intended send instant first. Preview recurring schedules with `broadcasts.previewRecurrence`; schedule only after the user approves the observed result. Do not select an alternative time after an unavailable or rejected schedule.
 
 For bulk automation changes, prefer a server-side dry-run and explicit confirmation contract. `aiHandover.setApplyToAll` returns `dryRun`, `eligibleCount`, and `confirmCount`; use the returned confirmation data rather than estimating affected records client-side.

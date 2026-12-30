@@ -60,6 +60,11 @@ import { connectFailureCauseOf } from "@chatbotx.io/utils/connection"
 import { failSession } from "./connect-targets"
 import { activeConnectionScope } from "./connected-where"
 import {
+  isConnectOver,
+  isSessionExpiredError,
+  releaseFailedConnect,
+} from "./failed-connect-release"
+import {
   encryptedAuthorizationSchema,
   guardAuthWrite,
   providerFailureStatus,
@@ -250,6 +255,35 @@ const isReconnectSession = (
 ): session is ConnectSessionModel & { targetConnectionId: string } =>
   session.purpose === "reconnect" && !!session.targetConnectionId
 
+/** Runs the steps after an exchange, undoing the sign-in if they end it for good. */
+const withFailedConnectRelease = async <T>(
+  input: { session: ConnectSessionModel; auth: AuthValue },
+  run: () => Promise<T>,
+): Promise<T> => {
+  try {
+    return await run()
+  } catch (err) {
+    if (await isConnectOver(input.session, err)) {
+      await releaseFailedConnect(input)
+    }
+    throw err
+  }
+}
+
+/**
+ * The stored code for a session that ran out before its result was saved. Only
+ * a provider with no session reader needs it told apart; others keep
+ * `internal_error`.
+ */
+const unsavedResultCode = (
+  session: ConnectSessionModel,
+  err: unknown,
+): ConnectSessionErrorCode =>
+  isSessionExpiredError(err) &&
+  resolveAdapter(session.provider).provider.autoConnectSingle
+    ? "expired"
+    : "internal_error"
+
 /**
  * OAuth callback exchange: resolves the session by its `state` nonce,
  * exchanges `code` for `auth`, lists connectable candidates, and persists
@@ -292,10 +326,14 @@ export const completeAuthorization = async (input: {
     // unbound session needs no cookie), so it must not overwrite the saved backup
     // with an unverified copy. A grant the first callback failed to save is
     // simply not reusable.
-    return await listAndAttachCandidates(session, auth, {
-      recordAuthorization: false,
-      verifiedActor: false,
-    })
+    return await withFailedConnectRelease(
+      { session, auth },
+      async () =>
+        await listAndAttachCandidates(session, auth, {
+          recordAuthorization: false,
+          verifiedActor: false,
+        }),
+    )
   }
   if (session.status !== "pending") {
     throw connectSessionExpiredException(
@@ -316,6 +354,7 @@ export const completeAuthorization = async (input: {
       code: input.code,
       callbackUrl: input.callbackUrl,
       credential: input.credential,
+      startedAt: session.createdAt,
     })
   } catch (err) {
     const providerError = toConnectionProviderError(err)
@@ -350,7 +389,10 @@ export const completeAuthorization = async (input: {
   const verifiedActor = input.verifiedActor && !!session.browserBindingHash
 
   if (isReconnectSession(session)) {
-    return await completeReconnect({ session, auth, verifiedActor })
+    return await withFailedConnectRelease(
+      { session, auth },
+      async () => await completeReconnect({ session, auth, verifiedActor }),
+    )
   }
 
   let authorizedSession: ConnectSessionModel
@@ -365,12 +407,18 @@ export const completeAuthorization = async (input: {
       encryptedAuth,
     })
   } catch (err) {
-    await failSession(session, "internal_error", ["authorized"])
+    await failSession(session, unsavedResultCode(session, err), ["authorized"])
+    // Always over: only this request holds the exchanged authorization.
+    await releaseFailedConnect({ session, auth })
     throw err
   }
-  return await listAndAttachCandidates(authorizedSession, auth, {
-    verifiedActor,
-  })
+  return await withFailedConnectRelease(
+    { session, auth },
+    async () =>
+      await listAndAttachCandidates(authorizedSession, auth, {
+        verifiedActor,
+      }),
+  )
 }
 
 /**
@@ -632,7 +680,10 @@ export const attachCandidates = async (
  * while the browser round trip ran is an expected end for a link, and a pasted
  * token the login may not replace is a refusal; neither is an internal failure.
  */
-const reconnectFailureCode = (err: unknown): ConnectSessionErrorCode => {
+const reconnectFailureCode = (
+  session: ConnectSessionModel,
+  err: unknown,
+): ConnectSessionErrorCode => {
   if (!(err instanceof ChatbotXException)) {
     return "internal_error"
   }
@@ -641,7 +692,34 @@ const reconnectFailureCode = (err: unknown): ConnectSessionErrorCode => {
   }
   return err.code === "connectionManualTokenUpdateRequired"
     ? "provider_denied"
-    : "internal_error"
+    : unsavedResultCode(session, err)
+}
+
+/**
+ * A provider with one account per workspace: another workspace may have taken
+ * the account over since this connection stopped working, and a reconnect must
+ * not end with both on it.
+ */
+const assertAccountNotInUse = async (
+  session: ConnectSessionModel,
+  sourceId: string,
+): Promise<void> => {
+  const connections =
+    await connectionRepository.findByProviderAndSourceIdsAnyWorkspace({
+      provider: session.provider,
+      sourceIds: [sourceId],
+    })
+  const isInUse = connections.some(
+    (connection) =>
+      activeConnectionScope(connection, session.workspaceId) ===
+      "other_workspace",
+  )
+  if (isInUse) {
+    await failSession(session, "already_connected", ["authorized"])
+    const inUse = connectionAlreadyConnectedException()
+    inUse.data = { cause: "account_in_use" }
+    throw inUse
+  }
 }
 
 /**
@@ -713,7 +791,14 @@ const completeReconnect = async (input: {
   }
   if (descriptor.sourceId !== connection.sourceId && !isLegacySourceId) {
     await failSession(session, "provider_denied", ["authorized"])
-    throw connectionIdentityMismatchException()
+    const mismatch = connectionIdentityMismatchException()
+    if (adapter.provider.autoConnectSingle) {
+      mismatch.data = { cause: "account_mismatch" }
+    }
+    throw mismatch
+  }
+  if (adapter.provider.autoConnectSingle) {
+    await assertAccountNotInUse(session, descriptor.sourceId)
   }
   if (isLegacySourceId) {
     const existing = await connectionRepository.findByProviderSourceId({
@@ -791,6 +876,14 @@ const completeReconnect = async (input: {
               incoming: reconnectAuth,
               tx,
             })
+            // Connection, then satellite: the lock order of LeadConnector's
+            // writers. After the guard, which takes any lock preceding both.
+            if (store.locksConnectionFirst) {
+              await connectionRepository.findByIdForUpdateById(
+                { id: connection.id },
+                tx,
+              )
+            }
             const integrationId = await saveOrInsertSatellite({
               tx,
               workspaceId: connection.workspaceId,
@@ -864,7 +957,9 @@ const completeReconnect = async (input: {
     await requestAdSyncDiscoveryAfterConnect(updatedConnection)
     return updatedSession
   } catch (err) {
-    await failSession(session, reconnectFailureCode(err), ["authorized"])
+    await failSession(session, reconnectFailureCode(session, err), [
+      "authorized",
+    ])
     throw err
   }
 }

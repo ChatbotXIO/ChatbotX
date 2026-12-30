@@ -10,6 +10,7 @@ export const credentialTypes = z.enum([
   "threads",
   "google",
   "googleAds",
+  "leadConnector",
   "zalo",
   "giphy",
   "stripe",
@@ -226,6 +227,20 @@ export const googleAdsCredentialPublicSchema = googleAdsCredentialSchema
   }))
 export type GoogleAdsCredentialPublic = z.infer<
   typeof googleAdsCredentialPublicSchema
+>
+
+export const leadConnectorCredentialSchema = z.object({
+  clientId: z.string(),
+  clientSecret: z.string(),
+})
+export type LeadConnectorCredential = z.infer<
+  typeof leadConnectorCredentialSchema
+>
+
+export const leadConnectorCredentialPublicSchema =
+  leadConnectorCredentialSchema.pick({ clientId: true })
+export type LeadConnectorCredentialPublic = z.infer<
+  typeof leadConnectorCredentialPublicSchema
 >
 
 export const zaloCredentialSchema = z.object({
@@ -527,6 +542,7 @@ export const credentialSchemas = {
   threads: threadsCredentialSchema,
   google: googleCredentialSchema,
   googleAds: googleAdsCredentialSchema,
+  leadConnector: leadConnectorCredentialSchema,
   zalo: zaloCredentialSchema,
   giphy: giphyCredentialSchema,
   stripe: stripeCredentialSchema,
@@ -552,6 +568,7 @@ export const credentialPublicSchemas = {
   threads: threadsCredentialPublicSchema,
   google: googleCredentialPublicSchema,
   googleAds: googleAdsCredentialPublicSchema,
+  leadConnector: leadConnectorCredentialPublicSchema,
   zalo: zaloCredentialPublicSchema,
   giphy: giphyCredentialPublicSchema,
   stripe: stripeCredentialPublicSchema,
@@ -577,6 +594,7 @@ export type CredentialByType = {
   threads: ThreadsCredential
   google: GoogleCredential
   googleAds: GoogleAdsCredential
+  leadConnector: LeadConnectorCredential
   zalo: ZaloCredential
   giphy: GiphyCredential
   stripe: StripeCredential
@@ -602,6 +620,7 @@ export type CredentialPublicByType = {
   threads: ThreadsCredentialPublic
   google: GoogleCredentialPublic
   googleAds: GoogleAdsCredentialPublic
+  leadConnector: LeadConnectorCredentialPublic
   zalo: ZaloCredentialPublic
   giphy: GiphyCredentialPublic
   stripe: StripeCredentialPublic
@@ -720,6 +739,16 @@ export const tiktokAdsCredentialUpdateSchema = z.object({
 })
 export type TiktokAdsCredentialUpdate = z.infer<
   typeof tiktokAdsCredentialUpdateSchema
+>
+
+// A blank secret keeps the stored one (`updateLeadConnectorSettingsAction`
+// rejects it when none is stored for this client id).
+export const leadConnectorCredentialUpdateSchema = z.object({
+  clientId: z.string().trim().min(1),
+  clientSecret: z.string().trim().optional(),
+})
+export type LeadConnectorCredentialUpdate = z.infer<
+  typeof leadConnectorCredentialUpdateSchema
 >
 
 export const zaloCredentialUpdateSchema = z.object({

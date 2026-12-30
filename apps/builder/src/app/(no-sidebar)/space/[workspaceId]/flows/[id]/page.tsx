@@ -1,5 +1,6 @@
 import { flowService, listLockedIds } from "@chatbotx.io/business"
 import { notFound } from "next/navigation"
+import { buildContactPermissionScope } from "@/features/contacts/permissions"
 import { FlowDetail } from "@/features/flows/flow-detail"
 import { isSameContent } from "@/features/flows/flow-version-content"
 import { listIntegrationOpenaiCompatible } from "@/features/integration-openai-compatible/queries"
@@ -64,10 +65,19 @@ export default async function FlowPage({ params }: FlowPageProps) {
       publishedVersion.edges,
     )
 
+  // The same rule the test request applies to the contact it is given.
+  const contactScope = access
+    ? buildContactPermissionScope({
+        permissions: access.targetWorkspaceMember.permissions,
+        userId: access.user.id,
+      })
+    : null
+
   return (
     <div className="flex h-screen w-screen flex-col">
       <FlowDetail
         canRevertToPublished={canRevertToPublished}
+        canTestWithContact={contactScope?.canViewEmailAndPhone ?? false}
         flow={flow}
         flowVersion={draftFlowVersion}
         hasPublishedVersion={hasPublishedVersion}

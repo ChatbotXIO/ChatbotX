@@ -36,7 +36,7 @@ export const connectLinksPublicRouter = {
       successStatus: 201,
       summary: "Create connect link",
       description:
-        "Mints a shareable, login-free link that lets the owner of a social account authorize it into this workspace (or re-authorize an existing connection with `reconnectConnectionId`). One link authorizes one provider and one external account; create a separate link per provider. The `url` and `callbackSecret` are returned once — send `url` to the account owner, then poll `connectLinks.get` until `status` is `connected` (the result carries `connectionId`, `inboxId` and `externalAccountId`), or pass `callbackUrl` to be notified. Links last 7 days by default, 30 at most. Call `connectionProviders.list` first to see which OAuth providers this workspace can connect.",
+        "Mints a shareable, login-free link that lets the owner of a social account authorize it into this workspace (or re-authorize an existing connection with `reconnectConnectionId`). One link authorizes one provider and one external account; create a separate link per provider. The `url` and `callbackSecret` are returned once — send `url` to the account owner, then poll `connectLinks.get` until `status` is `connected` (the result carries `connectionId`, `inboxId` and `externalAccountId`), or pass `callbackUrl` to be notified. Links last 7 days by default, 30 at most. Call `connectionProviders.list` first to see which OAuth providers this workspace can connect. `leadConnector` is listed there but is not offered on connect links: connect it with `connections.create`.",
       tags: ["Connections"],
       spec: mcpSpec({
         destructiveHint: false,

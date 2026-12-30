@@ -96,6 +96,12 @@ describe("oauthCallbackProviderOf", () => {
       "messenger",
     )
   })
+
+  test("names a path whose slug is not its type's name", () => {
+    expect(oauthCallbackProviderOf("/integrations/crm/callback")).toBe(
+      "leadConnector",
+    )
+  })
 })
 
 describe("consumeOAuthNonce", () => {

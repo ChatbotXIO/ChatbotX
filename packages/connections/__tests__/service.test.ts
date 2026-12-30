@@ -59,6 +59,7 @@ const mocks = vi.hoisted(() => ({
   attachAuthorization: vi.fn(),
   recordResults: vi.fn(),
   completeReconnect: vi.fn(),
+  lockConnection: vi.fn(async () => undefined),
   releaseAuthorization: vi.fn(),
   storeAuthorization: vi.fn(),
   failSession: vi.fn(),
@@ -101,7 +102,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
       mocks.findByProviderAndSourceIdAnyWorkspace,
     findByProviderAndSourceIdsAnyWorkspace:
       mocks.findByProviderAndSourceIdsAnyWorkspace,
-    findByIdForUpdateById: vi.fn(async () => undefined),
+    findByIdForUpdateById: mocks.lockConnection,
     insert: mocks.insert,
     update: mocks.update,
   },
@@ -1119,11 +1120,14 @@ describe("ConnectionService.verify", () => {
       connectionId: "conn-1",
       workspaceId: "ws-1",
     })
-    expect(mocks.markUnhealthy).toHaveBeenCalledWith({
-      connectionId: "conn-1",
-      reason: "token_revoked",
-      ownerId: "owner-1",
-    })
+    expect(mocks.transition).toHaveBeenCalledWith(
+      expect.objectContaining({
+        connectionId: "conn-1",
+        event: "auth.revoked",
+        reason: "token_revoked",
+        ownerId: "owner-1",
+      }),
+    )
   })
 
   it("transitions to verify.failed_non_auth for a non-auth health failure", async () => {
@@ -2506,7 +2510,8 @@ describe("ConnectionService.completeAuthorization (reconnect path)", () => {
   })
 
   it("verifies identity, saves auth, and revives the connection via connect.completed (not auth.saved)", async () => {
-    mocks.findByNonce.mockResolvedValue(reconnectSession)
+    const createdAt = new Date("2026-01-01T00:00:00.000Z")
+    mocks.findByNonce.mockResolvedValue({ ...reconnectSession, createdAt })
     mocks.findByIdForWorkspace.mockResolvedValue(
       baseConnection({ sourceId: "page-1" }),
     )
@@ -2530,6 +2535,9 @@ describe("ConnectionService.completeAuthorization (reconnect path)", () => {
       credential: {},
     })
 
+    expect(mocks.exchangeCode).toHaveBeenCalledWith(
+      expect.objectContaining({ startedAt: createdAt }),
+    )
     expect(mocks.saveAuthByForeignKey).toHaveBeenCalledWith(
       "inbox-1",
       "ws-1",
@@ -2566,6 +2574,56 @@ describe("ConnectionService.completeAuthorization (reconnect path)", () => {
       },
     })
     expect(result.status).toBe("completed")
+  })
+
+  describe("lock order", () => {
+    // Without a write guard (most providers) only the store's flag locks.
+    beforeEach(() => {
+      Object.assign(mockAdapter, { authWriteGuard: undefined })
+      Object.assign(mockAdapter.provider, { isManualTokenAuth: undefined })
+    })
+    afterEach(() => {
+      mockAdapter.authWriteGuard = mocks.authWriteGuard
+      mockAdapter.provider.isManualTokenAuth = mocks.isManualTokenAuth
+      Reflect.deleteProperty(mockAdapter.store, "locksConnectionFirst")
+    })
+
+    const completeReconnect = async () => {
+      mocks.findByNonce.mockResolvedValue(reconnectSession)
+      mocks.findByIdForWorkspace.mockResolvedValue(
+        baseConnection({ sourceId: "page-1" }),
+      )
+      mocks.exchangeCode.mockResolvedValue({ authType: "none" })
+      mockAdapter.provider.describe = () => ({
+        sourceId: "page-1",
+        displayName: "Page One",
+      })
+      await connectionService.completeAuthorization({
+        sessionId: "session-1",
+        nonce: "nonce-abc",
+        code: "auth-code",
+        callbackUrl: "https://app.example.test/callback",
+        credential: {},
+      })
+    }
+
+    it("locks the Connection row before the satellite write when the store asks for it", async () => {
+      Object.assign(mockAdapter.store, { locksConnectionFirst: true })
+
+      await completeReconnect()
+
+      expect(mocks.lockConnection).toHaveBeenCalledWith({ id: "conn-1" }, "tx")
+      expect(mocks.lockConnection.mock.invocationCallOrder[0]).toBeLessThan(
+        mocks.saveAuthByForeignKey.mock.invocationCallOrder[0],
+      )
+    })
+
+    it("takes no lock for any other store", async () => {
+      await completeReconnect()
+
+      expect(mocks.saveAuthByForeignKey).toHaveBeenCalled()
+      expect(mocks.lockConnection).not.toHaveBeenCalled()
+    })
   })
 
   it("refreshes provider-derived config on reconnect via candidateToConfig", async () => {

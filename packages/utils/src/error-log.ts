@@ -48,6 +48,7 @@ export const errorLogProviders = z.enum([
   "drip",
   "mailer-lite",
   "moosend",
+  "leadconnector",
   // productivity
   "google-sheets",
   "external-request",
@@ -123,6 +124,7 @@ export const errorLogProviderLabels = {
   drip: "Drip",
   "mailer-lite": "MailerLite",
   moosend: "Moosend",
+  leadconnector: "LeadConnector",
   // productivity
   "google-sheets": "Google sheets",
   "external-request": "External request",
@@ -141,18 +143,34 @@ export const errorLogProviderLabels = {
 } as const satisfies Record<ErrorLogProvider, string>
 
 /**
+ * Names that replace the static label of a provider in one workspace (a
+ * reseller's name for an integration). Plain text.
+ */
+export type ErrorLogProviderLabelOverrides = Partial<
+  Record<ErrorLogProvider, string>
+>
+
+/**
  * `ErrorLog.action` is a plain `text` column, so a row written by an older
  * build (or by a provider since removed from the enum) can hold a value with
  * no label. Falls back to the raw stored value rather than rendering nothing.
  */
-export function errorLogProviderLabel(action: string): string {
-  return action in errorLogProviderLabels
-    ? errorLogProviderLabels[action as ErrorLogProvider]
-    : action
+export function errorLogProviderLabel(
+  action: string,
+  overrides?: ErrorLogProviderLabelOverrides,
+): string {
+  if (!(action in errorLogProviderLabels)) {
+    return action
+  }
+  const provider = action as ErrorLogProvider
+  return overrides?.[provider] ?? errorLogProviderLabels[provider]
 }
 
 /**
  * Every provider whose display label contains `keyword`, case-insensitively.
+ *
+ * `overrides` replace the label of their providers, so the replaced name no
+ * longer matches.
  *
  * `ErrorLog.action` stores the slug, so an `ilike` over the column matches what
  * is stored (`smtp`) and never what the table renders ("Email"). Search
@@ -161,14 +179,15 @@ export function errorLogProviderLabel(action: string): string {
  */
 export function errorLogProvidersMatchingLabel(
   keyword: string,
+  overrides?: ErrorLogProviderLabelOverrides,
 ): ErrorLogProvider[] {
   const needle = keyword.trim().toLowerCase()
   if (needle.length === 0) {
     return []
   }
-  return Object.entries(errorLogProviderLabels)
-    .filter(([, label]) => label.toLowerCase().includes(needle))
-    .map(([provider]) => provider as ErrorLogProvider)
+  return errorLogProviders.options.filter((provider) =>
+    errorLogProviderLabel(provider, overrides).toLowerCase().includes(needle),
+  )
 }
 
 /**

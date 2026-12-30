@@ -79,6 +79,8 @@ type PlainTextTiptapEditorProps = {
   editorAttributes?: Record<string, string>
   /** Render the variable picker next to the editor instead of portaling it to `<body>`. */
   inlineVariablePicker?: boolean
+  /** Accessible name of the variable picker's button. */
+  variablePickerLabel?: string
   /** Focus the editor, caret at the end, as soon as it mounts. */
   autoFocus?: boolean
 }
@@ -101,6 +103,7 @@ export const PlainTextTiptapEditor = ({
   plainText = false,
   editorAttributes,
   inlineVariablePicker = false,
+  variablePickerLabel,
   autoFocus = false,
 }: PlainTextTiptapEditorProps) => {
   const [isOpenEmoji, setIsOpenEmoji] = useState(false)
@@ -296,6 +299,7 @@ export const PlainTextTiptapEditor = ({
 
         <Popover onOpenChange={setIsOpenCustomField} open={isOpenCustomField}>
           <PopoverTrigger
+            aria-label={variablePickerLabel}
             nativeButton={false}
             onClick={() => setIsEditorFocused(true)}
             render={

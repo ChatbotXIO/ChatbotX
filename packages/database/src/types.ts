@@ -123,6 +123,8 @@ export type IntegrationOpenaiCompatibleModel =
 export type IntegrationGetResponseModel =
   typeof schema.integrationGetResponseModel.$inferSelect
 export type IntegrationModel = typeof schema.integrationModel.$inferSelect
+export type IntegrationLeadConnectorModel =
+  typeof schema.integrationLeadConnectorModel.$inferSelect
 export type IntegrationActiveCampaignModel =
   typeof schema.integrationActiveCampaignModel.$inferSelect
 export type IntegrationGoogleSheetsModel =

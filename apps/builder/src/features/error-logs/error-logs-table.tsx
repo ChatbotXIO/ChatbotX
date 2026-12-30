@@ -16,9 +16,14 @@ import type { ErrorLogResource } from "./schema"
 type ErrorLogsTableProps = {
   promises: Promise<[Awaited<ReturnType<typeof listErrorLogs>>]>
   workspaceId: string
+  leadConnectorName: string
 }
 
-export function ErrorLogsTable({ promises, workspaceId }: ErrorLogsTableProps) {
+export function ErrorLogsTable({
+  promises,
+  workspaceId,
+  leadConnectorName,
+}: ErrorLogsTableProps) {
   const t = useTranslations()
   const router = useRouter()
 
@@ -26,7 +31,10 @@ export function ErrorLogsTable({ promises, workspaceId }: ErrorLogsTableProps) {
   const [rowAction, setRowAction] =
     useState<DataTableRowAction<ErrorLogResource> | null>(null)
 
-  const columns = useMemo(() => getColumns({ setRowAction, t }), [t])
+  const columns = useMemo(
+    () => getColumns({ setRowAction, t, leadConnectorName }),
+    [t, leadConnectorName],
+  )
 
   const { table } = useDataTable({
     data,

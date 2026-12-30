@@ -11,6 +11,7 @@ import {
   tenantRepository,
 } from "@chatbotx.io/database/repositories"
 import { tenantModel } from "@chatbotx.io/database/schema"
+import { LEADCONNECTOR_DEFAULT_NAME } from "@chatbotx.io/integration-leadconnector/constants"
 import { invalidateCacheByTags, withCache } from "@chatbotx.io/redis"
 import { connectionStateService } from "../../connection/state-service"
 import { inboxService } from "../../inbox/service"
@@ -33,6 +34,7 @@ type TenantBrandingData = {
   forgotPasswordEmailTemplate?: EmailTemplate | null
   hiddenChannels?: ChannelType[] | null
   hiddenFeatures?: HiddenFeature[] | null
+  leadConnectorName?: string | null
   logoDarkPath?: string | null
   logoLightPath?: string | null
   magicLinkEmailTemplate?: EmailTemplate | null
@@ -171,6 +173,21 @@ export const tenantService = {
   }): Promise<ReadonlySet<HiddenFeature>> {
     const policies = await this.findVisibilityPolicies(props.tenantId)
     return new Set(policies.flatMap((policy) => policy?.hiddenFeatures ?? []))
+  },
+
+  /**
+   * The name customers see for the LeadConnector integration in a workspace of
+   * `tenantId`: the reseller's own, only while that tenant is active. Plain
+   * text: render it escaped, never as part of HTML or rich text.
+   */
+  async resolveLeadConnectorName(props: { tenantId: string }): Promise<string> {
+    if (props.tenantId === ROOT_TENANT_ID) {
+      return LEADCONNECTOR_DEFAULT_NAME
+    }
+    const tenant = await this.findById(props.tenantId)
+    const name =
+      tenant?.status === "active" ? tenant.leadConnectorName?.trim() : undefined
+    return name || LEADCONNECTOR_DEFAULT_NAME
   },
 
   /**

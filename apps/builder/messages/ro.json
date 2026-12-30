@@ -5796,7 +5796,8 @@
       "label": "Secret client",
       "keepHint": "Lasă gol pentru a păstra secretul client salvat.",
       "isSet": "Un secret client este setat.",
-      "isNotSet": "Niciun secret client setat."
+      "isNotSet": "Niciun secret client setat.",
+      "required": "Introduceți secretul client: niciunul nu este salvat pentru acest ID client."
     },
     "verifyToken": {
       "label": "Token de verificare webhook"
@@ -11083,6 +11084,10 @@
       }
     },
     "title": "Branding platformă"
+  },
+  "platformLeadConnectorName": {
+    "title": "Numele {defaultName}",
+    "description": "Numele pe care utilizatorii dvs. îl văd pentru integrarea {defaultName}. Lăsați necompletat pentru a folosi „{defaultName}”. Pagina de aprobare afișează numele propriu al aplicației din marketplace, pe care această setare nu îl poate modifica."
   },
   "platformSignup": {
     "title": "Înregistrare proprie",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Începe din nou",
     "startAgainDescription": "Această pagină este depășită sau încercarea de conectare s-a încheiat. Revino la link pentru a începe din nou.",
     "startAgainButton": "Începe din nou"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "Conectează contul tău {name} la acest spațiu de lucru.",
+    "connected": "Conectat: {account}",
+    "paused": "În pauză: {account}",
+    "needsReconnect": "{account} · Necesită reconectare",
+    "needsReconnectHint": "Autentifică-te din nou pentru a restabili {name}. Dacă nu poți selecta contul, elimină mai întâi aplicația din acel cont în CRM-ul tău, apoi reconectează.",
+    "disconnectConfirmation": "Ești sigur că vrei să deconectezi {name}? Aplicația va fi eliminată și din acel cont.",
+    "removalUnconfirmed": "{name} a fost deconectat, dar nu am putut confirma că aplicația a fost eliminată din acel cont. Dacă este încă instalată, elimin-o în CRM-ul tău înainte de a conecta din nou acel cont.",
+    "notConnected": "{name} nu mai este conectat aici.",
+    "reconnect": "Reconectează",
+    "dismiss": "Închide",
+    "errorTitle": "{name} nu a putut fi conectat",
+    "errors": {
+      "accountInUse": "Acest cont {name} este deja conectat la alt spațiu de lucru. Deconectează-l acolo sau conectează alt cont. Dacă data viitoare nu poți selecta acest cont, elimină mai întâi aplicația din acel cont în CRM-ul tău.",
+      "alreadyConnected": "Acest spațiu de lucru are deja un cont {name} conectat. Deconectează-l înainte de a conecta altul.",
+      "accountMismatch": "Acesta este alt cont {name}. Reconectează și alege același cont ca înainte. Pentru a folosi alt cont, deconectează mai întâi.",
+      "multipleAccounts": "Au fost autorizate mai multe conturi. Conectează din nou {name} și alege un singur cont. Dacă nu îl poți selecta, elimină mai întâi aplicația din acel cont în CRM-ul tău.",
+      "noAccount": "Nu a fost autorizat niciun cont. Conectează din nou {name} și alege un cont. Dacă nu poți selecta contul dorit, elimină mai întâi aplicația din acel cont în CRM-ul tău.",
+      "scopeMissing": "Nu au fost acordate toate permisiunile. Conectează din nou {name} și acordă toate permisiunile.",
+      "exchangeFailed": "{name} nu a acceptat autentificarea. Conectează din nou și contactează asistența dacă eșecul persistă. Dacă nu poți selecta contul, elimină mai întâi aplicația din acel cont în CRM-ul tău.",
+      "providerDenied": "Autentificarea a fost anulată. Conectează din nou {name} pentru a continua.",
+      "providerError": "{name} a raportat o problemă la autentificare. Așteaptă câteva minute, apoi conectează din nou.",
+      "providerUnavailable": "{name} nu a răspuns. Așteaptă puțin, apoi conectează din nou. Dacă nu poți selecta contul, elimină mai întâi aplicația din acel cont în CRM-ul tău.",
+      "expired": "Autentificarea a durat prea mult. Conectează din nou {name}. Este posibil ca aplicația să fie încă instalată în contul ales: dacă nu poți selecta acel cont, elimină mai întâi aplicația din el, apoi conectează din nou.",
+      "general": "Ceva nu a funcționat la conectarea {name}. Încearcă din nou. Dacă nu poți selecta contul, elimină mai întâi aplicația din acel cont în CRM-ul tău."
+    },
+    "actions": {
+      "searchContacts": "Caută contacte",
+      "searchDuplicateContact": "Caută contact duplicat",
+      "getContact": "Obține contactul",
+      "createContact": "Creează contact",
+      "updateContact": "Actualizează contactul",
+      "upsertContact": "Creează sau actualizează contactul",
+      "deleteContact": "Șterge contactul",
+      "searchOpportunities": "Caută oportunități",
+      "getPipelines": "Obține fluxurile de vânzări",
+      "getOpportunity": "Obține oportunitatea",
+      "createOpportunity": "Creează oportunitate",
+      "updateOpportunity": "Actualizează oportunitatea",
+      "upsertOpportunity": "Creează sau actualizează oportunitatea",
+      "deleteOpportunity": "Șterge oportunitatea",
+      "updateOpportunityStatus": "Actualizează starea oportunității"
+    },
+    "testErrors": {
+      "contactNotAllowed": "Nu puteți testa cu un contact deoarece nu puteți vedea e-mailul și telefonul contactelor.",
+      "contactRequired": "Alegeți un contact pentru test: câmpurile conțin variabile.",
+      "secretVariable": "Un test nu poate trimite variabila cheii API.",
+      "contactNotFound": "Contactul nu a fost găsit."
+    },
+    "editor": {
+      "action": "Acțiune",
+      "groups": {
+        "opportunities": "Oportunități"
+      },
+      "fields": {
+        "query": "Text de căutat",
+        "limit": "Limită",
+        "opportunityId": "ID oportunitate",
+        "pipelineId": "ID flux de vânzări",
+        "stageId": "ID etapă din fluxul de vânzări",
+        "assignedTo": "Atribuit către (ID utilizator)",
+        "campaignId": "ID campanie",
+        "address": "Adresă",
+        "city": "Oraș",
+        "state": "Județ",
+        "postalCode": "Cod poștal",
+        "country": "Țară",
+        "website": "Site",
+        "monetaryValue": "Valoare monetară",
+        "calendarEvents": "Obține evenimentele din calendar",
+        "keysToRemove": "Chei de eliminat"
+      },
+      "statuses": {
+        "open": "Deschis",
+        "won": "Câștigat",
+        "lost": "Pierdut",
+        "abandoned": "Abandonat",
+        "all": "Toate",
+        "variable": "Folosește o variabilă"
+      },
+      "calendarDefault": "Implicit",
+      "help": {
+        "tags": "Separați etichetele prin virgule. Ele se adaugă la etichetele existente ale contactului.",
+        "customFields": "O listă JSON. Indicați id sau key pentru fiecare câmp și valoarea ca fieldValue. Exemplu: {example}",
+        "keysToRemove": "Numele cheilor de exclus din răspuns, separate prin virgule. Sunt eliminate la toate nivelurile înainte ca răspunsul să fie afișat sau salvat.",
+        "emailOrPhone": "Introduceți un e-mail sau un număr de telefon.",
+        "pickValue": "Faceți clic pe o valoare din răspuns pentru a-i completa calea.",
+        "fallback": "Valoarea de rezervă se salvează când răspunsul nu are nicio valoare la calea respectivă. Lăsați-o goală pentru a păstra câmpul personalizat neschimbat."
+      },
+      "notConnected": "{name} nu este conectat la acest spațiu de lucru, deci nu puteți rula un test. Puteți în continuare să editați și să salvați acest pas.",
+      "needsReconnect": "{name} trebuie reconectat, deci nu puteți rula un test. Puteți în continuare să editați și să salvați acest pas.",
+      "openSettings": "Deschide setările",
+      "testWith": "Testează cu",
+      "chooseContact": "Alege un contact",
+      "typedValuesOnly": "Câmpurile conțin variabile și nu puteți alege un contact pentru a le completa. Introduceți valori reale pentru a rula un test.",
+      "testRequest": "Testează cererea",
+      "result": {
+        "nothingFound": "Nu s-a găsit nimic",
+        "tagsNotAdded": "Contactul a fost salvat, dar etichetele nu au fost adăugate"
+      },
+      "noJson": "Nu există niciun răspuns JSON de afișat.",
+      "shortened": "Valorile și listele lungi sunt scurtate aici. Pasul citește răspunsul complet.",
+      "testFailed": "Testul nu a putut fi rulat. Încercați din nou.",
+      "confirm": {
+        "title": "Rulați „{action}”?",
+        "write": "Această acțiune modifică date reale în {name}.",
+        "deleteContact": "Această acțiune șterge contactul din {name}, împreună cu oportunitățile sale. Nu poate fi anulată de aici.",
+        "deleteOpportunity": "Această acțiune șterge oportunitatea din {name}. Sunt date reale, nu o copie de test."
+      },
+      "mapping": {
+        "title": "Salvează răspunsul în câmpuri personalizate",
+        "check": "Verifică",
+        "saveTo": "Salvează în",
+        "fallback": "Valoare de rezervă",
+        "nothingFound": "Nu s-a găsit nimic la această cale.",
+        "runTestFirst": "Rulați mai întâi un test pentru a verifica o cale.",
+        "jsonPath": "Cale JSON"
+      },
+      "errors": {
+        "limit": "Introduceți un număr întreg de la 1 la {max} sau o variabilă.",
+        "status": "Alegeți o stare din listă sau folosiți o variabilă.",
+        "monetaryValue": "Introduceți un număr mai mare sau egal cu 0 sau o variabilă.",
+        "path": "Aceasta nu este o cale JSON validă.",
+        "tooLong": "Folosiți cel mult {max} caractere."
+      },
+      "changeContact": "Schimbă",
+      "failures": {
+        "notConnected": "CRM-ul nu este conectat.",
+        "needsReconnect": "CRM-ul trebuie reconectat.",
+        "fieldRequired": "Acest câmp obligatoriu era gol: {fields}.",
+        "oneFieldRequired": "Completați cel puțin unul dintre aceste câmpuri: {fields}.",
+        "contactEmpty": "Completați cel puțin un câmp al contactului.",
+        "queryTooShort": "{fields}: folosiți cel puțin {min} caractere.",
+        "limitInvalid": "{fields}: folosiți un număr întreg de la {min} la {max}.",
+        "statusInvalid": "{fields}: folosiți una dintre aceste valori: {allowed}.",
+        "monetaryValueInvalid": "{fields}: folosiți un număr mai mare sau egal cu 0.",
+        "customFieldsInvalid": "{fields}: folosiți o listă JSON cu id sau key pentru fiecare câmp și valoarea ca fieldValue.",
+        "invalidId": "ID-ul înregistrării din CRM nu este valid.",
+        "unreachable": "CRM-ul nu a putut fi contactat.",
+        "unreachableWrite": "CRM-ul nu a putut fi contactat. Este posibil ca modificarea să fi fost salvată, așa că verificați CRM-ul înainte de a rula din nou.",
+        "timeout": "CRM-ul nu a răspuns la timp.",
+        "timeoutWrite": "CRM-ul nu a răspuns la timp. Este posibil ca modificarea să fi fost salvată, așa că verificați CRM-ul înainte de a rula din nou.",
+        "httpError": "CRM-ul a returnat o eroare (HTTP {status}).",
+        "httpErrorWrite": "CRM-ul a returnat o eroare (HTTP {status}). Este posibil ca modificarea să fi fost salvată, așa că verificați CRM-ul înainte de a rula din nou.",
+        "crmErrorWrite": "{message}\nEste posibil ca modificarea să fi fost salvată, așa că verificați CRM-ul înainte de a rula din nou.",
+        "unreadable": "CRM-ul a returnat un răspuns care nu poate fi citit.",
+        "unreadableWrite": "CRM-ul a returnat un răspuns care nu poate fi citit. Este posibil ca modificarea să fi fost salvată, așa că verificați CRM-ul înainte de a rula din nou.",
+        "responseTooLarge": "CRM-ul a returnat un răspuns prea mare.",
+        "tagsAddedNotRead": "Etichetele au fost adăugate, dar contactul nu a putut fi citit.",
+        "unexpected": "Acțiunea CRM nu a putut fi finalizată."
+      },
+      "earlierTest": {
+        "succeeded": "Un test anterior pentru „{action}” s-a încheiat cu succes. Modificarea este deja în CRM.",
+        "failed": "Un test anterior pentru „{action}” s-a încheiat, dar nu a reușit. Verificați CRM-ul înainte de a-l rula din nou."
+      }
+    }
   }
 }

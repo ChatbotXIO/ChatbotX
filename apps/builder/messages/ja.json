@@ -2668,7 +2668,8 @@
       "label": "クライアントシークレット",
       "keepHint": "空欄のままにすると保存済みのクライアントシークレットが保持されます。",
       "isSet": "クライアントシークレットは設定済みです。",
-      "isNotSet": "クライアントシークレットは未設定です。"
+      "isNotSet": "クライアントシークレットは未設定です。",
+      "required": "クライアントシークレットを入力してください。このクライアントIDのシークレットは保存されていません。"
     },
     "verifyToken": {
       "label": "Webhook検証トークン"
@@ -10948,6 +10949,10 @@
         "description": "すべてのページにカスタムCSSまたはJavaScriptを挿入"
       }
     }
+  },
+  "platformLeadConnectorName": {
+    "title": "{defaultName} の名称",
+    "description": "ユーザーに表示される {defaultName} 連携の名称です。空欄にすると「{defaultName}」が使われます。承認ページにはマーケットプレイスアプリ自体の名称が表示され、この設定では変更できません。"
   },
   "platformSignup": {
     "title": "セルフサインアップ",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "最初からやり直す",
     "startAgainDescription": "このページは古くなっているか、連携が終了しました。リンクに戻って最初からやり直してください。",
     "startAgainButton": "最初からやり直す"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "{name} アカウントをこのワークスペースに接続します。",
+    "connected": "接続済み：{account}",
+    "paused": "一時停止中：{account}",
+    "needsReconnect": "{account} · 再接続が必要",
+    "needsReconnectHint": "{name} を復元するには、もう一度サインインしてください。アカウントを選択できない場合は、先に CRM でそのアカウントからアプリを削除してから再接続してください。",
+    "disconnectConfirmation": "{name}を切断してもよろしいですか？そのアカウントからアプリも削除されます。",
+    "removalUnconfirmed": "{name}を切断しましたが、そのアカウントからアプリが削除されたことを確認できませんでした。インストールされたままの場合は、そのアカウントを再び接続する前に CRM で削除してください。",
+    "notConnected": "{name} はここには接続されていません。",
+    "reconnect": "再接続",
+    "dismiss": "閉じる",
+    "errorTitle": "{name} に接続できませんでした",
+    "errors": {
+      "accountInUse": "この {name} アカウントは別のワークスペースに接続済みです。そちらで切断するか、別のアカウントを接続してください。次回このアカウントを選択できない場合は、先に CRM でそのアカウントからアプリを削除してください。",
+      "alreadyConnected": "このワークスペースにはすでに {name} アカウントが接続されています。別のアカウントを接続する前に切断してください。",
+      "accountMismatch": "これは別の {name} アカウントです。再接続して、以前と同じアカウントを選択してください。別のアカウントを使うには、先に切断してください。",
+      "multipleAccounts": "複数のアカウントが承認されました。{name} を接続し直し、アカウントを 1 つだけ選択してください。選択できない場合は、先に CRM でそのアカウントからアプリを削除してください。",
+      "noAccount": "アカウントが承認されませんでした。{name} を接続し直し、アカウントを 1 つ選択してください。目的のアカウントを選択できない場合は、先に CRM でそのアカウントからアプリを削除してください。",
+      "scopeMissing": "すべての権限が承認されていません。{name} を接続し直し、すべての権限を承認してください。",
+      "exchangeFailed": "{name} がサインインを受け付けませんでした。もう一度接続し、失敗が続く場合はサポートにお問い合わせください。アカウントを選択できない場合は、先に CRM でそのアカウントからアプリを削除してください。",
+      "providerDenied": "サインインがキャンセルされました。続行するには {name} をもう一度接続してください。",
+      "providerError": "サインイン中に {name} で問題が発生しました。数分待ってから、もう一度接続してください。",
+      "providerUnavailable": "{name} から応答がありません。しばらく待ってから、もう一度接続してください。アカウントを選択できない場合は、先に CRM でそのアカウントからアプリを削除してください。",
+      "expired": "サインインに時間がかかりすぎました。{name} を接続し直してください。選択したアカウントにはアプリがインストールされたままの可能性があります。そのアカウントを選択できない場合は、先にアカウントからアプリを削除してから接続してください。",
+      "general": "{name} の接続中に問題が発生しました。もう一度お試しください。アカウントを選択できない場合は、先に CRM でそのアカウントからアプリを削除してください。"
+    },
+    "actions": {
+      "searchContacts": "コンタクトを検索",
+      "searchDuplicateContact": "重複コンタクトを検索",
+      "getContact": "コンタクトを取得",
+      "createContact": "コンタクトを作成",
+      "updateContact": "コンタクトを更新",
+      "upsertContact": "コンタクトを作成または更新",
+      "deleteContact": "コンタクトを削除",
+      "searchOpportunities": "商談を検索",
+      "getPipelines": "パイプラインを取得",
+      "getOpportunity": "商談を取得",
+      "createOpportunity": "商談を作成",
+      "updateOpportunity": "商談を更新",
+      "upsertOpportunity": "商談を作成または更新",
+      "deleteOpportunity": "商談を削除",
+      "updateOpportunityStatus": "商談のステータスを更新"
+    },
+    "testErrors": {
+      "contactNotAllowed": "連絡先のメールと電話番号を閲覧できないため、連絡先を使ってテストできません。",
+      "contactRequired": "テストする連絡先を選択してください。項目に変数が含まれています。",
+      "secretVariable": "テストでは API キーの変数を送信できません。",
+      "contactNotFound": "連絡先が見つかりません。"
+    },
+    "editor": {
+      "action": "アクション",
+      "groups": {
+        "opportunities": "商談"
+      },
+      "fields": {
+        "query": "検索テキスト",
+        "limit": "上限",
+        "opportunityId": "商談ID",
+        "pipelineId": "パイプラインID",
+        "stageId": "パイプラインステージID",
+        "assignedTo": "担当者（ユーザーID）",
+        "campaignId": "キャンペーンID",
+        "address": "住所",
+        "city": "市区町村",
+        "state": "都道府県",
+        "postalCode": "郵便番号",
+        "country": "国",
+        "website": "ウェブサイト",
+        "monetaryValue": "金額",
+        "calendarEvents": "カレンダーの予定を取得",
+        "keysToRemove": "削除するキー"
+      },
+      "statuses": {
+        "open": "オープン",
+        "won": "成約",
+        "lost": "失注",
+        "abandoned": "放棄",
+        "all": "すべて",
+        "variable": "変数を使用"
+      },
+      "calendarDefault": "デフォルト",
+      "help": {
+        "tags": "タグはカンマで区切ってください。連絡先の既存のタグに追加されます。",
+        "customFields": "JSONのリストです。各フィールドのidまたはkeyと、値をfieldValueとして指定してください。例: {example}",
+        "keysToRemove": "レスポンスから除外するキー名をカンマで区切って入力します。レスポンスの表示や保存の前に、すべての階層から削除されます。",
+        "emailOrPhone": "メールアドレスまたは電話番号を入力してください。",
+        "pickValue": "レスポンスの値をクリックすると、そのパスが入力されます。",
+        "fallback": "レスポンスのパスに値がない場合は、代替値が保存されます。カスタムフィールドを変更しない場合は空欄にしてください。"
+      },
+      "notConnected": "{name} はこのワークスペースに接続されていないため、テストを実行できません。このステップの編集と保存は可能です。",
+      "needsReconnect": "{name} の再接続が必要なため、テストを実行できません。このステップの編集と保存は可能です。",
+      "openSettings": "設定を開く",
+      "testWith": "テストに使う連絡先",
+      "chooseContact": "連絡先を選択",
+      "typedValuesOnly": "項目に変数が含まれていますが、値を埋めるための連絡先を選択できません。テストするには実際の値を入力してください。",
+      "testRequest": "リクエストをテスト",
+      "result": {
+        "nothingFound": "何も見つかりませんでした",
+        "tagsNotAdded": "連絡先は保存されましたが、タグは追加されませんでした"
+      },
+      "noJson": "表示できるJSONレスポンスがありません。",
+      "shortened": "長い値やリストは、ここでは短く表示されています。ステップはレスポンス全体を読み取ります。",
+      "testFailed": "テストを実行できませんでした。もう一度お試しください。",
+      "confirm": {
+        "title": "「{action}」を実行しますか？",
+        "write": "{name} の実際のデータが変更されます。",
+        "deleteContact": "{name} から連絡先と、その連絡先の商談が削除されます。ここから元に戻すことはできません。",
+        "deleteOpportunity": "{name} から商談が削除されます。テスト用のコピーではなく、実際のデータです。"
+      },
+      "mapping": {
+        "title": "レスポンスをカスタムフィールドに保存",
+        "check": "確認",
+        "saveTo": "保存先",
+        "fallback": "代替値",
+        "nothingFound": "このパスには何も見つかりませんでした。",
+        "runTestFirst": "パスを確認するには、先にテストを実行してください。",
+        "jsonPath": "JSONパス"
+      },
+      "errors": {
+        "limit": "1から{max}までの整数、または変数を入力してください。",
+        "status": "リストからステータスを選択するか、変数を使用してください。",
+        "monetaryValue": "0以上の数値、または変数を入力してください。",
+        "path": "有効なJSONパスではありません。",
+        "tooLong": "{max}文字以内で入力してください。"
+      },
+      "changeContact": "変更",
+      "failures": {
+        "notConnected": "CRM が接続されていません。",
+        "needsReconnect": "CRM の再接続が必要です。",
+        "fieldRequired": "この必須フィールドが空でした: {fields}。",
+        "oneFieldRequired": "次のフィールドのうち少なくとも1つを入力してください: {fields}。",
+        "contactEmpty": "連絡先のフィールドを少なくとも1つ入力してください。",
+        "queryTooShort": "{fields}: {min}文字以上にしてください。",
+        "limitInvalid": "{fields}: {min}から{max}までの整数にしてください。",
+        "statusInvalid": "{fields}: 次のいずれかの値にしてください: {allowed}。",
+        "monetaryValueInvalid": "{fields}: 0以上の数値にしてください。",
+        "customFieldsInvalid": "{fields}: 各フィールドのidまたはkeyと、値をfieldValueとして指定したJSONのリストにしてください。",
+        "invalidId": "CRM のレコード ID が無効です。",
+        "unreachable": "CRM に接続できませんでした。",
+        "unreachableWrite": "CRM に接続できませんでした。変更が保存されている可能性があるため、再実行する前に CRM を確認してください。",
+        "timeout": "CRM が時間内に応答しませんでした。",
+        "timeoutWrite": "CRM が時間内に応答しませんでした。変更が保存されている可能性があるため、再実行する前に CRM を確認してください。",
+        "httpError": "CRM がエラーを返しました (HTTP {status})。",
+        "httpErrorWrite": "CRM がエラーを返しました (HTTP {status})。変更が保存されている可能性があるため、再実行する前に CRM を確認してください。",
+        "crmErrorWrite": "{message}\n変更が保存されている可能性があるため、再実行する前に CRM を確認してください。",
+        "unreadable": "CRM が読み取れない応答を返しました。",
+        "unreadableWrite": "CRM が読み取れない応答を返しました。変更が保存されている可能性があるため、再実行する前に CRM を確認してください。",
+        "responseTooLarge": "CRM の応答が大きすぎます。",
+        "tagsAddedNotRead": "タグは追加されましたが、連絡先を読み取れませんでした。",
+        "unexpected": "CRM の操作を完了できませんでした。"
+      },
+      "earlierTest": {
+        "succeeded": "以前の「{action}」のテストが完了し、成功しました。変更はすでに CRM に反映されています。",
+        "failed": "以前の「{action}」のテストが完了しましたが、成功しませんでした。再実行する前に CRM を確認してください。"
+      }
+    }
   }
 }

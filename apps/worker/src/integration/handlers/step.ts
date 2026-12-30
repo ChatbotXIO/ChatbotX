@@ -75,6 +75,7 @@ import { getUserData } from "./get-user-data"
 import { handleSendGoogleAdsConversionStep } from "./google-ads/send-google-ads-conversion-step-handler"
 import { runViaHeavyWorker } from "./heavy-step-runner"
 import { syncKlaviyoProfile } from "./klaviyo-handler"
+import { runLeadConnectorStep } from "./lead-connector-handler"
 import { addMailchimpMember } from "./mailchimp-handler"
 import { addMailerLiteSubscriber } from "./mailer-lite-handler"
 import { handleMakeStep } from "./make-handler"
@@ -623,4 +624,5 @@ export const flowStepHandlers: Record<
     findPlacesNearMe(props, sendFlowMessage),
   [stepTypes.enum.zaloPersonalFindUser]: zaloPersonalFindUser,
   [stepTypes.enum.zaloPersonalFriendRequest]: zaloPersonalFriendRequest,
+  [stepTypes.enum.leadConnector]: runLeadConnectorStep,
 }

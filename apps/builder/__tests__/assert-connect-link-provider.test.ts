@@ -20,6 +20,7 @@ vi.mock("@chatbotx.io/connections", () => ({
   CONNECTION_REGISTRY: {
     instagram: { provider: { strategy: "oauth_redirect" } },
     messenger: { provider: { strategy: "oauth_redirect" } },
+    leadConnector: { provider: { strategy: "oauth_redirect" } },
   },
 }))
 vi.mock("@/features/connections/lib/assert-generic-provider-allowed", () => ({
@@ -68,4 +69,14 @@ describe("assertConnectLinkProvider reconnect target", () => {
     mocks.getForWorkspace.mockResolvedValue({ provider: "instagram" })
     await expect(assertConnectLinkProvider(base)).resolves.toBeUndefined()
   })
+})
+
+test("leadConnector is never offered through a login-free link", async () => {
+  await expect(
+    assertConnectLinkProvider({
+      workspaceId: "ws-1",
+      provider: "leadConnector",
+      ownerId: "owner-1",
+    }),
+  ).rejects.toThrow("not-oauth:leadConnector")
 })

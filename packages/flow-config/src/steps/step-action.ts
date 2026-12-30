@@ -115,6 +115,9 @@ export const stepTypes = z.enum([
   "spreadsheetUpdateRow",
   "spreadsheetClearRow",
 
+  // LeadConnector (CRM) Operations
+  "leadConnector",
+
   // Mail Marketing Operations (M_)
   "activeCampaignSyncContact",
   "getResponseAddContact",

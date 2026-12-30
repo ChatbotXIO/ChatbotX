@@ -264,6 +264,16 @@ describe("inferHitlPolicy", () => {
 })
 
 describe("x-mcp.deleteOperation", () => {
+  // Two of its actions delete CRM records. Listing the path as a delete would
+  // move every action, reads included, to `api_delete`.
+  test("the CRM test request is a write that confirms as destructive", () => {
+    const operation = operations.find(
+      (candidate) => candidate.operationId === "leadConnector.testRequest",
+    )
+    expect(operation?.["x-mcp"]?.hitlPolicy).toBe("confirm_destructive")
+    expect(operation?.["x-mcp"]?.deleteOperation).toBeUndefined()
+  })
+
   test("every DELETE and pinned POST delete carries it, nothing else does", () => {
     const wrong = operations
       .filter(

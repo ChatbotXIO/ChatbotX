@@ -227,6 +227,7 @@ custom domain:
 | Google Sheets | `{origin}/integrations/google-sheets/callback` |
 | Google Calendar | `{origin}/integrations/google-calendar/callback` |
 | Google Ads (own `googleAds` credential / OAuth app, not the `google` one) | `{origin}/integrations/google-ads/callback` |
+| LeadConnector (own `leadConnector` credential; see [leadconnector.md](leadconnector.md)) | `{origin}/integrations/crm/callback` |
 | TikTok | `{origin}/integrations/tiktok/callback` |
 | Threads | `{origin}/integrations/threads/callback` |
 | Messenger | `{origin}/integrations/messenger/callback` |

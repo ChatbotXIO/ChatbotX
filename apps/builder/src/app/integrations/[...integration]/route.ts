@@ -1,4 +1,3 @@
-import type { IntegrationType } from "@chatbotx.io/database/partials"
 import { HandleRequestType } from "@chatbotx.io/sdk"
 import { notFound } from "next/navigation"
 import type { NextRequest } from "next/server"
@@ -14,7 +13,7 @@ const handleRequest = async (
   // The same naming a start uses for its callback path (`withOAuthNonce`).
   const integrationType = oauthCallbackProviderOf(
     `/integrations/${allParams.integration[0]}`,
-  ) as IntegrationType
+  )
   const integrationAction = allParams.integration[1]
 
   if (!(integrationType && integrationAction)) {

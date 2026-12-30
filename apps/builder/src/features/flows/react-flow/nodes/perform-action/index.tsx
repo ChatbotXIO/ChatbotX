@@ -16,6 +16,7 @@ const performActionNodeConfig = (t: TranslationFn) => ({
       menuT,
       menuData?.beforeStep?.channel,
       menuData?.aiPlatform,
+      menuData?.leadConnector,
     ),
   type: nodeTypeSchema.enum.performAction,
   validator: performActionNodeSchema,

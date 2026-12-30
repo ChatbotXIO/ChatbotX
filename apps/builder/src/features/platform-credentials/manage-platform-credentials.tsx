@@ -6,7 +6,9 @@ import type {
   CredentialPublicByType,
   CredentialType,
 } from "@chatbotx.io/database/partials"
+import { LEADCONNECTOR_SCOPES } from "@chatbotx.io/integration-leadconnector/constants"
 import { isCloud } from "@/env"
+import { buildOAuthCallbackUrl } from "@/features/connections/lib/oauth-callback-url"
 import { getBrokerOrigin } from "@/lib/oauth-broker"
 import {
   buildCredentialWebhookUrl,
@@ -18,6 +20,7 @@ import { GoogleSettings } from "./google/google-settings"
 import { GoogleAdsSettings } from "./google-ads/google-ads-settings"
 import { InstagramSettings } from "./instagram/instagram-settings"
 import { InstagramFacebookSettings } from "./instagram-facebook/instagram-facebook-settings"
+import { LeadConnectorSettings } from "./lead-connector/lead-connector-settings"
 import { MakeSettings } from "./make/make-settings"
 import { MessengerSettings } from "./messenger/messenger-settings"
 import { CredentialScopeProvider } from "./provider/credential-scope-context"
@@ -103,6 +106,7 @@ export async function ManagePlatformCredentials({
     makeResult,
     stripeResult,
     stripeWebhookResult,
+    leadConnectorResult,
   ] = await Promise.allSettled([
     resolveCard(scopedUserId, "whatsapp"),
     resolveCard(scopedUserId, "messenger"),
@@ -119,6 +123,7 @@ export async function ManagePlatformCredentials({
     resolveCard(scopedUserId, "make"),
     resolveCard(scopedUserId, "stripe"),
     hasPlatformStripeWebhook({ userId: scopedUserId }),
+    resolveCard(scopedUserId, "leadConnector"),
   ])
 
   const emptyCard = { publicConfig: null, isInherited: false } as const
@@ -154,6 +159,10 @@ export async function ManagePlatformCredentials({
     stripeResult.status === "fulfilled" ? stripeResult.value : emptyCard
   const hasStripeWebhook =
     stripeWebhookResult.status === "fulfilled" && stripeWebhookResult.value
+  const leadConnector =
+    leadConnectorResult.status === "fulfilled"
+      ? leadConnectorResult.value
+      : emptyCard
 
   // Tenant-owned credentials use the reseller's custom domain. Entitled users
   // without an active tenant use the broker for callbacks and credential-scoped
@@ -179,6 +188,12 @@ export async function ManagePlatformCredentials({
       origin: providerOriginFor(credential.isInherited),
       type,
     })
+
+  // The redirect URL of the app this form saves (the owner's own app, also
+  // while the platform default is inherited), built as the connect flow does.
+  const leadConnectorReturnUrl = await buildOAuthCallbackUrl("leadConnector", {
+    userId: scopedUserId ?? null,
+  })
 
   return (
     <CredentialScopeProvider scope={scope}>
@@ -247,6 +262,12 @@ export async function ManagePlatformCredentials({
         <GiphySettings
           isConfigured={giphy.publicConfig !== null}
           isInherited={giphy.isInherited}
+        />
+        <LeadConnectorSettings
+          isInherited={leadConnector.isInherited}
+          publicConfig={leadConnector.publicConfig}
+          returnUrl={leadConnectorReturnUrl}
+          scopes={LEADCONNECTOR_SCOPES}
         />
         <MakeSettings
           isInherited={make.isInherited}

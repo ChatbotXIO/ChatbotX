@@ -490,6 +490,10 @@ export const connectFailureCauses = z.enum([
   "credentials_invalid",
   "scope_missing",
   "legacy_upload_not_allowed",
+  "multiple_accounts",
+  "no_account",
+  "account_in_use",
+  "account_mismatch",
 ])
 export type ConnectFailureCause = z.infer<typeof connectFailureCauses>
 

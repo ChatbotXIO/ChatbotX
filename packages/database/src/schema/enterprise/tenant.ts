@@ -45,6 +45,8 @@ export const tenantModel = pgTable(
     disabledReason: text(),
     // Branding config (unchanged from PlatformSetting).
     brandName: text(),
+    // The reseller's own name for the LeadConnector integration. NULL = default.
+    leadConnectorName: text(),
     logoLightPath: text(),
     logoDarkPath: text(),
     faviconPath: text(),

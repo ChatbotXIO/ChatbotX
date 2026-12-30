@@ -8,6 +8,7 @@ import { AppTab } from "@/components/app-tab"
 import { ErrorLogsTable } from "@/features/error-logs/error-logs-table"
 import { listErrorLogsSearchParamsCache } from "@/features/error-logs/schema/query"
 import { assertCurrentUserCanAccessChatbot } from "@/lib/auth/utils"
+import { resolveLeadConnectorName } from "@/lib/workspace/resolve-lead-connector-name"
 
 export default async function ErrorLogsPage(props: {
   params: Promise<{ workspaceId: string }>
@@ -25,10 +26,12 @@ export default async function ErrorLogsPage(props: {
 
   await assertCurrentUserCanAccessChatbot(workspaceId)
 
+  const leadConnectorName = await resolveLeadConnectorName(workspaceId)
   const promises = Promise.all([
     listErrorLogs({
       ...search,
       workspaceId,
+      leadConnectorName,
     }),
   ])
 
@@ -64,7 +67,11 @@ export default async function ErrorLogsPage(props: {
         ]}
       />
       <Suspense>
-        <ErrorLogsTable promises={promises} workspaceId={workspaceId} />
+        <ErrorLogsTable
+          leadConnectorName={leadConnectorName}
+          promises={promises}
+          workspaceId={workspaceId}
+        />
       </Suspense>
     </div>
   )

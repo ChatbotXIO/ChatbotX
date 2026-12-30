@@ -138,6 +138,8 @@ export const ONE_TIME_URL_PROCEDURES: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * What must not be stored for a replay.
+ *
  * A one-time credential (`connections.create` → `secret.token` for the API
  * channel) is promised to be "never retrievable again", so it must not sit in
  * Redis for 24h nor come back on a replay. The replay still returns the same
@@ -163,6 +165,17 @@ export const redactOneTimeSecret = (
   // `connectLinkBundles.get`, so the replay need not (and must not) carry it.
   if (ONE_TIME_URL_PROCEDURES.has(procedurePath) && "url" in output) {
     return { ...output, url: null }
+  }
+  // `leadConnector.testRequest`: the CRM's reply holds contact data. The
+  // outcome is kept, so a retry cannot run the action twice. `errorDetails`
+  // stays with it: a code and field names, never a value.
+  if ("nothingFound" in output && "durationMs" in output) {
+    const {
+      body: _body,
+      errorMessage: _errorMessage,
+      ...outcome
+    } = output as Record<string, unknown>
+    return { ...outcome, responseOmitted: true }
   }
   return "secret" in output && output.secret != null
     ? { ...output, secret: null }

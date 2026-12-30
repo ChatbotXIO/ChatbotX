@@ -2916,7 +2916,8 @@
       "label": "İstemci Gizli Anahtarı",
       "keepHint": "Kayıtlı istemci gizli anahtarını korumak için boş bırakın.",
       "isSet": "İstemci gizli anahtarı ayarlandı.",
-      "isNotSet": "İstemci gizli anahtarı ayarlanmadı."
+      "isNotSet": "İstemci gizli anahtarı ayarlanmadı.",
+      "required": "İstemci gizli anahtarını girin: bu istemci kimliği için kayıtlı bir anahtar yok."
     },
     "verifyToken": {
       "label": "Webhook Doğrulama Jetonu"
@@ -10948,6 +10949,10 @@
         "description": "Her sayfaya özel CSS veya JavaScript ekleyin"
       }
     }
+  },
+  "platformLeadConnectorName": {
+    "title": "{defaultName} adı",
+    "description": "Kullanıcılarınızın {defaultName} entegrasyonu için gördüğü ad. \"{defaultName}\" adını kullanmak için boş bırakın. Onay sayfasında pazaryeri uygulamasının kendi adı gösterilir ve bu ayar onu değiştiremez."
   },
   "platformSignup": {
     "title": "Kendi kendine kayıt",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Yeniden başla",
     "startAgainDescription": "Bu sayfa güncel değil veya bağlanma denemesi sona erdi. Yeniden başlamak için bağlantıya dönün.",
     "startAgainButton": "Yeniden başla"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "{name} hesabınızı bu çalışma alanına bağlayın.",
+    "connected": "Bağlı: {account}",
+    "paused": "Duraklatıldı: {account}",
+    "needsReconnect": "{account} · Yeniden bağlanmalı",
+    "needsReconnectHint": "{name} bağlantısını geri yüklemek için yeniden oturum açın. Hesabınız seçilemiyorsa önce CRM'inizde uygulamayı o hesaptan kaldırın, ardından yeniden bağlanın.",
+    "disconnectConfirmation": "{name} bağlantısını kesmek istediğinizden emin misiniz? Bu işlem uygulamayı o hesaptan da kaldırır.",
+    "removalUnconfirmed": "{name} bağlantısı kesildi ancak uygulamanın o hesaptan kaldırıldığını doğrulayamadık. Uygulama hâlâ yüklüyse o hesabı yeniden bağlamadan önce CRM'inizde kaldırın.",
+    "notConnected": "{name} artık burada bağlı değil.",
+    "reconnect": "Yeniden bağlan",
+    "dismiss": "Kapat",
+    "errorTitle": "{name} bağlanamadı",
+    "errors": {
+      "accountInUse": "Bu {name} hesabı başka bir çalışma alanına zaten bağlı. Oradaki bağlantıyı kesin veya farklı bir hesap bağlayın. Bu hesap bir dahaki sefere seçilemiyorsa önce CRM'inizde uygulamayı o hesaptan kaldırın.",
+      "alreadyConnected": "Bu çalışma alanına zaten bir {name} hesabı bağlı. Başka bir hesap bağlamadan önce bağlantısını kesin.",
+      "accountMismatch": "Bu farklı bir {name} hesabı. Yeniden bağlanın ve öncekiyle aynı hesabı seçin. Başka bir hesap kullanmak için önce bağlantıyı kesin.",
+      "multipleAccounts": "Birden fazla hesap onaylandı. {name} hesabını yeniden bağlayın ve yalnızca bir hesap seçin. Seçilemiyorsa önce CRM'inizde uygulamayı o hesaptan kaldırın.",
+      "noAccount": "Hiçbir hesap onaylanmadı. {name} hesabını yeniden bağlayın ve bir hesap seçin. İstediğiniz hesap seçilemiyorsa önce CRM'inizde uygulamayı o hesaptan kaldırın.",
+      "scopeMissing": "Tüm izinler onaylanmadı. {name} hesabını yeniden bağlayın ve tüm izinleri onaylayın.",
+      "exchangeFailed": "{name} oturum açmayı kabul etmedi. Yeniden bağlanın; sorun sürerse destek ekibine başvurun. Hesap seçilemiyorsa önce CRM'inizde uygulamayı o hesaptan kaldırın.",
+      "providerDenied": "Oturum açma iptal edildi. Devam etmek için {name} hesabını yeniden bağlayın.",
+      "providerError": "{name} oturum açma sırasında bir sorun bildirdi. Birkaç dakika bekleyip yeniden bağlanın.",
+      "providerUnavailable": "{name} yanıt vermedi. Biraz bekleyip yeniden bağlanın. Hesap seçilemiyorsa önce CRM'inizde uygulamayı o hesaptan kaldırın.",
+      "expired": "Oturum açma çok uzun sürdü. {name} hesabını yeniden bağlayın. Uygulama seçtiğiniz hesapta hâlâ yüklü olabilir: o hesap seçilemiyorsa önce uygulamayı hesaptan kaldırın, ardından yeniden bağlanın.",
+      "general": "{name} bağlanırken bir sorun oluştu. Yeniden deneyin. Hesap seçilemiyorsa önce CRM'inizde uygulamayı o hesaptan kaldırın."
+    },
+    "actions": {
+      "searchContacts": "Kişileri ara",
+      "searchDuplicateContact": "Yinelenen kişiyi ara",
+      "getContact": "Kişiyi getir",
+      "createContact": "Kişi oluştur",
+      "updateContact": "Kişiyi güncelle",
+      "upsertContact": "Kişiyi oluştur veya güncelle",
+      "deleteContact": "Kişiyi sil",
+      "searchOpportunities": "Fırsatları ara",
+      "getPipelines": "Satış hunilerini getir",
+      "getOpportunity": "Fırsatı getir",
+      "createOpportunity": "Fırsat oluştur",
+      "updateOpportunity": "Fırsatı güncelle",
+      "upsertOpportunity": "Fırsatı oluştur veya güncelle",
+      "deleteOpportunity": "Fırsatı sil",
+      "updateOpportunityStatus": "Fırsat durumunu güncelle"
+    },
+    "testErrors": {
+      "contactNotAllowed": "Kişilerin e-posta ve telefonunu göremediğiniz için bir kişiyle test edemezsiniz.",
+      "contactRequired": "Test için bir kişi seçin: alanlar değişken içeriyor.",
+      "secretVariable": "Test, API anahtarı değişkenini gönderemez.",
+      "contactNotFound": "Kişi bulunamadı."
+    },
+    "editor": {
+      "action": "Eylem",
+      "groups": {
+        "opportunities": "Fırsatlar"
+      },
+      "fields": {
+        "query": "Arama metni",
+        "limit": "Limit",
+        "opportunityId": "Fırsat kimliği",
+        "pipelineId": "Satış hunisi kimliği",
+        "stageId": "Satış hunisi aşaması kimliği",
+        "assignedTo": "Atanan (kullanıcı kimliği)",
+        "campaignId": "Kampanya kimliği",
+        "address": "Adres",
+        "city": "Şehir",
+        "state": "İl",
+        "postalCode": "Posta kodu",
+        "country": "Ülke",
+        "website": "Web sitesi",
+        "monetaryValue": "Parasal değer",
+        "calendarEvents": "Takvim etkinliklerini getir",
+        "keysToRemove": "Kaldırılacak anahtarlar"
+      },
+      "statuses": {
+        "open": "Açık",
+        "won": "Kazanıldı",
+        "lost": "Kaybedildi",
+        "abandoned": "Terk edildi",
+        "all": "Tümü",
+        "variable": "Değişken kullan"
+      },
+      "calendarDefault": "Varsayılan",
+      "help": {
+        "tags": "Etiketleri virgülle ayırın. Kişinin mevcut etiketlerine eklenirler.",
+        "customFields": "JSON listesi. Her alanın id veya key bilgisini, değerini de fieldValue olarak verin. Örnek: {example}",
+        "keysToRemove": "Yanıttan çıkarılacak anahtar adları, virgülle ayrılmış. Yanıt gösterilmeden veya kaydedilmeden önce tüm düzeylerden kaldırılırlar.",
+        "emailOrPhone": "Bir e-posta veya telefon numarası girin.",
+        "pickValue": "Yolunu doldurmak için yanıttaki bir değere tıklayın.",
+        "fallback": "Yanıtta bu yolda değer yoksa yedek değer kaydedilir. Özel alanın değişmemesi için boş bırakın."
+      },
+      "notConnected": "{name} bu çalışma alanına bağlı değil, bu yüzden test yapamazsınız. Bu adımı yine de düzenleyip kaydedebilirsiniz.",
+      "needsReconnect": "{name} yeniden bağlanmalı, bu yüzden test yapamazsınız. Bu adımı yine de düzenleyip kaydedebilirsiniz.",
+      "openSettings": "Ayarları aç",
+      "testWith": "Test için kişi",
+      "chooseContact": "Bir kişi seçin",
+      "typedValuesOnly": "Alanlar değişken içeriyor ve bunları doldurmak için kişi seçemezsiniz. Test yapmak için gerçek değerler yazın.",
+      "testRequest": "İsteği test et",
+      "result": {
+        "nothingFound": "Hiçbir şey bulunamadı",
+        "tagsNotAdded": "Kişi kaydedildi ancak etiketler eklenmedi"
+      },
+      "noJson": "Gösterilecek JSON yanıtı yok.",
+      "shortened": "Uzun değerler ve listeler burada kısaltılmıştır. Adım, yanıtın tamamını okur.",
+      "testFailed": "Test yapılamadı. Tekrar deneyin.",
+      "confirm": {
+        "title": "\"{action}\" çalıştırılsın mı?",
+        "write": "Bu işlem {name} içindeki gerçek verileri değiştirir.",
+        "deleteContact": "Bu işlem kişiyi, fırsatlarıyla birlikte {name} hesabından siler. Buradan geri alınamaz.",
+        "deleteOpportunity": "Bu işlem fırsatı {name} hesabından siler. Bu bir test kopyası değil, gerçek veridir."
+      },
+      "mapping": {
+        "title": "Yanıtı özel alanlara kaydet",
+        "check": "Kontrol et",
+        "saveTo": "Kaydedilecek alan",
+        "fallback": "Yedek değer",
+        "nothingFound": "Bu yolda hiçbir şey bulunamadı.",
+        "runTestFirst": "Bir yolu kontrol etmek için önce test yapın.",
+        "jsonPath": "JSON yolu"
+      },
+      "errors": {
+        "limit": "1 ile {max} arasında bir tam sayı veya değişken girin.",
+        "status": "Listeden bir durum seçin veya değişken kullanın.",
+        "monetaryValue": "0 veya daha büyük bir sayı ya da değişken girin.",
+        "path": "Bu geçerli bir JSON yolu değil.",
+        "tooLong": "En fazla {max} karakter kullanın."
+      },
+      "changeContact": "Değiştir",
+      "failures": {
+        "notConnected": "CRM bağlı değil.",
+        "needsReconnect": "CRM'in yeniden bağlanması gerekiyor.",
+        "fieldRequired": "Bu zorunlu alan boştu: {fields}.",
+        "oneFieldRequired": "Bu alanlardan en az birini doldurun: {fields}.",
+        "contactEmpty": "En az bir kişi alanını doldurun.",
+        "queryTooShort": "{fields}: en az {min} karakter kullanın.",
+        "limitInvalid": "{fields}: {min} ile {max} arasında bir tam sayı kullanın.",
+        "statusInvalid": "{fields}: şu değerlerden birini kullanın: {allowed}.",
+        "monetaryValueInvalid": "{fields}: 0 veya daha büyük bir sayı kullanın.",
+        "customFieldsInvalid": "{fields}: her alanın id veya key bilgisini, değerini de fieldValue olarak veren bir JSON listesi kullanın.",
+        "invalidId": "CRM kaydının kimliği geçerli değil.",
+        "unreachable": "CRM'e ulaşılamadı.",
+        "unreachableWrite": "CRM'e ulaşılamadı. Değişiklik kaydedilmiş olabilir; yeniden çalıştırmadan önce CRM'i kontrol edin.",
+        "timeout": "CRM zamanında yanıt vermedi.",
+        "timeoutWrite": "CRM zamanında yanıt vermedi. Değişiklik kaydedilmiş olabilir; yeniden çalıştırmadan önce CRM'i kontrol edin.",
+        "httpError": "CRM bir hata döndürdü (HTTP {status}).",
+        "httpErrorWrite": "CRM bir hata döndürdü (HTTP {status}). Değişiklik kaydedilmiş olabilir; yeniden çalıştırmadan önce CRM'i kontrol edin.",
+        "crmErrorWrite": "{message}\nDeğişiklik kaydedilmiş olabilir; yeniden çalıştırmadan önce CRM'i kontrol edin.",
+        "unreadable": "CRM okunamayan bir yanıt döndürdü.",
+        "unreadableWrite": "CRM okunamayan bir yanıt döndürdü. Değişiklik kaydedilmiş olabilir; yeniden çalıştırmadan önce CRM'i kontrol edin.",
+        "responseTooLarge": "CRM çok büyük bir yanıt döndürdü.",
+        "tagsAddedNotRead": "Etiketler eklendi ancak kişi okunamadı.",
+        "unexpected": "CRM işlemi tamamlanamadı."
+      },
+      "earlierTest": {
+        "succeeded": "\"{action}\" için önceki test tamamlandı ve başarılı oldu. Değişiklik zaten CRM'de.",
+        "failed": "\"{action}\" için önceki test tamamlandı ancak başarılı olmadı. Yeniden çalıştırmadan önce CRM'i kontrol edin."
+      }
+    }
   }
 }

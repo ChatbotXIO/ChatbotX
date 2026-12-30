@@ -24,7 +24,9 @@ export const listErrorLogsRequest = basePaginationRequest.extend({
   keyword: z
     .string()
     .optional()
-    .describe("Case-insensitive substring match against the error message."),
+    .describe(
+      "Case-insensitive substring match against the error message, the provider id (`action`) and the provider's display name.",
+    ),
   workspaceId: z.string(),
 })
 

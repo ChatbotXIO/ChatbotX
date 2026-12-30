@@ -77,6 +77,8 @@ export type ComboboxFieldProps<T extends FieldValues> = {
   clearLabel?: string
   emptyValue?: null | undefined
   disabled?: boolean
+  /** Accessible name of the trigger where no `label` is shown. */
+  ariaLabel?: string
 }
 
 export function ComboboxField<T extends FieldValues>({
@@ -101,6 +103,7 @@ export function ComboboxField<T extends FieldValues>({
   clearLabel,
   emptyValue,
   disabled,
+  ariaLabel,
 }: ComboboxFieldProps<T>) {
   const [open, setOpen] = useState(false)
 
@@ -148,7 +151,7 @@ export function ComboboxField<T extends FieldValues>({
               render={
                 <Button
                   aria-expanded={open}
-                  aria-label={label || "Select option"}
+                  aria-label={label || ariaLabel || "Select option"}
                   className={cn(
                     "w-full justify-between",
                     className,

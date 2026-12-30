@@ -4566,7 +4566,8 @@
       "label": "客户端密码",
       "keepHint": "留空以保留已保存的客户端密码。",
       "isSet": "已设置客户端密码。",
-      "isNotSet": "尚未设置客户端密码。"
+      "isNotSet": "尚未设置客户端密码。",
+      "required": "请输入客户端密码：尚未保存此 Client ID 的客户端密码。"
     },
     "code": {
       "label": "代码",
@@ -9324,6 +9325,10 @@
       }
     },
     "title": "平台品牌"
+  },
+  "platformLeadConnectorName": {
+    "title": "{defaultName} 名称",
+    "description": "您的用户看到的 {defaultName} 集成名称。留空则使用“{defaultName}”。授权页面显示的是应用市场中应用本身的名称，此设置无法更改。"
   },
   "platformSignup": {
     "title": "自助注册",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "重新开始",
     "startAgainDescription": "此页面已过期，或连接尝试已结束。请返回链接重新开始。",
     "startAgainButton": "重新开始"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "将您的 {name} 账户连接到此工作区。",
+    "connected": "已连接：{account}",
+    "paused": "已暂停：{account}",
+    "needsReconnect": "{account} · 需要重新连接",
+    "needsReconnectHint": "请重新登录以恢复 {name}。如果无法选择您的账户，请先在您的 CRM 中从该账户移除应用，然后重新连接。",
+    "disconnectConfirmation": "您确定要中断 {name} 的连接吗？此操作还会从该账户中移除应用。",
+    "removalUnconfirmed": "{name} 已中断连接，但我们无法确认应用是否已从该账户中移除。如果应用仍安装着，请先在您的 CRM 中将其移除，然后再连接该账户。",
+    "notConnected": "此处已不再连接 {name}。",
+    "reconnect": "重新连接",
+    "dismiss": "忽略",
+    "errorTitle": "无法连接 {name}",
+    "errors": {
+      "accountInUse": "此 {name} 账户已连接到其他工作区。请在那里中断连接，或连接其他账户。如果下次无法选择此账户，请先在您的 CRM 中从该账户移除应用。",
+      "alreadyConnected": "此工作区已连接一个 {name} 账户。请先中断连接，再连接其他账户。",
+      "accountMismatch": "这是另一个 {name} 账户。请重新连接并选择与之前相同的账户。如需使用其他账户，请先中断连接。",
+      "multipleAccounts": "授权了多个账户。请重新连接 {name}，并且只选择一个账户。如果无法选择该账户，请先在您的 CRM 中从该账户移除应用。",
+      "noAccount": "未授权任何账户。请重新连接 {name} 并选择一个账户。如果无法选择您要的账户，请先在您的 CRM 中从该账户移除应用。",
+      "scopeMissing": "未授予全部权限。请重新连接 {name} 并授予所有权限。",
+      "exchangeFailed": "{name} 未接受此次登录。请重新连接；如果仍然失败，请联系支持团队。如果无法选择该账户，请先在您的 CRM 中从该账户移除应用。",
+      "providerDenied": "登录已取消。请重新连接 {name} 以继续。",
+      "providerError": "{name} 在登录时报告了问题。请等待几分钟后重新连接。",
+      "providerUnavailable": "{name} 没有响应。请稍候再重新连接。如果无法选择该账户，请先在您的 CRM 中从该账户移除应用。",
+      "expired": "登录耗时过长。请重新连接 {name}。应用可能仍安装在您所选的账户上：如果无法选择该账户，请先从该账户移除应用，然后重新连接。",
+      "general": "连接 {name} 时出错。请重试。如果无法选择该账户，请先在您的 CRM 中从该账户移除应用。"
+    },
+    "actions": {
+      "searchContacts": "搜索联系人",
+      "searchDuplicateContact": "搜索重复联系人",
+      "getContact": "获取联系人",
+      "createContact": "创建联系人",
+      "updateContact": "更新联系人",
+      "upsertContact": "创建或更新联系人",
+      "deleteContact": "删除联系人",
+      "searchOpportunities": "搜索商机",
+      "getPipelines": "获取销售管道",
+      "getOpportunity": "获取商机",
+      "createOpportunity": "创建商机",
+      "updateOpportunity": "更新商机",
+      "upsertOpportunity": "创建或更新商机",
+      "deleteOpportunity": "删除商机",
+      "updateOpportunityStatus": "更新商机状态"
+    },
+    "testErrors": {
+      "contactNotAllowed": "您无法查看联系人的邮箱和电话，因此不能使用联系人进行测试。",
+      "contactRequired": "请选择用于测试的联系人：字段中包含变量。",
+      "secretVariable": "测试无法发送 API 密钥变量。",
+      "contactNotFound": "未找到联系人。"
+    },
+    "editor": {
+      "action": "操作",
+      "groups": {
+        "opportunities": "商机"
+      },
+      "fields": {
+        "query": "搜索内容",
+        "limit": "限额",
+        "opportunityId": "商机 ID",
+        "pipelineId": "销售管道 ID",
+        "stageId": "销售管道阶段 ID",
+        "assignedTo": "分配给（用户 ID）",
+        "campaignId": "广告系列 ID",
+        "address": "地址",
+        "city": "城市",
+        "state": "省/州",
+        "postalCode": "邮政编码",
+        "country": "国家/地区",
+        "website": "网站",
+        "monetaryValue": "金额",
+        "calendarEvents": "获取日历活动",
+        "keysToRemove": "要移除的键"
+      },
+      "statuses": {
+        "open": "进行中",
+        "won": "赢单",
+        "lost": "输单",
+        "abandoned": "已放弃",
+        "all": "全部",
+        "variable": "使用变量"
+      },
+      "calendarDefault": "默认值",
+      "help": {
+        "tags": "请用逗号分隔标签。这些标签会添加到联系人现有的标签中。",
+        "customFields": "JSON 列表。请填写每个字段的 id 或 key，并用 fieldValue 填写值。示例：{example}",
+        "keysToRemove": "要从响应中排除的键名，用逗号分隔。在显示或保存响应之前，会从所有层级移除这些键。",
+        "emailOrPhone": "请输入电子邮件或电话号码。",
+        "pickValue": "点击响应中的值即可填入其路径。",
+        "fallback": "如果响应在该路径没有值，则保存备用值。留空则自订字段保持不变。"
+      },
+      "notConnected": "{name} 未连接到此工作区，因此无法运行测试。您仍可编辑并保存此步骤。",
+      "needsReconnect": "{name} 需要重新连接，因此无法运行测试。您仍可编辑并保存此步骤。",
+      "openSettings": "打开设置",
+      "testWith": "测试联系人",
+      "chooseContact": "选择联系人",
+      "typedValuesOnly": "字段中包含变量，而您无法选择联系人来填充。请输入实际值以运行测试。",
+      "testRequest": "测试请求",
+      "result": {
+        "nothingFound": "未找到任何内容",
+        "tagsNotAdded": "联系人已保存，但未能添加标签"
+      },
+      "noJson": "没有可显示的 JSON 响应。",
+      "shortened": "较长的值和列表在此处已缩短。该步骤会读取完整响应。",
+      "testFailed": "无法运行测试。请重试。",
+      "confirm": {
+        "title": "运行“{action}”？",
+        "write": "此操作会更改 {name} 中的真实数据。",
+        "deleteContact": "此操作会从 {name} 中删除该联系人及其商机，且无法在此处撤销。",
+        "deleteOpportunity": "此操作会从 {name} 中删除该商机。这是真实数据，不是测试副本。"
+      },
+      "mapping": {
+        "title": "将响应保存到自订字段",
+        "check": "检查",
+        "saveTo": "保存到",
+        "fallback": "备用值",
+        "nothingFound": "在此路径未找到任何内容。",
+        "runTestFirst": "请先运行测试，再检查路径。",
+        "jsonPath": "JSON 路径"
+      },
+      "errors": {
+        "limit": "请输入 1 到 {max} 之间的整数，或使用变量。",
+        "status": "请从列表中选择状态，或使用变量。",
+        "monetaryValue": "请输入大于或等于 0 的数字，或使用变量。",
+        "path": "这不是有效的 JSON 路径。",
+        "tooLong": "最多使用 {max} 个字符。"
+      },
+      "changeContact": "更改",
+      "failures": {
+        "notConnected": "CRM 未连接。",
+        "needsReconnect": "CRM 需要重新连接。",
+        "fieldRequired": "此必填字段为空：{fields}。",
+        "oneFieldRequired": "请至少填写以下字段之一：{fields}。",
+        "contactEmpty": "请至少填写一个联系人字段。",
+        "queryTooShort": "{fields}：请至少使用 {min} 个字符。",
+        "limitInvalid": "{fields}：请使用 {min} 到 {max} 之间的整数。",
+        "statusInvalid": "{fields}：请使用以下值之一：{allowed}。",
+        "monetaryValueInvalid": "{fields}：请使用大于或等于 0 的数字。",
+        "customFieldsInvalid": "{fields}：请使用 JSON 列表，填写每个字段的 id 或 key，并用 fieldValue 填写值。",
+        "invalidId": "CRM 记录 ID 无效。",
+        "unreachable": "无法连接到 CRM。",
+        "unreachableWrite": "无法连接到 CRM。更改可能已保存，请先检查 CRM 再重新运行。",
+        "timeout": "CRM 未及时响应。",
+        "timeoutWrite": "CRM 未及时响应。更改可能已保存，请先检查 CRM 再重新运行。",
+        "httpError": "CRM 返回了错误（HTTP {status}）。",
+        "httpErrorWrite": "CRM 返回了错误（HTTP {status}）。更改可能已保存，请先检查 CRM 再重新运行。",
+        "crmErrorWrite": "{message}\n更改可能已保存，请先检查 CRM 再重新运行。",
+        "unreadable": "CRM 返回了无法读取的响应。",
+        "unreadableWrite": "CRM 返回了无法读取的响应。更改可能已保存，请先检查 CRM 再重新运行。",
+        "responseTooLarge": "CRM 返回的响应过大。",
+        "tagsAddedNotRead": "标签已添加，但无法读取联系人。",
+        "unexpected": "无法完成 CRM 操作。"
+      },
+      "earlierTest": {
+        "succeeded": "之前的“{action}”测试已完成并成功。更改已在 CRM 中。",
+        "failed": "之前的“{action}”测试已完成，但未成功。请先检查 CRM 再重新运行。"
+      }
+    }
   }
 }

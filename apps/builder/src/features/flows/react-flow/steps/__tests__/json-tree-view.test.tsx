@@ -2,10 +2,17 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import { JsonSourceProvider } from "../external-request/components/json-source-context"
+import { JsonSourcePanel } from "../external-request/components/json-source-panel"
 import { JsonTreeView } from "../external-request/components/json-tree-view"
 
 vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => (key: string, values?: { count?: number }) =>
+    values?.count === undefined ? key : `${key} ${values.count}`,
+}))
+vi.mock("@/hooks/routing", () => ({ useWorkspaceId: () => "1" }))
+vi.mock("@/features/flows/actions/test-external-request-action", () => ({
+  testExternalRequestAction: vi.fn(),
 }))
 
 let container: HTMLDivElement
@@ -111,5 +118,43 @@ describe("JsonTreeView", () => {
     expect(container.querySelector("img")).toBeNull()
     expect(container.textContent).toContain(malicious)
     expect((window as unknown as { __pwned?: boolean }).__pwned).toBeUndefined()
+  })
+})
+
+describe("External API Request's sample", () => {
+  const paste = (length: number) => {
+    const textarea = container.querySelector("textarea")
+    act(() => {
+      Object.getOwnPropertyDescriptor(
+        HTMLTextAreaElement.prototype,
+        "value",
+      )?.set?.call(
+        textarea,
+        JSON.stringify(Array.from({ length }, (_, index) => index)),
+      )
+      textarea?.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+  }
+  const showsRow = (index: number) =>
+    Array.from(container.querySelectorAll("button")).some(
+      (button) => button.textContent === String(index),
+    )
+
+  test("stays fully shown after Show more when the sample grows", () => {
+    render(
+      <JsonSourceProvider>
+        <JsonSourcePanel activeTargetLabel={null} onSelectPath={vi.fn()} />
+      </JsonSourceProvider>,
+    )
+    clickButtonWithText("fields.jsonSource.title")
+    paste(150)
+    expect(showsRow(100)).toBe(false)
+
+    clickButtonWithText("fields.jsonSource.showMoreCount 50")
+    expect(showsRow(149)).toBe(true)
+
+    paste(400)
+    expect(showsRow(399)).toBe(true)
+    expect(container.textContent).not.toContain("showMoreCount")
   })
 })

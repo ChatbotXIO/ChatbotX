@@ -2958,7 +2958,8 @@
       "label": "Client Secret",
       "keepHint": "Để trống để giữ client secret đã lưu.",
       "isSet": "Đã đặt client secret.",
-      "isNotSet": "Chưa đặt client secret."
+      "isNotSet": "Chưa đặt client secret.",
+      "required": "Nhập client secret: chưa có client secret nào được lưu cho Client ID này."
     },
     "configId": {
       "label": "App Config ID"
@@ -11186,6 +11187,10 @@
         "description": "Chèn CSS hoặc JavaScript tùy chỉnh vào mọi trang"
       }
     }
+  },
+  "platformLeadConnectorName": {
+    "title": "Tên {defaultName}",
+    "description": "Tên mà người dùng của bạn nhìn thấy cho tích hợp {defaultName}. Để trống để dùng \"{defaultName}\". Trang phê duyệt hiển thị tên riêng của ứng dụng trên chợ ứng dụng, cài đặt này không thể thay đổi tên đó."
   },
   "platformSignup": {
     "title": "Tự đăng ký",
@@ -20721,5 +20726,164 @@
     "startAgainTitle": "Bắt đầu lại",
     "startAgainDescription": "Trang này đã cũ hoặc lượt kết nối đã kết thúc. Hãy quay lại liên kết để bắt đầu lại.",
     "startAgainButton": "Bắt đầu lại"
+  },
+  "leadConnector": {
+    "title": "LeadConnector",
+    "neutralName": "CRM",
+    "description": "Kết nối tài khoản {name} của bạn với không gian làm việc này.",
+    "connected": "Đã kết nối: {account}",
+    "paused": "Tạm dừng: {account}",
+    "needsReconnect": "{account} · Cần kết nối lại",
+    "needsReconnectHint": "Đăng nhập lại để khôi phục {name}. Nếu không chọn được tài khoản của bạn, trước tiên hãy gỡ ứng dụng khỏi tài khoản đó trong CRM, rồi kết nối lại.",
+    "disconnectConfirmation": "Bạn có chắc chắn muốn ngắt kết nối {name}? Thao tác này cũng gỡ ứng dụng khỏi tài khoản đó.",
+    "removalUnconfirmed": "Đã ngắt kết nối {name}, nhưng chúng tôi không thể xác nhận ứng dụng đã được gỡ khỏi tài khoản đó. Nếu ứng dụng vẫn còn được cài, hãy gỡ trong CRM trước khi kết nối lại tài khoản đó.",
+    "notConnected": "{name} không còn được kết nối ở đây.",
+    "reconnect": "Kết nối lại",
+    "dismiss": "Bỏ qua",
+    "errorTitle": "Không thể kết nối {name}",
+    "errors": {
+      "accountInUse": "Tài khoản {name} này đã được kết nối với không gian làm việc khác. Hãy ngắt kết nối ở đó hoặc kết nối một tài khoản khác. Nếu lần sau không chọn được tài khoản này, trước tiên hãy gỡ ứng dụng khỏi tài khoản đó trong CRM.",
+      "alreadyConnected": "Không gian làm việc này đã có một tài khoản {name} được kết nối. Hãy ngắt kết nối trước khi kết nối tài khoản khác.",
+      "accountMismatch": "Đây là một tài khoản {name} khác. Hãy kết nối lại và chọn đúng tài khoản như trước. Để dùng tài khoản khác, hãy ngắt kết nối trước.",
+      "multipleAccounts": "Có nhiều hơn một tài khoản được phê duyệt. Hãy kết nối lại {name} và chỉ chọn một tài khoản. Nếu không chọn được, trước tiên hãy gỡ ứng dụng khỏi tài khoản đó trong CRM.",
+      "noAccount": "Chưa có tài khoản nào được phê duyệt. Hãy kết nối lại {name} và chọn một tài khoản. Nếu không chọn được tài khoản bạn muốn, trước tiên hãy gỡ ứng dụng khỏi tài khoản đó trong CRM.",
+      "scopeMissing": "Chưa phê duyệt đủ quyền. Hãy kết nối lại {name} và phê duyệt tất cả các quyền.",
+      "exchangeFailed": "{name} không chấp nhận lần đăng nhập này. Hãy kết nối lại và liên hệ bộ phận hỗ trợ nếu vẫn lỗi. Nếu không chọn được tài khoản, trước tiên hãy gỡ ứng dụng khỏi tài khoản đó trong CRM.",
+      "providerDenied": "Đăng nhập đã bị hủy. Hãy kết nối lại {name} để tiếp tục.",
+      "providerError": "{name} báo lỗi trong khi đăng nhập. Hãy đợi vài phút rồi kết nối lại.",
+      "providerUnavailable": "{name} không phản hồi. Hãy đợi một lát rồi kết nối lại. Nếu không chọn được tài khoản, trước tiên hãy gỡ ứng dụng khỏi tài khoản đó trong CRM.",
+      "expired": "Đăng nhập mất quá nhiều thời gian. Hãy kết nối lại {name}. Ứng dụng có thể vẫn còn được cài trên tài khoản bạn đã chọn: nếu không chọn được tài khoản đó, trước tiên hãy gỡ ứng dụng khỏi tài khoản, rồi kết nối lại.",
+      "general": "Đã xảy ra lỗi khi kết nối {name}. Hãy thử lại. Nếu không chọn được tài khoản, trước tiên hãy gỡ ứng dụng khỏi tài khoản đó trong CRM."
+    },
+    "actions": {
+      "searchContacts": "Tìm kiếm liên hệ",
+      "searchDuplicateContact": "Tìm liên hệ trùng lặp",
+      "getContact": "Lấy liên hệ",
+      "createContact": "Tạo liên hệ",
+      "updateContact": "Cập nhật liên hệ",
+      "upsertContact": "Tạo hoặc cập nhật liên hệ",
+      "deleteContact": "Xóa liên hệ",
+      "searchOpportunities": "Tìm kiếm cơ hội",
+      "getPipelines": "Lấy danh sách quy trình bán hàng",
+      "getOpportunity": "Lấy cơ hội",
+      "createOpportunity": "Tạo cơ hội",
+      "updateOpportunity": "Cập nhật cơ hội",
+      "upsertOpportunity": "Tạo hoặc cập nhật cơ hội",
+      "deleteOpportunity": "Xóa cơ hội",
+      "updateOpportunityStatus": "Cập nhật trạng thái cơ hội"
+    },
+    "testErrors": {
+      "contactNotAllowed": "Bạn không thể thử bằng một liên hệ vì bạn không được xem email và số điện thoại của liên hệ.",
+      "contactRequired": "Chọn một liên hệ để thử: các trường có chứa biến.",
+      "secretVariable": "Lần thử không thể gửi biến khóa API.",
+      "contactNotFound": "Không tìm thấy liên hệ."
+    },
+    "editor": {
+      "action": "Hành động",
+      "groups": {
+        "opportunities": "Cơ hội"
+      },
+      "fields": {
+        "query": "Nội dung tìm kiếm",
+        "limit": "Giới hạn",
+        "opportunityId": "ID cơ hội",
+        "pipelineId": "ID quy trình bán hàng",
+        "stageId": "ID giai đoạn của quy trình bán hàng",
+        "assignedTo": "Giao cho (ID người dùng)",
+        "campaignId": "ID chiến dịch",
+        "address": "Địa chỉ",
+        "city": "Thành phố",
+        "state": "Tỉnh/Thành",
+        "postalCode": "Mã bưu chính",
+        "country": "Quốc gia",
+        "website": "Website",
+        "monetaryValue": "Giá trị tiền",
+        "calendarEvents": "Lấy sự kiện lịch",
+        "keysToRemove": "Khóa cần loại bỏ"
+      },
+      "statuses": {
+        "open": "Đang mở",
+        "won": "Thắng",
+        "lost": "Thua",
+        "abandoned": "Bỏ dở",
+        "all": "Tất cả",
+        "variable": "Dùng biến"
+      },
+      "calendarDefault": "Mặc định",
+      "help": {
+        "tags": "Ngăn cách các thẻ bằng dấu phẩy. Chúng được thêm vào các thẻ hiện có của liên hệ.",
+        "customFields": "Một danh sách JSON. Ghi id hoặc key của từng trường, và giá trị ở fieldValue. Ví dụ: {example}",
+        "keysToRemove": "Tên các khóa cần bỏ khỏi phản hồi, ngăn cách bằng dấu phẩy. Chúng bị loại ở mọi cấp trước khi phản hồi được hiển thị hoặc lưu.",
+        "emailOrPhone": "Nhập email hoặc số điện thoại.",
+        "pickValue": "Bấm vào một giá trị trong phản hồi để điền đường dẫn của nó.",
+        "fallback": "Giá trị dự phòng được lưu khi phản hồi không có giá trị tại đường dẫn. Để trống nếu muốn giữ nguyên trường tùy chỉnh."
+      },
+      "notConnected": "{name} chưa được kết nối với không gian làm việc này nên bạn không thể chạy thử. Bạn vẫn có thể chỉnh sửa và lưu bước này.",
+      "needsReconnect": "{name} cần được kết nối lại nên bạn không thể chạy thử. Bạn vẫn có thể chỉnh sửa và lưu bước này.",
+      "openSettings": "Mở cài đặt",
+      "testWith": "Thử với",
+      "chooseContact": "Chọn một liên hệ",
+      "typedValuesOnly": "Các trường có chứa biến và bạn không thể chọn liên hệ để điền giá trị. Hãy nhập giá trị thật để chạy thử.",
+      "testRequest": "Thử yêu cầu",
+      "result": {
+        "nothingFound": "Không tìm thấy gì",
+        "tagsNotAdded": "Đã lưu liên hệ nhưng chưa thêm được thẻ"
+      },
+      "noJson": "Không có phản hồi JSON để hiển thị.",
+      "shortened": "Các giá trị và danh sách dài được rút gọn ở đây. Bước này vẫn đọc toàn bộ phản hồi.",
+      "testFailed": "Không thể chạy thử. Hãy thử lại.",
+      "confirm": {
+        "title": "Chạy \"{action}\"?",
+        "write": "Thao tác này thay đổi dữ liệu thật trong {name}.",
+        "deleteContact": "Thao tác này xóa liên hệ khỏi {name}, cùng với các cơ hội của liên hệ đó. Không thể hoàn tác từ đây.",
+        "deleteOpportunity": "Thao tác này xóa cơ hội khỏi {name}. Đây là dữ liệu thật, không phải bản thử."
+      },
+      "mapping": {
+        "title": "Lưu phản hồi vào trường tùy chỉnh",
+        "check": "Kiểm tra",
+        "saveTo": "Lưu vào",
+        "fallback": "Giá trị dự phòng",
+        "nothingFound": "Không tìm thấy gì tại đường dẫn này.",
+        "runTestFirst": "Hãy chạy thử trước để kiểm tra đường dẫn.",
+        "jsonPath": "Đường dẫn JSON"
+      },
+      "errors": {
+        "limit": "Nhập số nguyên từ 1 đến {max}, hoặc một biến.",
+        "status": "Chọn trạng thái trong danh sách hoặc dùng biến.",
+        "monetaryValue": "Nhập số từ 0 trở lên, hoặc một biến.",
+        "path": "Đây không phải là đường dẫn JSON hợp lệ.",
+        "tooLong": "Dùng tối đa {max} ký tự."
+      },
+      "changeContact": "Đổi",
+      "failures": {
+        "notConnected": "CRM chưa được kết nối.",
+        "needsReconnect": "CRM cần được kết nối lại.",
+        "fieldRequired": "Trường bắt buộc này bị trống: {fields}.",
+        "oneFieldRequired": "Điền ít nhất một trong các trường này: {fields}.",
+        "contactEmpty": "Điền ít nhất một trường của liên hệ.",
+        "queryTooShort": "{fields}: dùng ít nhất {min} ký tự.",
+        "limitInvalid": "{fields}: dùng số nguyên từ {min} đến {max}.",
+        "statusInvalid": "{fields}: dùng một trong các giá trị này: {allowed}.",
+        "monetaryValueInvalid": "{fields}: dùng số từ 0 trở lên.",
+        "customFieldsInvalid": "{fields}: dùng một danh sách JSON ghi id hoặc key của từng trường, và giá trị ở fieldValue.",
+        "invalidId": "ID bản ghi CRM không hợp lệ.",
+        "unreachable": "Không thể kết nối tới CRM.",
+        "unreachableWrite": "Không thể kết nối tới CRM. Thay đổi có thể đã được lưu, vì vậy hãy kiểm tra CRM trước khi chạy lại.",
+        "timeout": "CRM không phản hồi kịp thời.",
+        "timeoutWrite": "CRM không phản hồi kịp thời. Thay đổi có thể đã được lưu, vì vậy hãy kiểm tra CRM trước khi chạy lại.",
+        "httpError": "CRM trả về lỗi (HTTP {status}).",
+        "httpErrorWrite": "CRM trả về lỗi (HTTP {status}). Thay đổi có thể đã được lưu, vì vậy hãy kiểm tra CRM trước khi chạy lại.",
+        "crmErrorWrite": "{message}\nThay đổi có thể đã được lưu, vì vậy hãy kiểm tra CRM trước khi chạy lại.",
+        "unreadable": "CRM trả về phản hồi không đọc được.",
+        "unreadableWrite": "CRM trả về phản hồi không đọc được. Thay đổi có thể đã được lưu, vì vậy hãy kiểm tra CRM trước khi chạy lại.",
+        "responseTooLarge": "CRM trả về phản hồi quá lớn.",
+        "tagsAddedNotRead": "Đã thêm thẻ nhưng không đọc được liên hệ.",
+        "unexpected": "Không thể hoàn tất hành động CRM."
+      },
+      "earlierTest": {
+        "succeeded": "Lần chạy thử \"{action}\" trước đó đã xong và thành công. Thay đổi đã có trong CRM.",
+        "failed": "Lần chạy thử \"{action}\" trước đó đã xong nhưng không thành công. Hãy kiểm tra CRM trước khi chạy lại."
+      }
+    }
   }
 }

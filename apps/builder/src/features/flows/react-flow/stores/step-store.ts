@@ -26,6 +26,9 @@ export type StepState = {
 
   /** The workspace's `targetCountry`; may be `"unknown"` or null. */
   workspaceTargetCountry: string | null
+
+  /** The member may see contacts' email and phone, so may test with a contact. */
+  canTestWithContact: boolean
 }
 
 export type StepStore = StepState & {
@@ -51,6 +54,7 @@ export const createStepStore = (initState?: Partial<StepState>) => {
 
     buttonEditorConfig: null,
     workspaceTargetCountry: null,
+    canTestWithContact: false,
   }
 
   return createStore<StepStore>()((set) => ({
