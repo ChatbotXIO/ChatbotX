@@ -1114,8 +1114,9 @@ describe("handleCreateWebchatMessage — MAC quota", () => {
     // Redis admission, transactional create, then commit/revoke, all inside
     // integrationWebchatService.findOrCreateGuestConversation (covered by
     // integration-webchat-service.test.ts, including the emitContactCreated
-    // call after commit). This action only has to delegate to it and never
-    // increment quota separately (that would double-count).
+    // call and the contact:created analytics event after commit). This action
+    // only has to delegate to it and never increment quota or emit the
+    // analytics event separately (that would double-count).
     expect(mockFindOrCreateGuestConversation).toHaveBeenCalledWith(
       expect.objectContaining({
         guestConversationId: "guest-1",
@@ -1125,6 +1126,10 @@ describe("handleCreateWebchatMessage — MAC quota", () => {
       }),
     )
     expect(mockQuotaIncrement).not.toHaveBeenCalled()
+    expect(mockEmit).not.toHaveBeenCalledWith(
+      "analytics:dashboard",
+      expect.anything(),
+    )
   })
 
   test("queues the configured welcome flow for a new contact", async () => {

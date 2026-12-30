@@ -17,6 +17,7 @@ const {
   mockCreateNewContactWithMac,
   mockDispatchAuditRecord,
   mockEmitContactCreated,
+  mockEmitAnalytics,
   mockFindActiveFlowById,
   mockFindFirst,
   mockFindMany,
@@ -59,6 +60,7 @@ const {
     mockCreateNewContactWithMac: vi.fn(),
     mockDispatchAuditRecord: vi.fn(),
     mockEmitContactCreated: vi.fn(),
+    mockEmitAnalytics: vi.fn(),
     mockFindActiveFlowById: vi.fn(async () => ({ id: "flow-1" })),
     mockFindFirst,
     mockFindMany: vi.fn(async () => []),
@@ -249,6 +251,10 @@ vi.mock("../src/contact-activity/web-touch", () => ({
 
 vi.mock("../src/message-cleanup/service", () => ({
   messageCleanupService: { cancelByInboxSource: mockMessageCleanup },
+}))
+
+vi.mock("@chatbotx.io/event-bus", () => ({
+  emit: mockEmitAnalytics,
 }))
 
 vi.mock("@chatbotx.io/events", () => ({
@@ -967,6 +973,7 @@ describe("integrationWebchatService.findOrCreateGuestConversation", () => {
       }),
     )
     expect(mockEmitContactCreated).not.toHaveBeenCalled()
+    expect(mockEmitAnalytics).not.toHaveBeenCalled()
   })
 
   test("creates a normalized guest profile transactionally and emits after commit", async () => {
@@ -975,12 +982,16 @@ describe("integrationWebchatService.findOrCreateGuestConversation", () => {
       firstName: "Guest",
       email: "guest-1",
       phoneNumber: null,
+      createdAt: new Date("2026-12-01"),
     }
     const contactInbox = {
       id: "contact-inbox-1",
       inboxId: "inbox-1",
       contactId: contact.id,
+      source: "webchat",
       sourceId: "guest-1",
+      channel: "webchat",
+      language: "vi",
     }
     const conversation = {
       id: "conversation-1",
@@ -1057,6 +1068,25 @@ describe("integrationWebchatService.findOrCreateGuestConversation", () => {
       "guest-1",
       "contact-inbox-1",
     )
+    expect(mockEmitAnalytics).toHaveBeenCalledTimes(1)
+    expect(mockEmitAnalytics).toHaveBeenCalledWith("analytics:dashboard", {
+      eventType: "contact:created",
+      workspaceId: "ws-1",
+      contactId: "contact-inbox-1",
+      occurredAt: contact.createdAt,
+      source: "webchat",
+      sourceId: "guest-1",
+      channel: "webchat",
+      inboxId: "inbox-1",
+      language: "vi",
+      metadata: {
+        triggerContext: {
+          triggerSource: "api",
+          triggerHandler: "createWebchatMessage",
+          triggerType: "contact_created",
+        },
+      },
+    })
   })
 
   test("resolves the visitor's page before the quota transaction and records its web visit inside it", async () => {

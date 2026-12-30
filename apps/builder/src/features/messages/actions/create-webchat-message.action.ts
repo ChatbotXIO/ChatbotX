@@ -17,7 +17,6 @@ import {
   resolveTenantSettings,
   workspaceService,
 } from "@chatbotx.io/business"
-import { normalizeLanguage } from "@chatbotx.io/business/contact-locale"
 import { detectContactInfoTypes } from "@chatbotx.io/business/detect-contact-info"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { getPublicFileUrl } from "@chatbotx.io/business/utils"
@@ -432,27 +431,6 @@ export async function handleCreateWebchatMessage({
           }),
         )
       }
-    }
-
-    if (isNewContact && contactInbox.sourceId) {
-      emit("analytics:dashboard", {
-        eventType: "contact:created",
-        workspaceId: parsedInput.workspaceId,
-        contactId: contactInbox.id,
-        occurredAt: contact.createdAt,
-        source: contactInbox.source,
-        sourceId: contactInbox.sourceId,
-        channel: contactInbox.channel,
-        inboxId: contactInbox.inboxId,
-        language: normalizeLanguage(contactInbox.language) ?? null,
-        metadata: {
-          triggerContext: {
-            triggerSource: "api",
-            triggerHandler: "createWebchatMessage",
-            triggerType: "contact_created",
-          },
-        },
-      })
     }
 
     if (promises.length > 0) {
