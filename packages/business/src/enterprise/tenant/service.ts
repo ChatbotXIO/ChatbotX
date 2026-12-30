@@ -14,7 +14,9 @@ import { tenantModel } from "@chatbotx.io/database/schema"
 import { invalidateCacheByTags, withCache } from "@chatbotx.io/redis"
 import { connectionStateService } from "../../connection/state-service"
 import { inboxService } from "../../inbox/service"
+import { integrationContextEnv } from "../../integration-context/keys"
 import { logger } from "../../logger"
+import { deriveUrls } from "../../platform/derive-urls"
 import type { EmailTemplate } from "../../platform/settings"
 import { userQuotaService } from "../../user-quota/service"
 import { workspaceLifecycleService } from "../../workspace-lifecycle/service"
@@ -41,6 +43,16 @@ type TenantBrandingData = {
   storageUrl?: string | null
   termsOfServiceUrl?: string | null
   theme?: string | null
+}
+
+/** What the reseller set on the Branding page; `null` = not set. */
+export type TenantOwnBranding = {
+  /** The brand name, or the domain when none is set. */
+  name: string
+  logoLightUrl: string | null
+  logoDarkUrl: string | null
+  policyUrl: string | null
+  termsOfServiceUrl: string | null
 }
 
 /** Tag shared by `findByOwner`'s cache entry and every write that must bust it. */
@@ -83,6 +95,31 @@ export const tenantService = {
         }),
       { tags: [idCacheTag(tenantId)] },
     )
+  },
+
+  /**
+   * The tenant's own branding, for a client that has its own defaults. Unlike
+   * `resolveTenantSettings`, nothing falls back to the platform's name, logos
+   * or legal links.
+   */
+  async findOwnBranding(props: {
+    tenantId: string
+    domain: string
+  }): Promise<TenantOwnBranding> {
+    const tenant = await this.findById(props.tenantId)
+    const { storageUrl } = deriveUrls(
+      `https://${props.domain}`,
+      tenant?.storageUrl || integrationContextEnv().NEXT_PUBLIC_STORAGE_URL,
+    )
+    const toLogoUrl = (path: string | null | undefined) =>
+      path ? new URL(path, storageUrl).toString() : null
+    return {
+      name: tenant?.brandName?.trim() || props.domain,
+      logoLightUrl: toLogoUrl(tenant?.logoLightPath),
+      logoDarkUrl: toLogoUrl(tenant?.logoDarkPath),
+      policyUrl: tenant?.policyUrl || null,
+      termsOfServiceUrl: tenant?.termsOfServiceUrl || null,
+    }
   },
 
   /**

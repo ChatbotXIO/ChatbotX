@@ -326,6 +326,7 @@ describe("POST /mobile/token — password grant", () => {
 
     const [rule] = plugin.rateLimit
     expect(rule.pathMatcher("/mobile/token")).toBe(true)
+    expect(rule.pathMatcher("/mobile/discover")).toBe(true)
     expect(rule.pathMatcher("/mobile/revoke")).toBe(false)
     expect({ window: rule.window, max: rule.max }).toEqual({
       window: 10,
@@ -407,6 +408,32 @@ describe("social flow — /mobile/callback and exchange_code", () => {
     expect(payload.sub).toBe(user.id)
     expect(second.status).toBe(401)
     expect(await second.json()).toMatchObject({ code: "INVALID_EXCHANGE_CODE" })
+  })
+
+  test.each([
+    ["is accepted after 55 seconds", 55, 200],
+    ["is refused after 61 seconds", 61, 401],
+  ])("a social code %s", async (_name, seconds, status) => {
+    await seedUser(auth)
+    vi.useFakeTimers({ toFake: ["Date"] })
+    try {
+      const code = codeFrom(
+        await callback(
+          { redirect_uri: "chatbotxmobileapp://auth-callback" },
+          await sessionCookie(auth),
+        ),
+      )
+      vi.setSystemTime(Date.now() + seconds * 1000)
+
+      const response = await tokenGrant(auth, {
+        grantType: "exchange_code",
+        code,
+      })
+
+      expect(response.status).toBe(status)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   test("a revoked session still in the cookie cache mints no code", async () => {

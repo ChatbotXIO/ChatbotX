@@ -22,6 +22,9 @@ const keys = () =>
       // Unset disables the Apple `id_token` grant. Native verification needs no
       // client secret (.p8 key).
       APPLE_APP_BUNDLE_IDS: z.string().optional(),
+      // Turns on `POST /api/auth/mobile/discover`, the sign-in of the shared
+      // white-label mobile app.
+      MOBILE_SHARED_APP_ENABLED: z.stringbool().default(false),
       AUTH_DISABLE_SIGNUP: z.stringbool().default(false),
       AUTH_OAUTH_ENABLED: z.stringbool().default(false),
       AUTH_OAUTH_CLIENT_ID: z.string().optional(),
@@ -90,6 +93,7 @@ const normalizeScopeList = (value: unknown): string =>
 // production code reads directly to preserve their declared defaults.
 export const env = {
   ...rawEnv,
+  MOBILE_SHARED_APP_ENABLED: normalizeBoolean(rawEnv.MOBILE_SHARED_APP_ENABLED),
   AUTH_DISABLE_SIGNUP: normalizeBoolean(rawEnv.AUTH_DISABLE_SIGNUP),
   AUTH_OAUTH_ENABLED: normalizeBoolean(rawEnv.AUTH_OAUTH_ENABLED),
   AUTH_OAUTH_SCOPES: normalizeScopeList(rawEnv.AUTH_OAUTH_SCOPES),
@@ -177,6 +181,10 @@ export const getMcpProfileResourceUrls = (): string[] =>
 
 /** Whether self-service account creation is disabled. */
 export const isSignUpDisabled = (): boolean => env.AUTH_DISABLE_SIGNUP
+
+/** Whether the shared white-label mobile app may sign in on this deployment. */
+export const isMobileSharedAppEnabled = (): boolean =>
+  env.MOBILE_SHARED_APP_ENABLED
 
 const trailingColonPattern = /:$/
 
