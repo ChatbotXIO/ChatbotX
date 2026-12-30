@@ -66,6 +66,8 @@ type ReadDiscoveryPageResult = {
  *   read, and they mark the window as crossed.
  * - A row older than `cutoff` crosses the window only after
  *   `alwaysReadNewest` content rows.
+ * - Once the page budget past the window is used, further pages read nothing: a
+ *   caller that walks the whole thread anyway (for storage) stops discovering.
  * - Within a page the newest customer value wins; a value found on an earlier
  *   page is never replaced.
  */
@@ -78,6 +80,12 @@ export const readDiscoveryPage = (input: {
   defaultCountry: string | null
 }): ReadDiscoveryPageResult => {
   const { state, rows, cutoff, ceiling, gaps, defaultCountry } = input
+  if (
+    state.pastWindow &&
+    state.pagesPastWindow >= CONTACT_INFO_DISCOVERY.pagesPastWindow
+  ) {
+    return { state, newlyFound: {}, wantsMore: false }
+  }
   let { contentRowsSeen, pastWindow } = state
   const newlyFound: ExtractedContactInfo = {}
   const found: ExtractedContactInfo = { ...state.found }

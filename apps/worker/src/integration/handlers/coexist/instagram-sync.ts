@@ -1,4 +1,5 @@
 import { coexistService } from "@chatbotx.io/business"
+import { initialDiscoveryState } from "@chatbotx.io/business/contact-info-discovery"
 import { logProviderError } from "@chatbotx.io/business/error-log"
 import type {
   InboxModel,
@@ -40,6 +41,7 @@ const runInstagramCoexistPull = async <
   Ctx extends {
     inbox: InboxModel
     integration: { coexistAiReadsSyncedHistory: boolean }
+    defaultCountry: string | null
   },
   Conv extends { id: string },
   Msg,
@@ -148,7 +150,11 @@ const runInstagramCoexistPull = async <
               let messageCursor: string | undefined
               let contactLink: ContactImportLink | null = null
               let totalMessagesSeen = 0
-              const pendingMessages: Msg[] = []
+              let discovery = initialDiscoveryState()
+              let peerId = ""
+              // Pages read before the contact resolved, kept as pages: the
+              // discovery policy counts one provider page at a time.
+              const pendingPages: Msg[][] = []
 
               while (true) {
                 await respectUsagePause()
@@ -158,18 +164,18 @@ const runInstagramCoexistPull = async <
                   cursor: messageCursor,
                 })
                 applyUsageThrottle(messagesPage.usageSignal)
-                pendingMessages.push(...messagesPage.messages)
+                pendingPages.push(messagesPage.messages)
 
                 if (!contactLink) {
                   let contact = adapter.resolveContact({
                     context,
                     conversation,
-                    messages: pendingMessages,
+                    messages: pendingPages.flat(),
                   })
                   if (!contact) {
                     messageCursor = messagesPage.after
                     if (!messageCursor) {
-                      pageSkipped += Math.max(1, pendingMessages.length)
+                      pageSkipped += Math.max(1, pendingPages.flat().length)
                       return
                     }
                     continue
@@ -242,10 +248,11 @@ const runInstagramCoexistPull = async <
                     contact.sourceId,
                   )
                   if (!link) {
-                    pageSkipped += pendingMessages.length
+                    pageSkipped += pendingPages.flat().length
                     return
                   }
                   contactLink = link
+                  peerId = contact.sourceId
                 }
 
                 const written = await importInstagramMessagePage({
@@ -256,11 +263,15 @@ const runInstagramCoexistPull = async <
                   workspaceId,
                   runId,
                   link: contactLink,
-                  messages: pendingMessages.splice(0),
+                  pages: pendingPages.splice(0),
+                  peerId,
+                  discovery,
+                  defaultCountry: context.defaultCountry,
                   cutoff,
                   totalSeen: totalMessagesSeen,
                   idFactory,
                 })
+                discovery = written.discovery
                 totalMessagesSeen += written.messagesRead
                 pageImportedMessages += written.importedMessages
                 pageSkipped += written.skippedMessages

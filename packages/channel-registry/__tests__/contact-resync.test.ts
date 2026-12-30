@@ -1,3 +1,4 @@
+import { initialDiscoveryState } from "@chatbotx.io/business/contact-info-discovery"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
@@ -446,6 +447,13 @@ describe("resyncConversationMessages", () => {
       importedMessages,
       skippedMessages: 0,
       activity: null,
+      // Marks which write produced the state, so the next call can be checked.
+      discovery: {
+        contentRowsSeen: messagesRead,
+        pastWindow: false,
+        pagesPastWindow: 0,
+        found: {},
+      },
     })
 
     beforeEach(() => {
@@ -489,6 +497,9 @@ describe("resyncConversationMessages", () => {
       expect(mocks.importInstagramMessagePage.mock.calls[0][0]).toMatchObject({
         aiReadsSyncedHistory: true,
         totalSeen: 0,
+        peerId: "igsid-1",
+        discovery: initialDiscoveryState(),
+        pages: [page(2).messages],
       })
       expect(mocks.listInstagramFacebookConversations).not.toHaveBeenCalled()
     })
@@ -534,6 +545,29 @@ describe("resyncConversationMessages", () => {
           ([input]) => input.totalSeen,
         ),
       ).toEqual([0, 60, 120])
+    })
+
+    test("hands each write's discovery state to the next page, one provider page per write", async () => {
+      mocks.findIntegrationForCoexist.mockResolvedValue({
+        channel: "instagram",
+        type: "instagram",
+      })
+      mocks.fetchInstagramMessages
+        .mockResolvedValueOnce(page(60, "c1"))
+        .mockResolvedValueOnce(page(30))
+      mocks.importInstagramMessagePage
+        .mockResolvedValueOnce(written(60, 60))
+        .mockResolvedValueOnce(written(30, 30))
+
+      await sync()
+
+      const calls = mocks.importInstagramMessagePage.mock.calls.map(
+        ([input]) => input,
+      )
+      expect(
+        calls.map((input) => input.pages.map((p: unknown[]) => p.length)),
+      ).toEqual([[60], [30]])
+      expect(calls[1].discovery.contentRowsSeen).toBe(60)
     })
 
     test("a page of empty messages past the newest 100 does not end the walk", async () => {

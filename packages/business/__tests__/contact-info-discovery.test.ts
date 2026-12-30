@@ -170,6 +170,23 @@ describe("readDiscoveryPage — pages past the window", () => {
     expect(wantsMore).toBe(false)
   })
 
+  test("after the budget is used, further pages read nothing and change nothing", () => {
+    const exhausted: ContactInfoDiscoveryState = {
+      contentRowsSeen: 500,
+      pastWindow: true,
+      pagesPastWindow: CONTACT_INFO_DISCOVERY.pagesPastWindow,
+      found: {},
+    }
+
+    const result = read([row({ createdAt: OLD, text: PHONE_TEXT })], {
+      state: exhausted,
+    })
+
+    expect(result.newlyFound).toEqual({})
+    expect(result.state).toEqual(exhausted)
+    expect(result.wantsMore).toBe(false)
+  })
+
   test("an empty page still counts as a page", () => {
     const crossed = read(fillers(101, OLD))
     const { state } = read([], { state: crossed.state })
