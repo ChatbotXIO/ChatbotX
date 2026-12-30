@@ -58,7 +58,10 @@ import {
 } from "better-auth/plugins"
 import { PHASE_PRODUCTION_BUILD } from "next/constants"
 import { createAppleIdTokenVerifier } from "./apple-id-token"
-import { claimUnverifiedAccountBeforeLink } from "./claim-unverified-account"
+import {
+  claimUnverifiedAccountBeforeLink,
+  verifyEmailAfterPasswordReset,
+} from "./claim-unverified-account"
 import { resolveGenericOAuthConfig } from "./generic-oauth"
 import {
   env,
@@ -696,7 +699,7 @@ export function createAuth(config: AuthConfig) {
     ? getMcpResourceUrlForOrigin(publicOrigin)
     : getMcpResourceUrl()
 
-  return betterAuth({
+  const auth = betterAuth({
     ...(publicOrigin && { baseURL: publicOrigin }),
     databaseHooks: buildDatabaseHooks({
       onUserCreated: config.onUserCreated,
@@ -803,7 +806,21 @@ export function createAuth(config: AuthConfig) {
       enabled: true,
       requireEmailVerification: true,
       onPasswordReset: async ({ user }) => {
-        await mobileRefreshTokenService.revokeAllForUser({ userId: user.id })
+        // Mobile tokens are revoked after the cleanup removed the sessions that
+        // could mint new ones, and also when the cleanup fails.
+        try {
+          // `auth` is assigned by the time any endpoint can run this.
+          await verifyEmailAfterPasswordReset(await auth.$context, user.id)
+        } catch (error) {
+          // A revocation failure in `finally` would replace this error.
+          logger.error(
+            { err: error, userId: user.id },
+            "Account cleanup after a password reset failed",
+          )
+          throw error
+        } finally {
+          await mobileRefreshTokenService.revokeAllForUser({ userId: user.id })
+        }
       },
       sendResetPassword: async ({ user, url }, request) => {
         if (isPlaceholderEmail(user.email)) {
@@ -1101,6 +1118,7 @@ export function createAuth(config: AuthConfig) {
       )
     },
   })
+  return auth
 }
 
 export type Auth = ReturnType<typeof createAuth>

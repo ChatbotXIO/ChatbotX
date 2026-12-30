@@ -6,7 +6,15 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
  */
 const { betterAuthMock, drizzleAdapterMock, findById, revokeAllForUser } =
   vi.hoisted(() => ({
-    betterAuthMock: vi.fn((config: Record<string, unknown>) => config),
+    betterAuthMock: vi.fn((config: Record<string, unknown>) => ({
+      ...config,
+      // `onPasswordReset` reads the user through the instance's context.
+      $context: Promise.resolve({
+        internalAdapter: {
+          findUserById: async () => ({ id: "user-1", emailVerified: true }),
+        },
+      }),
+    })),
     drizzleAdapterMock: vi.fn((..._args: unknown[]) => ({})),
     findById: vi.fn(),
     revokeAllForUser: vi.fn(async () => undefined),
