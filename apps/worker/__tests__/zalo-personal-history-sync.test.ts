@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   resetForRetry: vi.fn(),
   toIncomingMessage: vi.fn(),
   updateProgress: vi.fn(),
+  workspaceFind: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -29,6 +30,7 @@ vi.mock("@chatbotx.io/business", () => ({
     updateProgress: mocks.updateProgress,
   },
   inboxService: { find: mocks.findInbox },
+  workspaceService: { find: mocks.workspaceFind },
 }))
 
 vi.mock("@chatbotx.io/integration-zalo-personal", () => ({
@@ -163,6 +165,7 @@ describe("runZaloPersonalHistorySync", () => {
       auth: { zaloUserId: "me" },
     })
     mocks.findInbox.mockResolvedValue({ id: "inbox-1" })
+    mocks.workspaceFind.mockResolvedValue({ targetCountry: "VN" })
     mocks.buildContext.mockResolvedValue({ uploader: {} })
     mocks.fetchContacts.mockImplementation((_auth, uids: string[]) =>
       Promise.resolve(
@@ -482,5 +485,126 @@ describe("runZaloPersonalHistorySync", () => {
       [expect.objectContaining({ aiMarkerMessageId: "m-newest" })],
       { workspaceId: "ws-1" },
     )
+  })
+
+  describe("phone and email in the messages", () => {
+    const text = (
+      msgId: string,
+      threadId: string,
+      ts: number,
+      content: string,
+      fromSelf = false,
+    ): Message => ({ ...message(msgId, threadId, ts), content, fromSelf })
+
+    const enrichments = () =>
+      mocks.bulkImportMessages.mock.calls.map(
+        ([input]) => input.contactEnrichment,
+      )
+
+    it("takes the newest customer value of an unsorted batch", async () => {
+      await drive(
+        fakePhone({
+          u1: [
+            text("m1", "u1", NOW - 3 * DAY, "old 0987 654 321"),
+            text("m3", "u1", NOW - DAY, "new 0912 345 678"),
+            text("m2", "u1", NOW - 2 * DAY, "mid 0900 111 222"),
+          ],
+        }),
+      )
+
+      expect(enrichments()).toEqual([{ phoneNumber: "+84912345678" }])
+    })
+
+    it("breaks a tie on the same time by message id: the larger id is newer", async () => {
+      await drive(
+        fakePhone({
+          u1: [
+            text("100", "u1", NOW - DAY, "first 0987 654 321"),
+            text("200", "u1", NOW - DAY, "second 0912 345 678"),
+          ],
+        }),
+      )
+
+      expect(enrichments()).toEqual([{ phoneNumber: "+84912345678" }])
+    })
+
+    it("ignores what the account owner wrote", async () => {
+      await drive(
+        fakePhone({
+          u1: [text("m1", "u1", NOW - DAY, "Hotline 0901 234 568", true)],
+        }),
+      )
+
+      expect(enrichments()).toEqual([{}])
+    })
+
+    it("keeps a found value across the batches of one chat and writes each field once", async () => {
+      const batches = [
+        [text("m2", "u1", NOW - DAY, "call 0912 345 678")],
+        [text("m1", "u1", NOW - 2 * DAY, "again 0987 654 321 and a@b.co")],
+      ]
+      const phone = fakePhone({ u1: [] })
+      phone.fetchMessages.mockImplementation(
+        async (input: {
+          onMessages: (messages: Message[]) => Promise<void>
+        }) => {
+          for (const batch of batches) {
+            await input.onMessages(batch)
+          }
+        },
+      )
+
+      await drive(phone)
+
+      expect(enrichments()).toEqual([
+        { phoneNumber: "+84912345678" },
+        { email: "a@b.co" },
+      ])
+    })
+
+    it("reads a local number with the workspace country", async () => {
+      mocks.workspaceFind.mockResolvedValue({ targetCountry: "US" })
+
+      await drive(
+        fakePhone({
+          u1: [text("m1", "u1", NOW - DAY, "my number is (415) 555-2671")],
+        }),
+      )
+
+      expect(enrichments()).toEqual([{ phoneNumber: "+14155552671" }])
+    })
+
+    it("does not move the state when the write failed", async () => {
+      const batches = [
+        [text("m2", "u1", NOW - DAY, "call 0912 345 678")],
+        [text("m1", "u1", NOW - 2 * DAY, "call 0912 345 678")],
+      ]
+      const phone = fakePhone({ u1: [] })
+      phone.fetchMessages.mockImplementation(
+        async (input: {
+          onMessages: (messages: Message[]) => Promise<void>
+        }) => {
+          for (const batch of batches) {
+            await input.onMessages(batch)
+          }
+        },
+      )
+      mocks.bulkImportMessages.mockRejectedValueOnce(new Error("db down"))
+      mocks.bulkImportMessages.mockImplementation(({ messages }) =>
+        Promise.resolve({
+          importedMessages: messages.length,
+          skippedMessages: 0,
+          insertedAttachmentIds: [],
+        }),
+      )
+
+      await drive(phone)
+
+      // The failed write did not mark the phone as found: the next batch writes it.
+      expect(enrichments()).toEqual([
+        { phoneNumber: "+84912345678" },
+        { phoneNumber: "+84912345678" },
+      ])
+    })
   })
 })

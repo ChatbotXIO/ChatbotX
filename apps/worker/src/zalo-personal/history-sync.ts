@@ -2,7 +2,14 @@ import {
   buildContext,
   coexistService,
   inboxService,
+  workspaceService,
 } from "@chatbotx.io/business"
+import {
+  type ContactInfoDiscoveryState,
+  type DiscoveryRow,
+  initialDiscoveryState,
+  readDiscoveryPage,
+} from "@chatbotx.io/business/contact-info-discovery"
 import type { CoexistSyncRunModel } from "@chatbotx.io/database/types"
 import {
   fetchZaloPersonalContacts,
@@ -84,6 +91,10 @@ type ImportScope = {
   ctx: Awaited<ReturnType<typeof buildContext<ZaloPersonalAuthValue>>>
   idFactory: HistoricalIdFactory
   cutoff: number
+  /** The workspace's target country: reads a local phone number. */
+  defaultCountry: string | null
+  /** Discovery state per chat, kept across the batches one chat arrives in. */
+  discovery: Map<string, ContactInfoDiscoveryState>
 }
 
 const errorText = (error: unknown): string =>
@@ -133,6 +144,35 @@ const resolveContacts = async (
     }
   })
 }
+
+/** Newest first, a stable order for messages that share a time: the larger id is newer. */
+const compareNewestFirst = (
+  left: ZaloPersonalMessagePayload,
+  right: ZaloPersonalMessagePayload,
+): number => {
+  const byTime = (right.ts ?? 0) - (left.ts ?? 0)
+  if (byTime !== 0) {
+    return byTime
+  }
+  if (left.msgId.length !== right.msgId.length) {
+    return right.msgId.length - left.msgId.length
+  }
+  return right.msgId < left.msgId ? -1 : Number(right.msgId > left.msgId)
+}
+
+/**
+ * A chat's batch as the discovery policy reads it: newest first, plain text
+ * only, and only what the contact wrote (`!fromSelf`; the threads are 1:1).
+ */
+const toDiscoveryRows = (
+  messages: ZaloPersonalMessagePayload[],
+): DiscoveryRow[] =>
+  [...messages].sort(compareNewestFirst).map((message) => ({
+    createdAt: message.ts == null ? null : new Date(message.ts),
+    text: typeof message.content === "string" ? message.content : null,
+    fromCustomer: !message.fromSelf,
+    hasContent: message.content != null,
+  }))
 
 const toHistoricalMessages = async (
   scope: ImportScope,
@@ -188,6 +228,13 @@ export const importZaloHistoryMessages = async (
       continue
     }
     try {
+      const read = readDiscoveryPage({
+        state: scope.discovery.get(threadId) ?? initialDiscoveryState(),
+        rows: toDiscoveryRows(messages),
+        cutoff: new Date(scope.cutoff),
+        gaps: { phoneNumber: true, email: true },
+        defaultCountry: scope.defaultCountry,
+      })
       const imported = await bulkImportMessages({
         workspaceId: scope.workspaceId,
         runId: scope.runId,
@@ -195,8 +242,11 @@ export const importZaloHistoryMessages = async (
         contactId: link.contactId,
         conversationId: link.conversationId,
         messages: await toHistoricalMessages(scope, messages),
+        contactEnrichment: read.newlyFound,
         idFactory: scope.idFactory,
       })
+      // The state moves on only once the batch was written.
+      scope.discovery.set(threadId, read.state)
       result.importedMessages += imported.importedMessages
       result.skipped += imported.skippedMessages
       const aiMarkerMessageId = scope.aiReadsSyncedHistory
@@ -251,6 +301,9 @@ const loadScope = async (
     return null
   }
   const auth = zaloPersonalAuthSchema.parse(integration.auth)
+  const workspace = await workspaceService.find({
+    where: { id: target.workspaceId },
+  })
   return {
     workspaceId: target.workspaceId,
     runId: run.id,
@@ -264,6 +317,8 @@ const loadScope = async (
     }),
     idFactory: createHistoricalIdFactory(),
     cutoff: now - ZALO_HISTORY_WINDOW_MS,
+    defaultCountry: workspace?.targetCountry ?? null,
+    discovery: new Map(),
   }
 }
 

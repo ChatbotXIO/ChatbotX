@@ -71,6 +71,7 @@ import {
   emitContactInfoChangeEvents,
   phoneClearMarkerPatch,
 } from "./contact-info-changes"
+import type { ContactInfoGaps } from "./contact-info-discovery"
 import { createContactWithInbox } from "./create-with-inbox"
 import { assertMayWriteEmailAndPhone } from "./email-phone-write-guard"
 import {
@@ -1001,6 +1002,27 @@ class ContactService extends BaseService {
     }
 
     return { existing, updated }
+  }
+
+  /**
+   * The fields a history read may still fill, per contact inbox, in one query.
+   * A contact inbox with nothing to fill (or outside this workspace and inbox)
+   * is absent from the map.
+   */
+  async findEnrichableContactInfo(props: {
+    workspaceId: string
+    inboxId: string
+    contactInboxIds: string[]
+  }): Promise<Map<string, ContactInfoGaps>> {
+    const rows = await contactRepository.findEnrichableContactInfo(props)
+    return new Map(
+      rows
+        .filter((row) => row.phoneNumber || row.email)
+        .map((row) => [
+          row.contactInboxId,
+          { phoneNumber: row.phoneNumber, email: row.email },
+        ]),
+    )
   }
 
   /**

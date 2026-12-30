@@ -5,6 +5,7 @@ import {
   fetchTiktokHistoryContacts,
   listTiktokHistoryConversations,
   type TiktokHistoryApi,
+  type TiktokHistoryPage,
 } from "../src/runtime/history"
 
 const OWN = "100"
@@ -168,15 +169,179 @@ describe("fetchTiktokConversationHistory", () => {
     expect(handed).toBe(3)
     expect(getMessages).toHaveBeenCalledTimes(2)
     expect(getMessages.mock.calls[1]?.[1]).toMatchObject({ before: "3" })
-    const firstPage = onPage.mock.calls[0]?.[0] as unknown as {
-      serverMessageId: string
-      fromSelf: boolean
-    }[]
-    expect(firstPage.map((item) => item.serverMessageId)).toEqual([
+    const firstPage = onPage.mock.calls[0]?.[0] as unknown as TiktokHistoryPage
+    expect(firstPage.payloads.map((item) => item.serverMessageId)).toEqual([
       "s-1-5",
       "s-1-3",
     ])
-    expect(firstPage[1]?.fromSelf).toBe(true)
+    expect(firstPage.payloads[1]?.fromSelf).toBe(true)
+    expect(firstPage.pastCutoff).toBe(false)
+  })
+
+  /** Serves `pages` in order, whatever the `before` cursor asked for. */
+  const serve = (
+    pages: Array<{ messages: TikTokMessage[]; hasMore: boolean }>,
+  ) => {
+    let next = 0
+    return vi.fn(async () => pages[Math.min(next++, pages.length - 1)])
+  }
+  const walk = (
+    getMessages: ReturnType<typeof serve>,
+    extra: {
+      continuePastCutoff?: () => boolean
+      onPage?: (page: TiktokHistoryPage) => Promise<void>
+    } = {},
+  ) =>
+    fetchTiktokConversationHistory({
+      ...paced(),
+      api: { getMessages } as unknown as TiktokHistoryApi,
+      ref,
+      ownUserId: OWN,
+      cutoff: CUTOFF,
+      onPage: extra.onPage ?? (async () => undefined),
+      continuePastCutoff: extra.continuePastCutoff,
+    })
+  const collect = (pages: TiktokHistoryPage[]) => (page: TiktokHistoryPage) => {
+    pages.push(page)
+    return Promise.resolve()
+  }
+  const ids = (payloads: Array<{ serverMessageId: string }>) =>
+    payloads.map((payload) => payload.serverMessageId)
+
+  it("splits a mixed page into the messages to store and the older suffix", async () => {
+    const pages: TiktokHistoryPage[] = []
+
+    const handed = await walk(
+      serve([
+        {
+          messages: [
+            message("1", 3, NOW - DAY),
+            message("1", 2, CUTOFF - 1),
+            message("1", 1, CUTOFF - 2 * DAY),
+          ],
+          hasMore: true,
+        },
+      ]),
+      { onPage: collect(pages) },
+    )
+
+    expect(handed).toBe(1)
+    expect(ids(pages[0].payloads)).toEqual(["s-1-3"])
+    expect(ids(pages[0].older)).toEqual(["s-1-2", "s-1-1"])
+    expect(pages[0].pastCutoff).toBe(true)
+  })
+
+  it("hands an all-older page too, with nothing to store", async () => {
+    const pages: TiktokHistoryPage[] = []
+    const getMessages = serve([
+      { messages: [message("1", 2, NOW - DAY)], hasMore: true },
+      {
+        messages: [
+          message("1", 1, CUTOFF - DAY),
+          message("1", 0, CUTOFF - 2 * DAY),
+        ],
+        hasMore: true,
+      },
+    ])
+
+    await walk(getMessages, {
+      continuePastCutoff: () => false,
+      onPage: collect(pages),
+    })
+
+    expect(pages).toHaveLength(2)
+    expect(pages[1].payloads).toEqual([])
+    expect(ids(pages[1].older)).toEqual(["s-1-1", "s-1-0"])
+  })
+
+  it("reports every fetched page, even one with only hidden notices", async () => {
+    const onPage = vi.fn(async (_page: TiktokHistoryPage) => undefined)
+
+    await walk(
+      serve([
+        {
+          messages: [message("1", 2, NOW - DAY, { kind: "system" })],
+          hasMore: true,
+        },
+        { messages: [message("1", 1, NOW - 2 * DAY)], hasMore: false },
+      ]),
+      { onPage },
+    )
+
+    expect(onPage).toHaveBeenCalledTimes(2)
+    expect(onPage.mock.calls[0][0].payloads).toEqual([])
+  })
+
+  it("dedupes before it splits: a message seen twice is handed once", async () => {
+    const duplicate = message("1", 2, CUTOFF - DAY)
+    const pages: TiktokHistoryPage[] = []
+
+    await walk(
+      serve([
+        { messages: [message("1", 3, NOW - DAY), duplicate], hasMore: true },
+        {
+          messages: [duplicate, message("1", 1, CUTOFF - 3 * DAY)],
+          hasMore: false,
+        },
+      ]),
+      {
+        continuePastCutoff: () => true,
+        onPage: collect(pages),
+      },
+    )
+
+    expect(pages.flatMap((page) => ids(page.older))).toEqual(["s-1-2", "s-1-1"])
+  })
+
+  it("stops at the cutoff when no hook is given", async () => {
+    const getMessages = serve([
+      { messages: [message("1", 2, CUTOFF - 1)], hasMore: true },
+      { messages: [message("1", 1, CUTOFF - 2)], hasMore: true },
+    ])
+
+    await walk(getMessages)
+
+    expect(getMessages).toHaveBeenCalledOnce()
+  })
+
+  it("keeps reading past the cutoff while the hook says yes, and stops when it says no", async () => {
+    const pagesOf = Array.from({ length: 6 }, (_, index) => ({
+      messages: [message("1", 10 - index, CUTOFF - (index + 1) * DAY)],
+      hasMore: true,
+    }))
+    const getMessages = serve(pagesOf)
+    const answers = [true, true, false]
+    const hook = vi.fn(() => answers.shift() ?? false)
+
+    await walk(getMessages, { continuePastCutoff: hook })
+
+    expect(hook).toHaveBeenCalledTimes(3)
+    expect(getMessages).toHaveBeenCalledTimes(3)
+  })
+
+  it("does not ask the hook before a page reached the cutoff", async () => {
+    const hook = vi.fn(() => true)
+
+    await walk(
+      serve([
+        { messages: [message("1", 3, NOW - DAY)], hasMore: true },
+        { messages: [message("1", 2, NOW - 2 * DAY)], hasMore: false },
+      ]),
+      { continuePastCutoff: hook },
+    )
+
+    expect(hook).not.toHaveBeenCalled()
+  })
+
+  it("a cursor that does not move ends the walk even when the hook says yes", async () => {
+    const getMessages = vi.fn(async () => ({
+      messages: [message("1", 9, CUTOFF - DAY)],
+      hasMore: true,
+    }))
+
+    await walk(getMessages as never, { continuePastCutoff: () => true })
+
+    expect(getMessages).toHaveBeenCalledTimes(2)
   })
 
   it("stops when the cursor does not move", async () => {

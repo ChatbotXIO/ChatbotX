@@ -130,17 +130,31 @@ export const listTiktokHistoryConversations = async (
   return { conversations: [...found.values()], skipped }
 }
 
+/** One fetched page of a conversation's messages, turned into job payloads. */
+export type TiktokHistoryPage = {
+  /** Messages at or after the cutoff (and those with no time), to store; may be empty. */
+  payloads: TiktokPersonalMessagePayload[]
+  /** The page's older messages, newest first: for reading only, never stored. */
+  older: TiktokPersonalMessagePayload[]
+  /** The page held a message older than the cutoff. */
+  pastCutoff: boolean
+}
+
 /**
- * Pages one conversation's messages back to `cutoff` and hands each page,
- * turned into job payloads, to `onPage` (system notices and hidden commands
- * left out). Returns how many messages it handed over.
+ * Pages one conversation's messages back to `cutoff` and hands EVERY fetched
+ * page to `onPage`, even one with nothing to store (system notices and hidden
+ * commands left out; a message seen twice counts once). Past the cutoff it
+ * stops unless `continuePastCutoff` says to read one more page; it is asked
+ * once per page that reached the cutoff, after `onPage` saw that page. Returns
+ * how many messages it handed over to store.
  */
 export const fetchTiktokConversationHistory = async (
   input: Paced & {
     ref: ConversationRef
     ownUserId: string
     cutoff: number
-    onPage: (payloads: TiktokPersonalMessagePayload[]) => Promise<void>
+    onPage: (page: TiktokHistoryPage) => Promise<void>
+    continuePastCutoff?: () => boolean
   },
 ): Promise<number> => {
   const seen = new Set<string>()
@@ -152,30 +166,30 @@ export const fetchTiktokConversationHistory = async (
       limit: TIKTOK_HISTORY_MESSAGES_PER_PAGE,
       ...(before ? { before } : {}),
     })
-    let reachedCutoff = false
+    let pastCutoff = false
     const payloads: TiktokPersonalMessagePayload[] = []
+    const older: TiktokPersonalMessagePayload[] = []
     for (const message of page.messages) {
-      if (message.createdAt > 0 && message.createdAt < input.cutoff) {
-        reachedCutoff = true
-        continue
-      }
       if (seen.has(message.serverMessageId)) {
         continue
       }
       seen.add(message.serverMessageId)
+      const isOlder = message.createdAt > 0 && message.createdAt < input.cutoff
+      pastCutoff ||= isOlder
       const payload = toTiktokPersonalPayload(message, input.ownUserId)
       if (payload) {
-        payloads.push(payload)
+        ;(isOlder ? older : payloads).push(payload)
       }
     }
-    if (payloads.length > 0) {
-      await input.onPage(payloads)
-      handed += payloads.length
-    }
+    await input.onPage({ payloads, older, pastCutoff })
+    handed += payloads.length
     const oldest = page.messages.at(-1)?.index
     // `before` that does not move (an inclusive bound on a one-message page)
     // would read the same page forever.
-    if (reachedCutoff || !page.hasMore || !oldest || oldest === before) {
+    if (!(page.hasMore && oldest) || oldest === before) {
+      return handed
+    }
+    if (pastCutoff && !input.continuePastCutoff?.()) {
       return handed
     }
     before = oldest

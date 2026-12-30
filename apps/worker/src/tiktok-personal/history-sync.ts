@@ -1,9 +1,19 @@
 import {
   buildContext,
   coexistService,
+  contactService,
   conversationService,
   inboxService,
+  workspaceService,
 } from "@chatbotx.io/business"
+import {
+  CONTACT_INFO_DISCOVERY,
+  type ContactInfoGaps,
+  type DiscoveryRow,
+  initialDiscoveryState,
+  readDiscoveryPage,
+} from "@chatbotx.io/business/contact-info-discovery"
+import type { ExtractedContactInfo } from "@chatbotx.io/business/extract-contact"
 import type { CoexistSyncRunModel } from "@chatbotx.io/database/types"
 import {
   encodeConversationRef,
@@ -18,6 +28,7 @@ import {
   listTiktokHistoryConversations,
   type TiktokHistoryApi,
   type TiktokHistoryConversation,
+  type TiktokHistoryPage,
 } from "@chatbotx.io/integration-tiktok-personal/runtime"
 import { tiktokPersonalAuthSchema } from "@chatbotx.io/integration-tiktok-personal/schema"
 import { channelTypes } from "@chatbotx.io/utils/channel"
@@ -46,6 +57,19 @@ import { logger } from "../lib/logger"
 export const TIKTOK_HISTORY_WINDOW_MS = 90 * 24 * 60 * 60 * 1000
 /** Conversations one run imports, newest first. */
 export const TIKTOK_HISTORY_MAX_CONVERSATIONS = 500
+/**
+ * Extra `getMessages` calls one run spends reading past the window for a phone
+ * or email. The discovery policy limits each chat that still lacks one to
+ * {@link CONTACT_INFO_DISCOVERY.pagesPastWindow} pages past the window; this
+ * run-wide cap is sized from that limit (listed chats times pages per chat, at
+ * most ~83 minutes at the 1 s pause) and is a safety bound, not its exact worst
+ * case: a chat can need up to ~2 more pages before its 100 newest rows are seen
+ * (a page holds 50 messages), so it can spend a little more than the limit.
+ * The cap is spent first-come in chat order (newest first), so when it runs out
+ * the oldest chats can be cut short.
+ */
+export const TIKTOK_HISTORY_MAX_DISCOVERY_CALLS =
+  TIKTOK_HISTORY_MAX_CONVERSATIONS * CONTACT_INFO_DISCOVERY.pagesPastWindow
 /** Claims of one run before it is given up. */
 export const TIKTOK_HISTORY_MAX_ATTEMPTS = 3
 /** Pause before every TikTok call, so the account never calls back to back. */
@@ -85,6 +109,8 @@ type ImportScope = {
   ctx: Awaited<ReturnType<typeof buildContext<TiktokPersonalAuthValue>>>
   idFactory: HistoricalIdFactory
   cutoff: number
+  /** The workspace's target country: reads a local phone number. */
+  defaultCountry: string | null
 }
 
 type ContactLink = {
@@ -116,6 +142,8 @@ type SyncState = {
   progress: Progress
   signal: AbortSignal
   pauseMs: number
+  /** Past-window `getMessages` calls spent so far, against the run-wide cap. */
+  discoveryCalls: number
   lastError?: string
 }
 
@@ -137,11 +165,29 @@ const toHistoricalMessages = async (
   )
 }
 
-/** Writes one page of one conversation and adds it to the run's totals. */
+const hasFound = (found: ExtractedContactInfo): boolean =>
+  Boolean(found.phoneNumber || found.email)
+
+/** A message as the discovery policy reads it: only the peer's own words count. */
+const toDiscoveryRow = (
+  payload: TiktokPersonalMessagePayload,
+): DiscoveryRow => ({
+  createdAt: payload.createdAt == null ? null : new Date(payload.createdAt),
+  text: payload.messageKind === "text" ? (payload.text ?? null) : null,
+  fromCustomer: !payload.fromSelf,
+  hasContent: true,
+})
+
+/**
+ * Writes one page of one conversation and adds it to the run's totals. A page
+ * with nothing to store but a newly found phone or email is still written (no
+ * messages, the enrichment only).
+ */
 export const importTiktokHistoryPage = async (
   state: SyncState,
   link: ContactLink,
   payloads: TiktokPersonalMessagePayload[],
+  newlyFound: ExtractedContactInfo = {},
 ): Promise<void> => {
   const { scope, totals } = state
   // A message with no time cannot be placed in the conversation.
@@ -149,7 +195,7 @@ export const importTiktokHistoryPage = async (
     (payload) => payload.createdAt != null && payload.createdAt >= scope.cutoff,
   )
   totals.skipped += payloads.length - dated.length
-  if (dated.length === 0) {
+  if (dated.length === 0 && !hasFound(newlyFound)) {
     return
   }
   const imported = await bulkImportMessages({
@@ -159,6 +205,7 @@ export const importTiktokHistoryPage = async (
     contactId: link.contactId,
     conversationId: link.conversationId,
     messages: await toHistoricalMessages(scope, dated),
+    contactEnrichment: newlyFound,
     idFactory: scope.idFactory,
   })
   totals.importedMessages += imported.importedMessages
@@ -235,31 +282,82 @@ const linkContacts = async (
   return links
 }
 
-/** Pages one conversation's messages and writes each page. */
+/**
+ * Pages one conversation's messages and writes each page. A chat still missing
+ * a phone or email (`gaps`) is also read past the window, as far as the
+ * discovery policy and the run's cap allow; a failed read there ends only that
+ * discovery.
+ */
 const syncConversation = async (
   state: SyncState,
   conversation: TiktokHistoryConversation,
   link: ContactLink | undefined,
+  gaps: ContactInfoGaps | undefined,
 ): Promise<void> => {
   if (!link) {
     state.totals.skipped += 1
     return
   }
+  const { scope } = state
+  let discovery = initialDiscoveryState()
+  let wantsMore = Boolean(gaps)
+  let pastCutoffReached = false
+  let writeFailed = false
   try {
     await fetchTiktokConversationHistory({
       api: state.api,
       pauseMs: state.pauseMs,
       signal: state.signal,
       ref: conversation.ref,
-      ownUserId: state.scope.auth.tiktokUserId,
-      cutoff: state.scope.cutoff,
-      onPage: async (payloads) => {
-        // One cheap guarded heartbeat before every write: a run turned off
-        // or taken over (claim token changed) imports nothing more.
-        if (!(await state.progress({}))) {
-          throw new Error("TikTok history sync was turned off or taken over")
+      ownUserId: scope.auth.tiktokUserId,
+      cutoff: scope.cutoff,
+      onPage: async (page: TiktokHistoryPage) => {
+        pastCutoffReached ||= page.pastCutoff
+        const read = gaps
+          ? readDiscoveryPage({
+              state: discovery,
+              rows: [...page.payloads, ...page.older].map(toDiscoveryRow),
+              cutoff: new Date(scope.cutoff),
+              gaps,
+              defaultCountry: scope.defaultCountry,
+            })
+          : null
+        const newlyFound = read?.newlyFound ?? {}
+        if (page.payloads.length > 0 || hasFound(newlyFound)) {
+          try {
+            // One cheap guarded heartbeat before every write: a run turned off
+            // or taken over (claim token changed) imports nothing more.
+            if (!(await state.progress({}))) {
+              throw new Error(
+                "TikTok history sync was turned off or taken over",
+              )
+            }
+            await importTiktokHistoryPage(
+              state,
+              link,
+              page.payloads,
+              newlyFound,
+            )
+          } catch (error) {
+            writeFailed = true
+            throw error
+          }
         }
-        await importTiktokHistoryPage(state, link, payloads)
+        // The state moves on only once the page was written.
+        if (read) {
+          discovery = read.state
+          wantsMore = read.wantsMore
+        }
+      },
+      continuePastCutoff: () => {
+        if (!(gaps && wantsMore)) {
+          return false
+        }
+        if (state.discoveryCalls >= TIKTOK_HISTORY_MAX_DISCOVERY_CALLS) {
+          return false
+        }
+        state.discoveryCalls += 1
+        return true
       },
     })
   } catch (error) {
@@ -268,12 +366,25 @@ const syncConversation = async (
     if (state.signal.aborted || isTiktokPersonalSessionError(error)) {
       throw error
     }
+    if (pastCutoffReached && !writeFailed) {
+      // Every message since the cutoff is already written: only the extra
+      // look for a phone or email failed.
+      logger.warn(
+        {
+          err: error,
+          runId: scope.runId,
+          conversationId: conversation.ref.conversationId,
+        },
+        "Reading a TikTok chat past the window failed; its import is complete",
+      )
+      return
+    }
     state.totals.failed += 1
     state.lastError = errorText(error)
     logger.error(
       {
         err: error,
-        runId: state.scope.runId,
+        runId: scope.runId,
         conversationId: conversation.ref.conversationId,
       },
       "Writing a TikTok chat's old messages failed",
@@ -303,11 +414,19 @@ const syncConversations = async (
   ) {
     const group = conversations.slice(index, index + CONVERSATIONS_PER_GROUP)
     const links = await linkContacts(state, group)
+    // One lookup for the whole group: which chats still lack a phone or email.
+    const gapsByContactInbox = await contactService.findEnrichableContactInfo({
+      workspaceId: state.scope.workspaceId,
+      inboxId: state.scope.inbox.id,
+      contactInboxIds: [...links.values()].map((link) => link.contactInboxId),
+    })
     for (const conversation of group) {
+      const link = links.get(conversation.peerId)
       await syncConversation(
         state,
         conversation,
-        links.get(conversation.peerId),
+        link,
+        link && gapsByContactInbox.get(link.contactInboxId),
       )
       state.totals.conversationsDone += 1
       if (!(await saveCounters(state))) {
@@ -336,6 +455,9 @@ const loadScope = async (
     return null
   }
   const auth = tiktokPersonalAuthSchema.parse(integration.auth)
+  const workspace = await workspaceService.find({
+    where: { id: target.workspaceId },
+  })
   return {
     workspaceId: target.workspaceId,
     runId: run.id,
@@ -349,6 +471,7 @@ const loadScope = async (
     }),
     idFactory: createHistoricalIdFactory(),
     cutoff: now - TIKTOK_HISTORY_WINDOW_MS,
+    defaultCountry: workspace?.targetCountry ?? null,
   }
 }
 
@@ -459,6 +582,7 @@ export const runTiktokPersonalHistorySync = async (input: {
       progress,
       signal: abort.signal,
       pauseMs,
+      discoveryCalls: 0,
     }
     const listed = await listTiktokHistoryConversations({
       api: state.api,

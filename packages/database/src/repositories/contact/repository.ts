@@ -12,7 +12,12 @@ import {
 } from "../../client"
 import { buildContactFilterMatchSQL } from "../../queries"
 import type { ContactFilterCriteriaInput } from "../../queries/contact-filter/types"
-import { contactModel, contactsToTagsModel, tagModel } from "../../schema"
+import {
+  contactInboxModel,
+  contactModel,
+  contactsToTagsModel,
+  tagModel,
+} from "../../schema"
 import type { ContactCustomFieldModel, ContactModel } from "../../types"
 import { userColumnsWithoutSecrets } from "../user/columns"
 import { buildContactListWhere, resolveContactOrderBy } from "./list-where"
@@ -471,6 +476,38 @@ export const contactRepository = {
           )
       `)
     })
+  },
+  /**
+   * Which of these contact inboxes still lack a phone or an email, in one query:
+   * the fields a history read may fill. A phone counts only when
+   * `phoneAutoFillableSql` allows the fill (the writer's own rule), an email when
+   * it is NULL. Scoped by workspace (through the contact) and inbox, so an id of
+   * another inbox or workspace is simply absent from the result.
+   */
+  async findEnrichableContactInfo(
+    props: { workspaceId: string; inboxId: string; contactInboxIds: string[] },
+    tx: DatabaseClient = db,
+  ): Promise<
+    Array<{ contactInboxId: string; phoneNumber: boolean; email: boolean }>
+  > {
+    if (props.contactInboxIds.length === 0) {
+      return []
+    }
+    return await tx
+      .select({
+        contactInboxId: contactInboxModel.id,
+        phoneNumber: sql<boolean>`${phoneAutoFillableSql("Contact")}`,
+        email: sql<boolean>`${contactModel.email} IS NULL`,
+      })
+      .from(contactInboxModel)
+      .innerJoin(contactModel, eq(contactModel.id, contactInboxModel.contactId))
+      .where(
+        and(
+          eq(contactModel.workspaceId, props.workspaceId),
+          eq(contactInboxModel.inboxId, props.inboxId),
+          inArray(contactInboxModel.id, props.contactInboxIds),
+        ),
+      )
   },
   /**
    * Move `Contact.createdAt` back to a known earlier time — one statement for
