@@ -92,6 +92,7 @@ import { uploader } from "@chatbotx.io/filesystem"
 import {
   type ContactInfoCaptureInfoType,
   decodeContactHintQuickReplyPayload,
+  decodeFlowlessButtonSource,
   decodeStepInputSkipPostback,
   messageEventTypeSchema,
   stepInputResolutionReasons,
@@ -165,6 +166,7 @@ import {
   isInstagramViaFacebook,
   resolveIntegrationContextFromContactInbox,
 } from "../../services/integrations"
+import { emitButtonClick, readReceivedButtonClick } from "./button-click"
 import { scheduleAdConversationResync } from "./coexist/ad-conversation-resync"
 import { isCommentReply, processCommentAutomation } from "./comment-automation"
 import type { CommentAutomationChannelType } from "./comment-automation/channel-type"
@@ -516,8 +518,14 @@ export const receiveMessage = async (
     decodeStepInputSkipPostback(rawPostbackAction) ??
     decodeStepInputSkipPostback(rawQuickReplyAction)
   const isStepInputSkipTap = stepInputSkipChallengeId !== null
+  // A template reply button that names its send but no flow is no flow action:
+  // it is read as a click below and routed as a plain message, so it must not
+  // reach `sanitizeFlowAction`, which would drop it and warn.
+  const flowlessPostbackSource = decodeFlowlessButtonSource(rawPostbackAction)
+  const flowlessQuickReplySource =
+    decodeFlowlessButtonSource(rawQuickReplyAction)
   let postbackAction = sanitizeFlowAction(
-    isStepInputSkipTap ? null : rawPostbackAction,
+    isStepInputSkipTap || flowlessPostbackSource ? null : rawPostbackAction,
     {
       kind: "postback",
       integrationType,
@@ -542,7 +550,9 @@ export const receiveMessage = async (
     (rawQuickReplyAction !== null &&
       rawQuickReplyAction === parsedIncomingMessage?.text)
   const quickReplyAction = sanitizeFlowAction(
-    isValueQuickReply || isStepInputSkipTap ? null : rawQuickReplyAction,
+    isValueQuickReply || isStepInputSkipTap || flowlessQuickReplySource
+      ? null
+      : rawQuickReplyAction,
     {
       kind: "quickReply",
       integrationType,
@@ -1007,6 +1017,46 @@ export const receiveMessage = async (
     if (isNewMessage || isPromotedOwnerDelivery) {
       createdMessage = newMessage
 
+      // The only place a tap is counted outside the flow job, whether or not
+      // automation runs. A standby copy waits for the owner delivery that
+      // promotes it, and an echo is not a tap.
+      const flowResponse = templateFlowToken
+        ? getWhatsappFlowResponseValues(incomingMessage)
+        : null
+      const receivedClick =
+        !isStandbyDelivery &&
+        incomingMessage.messageType !== messageTypes.enum.outgoing
+          ? readReceivedButtonClick({
+              submittedFlowToken: flowResponse ? templateFlowToken : null,
+              flowlessPostbackSource,
+              flowlessQuickReplySource,
+              // A flow job reports its own tap.
+              postbackAction: canAutomate ? null : postbackAction,
+              quickReplyAction: canAutomate ? null : quickReplyAction,
+            })
+          : null
+      if (receivedClick) {
+        // A failure must not end the gate: a retry finds the message stored and
+        // skips it, which would lose the tap's routing, reply and Flow answers.
+        try {
+          await emitButtonClick({
+            conversation,
+            contactInbox,
+            ...receivedClick,
+          })
+        } catch (error) {
+          logger.warn(
+            {
+              err: error,
+              conversationId: conversation.id,
+              contactInboxId: contactInbox.id,
+              messageId: newMessage.id,
+            },
+            "Could not report a button click; the tap is not counted",
+          )
+        }
+      }
+
       if (appointmentCancelToken) {
         try {
           const payload = await verifyAppointmentCancelPostback(
@@ -1108,26 +1158,23 @@ export const receiveMessage = async (
         })
       }
 
-      if (templateFlowToken && canAutomate) {
-        const flowResponse = getWhatsappFlowResponseValues(incomingMessage)
-        if (flowResponse) {
-          await integrationQueue.add(
-            IntegrationJobAction.captureTemplateFlowResponse,
-            {
-              type: IntegrationJobAction.captureTemplateFlowResponse,
-              data: {
-                workspaceId: conversation.workspaceId,
-                conversationId: conversation,
-                contactInboxId: contactInbox,
-                messageId: createdMessage.id,
-                templateFlowToken,
-                flowResponse,
-                ...(flowFiles ? { flowFiles } : {}),
-              },
+      if (templateFlowToken && canAutomate && flowResponse) {
+        await integrationQueue.add(
+          IntegrationJobAction.captureTemplateFlowResponse,
+          {
+            type: IntegrationJobAction.captureTemplateFlowResponse,
+            data: {
+              workspaceId: conversation.workspaceId,
+              conversationId: conversation,
+              contactInboxId: contactInbox,
+              messageId: createdMessage.id,
+              templateFlowToken,
+              flowResponse,
+              ...(flowFiles ? { flowFiles } : {}),
             },
-            { jobId: `template-flow-response-${createdMessage.id}` },
-          )
-        }
+          },
+          { jobId: `template-flow-response-${createdMessage.id}` },
+        )
       }
 
       // Announced once per message, like the flow actions above: a redelivery

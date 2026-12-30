@@ -552,6 +552,9 @@ Three attribution caveats worth knowing:
   `{storyId}_{commentId}` and the button payload carries bigints only, so
   `markClickedForAutomationContacts` lands the click on the newest unclicked row for the
   `(automationId, contactInboxId)` pair.
+- **A reply button of a template sent in a flow reply counts too**, bound to a flow or not.
+  The tap is credited through the button's flow payload, like any other button of the flow.
+  What a broadcast's Clicked counts is in [broadcasts.md](broadcasts.md#what-clicked-counts).
 - **An "open website" button pointing at an external URL is never tracked**, for broadcast
   either: `appendCodeToMagicLink` only appends `?code=` to a magic link (`/r/{workspaceId}/{name}`).
   Use a magic link if the click has to count.

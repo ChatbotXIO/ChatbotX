@@ -30,6 +30,8 @@ type TemplateBuildContext = {
   flowVersionId?: string
   stepId: string
   broadcastId?: string
+  sequenceStepId?: string
+  commentAutomationId?: string
   payment: PaymentRequestParameterOptions
 }
 
@@ -51,6 +53,11 @@ export function* convertFlowStepWaTemplate(
     flowVersionId: props.data.flowVersionId,
     stepId: step.id,
     broadcastId: extractMetadata("broadcastId", props.data.metadata),
+    sequenceStepId: extractMetadata("sequenceStepId", props.data.metadata),
+    commentAutomationId: extractMetadata(
+      "commentAutomationId",
+      props.data.metadata,
+    ),
     payment: {
       pixRedirectEnabled:
         props.ctx.integrationDetail?.pixRedirectEnabled === true,
@@ -184,6 +191,9 @@ function buildTemplateFlowToken(
       stepId: tokenContext.stepId,
       buttonIndex,
       ...(cardIndex === undefined ? {} : { cardIndex }),
+      broadcastId: tokenContext.broadcastId,
+      sequenceStepId: tokenContext.sequenceStepId,
+      commentAutomationId: tokenContext.commentAutomationId,
     })
   }
 

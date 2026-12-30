@@ -438,6 +438,99 @@ describe("processBroadcastContacts", () => {
     })
   })
 
+  describe("stored button bindings on the WhatsApp channel", () => {
+    const buttons = [{ id: "b1", label: "Go", flowId: "flow-1" }]
+
+    test("keeps the bindings out of the template params the job sends", async () => {
+      listSendableById.mockResolvedValue([
+        makeBroadcast({
+          templateId: "tmpl-1",
+          channel: "whatsapp",
+          templateData: { body: ["Ann"], buttons },
+        }),
+      ])
+      listPendingRecipients.mockResolvedValue([makeContactOnBroadcast()])
+
+      await processBroadcastContacts(BROADCAST_ID)
+
+      const [, job] = chatAddSpy.mock.calls[0] as [
+        string,
+        { data: Record<string, unknown> },
+      ]
+      expect(job.data.templateData).toEqual({ body: ["Ann"] })
+      expect(job.data).not.toHaveProperty("buttons")
+    })
+
+    test("sends no params when only bindings were stored, so the template's defaults apply", async () => {
+      listSendableById.mockResolvedValue([
+        makeBroadcast({
+          templateId: "tmpl-1",
+          channel: "whatsapp",
+          templateData: { buttons },
+        }),
+      ])
+      listPendingRecipients.mockResolvedValue([makeContactOnBroadcast()])
+
+      await processBroadcastContacts(BROADCAST_ID)
+
+      const [, job] = chatAddSpy.mock.calls[0] as [
+        string,
+        { data: { templateData: unknown } },
+      ]
+      expect(job.data.templateData).toBeUndefined()
+    })
+
+    test("strips the bindings of a page's own template in a multi-page broadcast", async () => {
+      listSendableById.mockResolvedValue([
+        makeBroadcast({
+          channel: "whatsapp",
+          targetMode: "targets",
+          targets: [
+            {
+              inboxId: "inbox-a",
+              templateId: "template-a",
+              templateData: { buttons },
+            },
+            {
+              inboxId: "inbox-b",
+              templateId: "template-b",
+              templateData: { body: ["B"], buttons },
+            },
+          ],
+        }),
+      ])
+      listPendingRecipients.mockResolvedValue([
+        makeContactOnBroadcast({
+          contactId: "contact-a",
+          contactInbox: makeContactInbox("ci-a", "inbox-a"),
+        }),
+        makeContactOnBroadcast({
+          contactId: "contact-b",
+          contactInbox: makeContactInbox("ci-b", "inbox-b"),
+        }),
+      ])
+
+      await processBroadcastContacts(BROADCAST_ID)
+
+      const sent = chatAddSpy.mock.calls.map(
+        ([, job]) =>
+          (job as { data: { templateId: string; templateData: unknown } }).data,
+      )
+      expect(sent).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            templateId: "template-a",
+            templateData: undefined,
+          }),
+          expect.objectContaining({
+            templateId: "template-b",
+            templateData: { body: ["B"] },
+          }),
+        ]),
+      )
+    })
+  })
+
   describe("broadcast with a payment request on the WhatsApp channel", () => {
     test("hands the stored payment request to every recipient's job unchanged", async () => {
       const templateData = {
@@ -846,6 +939,42 @@ describe("processBroadcastContacts", () => {
             templateId: "template-a",
             templateData: { body: ["A"] },
             buttons: [{ id: "b1", label: "Go", flowId: "flow-1" }],
+          }),
+        }),
+        expect.anything(),
+      )
+    })
+
+    test("hands a page's bindings to the Messenger job when it stored no params", async () => {
+      const buttons = [{ id: "b1", label: "Go", flowId: "flow-1" }]
+      listSendableById.mockResolvedValue([
+        makeBroadcast({
+          channel: "messenger",
+          targetMode: "targets",
+          targets: [
+            {
+              inboxId: "inbox-a",
+              templateId: "template-a",
+              templateData: { buttons },
+            },
+          ],
+        }),
+      ])
+      listPendingRecipients.mockResolvedValue([
+        makeContactOnBroadcast({
+          contactInbox: makeContactInbox("ci-a", "inbox-a"),
+        }),
+      ])
+
+      await processBroadcastContacts(BROADCAST_ID)
+
+      expect(chatAddSpy).toHaveBeenCalledWith(
+        "sendMessengerTemplateMessage",
+        expect.objectContaining({
+          data: expect.objectContaining({
+            templateId: "template-a",
+            templateData: undefined,
+            buttons,
           }),
         }),
         expect.anything(),

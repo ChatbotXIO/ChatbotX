@@ -544,3 +544,238 @@ describe("sendMessengerTemplateMessage — stop/resume guard", () => {
     expect(mockResolveSendAfterBroadcastStop).not.toHaveBeenCalled()
   })
 })
+
+describe("Messenger template reply buttons", () => {
+  const BROADCAST_ID = "11612473309626380"
+  const FLOW_ID = "11612473309626390"
+  const approvedWith = (...labels: string[]) => ({
+    inbox: { id: "inbox-1", integrationMessenger: { id: "intg-1" } },
+    template: {
+      id: "tmpl-1",
+      name: "my-template",
+      language: "en",
+      parameterFormat: "POSITIONAL",
+      components: [
+        {
+          type: "BUTTONS",
+          buttons: labels.map((label) => ({
+            type: "POSTBACK",
+            text: label,
+            payload: "reply_{{1}}",
+          })),
+        },
+      ],
+    },
+  })
+  const sentStep = () => mockSendFlowStep.mock.calls[0][0].step
+  const sentButtons = () =>
+    sentStep().buttons.map(
+      (button: { label: string; buttonType: string | null }) => [
+        button.label,
+        button.buttonType,
+      ],
+    )
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mockFindSendableBroadcast.mockResolvedValue({ id: "broadcast-1" })
+    mockFindAnyActiveFlow.mockResolvedValue(null)
+    mockReplaceVariables.mockResolvedValue({})
+    mockContactVariables.mockResolvedValue([])
+    mockSendFlowStep.mockResolvedValue({ messageIds: ["provider-msg-1"] })
+  })
+
+  describe("sent by a broadcast", () => {
+    const sendWith = (
+      storedButtons: Array<{ id: string; label: string; flowId?: string }>,
+    ) =>
+      sendMessengerTemplateMessage({
+        ...broadcastTemplateJobData,
+        broadcastId: BROADCAST_ID,
+        metadata: { type: "broadcast", broadcastId: BROADCAST_ID },
+        buttons: storedButtons,
+      })
+
+    test.each([
+      ["has them in the same order", ["Yes", "No"]],
+      ["lists them the other way round", ["No", "Yes"]],
+    ])("a page whose template %s gets each flow on its own button", async (_page, labels) => {
+      mockValidateTemplate.mockResolvedValue(approvedWith(...labels))
+
+      await sendWith([
+        { id: "1", label: "Yes", flowId: FLOW_ID },
+        { id: "2", label: "No" },
+      ])
+
+      expect(sentButtons()).toEqual(
+        labels.map((label) => [
+          label,
+          label === "Yes" ? "startExternalFlow" : null,
+        ]),
+      )
+    })
+
+    test("a workspace with no active flow sends the buttons with no flow to anchor them", async () => {
+      mockValidateTemplate.mockResolvedValue(approvedWith("Yes", "No"))
+
+      await sendWith([
+        { id: "1", label: "Yes" },
+        { id: "2", label: "No" },
+      ])
+
+      expect(mockFindAnyActiveFlow).toHaveBeenCalledTimes(1)
+      expect(mockSendFlowStep).toHaveBeenCalledWith(
+        expect.objectContaining({ flowId: "" }),
+      )
+      expect(sentStep().buttons).toHaveLength(2)
+    })
+
+    // The lookup depends only on the bindings the send stored: an API send
+    // that stored none adds a query for no recipient.
+    test.each([
+      ["no bindings field", undefined],
+      ["an empty one", []],
+    ])("a send with %s puts an unrouted button on every position and looks up no flow", async (_case, storedButtons) => {
+      mockFindAnyActiveFlow.mockResolvedValue({ id: FLOW_ID })
+      mockValidateTemplate.mockResolvedValue(approvedWith("Yes", "No"))
+
+      await sendMessengerTemplateMessage({
+        ...broadcastTemplateJobData,
+        broadcastId: BROADCAST_ID,
+        metadata: { type: "broadcast", broadcastId: BROADCAST_ID },
+        buttons: storedButtons,
+      })
+
+      expect(sentButtons()).toEqual([
+        ["Yes", null],
+        ["No", null],
+      ])
+      expect(mockFindAnyActiveFlow).not.toHaveBeenCalled()
+      expect(mockSendFlowStep).toHaveBeenCalledWith(
+        expect.objectContaining({ flowId: "" }),
+      )
+    })
+
+    test("bindings that all run a flow add the missing button without a lookup", async () => {
+      mockFindAnyActiveFlow.mockResolvedValue({ id: FLOW_ID })
+      mockValidateTemplate.mockResolvedValue(approvedWith("Yes", "No"))
+
+      await sendWith([{ id: "1", label: "Yes", flowId: FLOW_ID }])
+
+      expect(sentButtons()).toEqual([
+        ["Yes", "startExternalFlow"],
+        ["No", null],
+      ])
+      expect(mockFindAnyActiveFlow).not.toHaveBeenCalled()
+      expect(mockSendFlowStep).toHaveBeenCalledWith(
+        expect.objectContaining({ flowId: "" }),
+      )
+    })
+
+    test("a stored binding with no flow keeps the lookup, and the added button is anchored with it", async () => {
+      mockFindAnyActiveFlow.mockResolvedValue({ id: FLOW_ID })
+      mockValidateTemplate.mockResolvedValue(approvedWith("Yes", "No", "Maybe"))
+
+      await sendWith([{ id: "1", label: "Yes" }])
+
+      expect(mockFindAnyActiveFlow).toHaveBeenCalledTimes(1)
+      expect(sentButtons()).toEqual([
+        ["Yes", null],
+        ["No", null],
+        ["Maybe", null],
+      ])
+      expect(mockSendFlowStep).toHaveBeenCalledWith(
+        expect.objectContaining({ flowId: FLOW_ID }),
+      )
+    })
+
+    test("a template without a dynamic reply button looks up no flow", async () => {
+      mockValidateTemplate.mockResolvedValue(approvedWith())
+
+      await sendMessengerTemplateMessage({
+        ...broadcastTemplateJobData,
+        broadcastId: BROADCAST_ID,
+        metadata: { type: "broadcast", broadcastId: BROADCAST_ID },
+      })
+
+      expect(mockFindAnyActiveFlow).not.toHaveBeenCalled()
+      expect(mockSendFlowStep).toHaveBeenCalledTimes(1)
+    })
+
+    test("a workspace with an active flow anchors the buttons to it", async () => {
+      mockFindAnyActiveFlow.mockResolvedValue({ id: FLOW_ID })
+      mockValidateTemplate.mockResolvedValue(approvedWith("Yes"))
+
+      await sendWith([{ id: "1", label: "Yes" }])
+
+      expect(mockSendFlowStep).toHaveBeenCalledWith(
+        expect.objectContaining({ flowId: FLOW_ID }),
+      )
+    })
+  })
+
+  describe("sent by a flow step", () => {
+    const sendFlowButtons = (
+      labels: string[],
+      metadata: ProcessMessengerTemplateParams["metadata"],
+    ) =>
+      processMessengerTemplate({
+        conversation: fakeConversation,
+        contactInbox: fakeContactInbox,
+        template: fakeTemplate,
+        flow: { id: FLOW_ID },
+        metadata,
+        step: {
+          id: "step-1",
+          nodeId: "node-1",
+          stepType: "sendMessengerTemplateMessage",
+          template: fakeTemplate,
+          buttons: labels.map((label, index) => ({
+            id: String(index + 1),
+            label,
+            buttonType: null,
+            beforeStep: null,
+            steps: [],
+          })),
+        },
+      })
+
+    test.each([
+      ["a sequence", { type: "sequence", sequenceStepId: "11612473309626381" }],
+      [
+        "a comment automation",
+        {
+          type: "comment_automation",
+          commentAutomationId: "11612473309626382",
+        },
+      ],
+      ["a flow of its own", undefined],
+    ] as const)("%s sends its buttons unchanged when the template lists them the other way round", async (_surface, metadata) => {
+      mockValidateTemplate.mockResolvedValue(approvedWith("Yes", "No"))
+
+      await sendFlowButtons(
+        ["No", "Yes"],
+        metadata as ProcessMessengerTemplateParams["metadata"],
+      )
+
+      expect(
+        sentStep().buttons.map((button: { id: string }) => button.id),
+      ).toEqual(["1", "2"])
+      expect(sentButtons()).toEqual([
+        ["No", null],
+        ["Yes", null],
+      ])
+      expect(mockSendFlowStep).toHaveBeenCalledWith(
+        expect.objectContaining({ metadata }),
+      )
+    })
+
+    test("a flow step with fewer buttons than the template gets none added", async () => {
+      mockValidateTemplate.mockResolvedValue(approvedWith("Yes", "No"))
+
+      await sendFlowButtons(["Yes"], undefined)
+
+      expect(sentButtons()).toEqual([["Yes", null]])
+    })
+  })
+})

@@ -476,6 +476,35 @@ export function extractMessengerFlowButtons(
   return buttons
 }
 
+/**
+ * Puts a broadcast's button bindings on the template's dynamic reply buttons: a
+ * label found once on each side first, the rest in order. A template button no
+ * binding took is kept without an action, so its tap still carries a payload.
+ */
+export function pairMessengerFlowButtonsWithTemplate(
+  components: MessengerTemplateComponent[],
+  bindings: ButtonStepProps[],
+): ButtonStepProps[] {
+  const templateButtons = extractMessengerFlowButtons(components)
+  const onlyMatch = (buttons: ButtonStepProps[], label: string) => {
+    const matches = buttons.filter((button) => button.label.trim() === label)
+    return matches.length === 1 ? matches[0] : undefined
+  }
+
+  const matched = templateButtons.map((button) => {
+    const label = button.label.trim()
+    return onlyMatch(templateButtons, label) && onlyMatch(bindings, label)
+  })
+  const remaining = bindings.filter((binding) => !matched.includes(binding))
+
+  return [
+    ...templateButtons.map(
+      (button, index) => matched[index] ?? remaining.shift() ?? button,
+    ),
+    ...remaining,
+  ]
+}
+
 const isOpenMiniApp = (button: ButtonStepProps | undefined) =>
   button?.buttonType === buttonTypes.enum.openMiniApp
 

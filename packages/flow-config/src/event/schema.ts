@@ -57,7 +57,13 @@ export const clickTypeSchema = z.enum(["button", "quick_reply", "magic_link"])
 export type ClickType = z.infer<typeof clickTypeSchema>
 
 export const flowClickActionSchema = z.object({
-  flowId: z.string(),
+  /**
+   * Absent when the tap names its source (`broadcastId`, `sequenceStepId`,
+   * `commentAutomationId`) but no flow could be resolved or none was bound.
+   * Flow statistics need a flow and a node, so they skip such a click; source
+   * statistics only need the source.
+   */
+  flowId: z.string().optional(),
   buttonId: z.string().optional(),
   nodeId: z.string().optional(),
   broadcastId: z.string().optional(),

@@ -20,6 +20,7 @@ import type {
 } from "@chatbotx.io/database/types"
 import { emit } from "@chatbotx.io/event-bus"
 import {
+  addQuickReplySourcePayloads,
   BROADCAST_PAYLOAD_TYPE,
   bindWaTemplateQuickReplyButtons,
   extractTemplateParams,
@@ -156,8 +157,8 @@ type WaTemplateParams = SendWaTemplateMessageStepSchema["template"]["params"]
  * component payload, so the value Meta echoes back in
  * `messages.button.payload` is the postback the flow-action handler routes.
  * Steps without a quick-reply tail (legacy flows, broadcasts) yield no
- * bindings and the params pass through untouched — no component is sent and
- * Meta's default (button text) applies.
+ * bindings and the params pass through untouched: `addQuickReplySourcePayloads`
+ * then names the send, or Meta's default (button text) applies.
  */
 function withQuickReplyButtonParams(props: {
   params: WaTemplateParams
@@ -311,11 +312,15 @@ export async function processWhatsappTemplate(
           })
         : []
 
-    const resolvedParams = withQuickReplyButtonParams({
-      params: replacedParams,
+    const resolvedParams = addQuickReplySourcePayloads({
+      params: withQuickReplyButtonParams({
+        params: replacedParams,
+        components: templateComponents,
+        stepButtons: flowButtons,
+        flowButtonTemplates,
+      }),
       components: templateComponents,
-      stepButtons: flowButtons,
-      flowButtonTemplates,
+      metadata,
     })
 
     const contentAttributes = {

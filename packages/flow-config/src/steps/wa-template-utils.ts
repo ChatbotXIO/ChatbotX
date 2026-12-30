@@ -1,3 +1,9 @@
+import {
+  type ClickSource,
+  encodeButtonPayload,
+  extractMetadata,
+  namesClickSource,
+} from "../util"
 import type { ButtonStepProps } from "./button"
 import {
   buttonStepDefaultFn,
@@ -11,6 +17,8 @@ import type {
   TemplateComponent,
   TemplateComponentButton,
   TemplateComponentCard,
+  WaTemplateButtonParam,
+  WaTemplateParams,
 } from "./send-wa-message-template"
 import { toOptionalString } from "./send-wa-message-template"
 import { stepTypes } from "./step-action"
@@ -341,6 +349,91 @@ export function bindWaTemplateQuickReplyButtons(
         : []
     },
   )
+}
+
+const templateButtonsOf = (
+  components: Pick<TemplateComponent, "type" | "buttons">[] | undefined,
+) => components?.find((component) => component.type === "BUTTONS")?.buttons
+
+/**
+ * Adds a payload naming the send for each quick reply that has none. An entry
+ * with a blank payload can stay: the sender leaves it out.
+ */
+const addSourcePayloads = (
+  params: WaTemplateButtonParam[] | undefined,
+  templateButtons: TemplateComponentButton[] | undefined,
+  source: ClickSource,
+): WaTemplateButtonParam[] | undefined => {
+  const claimedIndexes = new Set(
+    params?.map((param, position) =>
+      param?.sub_type === "quick_reply" && param.payload?.trim()
+        ? (param.index ?? position)
+        : undefined,
+    ),
+  )
+  const added = (templateButtons ?? []).flatMap((button, index) =>
+    button.type.toUpperCase() === QUICK_REPLY_BUTTON_TYPE &&
+    !claimedIndexes.has(index)
+      ? [
+          {
+            sub_type: "quick_reply" as const,
+            index,
+            payload: encodeButtonPayload({
+              flowId: "",
+              buttonId: String(index),
+              ...source,
+            }),
+          },
+        ]
+      : [],
+  )
+  return added.length > 0 ? [...(params ?? []), ...added] : params
+}
+
+/**
+ * Lets a tap on a quick reply be credited to the broadcast, sequence step or
+ * comment automation that sent it, when neither a flow nor the caller gave the
+ * button a payload. Only the carousel cards the send carries are filled.
+ */
+export function addQuickReplySourcePayloads(props: {
+  params: WaTemplateParams
+  components: TemplateComponent[]
+  metadata?: Parameters<typeof extractMetadata>[1]
+}): WaTemplateParams {
+  const { params, components, metadata } = props
+  const source = {
+    broadcastId: extractMetadata("broadcastId", metadata),
+    sequenceStepId: extractMetadata("sequenceStepId", metadata),
+    commentAutomationId: extractMetadata("commentAutomationId", metadata),
+  }
+  if (!namesClickSource(source)) {
+    return params
+  }
+
+  const cards = components.find(({ type }) => type === "CAROUSEL")?.cards
+  return {
+    ...params,
+    button: addSourcePayloads(
+      params.button,
+      templateButtonsOf(components),
+      source,
+    ),
+    carousel: params.carousel?.map((card) => {
+      // Meta lists no `card_index` on a template's cards, only on a send's.
+      const templateCard = cards?.find(
+        ({ card_index }, position) =>
+          (card_index ?? position) === card.card_index,
+      )
+      return {
+        ...card,
+        button: addSourcePayloads(
+          card.button,
+          templateButtonsOf(templateCard?.components),
+          source,
+        ),
+      }
+    }),
+  }
 }
 
 export function extractParameterInfos(
