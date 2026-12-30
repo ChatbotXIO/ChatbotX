@@ -39,7 +39,7 @@ import {
   sendResetPassword,
   sendSignUpVerification,
 } from "@chatbotx.io/mail"
-import { createId, getPublicOriginFromRequest } from "@chatbotx.io/utils"
+import { createId } from "@chatbotx.io/utils"
 import {
   isPlaceholderEmail,
   mapFacebookProfileToUser,
@@ -72,6 +72,7 @@ import {
   getMcpResourceUrlForOrigin,
 } from "./keys"
 import { logger } from "./logger"
+import { resolveMailLinkOrigin, toMailLink } from "./mail-link-origin"
 import { buildMcpPluginOptions, defaultMcpResource } from "./mcp-config"
 import { mobileAuth } from "./mobile-auth"
 import { GENERIC_OAUTH_PROVIDER_ID } from "./oauth-constants"
@@ -833,7 +834,7 @@ export function createAuth(config: AuthConfig) {
         }
 
         const [originUrl, platformInfo, smtpResolution] = await Promise.all([
-          getPublicOriginFromRequest(request as unknown as Request),
+          resolveMailLinkOrigin(request as unknown as Request),
           getTenantSettings(request),
           resolveSmtpForTenant(),
         ])
@@ -842,8 +843,7 @@ export function createAuth(config: AuthConfig) {
           return
         }
 
-        const resetPasswordUrl = new URL(url)
-        resetPasswordUrl.hostname = new URL(originUrl).hostname
+        const resetPasswordUrl = toMailLink(url, originUrl)
 
         const {
           name: brandName,
@@ -857,7 +857,7 @@ export function createAuth(config: AuthConfig) {
           brandUrl: new URL("/", originUrl).toString(),
           subject: DEFAULT_FORGOT_PASSWORD_SUBJECT,
           userName: user.name ?? user.email,
-          resetPasswordUrl: resetPasswordUrl.toString(),
+          resetPasswordUrl,
           customTemplate: forgotPasswordEmailTemplate,
         }
         if (smtpResolution.kind === "transport") {
@@ -879,7 +879,7 @@ export function createAuth(config: AuthConfig) {
         }
 
         const [originUrl, platformInfo, smtpResolution] = await Promise.all([
-          getPublicOriginFromRequest(request as unknown as Request),
+          resolveMailLinkOrigin(request as unknown as Request),
           getTenantSettings(request),
           resolveSmtpForTenant(),
         ])
@@ -888,8 +888,7 @@ export function createAuth(config: AuthConfig) {
           return
         }
 
-        const verificationUrl = new URL(url)
-        verificationUrl.hostname = new URL(originUrl).hostname
+        const verificationUrl = toMailLink(url, originUrl)
 
         const {
           name: brandName,
@@ -903,7 +902,7 @@ export function createAuth(config: AuthConfig) {
           brandUrl: new URL("/", originUrl).toString(),
           subject: DEFAULT_SIGNUP_SUBJECT,
           userName: user.name ?? user.email,
-          verificationUrl: verificationUrl.toString(),
+          verificationUrl,
           customTemplate: signupEmailTemplate,
         }
         if (smtpResolution.kind === "transport") {
@@ -930,7 +929,7 @@ export function createAuth(config: AuthConfig) {
           }
 
           const [originUrl, platformInfo, smtpResolution] = await Promise.all([
-            getPublicOriginFromRequest(request as unknown as Request),
+            resolveMailLinkOrigin(request as unknown as Request),
             getTenantSettings(request as unknown as Request),
             resolveSmtpForTenant(),
           ])
@@ -939,8 +938,7 @@ export function createAuth(config: AuthConfig) {
             return
           }
 
-          const magicUrl = new URL(url)
-          magicUrl.hostname = new URL(originUrl).hostname
+          const magicUrl = toMailLink(url, originUrl)
 
           const {
             name: brandName,
@@ -985,7 +983,7 @@ export function createAuth(config: AuthConfig) {
             brandUrl: new URL("/", originUrl).toString(),
             subject: DEFAULT_MAGIC_LINK_SUBJECT,
             userName: user.name ?? email,
-            magicUrl: magicUrl.toString(),
+            magicUrl,
             customTemplate: magicLinkEmailTemplate,
           }
           if (smtpResolution.kind === "transport") {
