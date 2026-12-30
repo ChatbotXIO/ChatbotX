@@ -1,6 +1,7 @@
 import type { AdsConversionRuleSuggestionGroup } from "@chatbotx.io/database/repositories"
 import type {
   AdsConversionEventType,
+  AdsConversionRuleAudience,
   AdsConversionRuleFrequency,
   AdsConversionRuleValueSource,
 } from "@chatbotx.io/database/schema"
@@ -21,6 +22,7 @@ export type RuleSuggestion = {
   value: string | null
   currency: string | null
   frequency: AdsConversionRuleFrequency
+  audience: AdsConversionRuleAudience
   /** How many other destinations already use this rule; 0 for a starter suggestion. */
   usedByCount: number
   origin: "workspace" | "starter"
@@ -38,6 +40,7 @@ const starterRuleSuggestions = [
     value: null,
     currency: null,
     frequency: "oncePerDay",
+    audience: "adAttributed",
     usedByCount: 0,
     origin: "starter",
   },
@@ -48,6 +51,7 @@ const starterRuleSuggestions = [
     value: null,
     currency: null,
     frequency: "oncePerDay",
+    audience: "adAttributed",
     usedByCount: 0,
     origin: "starter",
   },
@@ -58,6 +62,7 @@ const starterRuleSuggestions = [
     value: null,
     currency: null,
     frequency: "oncePerDay",
+    audience: "adAttributed",
     usedByCount: 0,
     origin: "starter",
   },
@@ -68,6 +73,8 @@ type SuggestionFilter = {
   ownKeys: ReadonlySet<string>
   /** Trigger types that can run on the target's channel. */
   supportedTriggerTypes: ReadonlySet<string>
+  /** Audiences the target's channel can send for. */
+  supportedAudiences: ReadonlySet<AdsConversionRuleAudience>
 }
 
 /**
@@ -75,7 +82,7 @@ type SuggestionFilter = {
  * equivalence key duplicate prevention uses, most used first. The database
  * groups by exact configuration; groups that only differ in the order of their
  * ids merge here, and a destination counts once. Drops what the target already
- * has, triggers that cannot run on its channel and `templateSent` (a template
+ * has, triggers and audiences its channel cannot serve and `templateSent` (a template
  * belongs to one integration, so the rule cannot be copied to another).
  */
 export function suggestFromOtherDestinations(
@@ -91,7 +98,8 @@ export function suggestFromOtherDestinations(
     if (
       !trigger.success ||
       trigger.data.type === "templateSent" ||
-      !filter.supportedTriggerTypes.has(trigger.data.type)
+      !filter.supportedTriggerTypes.has(trigger.data.type) ||
+      !filter.supportedAudiences.has(row.audience)
     ) {
       continue
     }
@@ -107,6 +115,7 @@ export function suggestFromOtherDestinations(
         value: row.value,
         currency: row.currency,
         frequency: row.frequency,
+        audience: row.audience,
         usedByCount: 0,
         origin: "workspace" as const,
       },

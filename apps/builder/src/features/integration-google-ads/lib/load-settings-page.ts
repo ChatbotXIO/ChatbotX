@@ -1,4 +1,5 @@
 import {
+  getGoogleAdsOrderPurchase,
   googleAdsSettingsService,
   integrationGoogleAdsService,
 } from "@chatbotx.io/business"
@@ -17,16 +18,19 @@ export async function loadGoogleAdsSettingsPage(input: {
   searchParams: Record<string, string | string[] | undefined>
 }) {
   const { workspaceId, searchParams } = input
-  const [setup, isConfigured, session, consent] = await Promise.all([
-    integrationGoogleAdsService.getSetup(workspaceId),
-    integrationGoogleAdsService.isConfigured(workspaceId),
-    loadSettingsSession({
-      workspaceId,
-      sessionParam: searchParams[SESSION_QUERY_PARAM],
-    }),
-    googleAdsSettingsService.getConsent(workspaceId),
-  ])
+  const [setup, isConfigured, session, consent, orderPurchase] =
+    await Promise.all([
+      integrationGoogleAdsService.getSetup(workspaceId),
+      integrationGoogleAdsService.isConfigured(workspaceId),
+      loadSettingsSession({
+        workspaceId,
+        sessionParam: searchParams[SESSION_QUERY_PARAM],
+      }),
+      googleAdsSettingsService.getConsent(workspaceId),
+      getGoogleAdsOrderPurchase(workspaceId),
+    ])
   return {
+    orderPurchase,
     setup: toGoogleAdsSettingsView(setup),
     isConfigured,
     session,

@@ -6595,7 +6595,8 @@
     "day": "יום",
     "hour": "שעה",
     "minute": "דקה",
-    "at": "בשעה"
+    "at": "בשעה",
+    "businessSuiteOrderHint": "Meta כבר מתעדת הזמנות שנוצרו ב-Business Suite. שליחה חוזרת תספור אותן פעמיים."
   },
   "errorLogs": {
     "title": "יומני שגיאות",
@@ -8822,7 +8823,7 @@
       "confirmed": "ההזמנה אושרה",
       "markPaid": "סימון כשולם",
       "paidMarked": "סומן כשולם",
-      "paidAndPurchaseSent": "סומן כשולם והרכישה נשלחה ל-Meta",
+      "paidAndPurchaseQueued": "סומן כשולם והרכישה ממתינה לשליחה ל-Meta",
       "markPaidError": "לא ניתן לסמן את ההזמנה כשולמה",
       "phoneRequired": "בהזמנה אין מספר טלפון של הנמען",
       "noPhone": "אין טלפון",
@@ -9398,6 +9399,8 @@
       },
       "sentence": "כאשר {when} → שלח {event}",
       "valueOrderTotal": "סכום ההזמנה",
+      "orderSourceWebshop": "חנות אינטרנטית",
+      "ordersFrom": "הזמנות מ-{sources}",
       "when": {
         "anyReply": "הלקוח שולח הודעה",
         "contactInfo": "הלקוח מוסר את ה{fields} שלו",
@@ -9432,6 +9435,7 @@
         "rejected": {
           "destinationNotFound": "היעד הזה כבר לא קיים.",
           "destinationNotConnected": "היעד הזה לא מחובר.",
+          "audienceNotSupported": "הערוץ הזה מקבל רק לקוחות ממודעות.",
           "templateNotInDestination": "תבנית של הכלל הזה שייכת ליעד אחר.",
           "invalidRule": "אי אפשר להשתמש בכלל הזה כאן.",
           "currencyRequired": "בחר מטבע לערך הקבוע.",
@@ -9450,6 +9454,8 @@
           "templateSent": "נשלחת הודעת תבנית"
         },
         "orderStatuses": "ההזמנה הופכת ל",
+        "orderSource": "מקור ההזמנה",
+        "allOrderSources": "כל המקורות",
         "contactFields": "הלקוח מוסר את ה",
         "event": "שליחת האירוע הזה",
         "valueSource": {
@@ -9465,7 +9471,10 @@
           "oncePerDay": "פעם ביום לכל לקוח",
           "everyOccurrence": "בכל פעם שזה קורה"
         },
-        "fixedValueInvalid": "הזינו סכום תקין, כמו 19.99."
+        "fixedValueInvalid": "הזינו סכום תקין, כמו 19.99.",
+        "audienceHeading": "שליחה עבור",
+        "adCustomersOnly": "לקוחות ממודעות בלבד",
+        "adCustomersOnlyDescription": "כבו כדי לשלוח עבור כל לקוח."
       },
       "test": {
         "title": "שליחת בדיקה",
@@ -9785,7 +9794,8 @@
     },
     "autoSend": {
       "title": "שליחה אוטומטית",
-      "eligibility": "נשלח רק ללקוחות שהגיעו ממודעת Meta.",
+      "eligibility": "שליחת אירועים ל-Meta כשמשהו קורה. כל כלל מציין עבור מי הוא שולח.",
+      "everyCustomer": "כל הלקוחות",
       "allDestinations": "כל היעדים",
       "filterLabel": "הצגת כללים של",
       "filteredEmpty": "ליעד הזה עדיין אין כללים",
@@ -13771,8 +13781,13 @@
     },
     "orderPurchase": {
       "title": "הזמנות מתיבת הדואר",
-      "description": "דיווח על הזמנות מאושרות ששולמו מתיבת הדואר הנכנס ל-Google Ads מופעל יחד עם שאר פלטפורמות הפרסום בהגדרות החנות.",
-      "openAdSignals": "פתחו דיווח הזמנות לפרסום"
+      "description": "מדווח על כל הזמנה מתיבת הדואר הנכנס שאושרה ושולמה, עם הסכום הכולל שלה, לפעולת ההמרה שנבחרה. מדווחים רק לקוחות שהגיעו ממודעת Google.",
+      "notReady": "לא מחובר",
+      "conversionAction": "פעולת המרה",
+      "conversionActionPlaceholder": "בחרו פעולת המרה",
+      "hint": "סכום ההזמנה והמטבע נשלחים כערך ההמרה.",
+      "saved": "ההגדרות נשמרו",
+      "saveError": "לא ניתן לשמור את ההגדרות"
     }
   },
   "minigames": {
@@ -15277,7 +15292,6 @@
       "payments": "תשלומים",
       "shipping": "משלוח",
       "checkout": "תשלום",
-      "adSignals": "דיווח הזמנות לפרסום",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15641,48 +15655,6 @@
         "promotion": "תג 3 – קידום"
       },
       "znsTagHoursWarning": "Zalo שולחת תבניות עם תג 2 ותג 3 רק בין 7:00 ל-22:00. הזמנה שאושרה מחוץ לשעות אלה תקבל במקום זאת את טקסט האישור. בחרו תבנית עם תג 1 – עסקה."
-    },
-    "adSignals": {
-      "description": "בחרו אילו פלטפורמות פרסום יקבלו דיווח על הזמנה מאושרת ששולמה ונוצרה בתיבת הדואר הנכנס. כל הזמנה מדווחת פעם אחת לכל פלטפורמה.",
-      "connected": "מחובר",
-      "notConnected": "לא מחובר",
-      "eventsHint": "אירועים שנשלחו, שגיאות וניסיונות חוזרים נמצאים ב",
-      "eventsLink": "המרות ← אירועים",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "שולח Purchase למערך הנתונים של ערוץ ההזמנה (Messenger, Instagram או WhatsApp). הזמנות מערוצים אחרים לא נשלחות.",
-        "destinations": "{count, plural, one {# יעד מחובר} other {# יעדים מחוברים}}",
-        "connect": "חברו מערך נתונים בהמרות ← יעדים",
-        "orderEvents": {
-          "title": "אירועים שנשלחים לפי סטטוס ההזמנה",
-          "description": "רכישה נשלחת לפי ההגדרה למעלה. האחרים נשלחים אוטומטית כשהזמנה מגיעה לסטטוס הזה, רק ללקוחות שהגיעו ממודעת Meta, עם סכום ההזמנה.",
-          "purchase": "רכישה",
-          "events": {
-            "orderCreated": "הזמנה נוצרה",
-            "orderShipped": "הזמנה נשלחה",
-            "orderDelivered": "הזמנה נמסרה",
-            "orderCanceled": "הזמנה בוטלה",
-            "orderReturned": "הזמנה הוחזרה"
-          },
-          "partial": "{count, plural, one {רק ב-# ערוץ} other {רק ב-# ערוצים}}",
-          "hint": "כל אירוע מסומן הופך לכלל שליחה אוטומטית בכל ערוץ מחובר. אפשר לראות ולערוך אותם ב-Conversions → מקורות."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "שולח את סכום ההזמנה לפעולת ההמרה שנבחרה. מדווחים רק לקוחות שהגיעו ממודעת Google.",
-        "conversionAction": "פעולת המרה",
-        "conversionActionPlaceholder": "בחרו פעולת המרה",
-        "hint": "סכום ההזמנה והמטבע נשלחים כערך ההמרה."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "שולח Purchase לפיקסל TikTok שלכם. TikTok מזהה קונים לפי טלפון או אימייל.",
-        "sendAllOrders": "דווחו גם על הזמנות מערוצים אחרים",
-        "connect": "חברו את TikTok Events בהגדרות ← אינטגרציות",
-        "reconnectNeeded": "נדרש חיבור מחדש",
-        "testMode": "מצב בדיקה"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTok דחה את אסימון הגישה",
     "reconnectDescription": "האסימון בוטל או שאין לו עוד גישה לפיקסל הזה, ולכן לא נשלחים אירועים. צרו אסימון חדש ב-Events Manager והדביקו אותו למטה.",
     "tokenUnverified": "נשמר, אך לא ניתן היה להתחבר ל-TikTok כדי לבדוק את האסימון. שלחו אירוע בדיקה כדי לוודא שהוא עובד.",
-    "ordersHint": "הפעילו או כבו דיווח הזמנות בהגדרות החנות:",
-    "openAdSignals": "פתחו דיווח הזמנות לפרסום"
+    "orders": {
+      "title": "הזמנות מתיבת הדואר",
+      "description": "שולח רכישה לפיקסל TikTok שלך עבור כל הזמנה מתיבת הדואר הנכנס שאושרה ושולמה. TikTok מתאים קונים לפי מספר טלפון או אימייל.",
+      "sendAllOrders": "דווחו גם על הזמנות מערוצים אחרים"
+    },
+    "errors": {
+      "supportSession": "לא ניתן לשנות הגדרות מתוך סשן תמיכה."
+    }
   },
   "inboxFilters": {
     "rail": {

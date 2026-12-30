@@ -115,6 +115,10 @@ vi.mock("@chatbotx.io/worker-config", async () => {
   }
 })
 
+const { audienceFor } = await import("../src/ads-conversion/rule-validation")
+const { supportedAudiencesByChannel } = await import(
+  "../src/ads-conversion/rule-audience"
+)
 const { adsConversionService } = await import("../src/ads-conversion/service")
 
 const QUEUED_OCCURRENCE_ID = /^queued-\d{8}$/
@@ -1085,6 +1089,141 @@ describe("conversion rule values and the order status / contact info triggers", 
         trigger: { type: "templateSent", templateIds: ["template-1"] },
       }),
     ).rejects.toMatchObject({ code: "orderTotalNeedsOrderTrigger" })
+    expect(mocks.update).not.toHaveBeenCalled()
+  })
+})
+
+describe("conversion rule audience", () => {
+  const storedRule = (overrides: Record<string, unknown> = {}) => ({
+    ...validWhatsappInput,
+    channel: "messenger",
+    integrationWhatsappId: null,
+    integrationMessengerId: "211",
+    id: "301",
+    eventType: "lead",
+    trigger: { type: "tagApplied", tagIds: ["t1"] },
+    valueSource: "none",
+    value: null,
+    currency: null,
+    frequency: "oncePerDay",
+    audience: "adAttributed",
+    ...overrides,
+  })
+  const messengerInput = {
+    workspaceId: "1",
+    channel: "messenger" as const,
+    integrationMessengerId: "211",
+    eventType: "lead" as const,
+    trigger: { type: "tagApplied" as const, tagIds: ["t1"] },
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    mocks.create.mockImplementation(async (values: unknown) => ({
+      id: "301",
+      ...(values as Record<string, unknown>),
+    }))
+    mocks.update.mockImplementation(async (input: { values: unknown }) => ({
+      id: "301",
+      ...(input.values as Record<string, unknown>),
+    }))
+    mocks.findWorkspaceWhatsappIntegration.mockResolvedValue({ id: "201" })
+    mocks.findWorkspaceMessengerIntegration.mockResolvedValue({ id: "211" })
+  })
+
+  test.each([
+    ["whatsapp", ["adAttributed"]],
+    ["facebook", ["adAttributed"]],
+    ["messenger", ["adAttributed", "everyone"]],
+    ["instagram", ["adAttributed", "everyone"]],
+  ] as const)("%s can serve %j", (channel, audiences) => {
+    expect([...supportedAudiencesByChannel[channel]]).toEqual(audiences)
+    expect(audienceFor(channel, undefined)).toBe("adAttributed")
+  })
+
+  test.each([
+    "whatsapp",
+    "facebook",
+  ] as const)("%s refuses an every-customer rule", (channel) => {
+    expect(() => audienceFor(channel, "everyone")).toThrow(
+      expect.objectContaining({ code: "audienceNotSupported" }),
+    )
+  })
+
+  test("a rule created without an audience is for ad customers", async () => {
+    await adsConversionService.create(messengerInput)
+
+    expect(mocks.create.mock.calls[0]?.[0]).toMatchObject({
+      audience: "adAttributed",
+    })
+  })
+
+  test("a rule for every customer is a plain save, on create or update", async () => {
+    mocks.findWorkspaceRule.mockResolvedValue(storedRule())
+
+    await adsConversionService.create({
+      ...messengerInput,
+      audience: "everyone",
+    })
+    await adsConversionService.update({
+      id: "301",
+      workspaceId: "1",
+      audience: "everyone",
+    })
+
+    expect(mocks.create.mock.calls[0]?.[0]).toMatchObject({
+      audience: "everyone",
+    })
+    expect(mocks.update.mock.calls[0]?.[0].values).toMatchObject({
+      audience: "everyone",
+    })
+  })
+
+  test("an update that sends an every-customer rule's own audience back saves the other fields", async () => {
+    mocks.findWorkspaceRule.mockResolvedValue(
+      storedRule({ audience: "everyone" }),
+    )
+
+    await adsConversionService.update({
+      id: "301",
+      workspaceId: "1",
+      audience: "everyone",
+      markAs: "renamed",
+    })
+
+    const { values } = mocks.update.mock.calls[0]?.[0] ?? {}
+    expect(values).toMatchObject({ markAs: "renamed" })
+    expect(values.audience).toBeUndefined()
+  })
+
+  test("an update that names no audience keeps an every-customer rule as it is", async () => {
+    mocks.findWorkspaceRule.mockResolvedValue(
+      storedRule({ audience: "everyone" }),
+    )
+
+    await adsConversionService.update({
+      id: "301",
+      workspaceId: "1",
+      markAs: "renamed",
+    })
+
+    expect(mocks.update.mock.calls[0]?.[0].values.audience).toBeUndefined()
+  })
+
+  test("an every-customer rule cannot move to a channel that only serves ad customers", async () => {
+    mocks.findWorkspaceRule.mockResolvedValue(
+      storedRule({ audience: "everyone" }),
+    )
+
+    await expect(
+      adsConversionService.update({
+        id: "301",
+        workspaceId: "1",
+        channel: "whatsapp",
+        integrationWhatsappId: "201",
+        integrationMessengerId: null,
+      }),
+    ).rejects.toMatchObject({ code: "audienceNotSupported" })
     expect(mocks.update).not.toHaveBeenCalled()
   })
 })

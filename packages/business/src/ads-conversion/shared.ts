@@ -86,10 +86,14 @@ export async function enqueuePendingConversionEvents(
   )
 }
 
+/** A row with no click id and no ad id came from no ad: it must not be credited to an older touch. */
+const namesAd = (row: Pick<AdsInsertValues, "ctwaClid" | "adId">): boolean =>
+  Boolean(row.ctwaClid || row.adId)
+
 /**
  * The one place a Meta conversion row is linked to the ad touch it was
  * credited to, so every insert path (rules, templateSent, automatic events)
- * resolves it the same way. Attribution itself is unchanged.
+ * resolves it the same way.
  */
 export async function withMetaAttributedTouch<
   T extends Parameters<
@@ -99,17 +103,18 @@ export async function withMetaAttributedTouch<
   values: T,
   tx?: DatabaseClient,
 ): Promise<T & { referralEventId: string | null }> {
-  const referralEventId =
-    await contactReferralEventService.findAttributedTouchId(
-      {
-        workspaceId: values.workspaceId,
-        contactInboxId: values.contactInboxId,
-        provider: "meta",
-        clickId: values.ctwaClid,
-        adId: values.adId,
-      },
-      tx,
-    )
+  const referralEventId = namesAd(values)
+    ? await contactReferralEventService.findAttributedTouchId(
+        {
+          workspaceId: values.workspaceId,
+          contactInboxId: values.contactInboxId,
+          provider: "meta",
+          clickId: values.ctwaClid,
+          adId: values.adId,
+        },
+        tx,
+      )
+    : null
   return { ...values, referralEventId }
 }
 
@@ -222,7 +227,9 @@ export async function insertPendingConversionEvents(
     {
       workspaceId: first.workspaceId,
       provider: "meta",
-      pins: values.filter((row) => row.contactInboxId).map(pinOf),
+      pins: values
+        .filter((row) => row.contactInboxId && namesAd(row))
+        .map(pinOf),
     },
     tx,
   )

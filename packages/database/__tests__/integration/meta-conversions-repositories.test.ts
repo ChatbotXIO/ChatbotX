@@ -1055,6 +1055,11 @@ describe.skipIf(!databaseUrl)("Conversions repositories", () => {
         await insertRule(tx, workspaceId, another.integrationId, shared)
         // The same configuration twice on one destination counts that destination once.
         await insertRule(tx, workspaceId, another.integrationId, shared)
+        // Another audience is another configuration.
+        await insertRule(tx, workspaceId, other.integrationId, {
+          ...shared,
+          audience: "everyone",
+        })
         await insertRule(tx, workspaceId, other.integrationId, {
           enabled: false,
         })
@@ -1094,8 +1099,13 @@ describe.skipIf(!databaseUrl)("Conversions repositories", () => {
         )
 
         // The target's own configuration is a group of its own: the caller drops it.
-        expect(groups).toHaveLength(2)
-        const sharedGroup = groups.find((group) => group.value === "5")
+        expect(groups).toHaveLength(3)
+        expect(
+          groups.find((group) => group.audience === "everyone")?.destinations,
+        ).toEqual([`messenger:${other.integrationId}`])
+        const sharedGroup = groups.find(
+          (group) => group.value === "5" && group.audience === "adAttributed",
+        )
         expect(sharedGroup).toMatchObject({ eventType: "purchase" })
         expect([...(sharedGroup?.destinations ?? [])].sort()).toEqual(
           [

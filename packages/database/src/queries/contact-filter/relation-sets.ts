@@ -1,4 +1,4 @@
-import { type AnyColumn, inArray, type SQL, sql } from "drizzle-orm"
+import { type AnyColumn, and, inArray, type SQL, sql } from "drizzle-orm"
 import { operatorTypes } from "../../partials"
 import {
   adsConversionEventModel,
@@ -10,6 +10,7 @@ import {
   pollVoteModel,
   refLinkStatModel,
 } from "../../schema"
+import { adCausedPredicate } from "../ad-referral"
 import { buildAdsConversionContactExists } from "./ctwa-retarget"
 import { contactInboxExists, existsWhere, joinTableExists } from "./exists"
 import type { ContactWhere, RelationExists } from "./types"
@@ -116,7 +117,7 @@ const RELATION_SET_FILTERS: Record<string, RelationSetFilter> = {
 }
 
 /**
- * "Has an Auto send conversion of this type", lifetime: the per-contact summary
+ * "Has an ad-caused Auto send conversion of this type", lifetime: the per-contact summary
  * once the history backfill is done (the working table before), the event type
  * compared in each table's own column.
  */
@@ -134,15 +135,20 @@ const ctwaConversionWhere = (
       buildAdsConversionContactExists({
         contactId,
         workspaceId: sql`${table.workspaceId}`,
-        summary: values && inArray(contactConversionModel.eventType, values),
-        legacy:
+        summary: and(
+          adCausedPredicate(contactConversionModel),
+          values && inArray(contactConversionModel.eventType, values),
+        ),
+        legacy: and(
+          adCausedPredicate(adsConversionEventModel),
           values &&
-          (values.length === 0
-            ? sql`FALSE`
-            : sql`${adsConversionEventModel.eventType}::text IN (${sql.join(
-                values.map((eventType) => sql`${eventType}`),
-                sql`, `,
-              )})`),
+            (values.length === 0
+              ? sql`FALSE`
+              : sql`${adsConversionEventModel.eventType}::text IN (${sql.join(
+                  values.map((eventType) => sql`${eventType}`),
+                  sql`, `,
+                )})`),
+        ),
       }),
     isEmpty || !positive,
   )

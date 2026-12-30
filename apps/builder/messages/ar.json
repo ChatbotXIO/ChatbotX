@@ -9229,7 +9229,8 @@
     "day": "يوم",
     "hour": "ساعة",
     "minute": "دقيقة",
-    "at": "عند"
+    "at": "عند",
+    "businessSuiteOrderHint": "تسجّل Meta بالفعل الطلبات المُنشأة في Business Suite. إرسالها مرة أخرى يحتسبها مرتين."
   },
   "errorLogs": {
     "title": "سجلات الأخطاء",
@@ -11060,7 +11061,7 @@
       "confirmed": "تم تأكيد الطلب",
       "markPaid": "تحديد كمدفوع",
       "paidMarked": "تم التحديد كمدفوع",
-      "paidAndPurchaseSent": "تم التحديد كمدفوع وإرسال الشراء إلى Meta",
+      "paidAndPurchaseQueued": "تم التحديد كمدفوع ووضع الشراء في قائمة الانتظار لإرساله إلى Meta",
       "markPaidError": "تعذر تحديد الطلب كمدفوع",
       "phoneRequired": "لا يوجد رقم هاتف للمستلم في الطلب",
       "noPhone": "لا يوجد هاتف",
@@ -12053,6 +12054,8 @@
       },
       "sentence": "عندما {when} → أرسل {event}",
       "valueOrderTotal": "إجمالي الطلب",
+      "orderSourceWebshop": "المتجر الإلكتروني",
+      "ordersFrom": "طلبات من {sources}",
       "when": {
         "anyReply": "يرسل العميل رسالة",
         "contactInfo": "يقدّم العميل {fields}",
@@ -12087,6 +12090,7 @@
         "rejected": {
           "destinationNotFound": "هذه الوجهة لم تعد موجودة.",
           "destinationNotConnected": "هذه الوجهة غير مرتبطة.",
+          "audienceNotSupported": "هذه القناة تقبل عملاء الإعلانات فقط.",
           "templateNotInDestination": "أحد قوالب هذه القاعدة تابع لوجهة أخرى.",
           "invalidRule": "لا يمكن استخدام هذه القاعدة هنا.",
           "currencyRequired": "اختر عملة للقيمة الثابتة.",
@@ -12105,6 +12109,8 @@
           "templateSent": "تُرسل رسالة قالب"
         },
         "orderStatuses": "يصبح الطلب",
+        "orderSource": "مصدر الطلب",
+        "allOrderSources": "كل المصادر",
         "contactFields": "يقدّم العميل",
         "event": "أرسل هذا الحدث",
         "valueSource": {
@@ -12120,7 +12126,10 @@
           "oncePerDay": "مرة في اليوم لكل عميل",
           "everyOccurrence": "في كل مرة يحدث"
         },
-        "fixedValueInvalid": "أدخل مبلغًا صالحًا، مثل 19.99."
+        "fixedValueInvalid": "أدخل مبلغًا صالحًا، مثل 19.99.",
+        "audienceHeading": "الإرسال إلى",
+        "adCustomersOnly": "عملاء الإعلانات فقط",
+        "adCustomersOnlyDescription": "أوقفه للإرسال لكل العملاء."
       },
       "test": {
         "title": "إرسال اختبار",
@@ -12440,7 +12449,8 @@
     },
     "autoSend": {
       "title": "الإرسال التلقائي",
-      "eligibility": "يُرسل فقط للعملاء القادمين من إعلان Meta.",
+      "eligibility": "أرسل الأحداث إلى Meta عند حدوث أمر ما. تحدد كل قاعدة لمن يتم الإرسال.",
+      "everyCustomer": "كل العملاء",
       "allDestinations": "كل الوجهات",
       "filterLabel": "عرض قواعد",
       "filteredEmpty": "لا توجد قواعد لهذه الوجهة بعد",
@@ -13771,8 +13781,13 @@
     },
     "orderPurchase": {
       "title": "طلبات صندوق الوارد",
-      "description": "يُفعَّل إبلاغ Google Ads بطلبات صندوق الوارد المؤكدة والمدفوعة مع منصات الإعلانات الأخرى في إعدادات المتجر.",
-      "openAdSignals": "فتح إبلاغ الإعلانات بالطلبات"
+      "description": "يبلّغ عن كل طلب مؤكد ومدفوع من صندوق الوارد، مع إجماليه، إلى إجراء التحويل المحدد. يتم الإبلاغ فقط عن العملاء الذين أتوا من إعلان Google.",
+      "notReady": "غير متصل",
+      "conversionAction": "إجراء التحويل",
+      "conversionActionPlaceholder": "اختر إجراء تحويل",
+      "hint": "يُرسل إجمالي الطلب وعملته كقيمة للتحويل.",
+      "saved": "تم حفظ الإعدادات",
+      "saveError": "تعذر حفظ الإعدادات"
     }
   },
   "minigames": {
@@ -15277,7 +15292,6 @@
       "payments": "المدفوعات",
       "shipping": "الشحن",
       "checkout": "إتمام الشراء",
-      "adSignals": "إبلاغ الإعلانات بالطلبات",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15641,48 +15655,6 @@
         "promotion": "الوسم 3 – ترويج"
       },
       "znsTagHoursWarning": "ترسل Zalo قوالب الوسمين 2 و3 من 7:00 إلى 22:00 فقط. الطلب المؤكَّد خارج هذه الساعات يتلقى نص التأكيد بدلاً منها. اختر قالباً بالوسم 1 – معاملة."
-    },
-    "adSignals": {
-      "description": "اختر منصات الإعلانات التي تُبلَّغ بالطلب المؤكد والمدفوع الذي أُنشئ في صندوق الوارد. يُبلَّغ عن كل طلب مرة واحدة لكل منصة.",
-      "connected": "متصل",
-      "notConnected": "غير متصل",
-      "eventsHint": "الأحداث المرسلة والأخطاء وإعادة المحاولة موجودة في",
-      "eventsLink": "التحويلات ← الأحداث",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "يرسل حدث Purchase إلى مجموعة بيانات قناة الطلب (Messenger أو Instagram أو WhatsApp). لا تُرسل طلبات القنوات الأخرى.",
-        "destinations": "{count, plural, one {# وجهة متصلة} other {# وجهة متصلة}}",
-        "connect": "اربط مجموعة بيانات في التحويلات ← الوجهات",
-        "orderEvents": {
-          "title": "الأحداث المرسلة حسب حالة الطلب",
-          "description": "يُرسل الشراء حسب الإعداد أعلاه. تُرسل الأحداث الأخرى تلقائيًا عندما يصل الطلب إلى تلك الحالة، فقط للعملاء القادمين من إعلان Meta، مع إجمالي الطلب.",
-          "purchase": "شراء",
-          "events": {
-            "orderCreated": "تم إنشاء الطلب",
-            "orderShipped": "تم شحن الطلب",
-            "orderDelivered": "تم تسليم الطلب",
-            "orderCanceled": "تم إلغاء الطلب",
-            "orderReturned": "تم إرجاع الطلب"
-          },
-          "partial": "{count, plural, one {على # قناة فقط} other {على # قنوات فقط}}",
-          "hint": "يصبح كل حدث محدد قاعدة إرسال تلقائي على كل قناة متصلة. يمكنك عرضها وتعديلها في Conversions → المصادر."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "يرسل إجمالي الطلب إلى إجراء التحويل المختار. يُبلَّغ فقط عن العملاء القادمين من إعلان Google.",
-        "conversionAction": "إجراء التحويل",
-        "conversionActionPlaceholder": "اختر إجراء تحويل",
-        "hint": "يُرسل إجمالي الطلب وعملته كقيمة للتحويل."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "يرسل حدث Purchase إلى بكسل TikTok. يطابق TikTok المشترين برقم الهاتف أو البريد الإلكتروني.",
-        "sendAllOrders": "الإبلاغ أيضًا عن طلبات القنوات الأخرى",
-        "connect": "اربط TikTok Events في الإعدادات ← التكاملات",
-        "reconnectNeeded": "يلزم إعادة الاتصال",
-        "testMode": "وضع الاختبار"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "رفض TikTok رمز الوصول",
     "reconnectDescription": "أُلغي الرمز أو لم يعد لديه وصول إلى هذا البكسل، لذلك لا تُرسل أي أحداث. أنشئ رمزًا جديدًا في Events Manager والصقه أدناه.",
     "tokenUnverified": "تم الحفظ، لكن تعذر الوصول إلى TikTok للتحقق من الرمز. أرسل حدثًا تجريبيًا للتأكد من أنه يعمل.",
-    "ordersHint": "فعّل أو أوقف الإبلاغ عن الطلبات في إعدادات المتجر:",
-    "openAdSignals": "فتح إبلاغ الإعلانات بالطلبات"
+    "orders": {
+      "title": "طلبات صندوق الوارد",
+      "description": "يرسل حدث شراء إلى بكسل TikTok الخاص بك لكل طلب مؤكد ومدفوع من صندوق الوارد. يطابق TikTok المشترين برقم الهاتف أو البريد الإلكتروني.",
+      "sendAllOrders": "الإبلاغ أيضًا عن طلبات القنوات الأخرى"
+    },
+    "errors": {
+      "supportSession": "لا يمكن تغيير الإعدادات من جلسة دعم."
+    }
   },
   "inboxFilters": {
     "rail": {

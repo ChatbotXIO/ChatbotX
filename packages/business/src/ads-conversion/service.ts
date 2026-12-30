@@ -32,7 +32,7 @@ import {
 } from "./has-trigger-rule-cache"
 import { recordOrderOccurrences } from "./order-status-evaluator"
 import { resolveRuleColumns } from "./rule-destination"
-import { ruleTriggerKey } from "./rule-equivalence"
+import { ruleTriggersOverlap } from "./rule-equivalence"
 import {
   matchingRules,
   type OccurrenceSubject,
@@ -404,11 +404,10 @@ class AdsConversionService extends BaseService {
         tx,
       ),
     ])
-    const key = ruleTriggerKey(rule)
     return [
       ...siblings
         .filter(
-          (other) => other.id !== rule.id && ruleTriggerKey(other) === key,
+          (other) => other.id !== rule.id && ruleTriggersOverlap(rule, other),
         )
         .map((other) => ({ kind: "sameRule" as const, ruleId: other.id })),
       ...triggers.map((trigger) => ({

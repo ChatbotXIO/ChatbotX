@@ -1,6 +1,10 @@
 "use client"
 
-import type { StoreSource } from "@chatbotx.io/database/partials"
+import {
+  type StoreSource,
+  triggerActions,
+  triggerEventTypes,
+} from "@chatbotx.io/database/partials"
 import type { TriggerModel } from "@chatbotx.io/database/types"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { Form, FormMessage } from "@chatbotx.io/ui/components/ui/form"
@@ -113,6 +117,11 @@ export default function UpdateTriggerForm(props: UpdateTriggerFormProps) {
     name: "actions",
   })
 
+  const hasChannelOrderCondition = conditions.some(
+    (condition) =>
+      condition.type === triggerEventTypes.enum.channelOrderCreated,
+  )
+
   return (
     <Form {...form}>
       <form className="flex-1 space-y-4" onSubmit={handleSubmitWithAction}>
@@ -158,6 +167,15 @@ export default function UpdateTriggerForm(props: UpdateTriggerFormProps) {
                     parentName={`actions.${index}`}
                     type={action.type}
                   />
+                  {hasChannelOrderCondition &&
+                  action.type === triggerActions.enum.sendMetaCapiEvent ? (
+                    <p
+                      className="mt-4 text-amber-700 text-sm dark:text-amber-400"
+                      role="note"
+                    >
+                      {t("trigger.businessSuiteOrderHint")}
+                    </p>
+                  ) : null}
                 </BaseEditor>
               ))}
               <FormMessage />

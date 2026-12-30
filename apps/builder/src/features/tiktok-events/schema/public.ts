@@ -34,7 +34,7 @@ export const tiktokEventsConnectionResponse = z.object({
   orderPurchaseEnabled: z
     .boolean()
     .describe(
-      "Whether confirmed, paid Inbox orders are reported as a `Purchase` (also set with `ecommerceSettings.updateAdSignals`).",
+      "Whether confirmed, paid Inbox orders are reported as a `Purchase` (set with `tiktokEvents.update`).",
     ),
   connectedAt: z.date().nullable(),
   tokenRefusedAt: z

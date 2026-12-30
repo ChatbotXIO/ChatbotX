@@ -1,7 +1,6 @@
 import {
   ecommerceOpenHoursService,
   flowService,
-  getOrderAdSignals,
   getOrderMessageTemplates,
   inboxService,
   paymentProviderService,
@@ -9,7 +8,6 @@ import {
   wooCommerceIntegrationService,
 } from "@chatbotx.io/business"
 import { notFound, redirect } from "next/navigation"
-import { AdSignalsSettingsForm } from "@/features/ecommerce-settings/components/ad-signals-settings-form"
 import { CheckoutSettingsForm } from "@/features/ecommerce-settings/components/checkout-settings-form"
 import { EcommerceSettingsSidebar } from "@/features/ecommerce-settings/components/ecommerce-settings-sidebar"
 import { GeneralSettingsForm } from "@/features/ecommerce-settings/components/general-settings-form"
@@ -33,7 +31,7 @@ export default async function EcommerceSettingsSectionPage({
   const { workspaceId, section: rawSection } = await params
   const movedTo = movedEcommerceSettingsSections[rawSection]
   if (movedTo) {
-    redirect(`/space/${workspaceId}/ecommerce-settings/${movedTo}`)
+    redirect(`/space/${workspaceId}/${movedTo}`)
   }
   const { data: section } = ecommerceSettingsSections.safeParse(rawSection)
   if (!section) {
@@ -104,12 +102,6 @@ export default async function EcommerceSettingsSectionPage({
               }),
             }}
             settings={settings}
-            workspaceId={workspaceId}
-          />
-        ) : null}
-        {section === "adSignals" ? (
-          <AdSignalsSettingsForm
-            adSignals={await getOrderAdSignals(workspaceId)}
             workspaceId={workspaceId}
           />
         ) : null}

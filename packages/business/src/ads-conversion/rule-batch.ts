@@ -19,6 +19,7 @@ import {
 } from "./channel-fields"
 import { adsConversionRuleErrorBody } from "./errors"
 import { invalidateHasTriggerRuleCache } from "./has-trigger-rule-cache"
+import { supportedAudiencesByChannel } from "./rule-audience"
 import {
   type RuleDestination,
   resolveRuleDestination,
@@ -154,6 +155,7 @@ async function createOnDestination(input: {
     value: values.value ?? null,
     currency: values.currency ?? null,
     frequency: values.frequency ?? "oncePerDay",
+    audience: values.audience ?? "adAttributed",
   })
   const place = async (tx: DatabaseClient): Promise<BatchRuleResult> => {
     const existing = await adsConversionRuleRepository.listByWorkspace(
@@ -357,6 +359,7 @@ export async function suggestRulesForDestinations(
       ownKeys: ownKeysByDestination.get(ref) ?? new Set<string>(),
       supportedTriggerTypes:
         supportedTriggerTypesByChannel[destination.channel],
+      supportedAudiences: supportedAudiencesByChannel[destination.channel],
     }
     const suggestions = suggestFromOtherDestinations(
       groups.flatMap((group) => {

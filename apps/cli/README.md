@@ -932,6 +932,8 @@ chatbotx ads create-conversion-rule --event <event> --conversionType <conversion
 chatbotx ads find-by-conversion-rules <id>           # Get conversion rule
 chatbotx ads update-conversion-rule <id>             # Update; `enabled` also enables/disables the rule
 chatbotx ads delete-conversion-rule <id>
+# create / update / batch take `audience`: adAttributed (default, customers from your ad) or everyone (not on WhatsApp or lead ads)
+# an orderStatus trigger takes optional `sources` (webshop, api, manual = Inbox, shopify, woocommerce); omit for every source
 chatbotx ads conversion-rules-suggestions --destinationKey <key>   # Rules your other destinations use that this one lacks (nothing is created)
 chatbotx ads conversion-rules-stats                  # Per rule: sent / skipped / failed in 30 days, main skip reason, last sent, last editor
 chatbotx ads conversion-rules-batch --rule '{...}' --destinationKeys <k1,k2>  # Same rule on up to 50 destinations; [--dryRun] reports wouldCreate / alreadyExists / rejected
@@ -1809,7 +1811,7 @@ chatbotx orders get <id>                                # Lines, totals and stat
 chatbotx orders quote --items <json>                    # What create would charge now [--shippingType --shippingTotal --discountAmount --discountCode]; writes nothing
 chatbotx orders create --items <json>                   # From product ids [--paymentMethod cod|stripe|paypal|bankTransfer --markPaid --conversationId --shippingTotal --discountAmount --contact --customerName --customerPhone --shippingAddress --note]; a line may carry `unitPrice`
 chatbotx orders update <id>                             # Customer details only [--customerName --customerPhone --customerEmail --shippingAddress --note]
-chatbotx orders mark-paid <id>                          # Cash on delivery / bank transfer → paid; answers whether a Purchase went to Meta
+chatbotx orders mark-paid <id>                          # Cash on delivery / bank transfer → paid. `purchase` is `skipped` / `sentByRule` for a confirmed Inbox order: Meta Purchases come from Auto send rules, check delivery in Conversions → Events
 chatbotx orders payment-link add <id>                   # Stripe/PayPal page to pay a pending online order; send `url` to the customer
 chatbotx orders accept <id>                             # pending → accepted; an online order only once paid; a manual order needs a phone [--message, sent to the customer]
 chatbotx orders ship <id>                               # accepted → shipped [--message]
@@ -1910,10 +1912,14 @@ chatbotx ecommerce settings get                         # Store settings (genera
 chatbotx ecommerce settings update                      # [--general <json> --payments <json> --shipping <json> --checkout <json>] partial per group
 chatbotx ecommerce order-message-templates get          # Templates Inbox orders are confirmed with, per inbox (WhatsApp, Zalo ZNS)
 chatbotx ecommerce order-message-templates update       # [--whatsapp <json> --zaloZns <json>] replaces them; {} = the confirmation text
-chatbotx ecommerce ad-signals get                       # Which ad platforms paid Inbox orders are reported to (Meta, Google Ads, TikTok)
-chatbotx ecommerce ad-signals update                    # [--meta <json> --googleAds <json> --tiktok <json>] only the platforms given
 chatbotx ecommerce analytics                            # Sales dashboard [--from YYYY-MM-DD --to YYYY-MM-DD], workspace timezone; today by default
 ```
+
+The `ecommerce ad-signals get` / `update` commands were removed with
+`GET/PATCH /v1/ecommerce/ad-signals` (breaking change). Use instead
+`ads create-conversion-rule` / `update-conversion-rule` for Meta order events,
+`google-ads order-settings get` / `update` for Google Ads and
+`tiktok-events connection get` / `update` for TikTok.
 
 ---
 

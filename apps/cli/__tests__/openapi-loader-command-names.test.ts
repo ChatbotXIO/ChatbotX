@@ -1276,17 +1276,6 @@ describe("pathAndMethodToCommandName — ads attention", () => {
   })
 })
 
-describe("pathAndMethodToCommandName — ecommerce ad signals", () => {
-  test("reading and changing the ad signals are two commands", () => {
-    expect(pathAndMethodToCommandName("/v1/ecommerce/ad-signals", "GET")).toBe(
-      "ecommerce:ad-signals:get",
-    )
-    expect(
-      pathAndMethodToCommandName("/v1/ecommerce/ad-signals", "PATCH"),
-    ).toBe("ecommerce:ad-signals:update")
-  })
-})
-
 describe("pathAndMethodToCommandName — message attachment uploads", () => {
   test("creating an upload has its own command, apart from the conversation messages", () => {
     const upload = pathAndMethodToCommandName(

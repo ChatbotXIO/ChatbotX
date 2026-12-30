@@ -163,7 +163,7 @@ const adsConversionRulesPublicRouter = {
       path: "/v1/ads/conversion-rules",
       summary: "Create Ads conversion rule",
       description:
-        "Adds a rule mapping a channel event to a conversion. Name where it reports with `destinationKey` (from `conversionDestinations.list`) or with `channel` and that channel's integration id. The trigger can be a tag, a template, a keyword, a reply, an order status (`orderStatus`) or contact info becoming known (`contactInfoProvided`); a Purchase or an order-value event can send a fixed value or the order total (`valueSource`). The reply carries `duplicateWarnings`; use `ads.listRules` first to avoid duplicating an existing rule, or `ads.batchCreateRules` to create one rule on several destinations. Refused on a workspace whose plan has expired.",
+        "Adds a rule mapping a channel event to a conversion. Name where it reports with `destinationKey` (from `conversionDestinations.list`) or with `channel` and that channel's integration id. The trigger can be a tag, a template, a keyword, a reply, an order status (`orderStatus`, optionally only for orders from some `sources`) or contact info becoming known (`contactInfoProvided`); a Purchase or an order-value event can send a fixed value or the order total (`valueSource`). `audience` says who it sends for (`adAttributed`, the default, or `everyone`). The reply carries `duplicateWarnings`; use `ads.listRules` first to avoid duplicating an existing rule, or `ads.batchCreateRules` to create one rule on several destinations. Refused on a workspace whose plan has expired.",
       successStatus: 201,
       tags: ["Ads"],
     })

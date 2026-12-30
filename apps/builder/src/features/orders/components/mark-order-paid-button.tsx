@@ -15,6 +15,7 @@ import { toastActionError } from "@/lib/errors/safe-action-error-handler"
 import { orpc } from "@/lib/orpc/query"
 import { markOrderPaidAction } from "../actions/inbox-order.action"
 import { canMarkOrderPaid } from "../lib/can-mark-paid"
+import { paidMessageKeyOf } from "../lib/paid-message"
 
 type MarkOrderPaidButtonProps = {
   workspaceId: string
@@ -39,11 +40,7 @@ export function MarkOrderPaidButton({
     markOrderPaidAction.bind(null, workspaceId, order.id),
     {
       onSuccess: async ({ data }) => {
-        toast.success(
-          data?.purchase.status === "submitted"
-            ? t("inboxPanel.paidAndPurchaseSent")
-            : t("inboxPanel.paidMarked"),
-        )
+        toast.success(t(paidMessageKeyOf(data)))
         await queryClient.invalidateQueries({
           queryKey: orpc.ordersAPI.listContactOrdersAPI.key(),
         })

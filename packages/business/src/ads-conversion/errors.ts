@@ -21,6 +21,12 @@ export const adsConversionRuleErrors = {
     message:
       "Frequency only applies to rules on a tag, keyword, reply or template. Order and contact-info rules send once per occurrence by themselves.",
   },
+  audienceNotSupported: {
+    code: "audienceNotSupported",
+    status: 400,
+    message:
+      "This audience is not available for this destination. Omit `audience` or send `adAttributed`.",
+  },
   destinationFailed: {
     code: "destinationFailed",
     status: 500,

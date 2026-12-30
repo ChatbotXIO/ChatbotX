@@ -263,7 +263,7 @@ export const createOrderPublicRequest = z.object({
   conversationId: zodBigintAsString()
     .optional()
     .describe(
-      "Create the order in this conversation (`conversations.list`): its customer, on its channel. On Messenger, accepting the order (`orders.accept`) sends the customer an order confirmation card; once accepted and paid, a Purchase goes to the channel's Meta dataset. Takes precedence over `contact`.",
+      "Create the order in this conversation (`conversations.list`): its customer, on its channel. On Messenger, accepting the order (`orders.accept`) sends the customer an order confirmation card; once accepted and paid, the sale is reported to Google Ads and TikTok when set up. Meta events come from Auto send conversion rules (`ads.listRules`). Takes precedence over `contact`.",
     ),
   contact: publicContactIdentifier
     .optional()
@@ -383,12 +383,12 @@ export const markOrderPaidPublicResponse = z.object({
         reason: z
           .string()
           .describe(
-            "Why no Purchase was sent: `notDue` (not a confirmed order created in the Inbox), a missing dataset or connection, or another refusal code.",
+            "`sentByRule` for a confirmed, paid order created in the Inbox (Meta Purchases come from Auto send conversion rules, listed in Conversions → Events), `notDue` otherwise.",
           ),
       }),
     ])
     .describe(
-      "The Purchase sent to the channel's Meta dataset for an accepted order created in the Inbox; sent once per order.",
+      "Meta is sent to by Auto send conversion rules only, so this is `skipped`; the `submitted` shape is kept for older clients. The rule events are listed in Conversions → Events.",
     ),
   googleAds: z
     .discriminatedUnion("status", [

@@ -1,6 +1,7 @@
 import { PgDialect } from "drizzle-orm/pg-core"
 import { describe, expect, test } from "vitest"
 import { buildCtwaSegmentPredicate } from "../src/queries/contact-filter"
+import { buildSummaryEventPredicate } from "../src/queries/contact-filter/ctwa-retarget"
 
 const since = new Date("2026-08-01T00:00:00.000Z")
 const until = new Date("2026-08-10T23:59:59.999Z")
@@ -188,5 +189,29 @@ describe("buildCtwaSegmentPredicate — leads/purchases segment channel scoping"
     expect(query.sql).toContain('"AdsConversionEvent"."channel" =')
     expect(query.params).toContain("instagram")
     expect(query.params).not.toContain("messenger")
+  })
+})
+
+describe("leads/purchases read only ad-caused rows", () => {
+  test("working table: a click-id channel or an ad id", () => {
+    const query = render(
+      buildCtwaSegmentPredicate({ segment: "leads", since, until }),
+    )
+
+    expect(query.sql).toContain(
+      '("AdsConversionEvent"."channel" in ($1) OR NULLIF("AdsConversionEvent"."adId", \'\') IS NOT NULL)',
+    )
+    expect(query.params[0]).toBe("whatsapp")
+  })
+
+  test("summary: a click-id channel or a non-empty ad id", () => {
+    const query = render(
+      buildSummaryEventPredicate({ segment: "leads", since, until }),
+    )
+
+    expect(query.sql).toContain(
+      '("ContactConversion"."channel" in ($1) OR NULLIF("ContactConversion"."adId", \'\') IS NOT NULL)',
+    )
+    expect(query.params[0]).toBe("whatsapp")
   })
 })

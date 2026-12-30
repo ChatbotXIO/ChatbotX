@@ -8718,7 +8718,8 @@
     "day": "Dia",
     "hour": "Hora",
     "minute": "Minuto",
-    "at": "Às"
+    "at": "Às",
+    "businessSuiteOrderHint": "A Meta já registra os pedidos criados no Business Suite. Enviar um novamente faz com que seja contado duas vezes."
   },
   "errorLogs": {
     "title": "Logs de erros",
@@ -11456,7 +11457,7 @@
       "confirmed": "Pedido confirmado",
       "markPaid": "Marcar como pago",
       "paidMarked": "Marcado como pago",
-      "paidAndPurchaseSent": "Marcado como pago e a compra foi enviada à Meta",
+      "paidAndPurchaseQueued": "Marcado como pago e a compra está na fila para a Meta",
       "markPaidError": "Não foi possível marcar o pedido como pago",
       "phoneRequired": "O pedido não tem telefone do destinatário",
       "noPhone": "Sem telefone",
@@ -12032,6 +12033,8 @@
       },
       "sentence": "Quando {when} → enviar {event}",
       "valueOrderTotal": "total do pedido",
+      "orderSourceWebshop": "Loja virtual",
+      "ordersFrom": "pedidos de {sources}",
       "when": {
         "anyReply": "o cliente enviar uma mensagem",
         "contactInfo": "o cliente informar seu {fields}",
@@ -12066,6 +12069,7 @@
         "rejected": {
           "destinationNotFound": "Este destino não existe mais.",
           "destinationNotConnected": "Este destino não está conectado.",
+          "audienceNotSupported": "Este canal aceita apenas clientes de anúncios.",
           "templateNotInDestination": "Um modelo desta regra pertence a outro destino.",
           "invalidRule": "Esta regra não pode ser usada aqui.",
           "currencyRequired": "Escolha uma moeda para o valor fixo.",
@@ -12084,6 +12088,8 @@
           "templateSent": "Uma mensagem de modelo é enviada"
         },
         "orderStatuses": "Pedido fica",
+        "orderSource": "Origem do pedido",
+        "allOrderSources": "Todas as origens",
         "contactFields": "O cliente informa seu",
         "event": "Enviar este evento",
         "valueSource": {
@@ -12099,7 +12105,10 @@
           "oncePerDay": "Uma vez por dia por cliente",
           "everyOccurrence": "Toda vez que acontecer"
         },
-        "fixedValueInvalid": "Digite um valor válido, como 19.99."
+        "fixedValueInvalid": "Digite um valor válido, como 19.99.",
+        "audienceHeading": "Enviar para",
+        "adCustomersOnly": "Apenas clientes de anúncios",
+        "adCustomersOnlyDescription": "Desative para enviar para todos os clientes."
       },
       "test": {
         "title": "Enviar um teste",
@@ -12419,7 +12428,8 @@
     },
     "autoSend": {
       "title": "Envio automático",
-      "eligibility": "Só envia para clientes que vieram de um anúncio da Meta.",
+      "eligibility": "Envie eventos para a Meta quando algo acontecer. Cada regra diz para quem envia.",
+      "everyCustomer": "todos os clientes",
       "allDestinations": "Todos os destinos",
       "filterLabel": "Mostrar regras de",
       "filteredEmpty": "Este destino ainda não tem regras",
@@ -13771,8 +13781,13 @@
     },
     "orderPurchase": {
       "title": "Pedidos do Inbox",
-      "description": "O envio de pedidos confirmados e pagos da Caixa de entrada ao Google Ads é ativado com as outras plataformas nas configurações da loja.",
-      "openAdSignals": "Abrir Informar pedidos aos anúncios"
+      "description": "Informa cada pedido da Caixa de entrada confirmado e pago, com o total, à ação de conversão escolhida. Apenas clientes que vieram de um anúncio do Google são informados.",
+      "notReady": "Não conectado",
+      "conversionAction": "Ação de conversão",
+      "conversionActionPlaceholder": "Escolha uma ação de conversão",
+      "hint": "O total e a moeda do pedido são enviados como valor da conversão.",
+      "saved": "Configurações salvas",
+      "saveError": "Não foi possível salvar as configurações"
     }
   },
   "minigames": {
@@ -15277,7 +15292,6 @@
       "payments": "Pagamentos",
       "shipping": "Entrega",
       "checkout": "Checkout",
-      "adSignals": "Informar pedidos aos anúncios",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15641,48 +15655,6 @@
         "promotion": "Tag 3 – Promoção"
       },
       "znsTagHoursWarning": "O Zalo só envia modelos de Tag 2 e Tag 3 das 7h às 22h. Um pedido confirmado fora desse horário recebe o texto de confirmação no lugar. Escolha um modelo de Tag 1 – Transação."
-    },
-    "adSignals": {
-      "description": "Escolha quais plataformas de anúncios recebem um pedido confirmado e pago criado na Caixa de entrada. Cada pedido é informado uma vez por plataforma.",
-      "connected": "Conectado",
-      "notConnected": "Não conectado",
-      "eventsHint": "Eventos enviados, erros e novas tentativas ficam em",
-      "eventsLink": "Conversões → Eventos",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "Envia um Purchase ao conjunto de dados do canal do pedido (Messenger, Instagram ou WhatsApp). Pedidos de outros canais não são enviados.",
-        "destinations": "{count, plural, one {# destino conectado} other {# destinos conectados}}",
-        "connect": "Conecte um conjunto de dados em Conversões → Destinos",
-        "orderEvents": {
-          "title": "Eventos enviados pelo status do pedido",
-          "description": "A compra é enviada conforme a configuração acima. Os outros são enviados sozinhos quando um pedido chega a esse status, só para clientes que vieram de um anúncio da Meta, com o total do pedido.",
-          "purchase": "Compra",
-          "events": {
-            "orderCreated": "Pedido criado",
-            "orderShipped": "Pedido enviado",
-            "orderDelivered": "Pedido entregue",
-            "orderCanceled": "Pedido cancelado",
-            "orderReturned": "Pedido devolvido"
-          },
-          "partial": "{count, plural, one {só em # canal} other {só em # canais}}",
-          "hint": "Cada evento marcado vira uma regra de envio automático em cada canal conectado. Você pode vê-las e editá-las em Conversions → Origens."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "Envia o total do pedido para a ação de conversão escolhida. Só são informados clientes que vieram de um anúncio do Google.",
-        "conversionAction": "Ação de conversão",
-        "conversionActionPlaceholder": "Escolha uma ação de conversão",
-        "hint": "O total e a moeda do pedido são enviados como valor da conversão."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "Envia um Purchase ao seu pixel do TikTok. O TikTok identifica compradores pelo telefone ou e-mail.",
-        "sendAllOrders": "Informar também pedidos de outros canais",
-        "connect": "Conecte o TikTok Events em Configurações → Integrações",
-        "reconnectNeeded": "Reconexão necessária",
-        "testMode": "Modo de teste"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "O TikTok recusou o token de acesso",
     "reconnectDescription": "O token foi revogado ou não tem mais acesso a este pixel, então nenhum evento é enviado. Gere um novo token no Events Manager e cole abaixo.",
     "tokenUnverified": "Salvo, mas não foi possível acessar o TikTok para verificar o token. Envie um evento de teste para confirmar.",
-    "ordersHint": "Ative ou desative o envio de pedidos nas configurações da loja:",
-    "openAdSignals": "Abrir Informar pedidos aos anúncios"
+    "orders": {
+      "title": "Pedidos do Inbox",
+      "description": "Envia uma compra ao seu pixel do TikTok para cada pedido da Caixa de entrada confirmado e pago. O TikTok identifica compradores pelo telefone ou e-mail.",
+      "sendAllOrders": "Informar também pedidos de outros canais"
+    },
+    "errors": {
+      "supportSession": "As configurações não podem ser alteradas em uma sessão de suporte."
+    }
   },
   "inboxFilters": {
     "rail": {

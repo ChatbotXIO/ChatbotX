@@ -905,6 +905,36 @@ describe("conversion rules: request schemas", () => {
     ).toBe(true)
   })
 
+  test("an order trigger takes and returns order sources", async () => {
+    const {
+      adsConversionRuleWithWarningsResource,
+      createAdsConversionRulePublicRequest,
+      updateAdsConversionRulePublicRequest,
+    } = await import("@/features/ads/schema/public")
+    const trigger = {
+      type: "orderStatus" as const,
+      statuses: ["orderPaid" as const],
+      sources: ["manual" as const, "webshop" as const],
+    }
+    const create = { destinationKey: "k", eventType: "purchase", trigger }
+
+    expect(createAdsConversionRulePublicRequest.parse(create).trigger).toEqual(
+      trigger,
+    )
+    expect(
+      updateAdsConversionRulePublicRequest.parse({ trigger }).trigger,
+    ).toEqual(trigger)
+    expect(
+      adsConversionRuleWithWarningsResource.shape.trigger.parse(trigger),
+    ).toEqual(trigger)
+    expect(
+      createAdsConversionRulePublicRequest.safeParse({
+        ...create,
+        trigger: { ...trigger, sources: ["pos"] },
+      }).success,
+    ).toBe(false)
+  })
+
   test("a batch takes at most 50 destinations", async () => {
     const { batchCreateAdsConversionRulesPublicRequest: schema } = await import(
       "@/features/ads/schema/public"

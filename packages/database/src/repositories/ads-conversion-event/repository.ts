@@ -21,6 +21,7 @@ import {
 } from "../../client"
 import type { ConversionSource } from "../../partials/conversion-event"
 import {
+  adCausedPredicate,
   adConversationPredicate,
   anyChannelAdConversationPredicate,
 } from "../../queries/ad-referral"
@@ -1420,6 +1421,10 @@ export const adsConversionEventRepository = {
     input: DateRangeInput,
     tx: DatabaseClient = db,
   ): Promise<AdsConversionEventCountByAd[]> {
+    const filters = and(
+      ...dateRangeEventFilters(input),
+      adCausedPredicate(adsConversionEventModel),
+    )
     const purchaseValueExpression = sql<string | null>`
           SUM(
             CASE
@@ -1448,7 +1453,7 @@ export const adsConversionEventRepository = {
           purchaseValue: purchaseValueExpression,
         })
         .from(adsConversionEventModel)
-        .where(and(...dateRangeEventFilters(input)))
+        .where(filters)
         .groupBy(
           adsConversionEventModel.adId,
           adsConversionEventModel.eventType,
@@ -1472,7 +1477,7 @@ export const adsConversionEventRepository = {
         purchaseValue: purchaseValueExpression,
       })
       .from(adsConversionEventModel)
-      .where(and(...dateRangeEventFilters(input)))
+      .where(filters)
       .groupBy(adsConversionEventModel.adId, adsConversionEventModel.eventType)
 
     return rows.map((row) => ({
@@ -1494,6 +1499,10 @@ export const adsConversionEventRepository = {
       adsConversionEventModel.occurredAt,
       timezone,
     )
+    const filters = and(
+      ...dateRangeEventFilters(input),
+      adCausedPredicate(adsConversionEventModel),
+    )
 
     // Same byte-identical-when-falsy, early-return branching as
     // countConversionEventsByAd.
@@ -1507,7 +1516,7 @@ export const adsConversionEventRepository = {
           count: count(adsConversionEventModel.id),
         })
         .from(adsConversionEventModel)
-        .where(and(...dateRangeEventFilters(input)))
+        .where(filters)
         .groupBy(
           sql`1`,
           adsConversionEventModel.adId,
@@ -1532,7 +1541,7 @@ export const adsConversionEventRepository = {
         count: count(adsConversionEventModel.id),
       })
       .from(adsConversionEventModel)
-      .where(and(...dateRangeEventFilters(input)))
+      .where(filters)
       .groupBy(
         sql`1`,
         adsConversionEventModel.adId,

@@ -14,6 +14,7 @@ import {
   type SQL,
   withLocalStatementTimeout,
 } from "../../client"
+import { adCausedPredicate } from "../../queries/ad-referral"
 import { zonedDateKey } from "../../queries/date-bucket"
 import { contactModel, conversionEventModel } from "../../schema"
 import type { ConversionRuleStatRow } from "../conversion-stat/repository"
@@ -122,7 +123,7 @@ export const ruleLastSentQuery = (input: RuleDetailsInput): SQL => {
 }
 
 export const conversionEventFunnelMethods = {
-  /** Auto send events per ad and event, replacing the `AdsConversionEvent` funnel read. */
+  /** Ad-caused Auto send events per ad and event, replacing the `AdsConversionEvent` funnel read. */
   async countFunnelByAd(
     input: ConversionFunnelRangeInput,
     tx: DatabaseClient = db,
@@ -139,7 +140,9 @@ export const conversionEventFunnelMethods = {
         )`,
       })
       .from(conversionEventModel)
-      .where(and(...funnelFilters(input)))
+      .where(
+        and(...funnelFilters(input), adCausedPredicate(conversionEventModel)),
+      )
       .groupBy(
         conversionEventModel.adId,
         conversionEventModel.event,
@@ -167,7 +170,9 @@ export const conversionEventFunnelMethods = {
         count: count(),
       })
       .from(conversionEventModel)
-      .where(and(...funnelFilters(input)))
+      .where(
+        and(...funnelFilters(input), adCausedPredicate(conversionEventModel)),
+      )
       .groupBy(
         sql`1`,
         conversionEventModel.adId,
@@ -299,7 +304,7 @@ export const conversionEventFunnelMethods = {
   },
 
   /**
-   * One page of the contacts behind Auto send leads or purchases, oldest event
+   * One page of the contacts behind ad-caused Auto send leads or purchases, oldest event
    * first by `(occurredAt, id)` so every page reads the workspace-and-time index
    * range from its cursor on. The cursor is the origin id of the last row: its
    * caller resolved from the last row's id. Contacts that no longer exist
@@ -333,6 +338,7 @@ export const conversionEventFunnelMethods = {
       .where(
         and(
           ...funnelFilters(input),
+          adCausedPredicate(event),
           eq(event.event, input.event),
           input.adId ? eq(event.adId, input.adId) : undefined,
           input.after ? afterAscendingFilter(input.after) : undefined,

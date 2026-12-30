@@ -17,6 +17,13 @@ const mocks = vi.hoisted(() => ({
   destination: { data: undefined as unknown },
   onChosen: { value: null as null | ((chosen: unknown[]) => void) },
   allowTemplates: { value: null as null | boolean },
+  audience: {
+    value: null as null | {
+      adCustomersOnly: boolean
+      locked: boolean
+      onAdCustomersOnlyChange: (adCustomersOnly: boolean) => void
+    },
+  },
 }))
 
 const executeFor = (name: string) => {
@@ -97,9 +104,15 @@ vi.mock("@/features/conversions/components/destination-multi-select", () => ({
   },
 }))
 vi.mock("@/features/conversions/components/rule-trigger-fields", () => ({
-  RuleTriggerFields: ({ allowTemplates }: { allowTemplates: boolean }) => {
-    mocks.allowTemplates.value = allowTemplates
+  RuleTriggerFields: (props: { allowTemplates: boolean }) => {
+    mocks.allowTemplates.value = props.allowTemplates
     return <div>trigger fields</div>
+  },
+}))
+vi.mock("@/features/conversions/components/rule-audience-field", () => ({
+  RuleAudienceField: (props: NonNullable<(typeof mocks.audience)["value"]>) => {
+    mocks.audience.value = props
+    return <div>audience field</div>
   },
 }))
 vi.mock("@/features/conversions/components/rule-value-fields", () => ({
@@ -122,6 +135,7 @@ const stored = {
   value: null,
   currency: "USD",
   frequency: "oncePerDay",
+  audience: "adAttributed",
   channel: "messenger",
   integrationMessengerId: "201",
   integrationWhatsappId: null,
@@ -329,6 +343,89 @@ describe("the Auto send rule dialog", () => {
     expect(container.textContent).toContain("meta:messenger:9")
     expect(container.textContent).toContain(
       "conversions.rule.apply.rejected.destinationNotConnected",
+    )
+  })
+
+  const unticked = () =>
+    act(() => mocks.audience.value?.onAdCustomersOnlyChange(false))
+
+  test("a new rule sends only for ad customers until the box is unticked", () => {
+    render({ presetDestinationKey: "meta:messenger:1" })
+    expect(mocks.audience.value?.adCustomersOnly).toBe(true)
+    expect(mocks.audience.value?.locked).toBe(false)
+
+    unticked()
+    act(() => named("actions.create").click())
+
+    expect(executeFor("create")).toHaveBeenCalledWith(
+      expect.objectContaining({ audience: "everyone" }),
+    )
+    expect(container.textContent).toContain(
+      "conversions.autoSend.everyCustomer",
+    )
+  })
+
+  test("an edit shows the rule's audience and sends it back", () => {
+    render({ rule: { ...stored, audience: "everyone" } })
+    expect(mocks.audience.value?.adCustomersOnly).toBe(false)
+
+    act(() => named("actions.save").click())
+
+    expect(executeFor("update")).toHaveBeenCalledWith(
+      expect.objectContaining({ audience: "everyone" }),
+    )
+  })
+
+  test("a destination that takes only ad customers locks the box and overrides an untick", () => {
+    render({ presetDestinationKey: "meta:messenger:1" })
+    unticked()
+    mocks.destination.data = {
+      ...(mocks.destination.data as object),
+      channel: "whatsapp",
+    }
+    render({ presetDestinationKey: "meta:messenger:1" })
+
+    expect(mocks.audience.value?.locked).toBe(true)
+    act(() => named("actions.create").click())
+
+    expect(executeFor("create")).toHaveBeenCalledWith(
+      expect.objectContaining({ audience: "adAttributed" }),
+    )
+  })
+
+  test("an unticked rule on several destinations lists the unsupported one with the reason", () => {
+    render()
+    act(() =>
+      mocks.onChosen.value?.([
+        { key: "meta:messenger:1", label: "Shop A" },
+        { key: "meta:whatsapp:2", label: "Number B" },
+      ]),
+    )
+    unticked()
+    act(() => named("conversions.rule.apply.review").click())
+    expect(executeFor("batch")).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rule: expect.objectContaining({ audience: "everyone" }),
+      }),
+    )
+
+    act(() =>
+      lastOptions("batch", 2)?.onSuccess({
+        data: {
+          results: [
+            {
+              destinationKey: "meta:whatsapp:2",
+              status: "rejected",
+              error: { code: "audienceNotSupported", message: "x" },
+            },
+          ],
+        },
+      }),
+    )
+
+    expect(container.textContent).toContain("Number B")
+    expect(container.textContent).toContain(
+      "conversions.rule.apply.rejected.audienceNotSupported",
     )
   })
 })

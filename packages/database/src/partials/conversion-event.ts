@@ -1,6 +1,17 @@
 import { createdAtFromId } from "@chatbotx.io/utils"
+import type { AdsEligibleChannelType } from "@chatbotx.io/utils/channel"
 import { metaCapiActionSourcePolicy } from "@chatbotx.io/utils/meta-capi"
 import { z } from "zod"
+
+/**
+ * Channels whose conversion rows are always ad-caused, with or without an ad id:
+ * Meta takes their events only with the ad click id (`requiresCtwaClid` in the
+ * business channel policy, held equal by a test). A new click-id network is
+ * added here.
+ */
+export const AD_CLICK_ID_CHANNELS = [
+  "whatsapp",
+] as const satisfies readonly AdsEligibleChannelType[]
 
 /** Raw `ConversionEvent` history is kept this many months (whole chunks are dropped after it). */
 export const CONVERSION_RAW_RETENTION_MONTHS = 13

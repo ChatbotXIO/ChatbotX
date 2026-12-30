@@ -976,7 +976,8 @@ class OrderService extends BaseService {
         order: created,
         events: [
           ...conversionEventsOf({ order: created, from: null }),
-          ...(input.markPaid ? (["orderPaid"] as const) : []),
+          // Also an online order with nothing to pay, which is paid as written.
+          ...(created.paymentStatus === "paid" ? (["orderPaid"] as const) : []),
         ],
       })
       await input.onPlaced?.(created, tx)
@@ -989,7 +990,7 @@ class OrderService extends BaseService {
       orderId: order.id,
     })
     await this.afterStatusChange({ order, from: null })
-    if (input.markPaid && order.contactId) {
+    if (order.paymentStatus === "paid" && order.contactId) {
       await this.announceOrderEvents(order, "orderPaid")
     }
     return await this.getDetail({
@@ -1637,9 +1638,10 @@ class OrderService extends BaseService {
    * (the transfer came in, the cash was taken). Only a confirmed order: a
    * pending one is confirmed first (`orderNotConfirmed`). One guarded update, so of two
    * concurrent marks only one lands. Fires `orderPaid` (triggers, webhooks,
-   * Auto send rules) and, for a member's confirmed order, sends the Purchase
-   * to Meta and the conversion to Google Ads (`sendOrderSignals`); `purchase`
-   * and `googleAds` say what became of them.
+   * Auto send rules) and, for a member's confirmed order, sends the conversion
+   * to Google Ads and TikTok (`sendOrderSignals`). Meta hears of an order only
+   * through the Auto send rules; `purchaseQueued` says this call recorded a
+   * Purchase for one.
    */
   async markPaid(input: {
     workspaceId: string
@@ -1648,6 +1650,8 @@ class OrderService extends BaseService {
   }): Promise<
     {
       order: Awaited<ReturnType<OrderService["getDetail"]>>
+      /** This call recorded a Purchase rule event for the worker to send. */
+      purchaseQueued: boolean
     } & OrderSignals
   > {
     const { workspaceId, orderId, scope = ALL_ORDERS } = input
@@ -1698,6 +1702,9 @@ class OrderService extends BaseService {
     const signals = await sendOrderSignals(result.order)
     return {
       order: await this.getDetail({ workspaceId, orderId, scope }),
+      purchaseQueued: result.recorded.some(
+        (event) => event.eventType === "purchase",
+      ),
       ...signals,
     }
   }
@@ -1875,7 +1882,7 @@ class OrderService extends BaseService {
       )
     }
     // Confirmed and paid (paid when typed in, or cash taken on delivery): the
-    // ad platforms (Meta, Google Ads) hear of the sale once.
+    // ad platforms (Google Ads, TikTok) hear of the sale once.
     await sendOrderSignals(order)
   }
 

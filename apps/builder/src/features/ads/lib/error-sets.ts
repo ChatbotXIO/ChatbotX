@@ -14,13 +14,17 @@ export const possibleErrorsOnCreatingConversionRule = {
   ...possibleErrorsOnCreatingResource,
   ...destinationNotFoundError,
   ...declareBusinessErrors(metaConversionsErrors, ["destinationRequired"]),
+  ...declareBusinessErrors(adsConversionRuleErrors, ["audienceNotSupported"]),
 } satisfies ErrorMap
 
 /** An edit built on a stale read (`expectedUpdatedAt`) is a 409; a new `destinationKey` may not exist. */
 export const possibleErrorsOnEditingConversionRule = {
   ...possibleErrorsOnMutatingResource,
   ...destinationNotFoundError,
-  ...declareBusinessErrors(adsConversionRuleErrors, ["ruleVersionConflict"]),
+  ...declareBusinessErrors(adsConversionRuleErrors, [
+    "ruleVersionConflict",
+    "audienceNotSupported",
+  ]),
 } satisfies ErrorMap
 
 export const possibleErrorsOnTogglingConversionRule = {

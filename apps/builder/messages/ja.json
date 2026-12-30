@@ -9206,7 +9206,8 @@
     "day": "日",
     "hour": "時間",
     "minute": "分",
-    "at": "時刻"
+    "at": "時刻",
+    "businessSuiteOrderHint": "Business Suite で作成した注文は Meta がすでに記録しています。もう一度送ると二重にカウントされます。"
   },
   "errorLogs": {
     "title": "エラーログ",
@@ -11456,7 +11457,7 @@
       "confirmed": "注文を確認しました",
       "markPaid": "支払い済みにする",
       "paidMarked": "支払い済みにしました",
-      "paidAndPurchaseSent": "支払い済みにし、購入を Meta に送信しました",
+      "paidAndPurchaseQueued": "支払い済みにし、購入を Meta への送信待ちに追加しました",
       "markPaidError": "注文を支払い済みにできませんでした",
       "phoneRequired": "注文に受取人の電話番号がありません",
       "noPhone": "電話番号なし",
@@ -12032,6 +12033,8 @@
       },
       "sentence": "{when}とき → {event}を送信",
       "valueOrderTotal": "注文合計",
+      "orderSourceWebshop": "ウェブショップ",
+      "ordersFrom": "{sources}の注文",
       "when": {
         "anyReply": "顧客がメッセージを送信した",
         "contactInfo": "顧客が{fields}を入力した",
@@ -12066,6 +12069,7 @@
         "rejected": {
           "destinationNotFound": "この送信先はもう存在しません。",
           "destinationNotConnected": "この送信先は接続されていません。",
+          "audienceNotSupported": "このチャネルは広告経由のお客様のみ対応します。",
           "templateNotInDestination": "このルールのテンプレートが別の送信先のものです。",
           "invalidRule": "このルールはここでは使用できません。",
           "currencyRequired": "固定値の通貨を選択してください。",
@@ -12084,6 +12088,8 @@
           "templateSent": "テンプレートメッセージが送信されたとき"
         },
         "orderStatuses": "注文が次の状態になったとき",
+        "orderSource": "注文元",
+        "allOrderSources": "すべて",
         "contactFields": "顧客が入力する項目",
         "event": "送信するイベント",
         "valueSource": {
@@ -12099,7 +12105,10 @@
           "oncePerDay": "顧客ごとに1日1回",
           "everyOccurrence": "発生するたびに"
         },
-        "fixedValueInvalid": "19.99 のような有効な金額を入力してください。"
+        "fixedValueInvalid": "19.99 のような有効な金額を入力してください。",
+        "audienceHeading": "送信対象",
+        "adCustomersOnly": "広告経由のお客様のみ",
+        "adCustomersOnlyDescription": "オフにするとすべてのお客様が対象になります。"
       },
       "test": {
         "title": "テストを送信",
@@ -12419,7 +12428,8 @@
     },
     "autoSend": {
       "title": "自動送信",
-      "eligibility": "Meta広告経由の顧客にのみ送信されます。",
+      "eligibility": "何かが起きたときに Meta へイベントを送信します。誰を対象に送るかはルールごとに決まります。",
+      "everyCustomer": "すべての顧客",
       "allDestinations": "すべての送信先",
       "filterLabel": "ルールを絞り込む",
       "filteredEmpty": "この送信先にはまだルールがありません",
@@ -13771,8 +13781,13 @@
     },
     "orderPurchase": {
       "title": "受信トレイの注文",
-      "description": "確定・支払い済みの受信トレイ注文を Google 広告に報告する設定は、ストア設定で他の広告プラットフォームと一緒にオンにします。",
-      "openAdSignals": "注文を広告に報告を開く"
+      "description": "確定し支払い済みになった受信トレイの注文を、合計金額とともに選択したコンバージョンアクションに送信します。Google 広告から来た顧客のみが対象です。",
+      "notReady": "未接続",
+      "conversionAction": "コンバージョンアクション",
+      "conversionActionPlaceholder": "コンバージョンアクションを選択",
+      "hint": "注文の合計と通貨がコンバージョン値として送信されます。",
+      "saved": "設定を保存しました",
+      "saveError": "設定を保存できませんでした"
     }
   },
   "minigames": {
@@ -15277,7 +15292,6 @@
       "payments": "支払い",
       "shipping": "配送",
       "checkout": "チェックアウト",
-      "adSignals": "注文を広告に報告",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15641,48 +15655,6 @@
         "promotion": "タグ3 – プロモーション"
       },
       "znsTagHoursWarning": "Zalo はタグ2とタグ3のテンプレートを7:00〜22:00の間だけ送信します。この時間外に確定した注文には、代わりに確認テキストが届きます。タグ1 – 取引のテンプレートを選んでください。"
-    },
-    "adSignals": {
-      "description": "受信トレイで作成され、確定・支払い済みになった注文をどの広告プラットフォームに報告するか選びます。注文はプラットフォームごとに1回だけ報告されます。",
-      "connected": "接続済み",
-      "notConnected": "未接続",
-      "eventsHint": "送信済みイベント、エラー、再試行は次の場所にあります:",
-      "eventsLink": "コンバージョン → イベント",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "注文のチャネル(Messenger、Instagram、WhatsApp)のデータセットにPurchaseを送信します。他のチャネルの注文は送信されません。",
-        "destinations": "{count, plural, one {#件の送信先が接続済み} other {#件の送信先が接続済み}}",
-        "connect": "コンバージョン → 送信先でデータセットを接続",
-        "orderEvents": {
-          "title": "注文ステータスで送信するイベント",
-          "description": "購入は上の設定どおりに送信されます。その他は注文がそのステータスになると自動で送信されます。Meta広告から来たお客様のみ、注文合計付きです。",
-          "purchase": "購入",
-          "events": {
-            "orderCreated": "注文作成",
-            "orderShipped": "発送済み",
-            "orderDelivered": "配達済み",
-            "orderCanceled": "注文キャンセル",
-            "orderReturned": "返品"
-          },
-          "partial": "{count, plural, one {#チャネルのみ} other {#チャネルのみ}}",
-          "hint": "チェックした各イベントは、接続済みの全チャネルで自動送信ルールになります。Conversions → ソースで確認・編集できます。"
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "注文の合計を選択したコンバージョンアクションに送信します。Google広告から来た顧客のみ報告されます。",
-        "conversionAction": "コンバージョンアクション",
-        "conversionActionPlaceholder": "コンバージョンアクションを選択",
-        "hint": "注文の合計と通貨がコンバージョン値として送信されます。"
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "TikTokピクセルにPurchaseを送信します。TikTokは電話番号またはメールで購入者を照合します。",
-        "sendAllOrders": "他のチャネルの注文も報告する",
-        "connect": "設定 → 連携 で TikTok Events を接続",
-        "reconnectNeeded": "再接続が必要",
-        "testMode": "テストモード"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTokがアクセストークンを拒否しました",
     "reconnectDescription": "トークンが取り消されたか、このピクセルへのアクセス権がなくなったため、イベントは送信されません。Events Managerで新しいトークンを作成し、下に貼り付けてください。",
     "tokenUnverified": "保存しましたが、TikTokに接続できずトークンを確認できませんでした。テストイベントを送信して確認してください。",
-    "ordersHint": "注文の報告はストア設定でオン・オフします:",
-    "openAdSignals": "注文を広告に報告を開く"
+    "orders": {
+      "title": "受信トレイの注文",
+      "description": "確定し支払い済みになった受信トレイの注文ごとに、TikTok ピクセルへ購入イベントを送信します。TikTok は電話番号またはメールアドレスで購入者を照合します。",
+      "sendAllOrders": "他のチャネルの注文も報告する"
+    },
+    "errors": {
+      "supportSession": "サポートセッションからは設定を変更できません。"
+    }
   },
   "inboxFilters": {
     "rail": {

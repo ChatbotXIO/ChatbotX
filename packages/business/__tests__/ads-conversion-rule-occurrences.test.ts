@@ -59,6 +59,7 @@ const rule = (
     value: null,
     currency: null,
     frequency,
+    audience: "adAttributed",
   }) as never
 
 const tagRule = (frequency: "oncePerDay" | "everyOccurrence", id = "r1") =>
@@ -203,7 +204,11 @@ describe("what an occurrence costs", () => {
     expect(mocks.listEnabledByTriggerType).toHaveBeenCalledTimes(1)
     expect(mocks.listAdEligibleInboxesByContacts).toHaveBeenCalledTimes(1)
     expect(mocks.listAdEligibleInboxesByContacts).toHaveBeenCalledWith(
-      { workspaceId: "1", contactIds: ["9", "10"] },
+      {
+        workspaceId: "1",
+        contactIds: ["9", "10"],
+        unfilteredChannels: new Set(),
+      },
       tx,
     )
   })

@@ -90,6 +90,7 @@
     "./ads-conversion/channel-fields": "./src/ads-conversion/channel-fields.ts",
     "./ads-conversion/pending-redrive": "./src/ads-conversion/pending-redrive.ts",
     "./ads-conversion/event-type-config": "./src/ads-conversion/event-type-config.ts",
+    "./ads-conversion/rule-audience": "./src/ads-conversion/rule-audience.ts",
     "./ads-conversion/rule-options": "./src/ads-conversion/rule-options.ts",
     "./ads-conversion/schema": "./src/ads-conversion/schema.ts",
     "./ai-platform": "./src/ai-platform/index.ts",

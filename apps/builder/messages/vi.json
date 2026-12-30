@@ -8794,7 +8794,8 @@
     "day": "Ngày",
     "hour": "Giờ",
     "minute": "Phút",
-    "at": "Lúc"
+    "at": "Lúc",
+    "businessSuiteOrderHint": "Meta đã tự ghi nhận đơn hàng tạo trong Business Suite. Gửi lại sẽ bị tính hai lần."
   },
   "developerAccessToken": {
     "title": "Token truy cập API",
@@ -11811,7 +11812,7 @@
       "confirmed": "Đã xác nhận đơn",
       "markPaid": "Đánh dấu đã thanh toán",
       "paidMarked": "Đã đánh dấu đã trả",
-      "paidAndPurchaseSent": "Đã đánh dấu đã trả và gửi sự kiện mua hàng lên Meta",
+      "paidAndPurchaseQueued": "Đã đánh dấu đã trả, sự kiện mua hàng đang chờ gửi lên Meta",
       "markPaidError": "Không đánh dấu được đơn đã trả",
       "phoneRequired": "Chưa có số điện thoại người nhận",
       "noPhone": "Chưa có SĐT",
@@ -12387,6 +12388,8 @@
       },
       "sentence": "Khi {when} → gửi {event}",
       "valueOrderTotal": "tổng đơn hàng",
+      "orderSourceWebshop": "Web shop",
+      "ordersFrom": "đơn từ {sources}",
       "when": {
         "anyReply": "khách gửi tin nhắn",
         "contactInfo": "khách cung cấp {fields}",
@@ -12421,6 +12424,7 @@
         "rejected": {
           "destinationNotFound": "Điểm đến này không còn tồn tại.",
           "destinationNotConnected": "Điểm đến này chưa được kết nối.",
+          "audienceNotSupported": "Kênh này chỉ nhận khách từ quảng cáo.",
           "templateNotInDestination": "Một mẫu của quy tắc này thuộc về điểm đến khác.",
           "invalidRule": "Không dùng được quy tắc này ở đây.",
           "currencyRequired": "Hãy chọn đơn vị tiền tệ cho giá trị cố định.",
@@ -12439,6 +12443,8 @@
           "templateSent": "Một tin nhắn mẫu được gửi"
         },
         "orderStatuses": "Đơn hàng chuyển sang",
+        "orderSource": "Nguồn đơn",
+        "allOrderSources": "Mọi nguồn",
         "contactFields": "Khách cung cấp",
         "event": "Gửi sự kiện này",
         "valueSource": {
@@ -12454,7 +12460,10 @@
           "oncePerDay": "Mỗi khách một lần mỗi ngày",
           "everyOccurrence": "Mỗi lần xảy ra"
         },
-        "fixedValueInvalid": "Nhập số tiền hợp lệ, ví dụ 19.99."
+        "fixedValueInvalid": "Nhập số tiền hợp lệ, ví dụ 19.99.",
+        "audienceHeading": "Gửi cho ai",
+        "adCustomersOnly": "Chỉ khách từ quảng cáo",
+        "adCustomersOnlyDescription": "Tắt để gửi cho mọi khách."
       },
       "test": {
         "title": "Gửi thử",
@@ -12774,7 +12783,8 @@
     },
     "autoSend": {
       "title": "Tự động gửi",
-      "eligibility": "Chỉ gửi cho khách đến từ quảng cáo Meta.",
+      "eligibility": "Gửi sự kiện cho Meta khi có việc xảy ra. Mỗi quy tắc nêu rõ gửi cho ai.",
+      "everyCustomer": "mọi khách hàng",
       "allDestinations": "Tất cả điểm đến",
       "filterLabel": "Hiện quy tắc của",
       "filteredEmpty": "Điểm đến này chưa có quy tắc nào",
@@ -13829,8 +13839,13 @@
     },
     "orderPurchase": {
       "title": "Đơn hàng từ Inbox",
-      "description": "Việc báo đơn Inbox đã xác nhận và đã trả tiền lên Google Ads được bật cùng các nền tảng quảng cáo khác trong Cài đặt cửa hàng.",
-      "openAdSignals": "Mở Báo đơn lên quảng cáo"
+      "description": "Gửi tổng tiền của mỗi đơn Inbox đã xác nhận và đã thanh toán vào hành động chuyển đổi đã chọn. Chỉ báo khách đến từ quảng cáo Google.",
+      "notReady": "Chưa kết nối",
+      "conversionAction": "Hành động chuyển đổi",
+      "conversionActionPlaceholder": "Chọn hành động chuyển đổi",
+      "hint": "Tổng tiền và loại tiền của đơn được gửi làm giá trị chuyển đổi.",
+      "saved": "Đã lưu cài đặt",
+      "saveError": "Không lưu được cài đặt"
     }
   },
   "minigames": {
@@ -15293,7 +15308,6 @@
       "payments": "Thanh toán",
       "shipping": "Giao hàng",
       "checkout": "Đặt hàng",
-      "adSignals": "Báo đơn lên quảng cáo",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15657,48 +15671,6 @@
         "promotion": "Tag 3 – Hậu mãi"
       },
       "znsTagHoursWarning": "Zalo chỉ gửi mẫu Tag 2 và Tag 3 từ 7h đến 22h. Đơn xác nhận ngoài giờ này sẽ nhận tin chữ thay. Nên chọn mẫu Tag 1 – Giao dịch."
-    },
-    "adSignals": {
-      "description": "Chọn nền tảng quảng cáo nào được báo khi một đơn tạo trong Inbox đã xác nhận và đã trả tiền. Mỗi đơn chỉ báo một lần cho mỗi nền tảng.",
-      "connected": "Đã kết nối",
-      "notConnected": "Chưa kết nối",
-      "eventsHint": "Sự kiện đã gửi, lỗi và thử lại xem ở",
-      "eventsLink": "Conversions → Sự kiện",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "Gửi sự kiện Purchase vào dataset của kênh có đơn (Messenger, Instagram hoặc WhatsApp). Đơn ở kênh khác không được gửi.",
-        "destinations": "{count, plural, one {Đã kết nối # nơi nhận} other {Đã kết nối # nơi nhận}}",
-        "connect": "Kết nối dataset ở Conversions → Nơi nhận",
-        "orderEvents": {
-          "title": "Sự kiện gửi theo trạng thái đơn",
-          "description": "Mua hàng được gửi theo công tắc ở trên. Các sự kiện còn lại tự gửi khi đơn chuyển sang trạng thái đó, chỉ với khách đến từ quảng cáo Meta, kèm tổng tiền đơn.",
-          "purchase": "Mua hàng",
-          "events": {
-            "orderCreated": "Đơn hàng được tạo",
-            "orderShipped": "Đã gửi hàng",
-            "orderDelivered": "Đã giao hàng",
-            "orderCanceled": "Đơn bị huỷ",
-            "orderReturned": "Khách trả hàng"
-          },
-          "partial": "{count, plural, one {chỉ đang bật ở # kênh} other {chỉ đang bật ở # kênh}}",
-          "hint": "Mỗi sự kiện được tick sẽ thành một quy tắc tự gửi trên mọi kênh đã kết nối. Bạn xem và sửa chúng ở Conversions → Nguồn."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "Gửi tổng tiền đơn vào hành động chuyển đổi đã chọn. Chỉ báo khách đến từ quảng cáo Google.",
-        "conversionAction": "Hành động chuyển đổi",
-        "conversionActionPlaceholder": "Chọn hành động chuyển đổi",
-        "hint": "Tổng tiền và loại tiền của đơn được gửi làm giá trị chuyển đổi."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "Gửi sự kiện Purchase vào pixel TikTok. TikTok nhận ra người mua qua số điện thoại hoặc email.",
-        "sendAllOrders": "Báo cả đơn từ kênh khác",
-        "connect": "Kết nối TikTok Events ở Cài đặt → Tích hợp",
-        "reconnectNeeded": "Cần kết nối lại",
-        "testMode": "Chế độ thử"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTok đã từ chối mã truy cập",
     "reconnectDescription": "Mã đã bị thu hồi hoặc không còn quyền với pixel này, nên không sự kiện nào được gửi. Tạo mã mới trong Events Manager rồi dán vào ô bên dưới.",
     "tokenUnverified": "Đã lưu, nhưng chưa kiểm tra được mã vì không kết nối được TikTok. Hãy gửi sự kiện thử để chắc chắn.",
-    "ordersHint": "Bật hoặc tắt báo đơn trong Cài đặt cửa hàng:",
-    "openAdSignals": "Mở Báo đơn lên quảng cáo"
+    "orders": {
+      "title": "Đơn hàng từ Inbox",
+      "description": "Gửi sự kiện Purchase đến pixel TikTok của bạn cho mỗi đơn Inbox đã xác nhận và đã thanh toán. TikTok đối khớp người mua bằng số điện thoại hoặc email.",
+      "sendAllOrders": "Báo cả đơn từ kênh khác"
+    },
+    "errors": {
+      "supportSession": "Không thể thay đổi cài đặt từ phiên hỗ trợ."
+    }
   },
   "inboxFilters": {
     "rail": {

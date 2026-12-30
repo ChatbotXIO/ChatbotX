@@ -41,12 +41,12 @@ export const createInboxOrderAction = workspaceActionClient
 export const markOrderPaidAction = workspaceActionClient
   .bindArgsSchemas([zodBigintAsString(), zodBigintAsString()])
   .action(async ({ ctx, bindArgsParsedInputs: [workspaceId, orderId] }) => {
-    const { purchase } = await orderService.markPaid({
+    const { purchaseQueued } = await orderService.markPaid({
       workspaceId,
       orderId,
       scope: await orderScopeForCaller(orderCallerOfAction(ctx)),
     })
-    return { purchase }
+    return { purchaseQueued }
   })
 
 /** Corrects an open order's customer, address or note, as `orders.updateDetails`, in the member's order scope. */

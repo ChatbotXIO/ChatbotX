@@ -9229,7 +9229,8 @@
     "day": "Päivä",
     "hour": "Tunti",
     "minute": "Minuutti",
-    "at": "Klo"
+    "at": "Klo",
+    "businessSuiteOrderHint": "Meta kirjaa jo Business Suitessa luodut tilaukset. Uudelleen lähettäminen laskee tilauksen kahdesti."
   },
   "errorLogs": {
     "title": "Virhelokit",
@@ -11456,7 +11457,7 @@
       "confirmed": "Tilaus vahvistettu",
       "markPaid": "Merkitse maksetuksi",
       "paidMarked": "Merkitty maksetuksi",
-      "paidAndPurchaseSent": "Merkitty maksetuksi ja osto lähetetty Metalle",
+      "paidAndPurchaseQueued": "Merkitty maksetuksi ja osto lisätty jonoon Metaa varten",
       "markPaidError": "Tilausta ei voitu merkitä maksetuksi",
       "phoneRequired": "Tilauksessa ei ole vastaanottajan puhelinnumeroa",
       "noPhone": "Ei puhelinnumeroa",
@@ -12032,6 +12033,8 @@
       },
       "sentence": "Kun {when} → lähetä {event}",
       "valueOrderTotal": "tilauksen summa",
+      "orderSourceWebshop": "Verkkokauppa",
+      "ordersFrom": "tilaukset lähteestä {sources}",
       "when": {
         "anyReply": "asiakas lähettää viestin",
         "contactInfo": "asiakas antaa {fields}",
@@ -12066,6 +12069,7 @@
         "rejected": {
           "destinationNotFound": "Tätä kohdetta ei enää ole.",
           "destinationNotConnected": "Tätä kohdetta ei ole yhdistetty.",
+          "audienceNotSupported": "Tämä kanava hyväksyy vain mainosasiakkaat.",
           "templateNotInDestination": "Tämän säännön pohja kuuluu toiselle kohteelle.",
           "invalidRule": "Tätä sääntöä ei voi käyttää tässä.",
           "currencyRequired": "Valitse kiinteälle arvolle valuutta.",
@@ -12084,6 +12088,8 @@
           "templateSent": "Pohjaviesti lähetetään"
         },
         "orderStatuses": "Tilauksen tilaksi tulee",
+        "orderSource": "Tilauksen lähde",
+        "allOrderSources": "Kaikki lähteet",
         "contactFields": "Asiakas antaa",
         "event": "Lähetä tämä tapahtuma",
         "valueSource": {
@@ -12099,7 +12105,10 @@
           "oncePerDay": "Kerran päivässä asiakasta kohti",
           "everyOccurrence": "Joka kerta kun se tapahtuu"
         },
-        "fixedValueInvalid": "Anna kelvollinen summa, esimerkiksi 19.99."
+        "fixedValueInvalid": "Anna kelvollinen summa, esimerkiksi 19.99.",
+        "audienceHeading": "Lähetetään",
+        "adCustomersOnly": "Vain mainosasiakkaat",
+        "adCustomersOnlyDescription": "Poista käytöstä, niin lähetetään kaikista asiakkaista."
       },
       "test": {
         "title": "Lähetä testi",
@@ -12419,7 +12428,8 @@
     },
     "autoSend": {
       "title": "Automaattinen lähetys",
-      "eligibility": "Lähettää vain Meta-mainoksesta tulleille asiakkaille.",
+      "eligibility": "Lähetä tapahtumia Metalle, kun jotain tapahtuu. Jokainen sääntö kertoo, kenen osalta se lähettää.",
+      "everyCustomer": "kaikki asiakkaat",
       "allDestinations": "Kaikki kohteet",
       "filterLabel": "Näytä säännöt kohteelle",
       "filteredEmpty": "Tällä kohteella ei ole vielä sääntöjä",
@@ -13771,8 +13781,13 @@
     },
     "orderPurchase": {
       "title": "Inbox-tilaukset",
-      "description": "Vahvistettujen ja maksettujen saapuneet-tilausten raportointi Google Adsiin otetaan käyttöön muiden mainosalustojen kanssa kaupan asetuksissa.",
-      "openAdSignals": "Avaa Raportoi tilaukset mainoksiin"
+      "description": "Raportoi jokaisen vahvistetun ja maksetun Inbox-tilauksen loppusummineen valittuun konversiotoimintoon. Vain Google-mainoksesta tulleet asiakkaat raportoidaan.",
+      "notReady": "Ei yhdistetty",
+      "conversionAction": "Konversiotoiminto",
+      "conversionActionPlaceholder": "Valitse konversiotoiminto",
+      "hint": "Tilauksen summa ja valuutta lähetetään konversion arvona.",
+      "saved": "Asetukset tallennettu",
+      "saveError": "Asetuksia ei voitu tallentaa"
     }
   },
   "minigames": {
@@ -15277,7 +15292,6 @@
       "payments": "Maksut",
       "shipping": "Toimitus",
       "checkout": "Kassa",
-      "adSignals": "Raportoi tilaukset mainoksiin",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15641,48 +15655,6 @@
         "promotion": "Tagi 3 – Markkinointi"
       },
       "znsTagHoursWarning": "Zalo lähettää tagin 2 ja tagin 3 pohjat vain klo 7.00–22.00. Näiden aikojen ulkopuolella vahvistettu tilaus saa sen sijaan vahvistustekstin. Valitse tagin 1 – Tapahtuma pohja."
-    },
-    "adSignals": {
-      "description": "Valitse, mille mainosalustoille saapuneissa luotu vahvistettu ja maksettu tilaus raportoidaan. Jokainen tilaus raportoidaan kerran alustaa kohden.",
-      "connected": "Yhdistetty",
-      "notConnected": "Ei yhdistetty",
-      "eventsHint": "Lähetetyt tapahtumat, virheet ja uudelleenyritykset löytyvät kohdasta",
-      "eventsLink": "Konversiot → Tapahtumat",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "Lähettää Purchase-tapahtuman tilauksen kanavan datasettiin (Messenger, Instagram tai WhatsApp). Muiden kanavien tilauksia ei lähetetä.",
-        "destinations": "{count, plural, one {# kohde yhdistetty} other {# kohdetta yhdistetty}}",
-        "connect": "Yhdistä datasetti kohdassa Konversiot → Kohteet",
-        "orderEvents": {
-          "title": "Tilauksen tilan mukaan lähetettävät tapahtumat",
-          "description": "Osto lähetetään yllä olevan asetuksen mukaan. Muut lähetetään automaattisesti, kun tilaus saavuttaa tilan, vain Meta-mainoksesta tulleille asiakkaille, tilauksen summalla.",
-          "purchase": "Osto",
-          "events": {
-            "orderCreated": "Tilaus luotu",
-            "orderShipped": "Tilaus lähetetty",
-            "orderDelivered": "Tilaus toimitettu",
-            "orderCanceled": "Tilaus peruttu",
-            "orderReturned": "Tilaus palautettu"
-          },
-          "partial": "{count, plural, one {vain # kanavalla} other {vain # kanavalla}}",
-          "hint": "Jokaisesta valitusta tapahtumasta tulee automaattinen lähetyssääntö jokaiselle yhdistetylle kanavalle. Näet ja muokkaat niitä kohdassa Conversions → Lähteet."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "Lähettää tilauksen summan valittuun konversiotoimintoon. Vain Google-mainoksesta tulleet asiakkaat raportoidaan.",
-        "conversionAction": "Konversiotoiminto",
-        "conversionActionPlaceholder": "Valitse konversiotoiminto",
-        "hint": "Tilauksen summa ja valuutta lähetetään konversion arvona."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "Lähettää Purchase-tapahtuman TikTok-pikseliisi. TikTok tunnistaa ostajat puhelinnumeron tai sähköpostin perusteella.",
-        "sendAllOrders": "Raportoi myös muiden kanavien tilaukset",
-        "connect": "Yhdistä TikTok Events kohdassa Asetukset → Integraatiot",
-        "reconnectNeeded": "Yhdistä uudelleen",
-        "testMode": "Testitila"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTok hylkäsi käyttötunnuksen",
     "reconnectDescription": "Tunnus on peruttu tai sillä ei ole enää pääsyä tähän pikseliin, joten tapahtumia ei lähetetä. Luo uusi tunnus Events Managerissa ja liitä se alle.",
     "tokenUnverified": "Tallennettu, mutta TikTokiin ei saatu yhteyttä tunnuksen tarkistamiseksi. Lähetä testitapahtuma varmistaaksesi toiminnan.",
-    "ordersHint": "Ota tilausten raportointi käyttöön tai pois kaupan asetuksissa:",
-    "openAdSignals": "Avaa Raportoi tilaukset mainoksiin"
+    "orders": {
+      "title": "Inbox-tilaukset",
+      "description": "Lähettää TikTok-pikseliisi ostotapahtuman jokaisesta vahvistetusta ja maksetusta Inbox-tilauksesta. TikTok tunnistaa ostajat puhelinnumeron tai sähköpostin perusteella.",
+      "sendAllOrders": "Raportoi myös muiden kanavien tilaukset"
+    },
+    "errors": {
+      "supportSession": "Asetuksia ei voi muuttaa tukiistunnosta."
+    }
   },
   "inboxFilters": {
     "rail": {

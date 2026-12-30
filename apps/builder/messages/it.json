@@ -9229,7 +9229,8 @@
     "day": "Giorno",
     "hour": "Ora",
     "minute": "Minuto",
-    "at": "Alle"
+    "at": "Alle",
+    "businessSuiteOrderHint": "Meta registra già gli ordini creati in Business Suite. Inviarne uno di nuovo lo conta due volte."
   },
   "errorLogs": {
     "title": "Registri degli errori",
@@ -11456,7 +11457,7 @@
       "confirmed": "Ordine confermato",
       "markPaid": "Segna come pagato",
       "paidMarked": "Segnato come pagato",
-      "paidAndPurchaseSent": "Segnato come pagato e l'acquisto è stato inviato a Meta",
+      "paidAndPurchaseQueued": "Segnato come pagato e l'acquisto è in coda per Meta",
       "markPaidError": "Impossibile segnare l'ordine come pagato",
       "phoneRequired": "L'ordine non ha il numero di telefono del destinatario",
       "noPhone": "Nessun telefono",
@@ -12032,6 +12033,8 @@
       },
       "sentence": "Quando {when} → invia {event}",
       "valueOrderTotal": "totale dell'ordine",
+      "orderSourceWebshop": "Negozio online",
+      "ordersFrom": "ordini da {sources}",
       "when": {
         "anyReply": "il cliente invia un messaggio",
         "contactInfo": "il cliente fornisce il suo {fields}",
@@ -12066,6 +12069,7 @@
         "rejected": {
           "destinationNotFound": "Questa destinazione non esiste più.",
           "destinationNotConnected": "Questa destinazione non è collegata.",
+          "audienceNotSupported": "Questo canale accetta solo clienti da annunci.",
           "templateNotInDestination": "Un modello di questa regola appartiene a un'altra destinazione.",
           "invalidRule": "Questa regola non può essere usata qui.",
           "currencyRequired": "Scegli una valuta per il valore fisso.",
@@ -12084,6 +12088,8 @@
           "templateSent": "Viene inviato un messaggio modello"
         },
         "orderStatuses": "L'ordine diventa",
+        "orderSource": "Origine dell'ordine",
+        "allOrderSources": "Tutte le origini",
         "contactFields": "Il cliente fornisce il suo",
         "event": "Invia questo evento",
         "valueSource": {
@@ -12099,7 +12105,10 @@
           "oncePerDay": "Una volta al giorno per cliente",
           "everyOccurrence": "Ogni volta che succede"
         },
-        "fixedValueInvalid": "Inserisci un importo valido, ad esempio 19.99."
+        "fixedValueInvalid": "Inserisci un importo valido, ad esempio 19.99.",
+        "audienceHeading": "Invia per",
+        "adCustomersOnly": "Solo clienti da annunci",
+        "adCustomersOnlyDescription": "Disattiva per inviare per tutti i clienti."
       },
       "test": {
         "title": "Invia un test",
@@ -12419,7 +12428,8 @@
     },
     "autoSend": {
       "title": "Invio automatico",
-      "eligibility": "Invia solo per i clienti arrivati da un annuncio Meta.",
+      "eligibility": "Invia eventi a Meta quando succede qualcosa. Ogni regola indica per chi invia.",
+      "everyCustomer": "tutti i clienti",
       "allDestinations": "Tutte le destinazioni",
       "filterLabel": "Mostra le regole di",
       "filteredEmpty": "Questa destinazione non ha ancora regole",
@@ -13771,8 +13781,13 @@
     },
     "orderPurchase": {
       "title": "Ordini dall'Inbox",
-      "description": "La segnalazione a Google Ads degli ordini confermati e pagati della Posta in arrivo si attiva con le altre piattaforme nelle impostazioni del negozio.",
-      "openAdSignals": "Apri Segnala ordini agli annunci"
+      "description": "Segnala ogni ordine della Posta in arrivo confermato e pagato, con il suo totale, all'azione di conversione scelta. Vengono segnalati solo i clienti arrivati da un annuncio Google.",
+      "notReady": "Non connesso",
+      "conversionAction": "Azione di conversione",
+      "conversionActionPlaceholder": "Scegli un'azione di conversione",
+      "hint": "Totale e valuta dell'ordine vengono inviati come valore di conversione.",
+      "saved": "Impostazioni salvate",
+      "saveError": "Impossibile salvare le impostazioni"
     }
   },
   "minigames": {
@@ -15277,7 +15292,6 @@
       "payments": "Pagamenti",
       "shipping": "Spedizione",
       "checkout": "Checkout",
-      "adSignals": "Segnala ordini agli annunci",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15641,48 +15655,6 @@
         "promotion": "Tag 3 – Promozione"
       },
       "znsTagHoursWarning": "Zalo invia i modelli Tag 2 e Tag 3 solo dalle 7:00 alle 22:00. Un ordine confermato fuori da questi orari riceve invece il testo di conferma. Scegli un modello Tag 1 – Transazione."
-    },
-    "adSignals": {
-      "description": "Scegli quali piattaforme pubblicitarie ricevono un ordine confermato e pagato creato nella Posta in arrivo. Ogni ordine viene segnalato una volta per piattaforma.",
-      "connected": "Connesso",
-      "notConnected": "Non connesso",
-      "eventsHint": "Eventi inviati, errori e nuovi tentativi sono in",
-      "eventsLink": "Conversioni → Eventi",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "Invia un Purchase al dataset del canale dell'ordine (Messenger, Instagram o WhatsApp). Gli ordini di altri canali non vengono inviati.",
-        "destinations": "{count, plural, one {# destinazione connessa} other {# destinazioni connesse}}",
-        "connect": "Collega un dataset in Conversioni → Destinazioni",
-        "orderEvents": {
-          "title": "Eventi inviati in base allo stato dell'ordine",
-          "description": "L'acquisto viene inviato come impostato sopra. Gli altri vengono inviati da soli quando un ordine raggiunge quello stato, solo per i clienti arrivati da un annuncio Meta, con il totale dell'ordine.",
-          "purchase": "Acquisto",
-          "events": {
-            "orderCreated": "Ordine creato",
-            "orderShipped": "Ordine spedito",
-            "orderDelivered": "Ordine consegnato",
-            "orderCanceled": "Ordine annullato",
-            "orderReturned": "Ordine reso"
-          },
-          "partial": "{count, plural, one {solo su # canale} other {solo su # canali}}",
-          "hint": "Ogni evento selezionato diventa una regola di invio automatico su ogni canale collegato. Puoi vederle e modificarle in Conversions → Origini."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "Invia il totale dell'ordine all'azione di conversione scelta. Vengono segnalati solo i clienti arrivati da un annuncio Google.",
-        "conversionAction": "Azione di conversione",
-        "conversionActionPlaceholder": "Scegli un'azione di conversione",
-        "hint": "Totale e valuta dell'ordine vengono inviati come valore di conversione."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "Invia un Purchase al tuo pixel TikTok. TikTok riconosce gli acquirenti da telefono o email.",
-        "sendAllOrders": "Segnala anche gli ordini di altri canali",
-        "connect": "Collega TikTok Events in Impostazioni → Integrazioni",
-        "reconnectNeeded": "Riconnessione necessaria",
-        "testMode": "Modalità test"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTok ha rifiutato il token di accesso",
     "reconnectDescription": "Il token è stato revocato o non ha più accesso a questo pixel, quindi non vengono inviati eventi. Genera un nuovo token in Events Manager e incollalo qui sotto.",
     "tokenUnverified": "Salvato, ma non è stato possibile contattare TikTok per verificare il token. Invia un evento di prova per sicurezza.",
-    "ordersHint": "Attiva o disattiva la segnalazione degli ordini nelle impostazioni del negozio:",
-    "openAdSignals": "Apri Segnala ordini agli annunci"
+    "orders": {
+      "title": "Ordini dall'Inbox",
+      "description": "Invia un acquisto al tuo pixel TikTok per ogni ordine della Posta in arrivo confermato e pagato. TikTok abbina gli acquirenti tramite telefono o email.",
+      "sendAllOrders": "Segnala anche gli ordini di altri canali"
+    },
+    "errors": {
+      "supportSession": "Le impostazioni non possono essere modificate da una sessione di supporto."
+    }
   },
   "inboxFilters": {
     "rail": {

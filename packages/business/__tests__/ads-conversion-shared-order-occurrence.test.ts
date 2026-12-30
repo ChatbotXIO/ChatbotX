@@ -122,3 +122,33 @@ describe("an Auto send row and the order ledger", () => {
     expect(mocks.insertOrAlreadySent).not.toHaveBeenCalled()
   })
 })
+
+describe("the ad touch of an Auto send row", () => {
+  beforeEach(() => {
+    mocks.lockForCreate.mockResolvedValue(lock("perSource"))
+  })
+
+  test("an organic row, with no click id and no ad id, is not looked up and keeps no touch", async () => {
+    await insertPendingConversionEvent(orderEvent({ adId: null }))
+
+    expect(mocks.findAttributedTouchId).not.toHaveBeenCalled()
+    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledWith(
+      expect.objectContaining({ referralEventId: null }),
+      { tx: true },
+    )
+  })
+
+  test.each([
+    ["an ad id", { adId: "ad-1" }],
+    ["a click id", { ctwaClid: "click-1" }],
+  ])("a row with %s is credited to its touch", async (_name, attribution) => {
+    mocks.findAttributedTouchId.mockResolvedValue("touch-1")
+
+    await insertPendingConversionEvent(orderEvent(attribution))
+
+    expect(mocks.insertIgnoreDuplicate).toHaveBeenCalledWith(
+      expect.objectContaining({ referralEventId: "touch-1" }),
+      { tx: true },
+    )
+  })
+})

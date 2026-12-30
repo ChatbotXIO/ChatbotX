@@ -11,6 +11,7 @@ import {
   cancelOrderAction,
   transitionOrderAction,
 } from "../../actions/transition-order.action"
+import { paidMessageKeyOf } from "../../lib/paid-message"
 import type { OrderDetailResource } from "../../schema/public"
 
 /**
@@ -70,11 +71,7 @@ export function useContactOrderActions({
     markOrderPaidAction.bind(null, workspaceId, order.id),
     {
       onSuccess: ({ data }) => {
-        toast.success(
-          data?.purchase.status === "submitted"
-            ? t("inboxPanel.paidAndPurchaseSent")
-            : t("inboxPanel.paidMarked"),
-        )
+        toast.success(t(paidMessageKeyOf(data)))
         refresh()
       },
       onError: toastActionError(t("inboxPanel.markPaidError")),

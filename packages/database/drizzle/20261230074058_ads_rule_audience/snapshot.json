@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "30a6459b-5a66-48a1-a042-149a8f0192b5",
+  "prevIds": [
+    "b3f3a1ef-3efb-4c9b-963c-6e07df94c9a1",
+    "f749fab1-204b-4cd4-8323-0334ee33403a",
+    "175e36c3-39fd-4367-88ea-0f5c8bda3767",
+    "a13c79ca-5c56-4b06-ada8-0da15b44e0c0",
+    "362639dc-dc63-4452-bf09-3d03f0943e83"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_enum",
+      "statementTarget": [
+        "enum",
+        "public",
+        "adsConversionRuleAudience"
+      ],
+      "writes": [
+        "s|enum|public.adsConversionRuleAudience",
+        "n|enum|public.adsConversionRuleAudience",
+        "e|enum|public.adsConversionRuleAudience",
+        "n|type|public.adsConversionRuleAudience"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "AdsConversionRule",
+        "audience"
+      ],
+      "writes": [
+        "s|col|public.AdsConversionRule.audience",
+        "n|col|public.AdsConversionRule.audience",
+        "e|col|public.AdsConversionRule.audience"
+      ],
+      "reads": [
+        "n|tbl|public.AdsConversionRule",
+        "n|sch|public",
+        "n|enum|public.adsConversionRuleAudience"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "adsConversionRuleAudience",
+        "values": [
+          "adAttributed",
+          "everyone"
+        ],
+        "entityType": "enums"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "AdsConversionRule",
+        "name": "audience",
+        "type": "adsConversionRuleAudience",
+        "typeSchema": "public",
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'adAttributed'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

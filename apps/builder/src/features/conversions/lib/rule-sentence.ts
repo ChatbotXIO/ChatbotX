@@ -2,6 +2,7 @@ import type {
   AdsConversionRuleResource,
   AnyAdsConversionRuleTriggerType,
 } from "@chatbotx.io/business/ads-conversion/schema"
+import type { OrderSource } from "@chatbotx.io/database/partials"
 import { metaCapiValueSchema } from "@chatbotx.io/utils/meta-capi"
 import type { useFormatter, useTranslations } from "next-intl"
 import { eventLabelKey } from "./labels"
@@ -13,7 +14,8 @@ type Formatter = ReturnType<typeof useFormatter>
 export type RuleDescription = Pick<
   AdsConversionRuleResource,
   "eventType" | "trigger" | "valueSource" | "value" | "currency"
->
+> &
+  Partial<Pick<AdsConversionRuleResource, "audience">>
 
 export type OrderStatus = Extract<
   RuleDescription["trigger"],
@@ -42,6 +44,14 @@ export const orderStatusOptionLabelKey = {
   orderRefunded: "orders.paymentStatuses.refunded",
   orderPaid: "orders.paymentStatuses.paid",
 } as const satisfies Record<OrderStatus, string>
+
+export const orderSourceLabelKey = {
+  webshop: "conversions.rule.orderSourceWebshop",
+  api: "fields.api.label",
+  manual: "fields.inbox.label",
+  shopify: "ecommerceSettings.tabs.shopify",
+  woocommerce: "ecommerceSettings.tabs.woocommerce",
+} as const satisfies Record<OrderSource, string>
 
 export const contactInfoLabelKey = {
   phone: "conversions.rule.contactInfo.phone",
@@ -82,6 +92,7 @@ export const ruleOf = (
   valueSource: suggestion.valueSource,
   value: suggestion.value,
   currency: suggestion.currency,
+  audience: suggestion.audience,
   ...(hasFrequency(suggestion.trigger)
     ? { frequency: suggestion.frequency }
     : {}),
@@ -98,6 +109,7 @@ export const suggestionKey = (
     suggestion.value,
     suggestion.currency,
     suggestion.frequency,
+    suggestion.audience,
   ])
 
 function describeWhen(
@@ -143,8 +155,43 @@ export function describeRule(
     when: describeWhen(t, format, rule.trigger),
     event,
   })
+  return [
+    sentence,
+    describeValue(t, format, rule),
+    describeOrderSources(t, format, rule.trigger),
+    // Ad customers are the default audience, so only the wider one is named.
+    rule.audience === "everyone"
+      ? t("conversions.autoSend.everyCustomer")
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ")
+}
+
+/** "Inbox orders" for an order rule narrowed to some sources; nothing for every source. */
+function describeOrderSources(
+  t: Translator,
+  format: Formatter,
+  trigger: RuleDescription["trigger"],
+): string | null {
+  if (trigger.type !== "orderStatus" || !trigger.sources?.length) {
+    return null
+  }
+  return t("conversions.rule.ordersFrom", {
+    sources: format.list(
+      trigger.sources.map((source) => t(orderSourceLabelKey[source])),
+      { type: "conjunction" },
+    ),
+  })
+}
+
+function describeValue(
+  t: Translator,
+  format: Formatter,
+  rule: RuleDescription,
+): string | null {
   if (rule.valueSource === "orderTotal") {
-    return `${sentence} · ${t("conversions.rule.valueOrderTotal")}`
+    return t("conversions.rule.valueOrderTotal")
   }
   // A half-typed or invalid amount is never shown as money in the preview.
   if (
@@ -152,7 +199,10 @@ export function describeRule(
     rule.currency &&
     metaCapiValueSchema.safeParse(rule.value).success
   ) {
-    return `${sentence} · ${format.number(Number(rule.value), { style: "currency", currency: rule.currency })}`
+    return format.number(Number(rule.value), {
+      style: "currency",
+      currency: rule.currency,
+    })
   }
-  return sentence
+  return null
 }

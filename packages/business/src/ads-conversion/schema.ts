@@ -1,9 +1,11 @@
+import { orderSources } from "@chatbotx.io/database/partials"
 import {
   adsConversionCapiStatusSchema,
   adsConversionChannelSchema,
   adsConversionContactInfoFieldValues,
   adsConversionEventTypeSchema,
   adsConversionOrderStatusSchema,
+  adsConversionRuleAudienceSchema,
   adsConversionRuleFrequencySchema,
   adsConversionRuleModel,
   adsConversionRuleValueSourceSchema,
@@ -78,6 +80,10 @@ export const adsConversionRuleAnyTriggerSchema = z.discriminatedUnion("type", [
       .array(adsConversionOrderStatusSchema)
       .min(1)
       .describe("Order states that fire this rule."),
+    sources: z
+      .array(orderSources)
+      .optional()
+      .describe("Only orders from these sources; omit for every source."),
   }),
   z.object({
     type: z.literal("contactInfoProvided"),
@@ -98,6 +104,9 @@ export type AdsConversionRuleTrigger = z.infer<
 >
 export type AdsConversionRuleTriggerType = AdsConversionRuleTrigger["type"]
 
+const RULE_AUDIENCE_DESCRIPTION =
+  "Who the rule sends for: `adAttributed` (only contacts who came from your ad) or `everyone` (also contacts who messaged you on their own). WhatsApp and Facebook lead rules accept only `adAttributed`."
+
 export const adsConversionRuleResource = createSelectSchema(
   adsConversionRuleModel,
   {
@@ -108,6 +117,9 @@ export const adsConversionRuleResource = createSelectSchema(
     integrationMessengerId: zodBigintAsString().nullable(),
     integrationInstagramId: zodBigintAsString().nullable(),
     trigger: adsConversionRuleAnyTriggerSchema,
+    audience: adsConversionRuleAudienceSchema.describe(
+      RULE_AUDIENCE_DESCRIPTION,
+    ),
     createdById: zodBigintAsString().nullable(),
     updatedById: zodBigintAsString().nullable(),
   },
@@ -169,6 +181,11 @@ export const createAdsConversionRuleInput = z.object({
     .optional()
     .describe(
       "How often the rule sends: `oncePerDay` (default: one conversion per chat per UTC day of the event) or `everyOccurrence` (one for every tag added, keyword matched, reply or template sent). Only for tag, keyword, reply and template rules; order and contact-info rules reject it.",
+    ),
+  audience: adsConversionRuleAudienceSchema
+    .optional()
+    .describe(
+      `${RULE_AUDIENCE_DESCRIPTION} Omit it to give a new rule \`adAttributed\`, or to leave an existing rule's audience as it is.`,
     ),
   value: metaCapiValueSchema
     .nullable()

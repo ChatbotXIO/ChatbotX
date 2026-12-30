@@ -120,6 +120,7 @@ describe("Auto send row", () => {
         : never
       : never = { kind: "api" },
     sent: { count: number; at: Date | null } = { count: 12, at: updatedAt },
+    audience: "adAttributed" | "everyone" = "adAttributed",
   ) =>
     act(() =>
       root.render(
@@ -131,7 +132,7 @@ describe("Auto send row", () => {
               onDelete={vi.fn()}
               onEdit={vi.fn()}
               onTest={vi.fn()}
-              rule={rule}
+              rule={{ ...rule, audience }}
               showDestination
               stat={{
                 ruleId: "7",
@@ -238,6 +239,17 @@ describe("Auto send row", () => {
     expect(container.textContent).not.toContain(
       "conversions.autoSend.neverSent",
     )
+  })
+
+  test.each([
+    ["everyone", true],
+    ["adAttributed", false],
+  ] as const)("a rule for the %s audience names it on the row: %s", (audience, named) => {
+    render({}, { kind: "api" }, { count: 0, at: null }, audience)
+
+    expect(
+      container.textContent?.includes("conversions.autoSend.everyCustomer"),
+    ).toBe(named)
   })
 
   test("an expired trial cannot switch a rule", () => {
