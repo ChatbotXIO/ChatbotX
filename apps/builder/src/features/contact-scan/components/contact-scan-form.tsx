@@ -158,6 +158,9 @@ export function ContactScanForm({ workspaceId }: { workspaceId: string }) {
                 })
               : t("contactScan.hint.beforeChoose")}
           </p>
+          <p className="text-muted-foreground text-xs">
+            {t("contactScan.hint.phoneEmail")}
+          </p>
 
           <ContactScanStatusPanel data={data} />
 

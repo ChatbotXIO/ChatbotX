@@ -9991,7 +9991,8 @@
     },
     "hint": {
       "range": "The system will scan customers who have messaged the page from {from} until now.",
-      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again."
+      "beforeChoose": "After scanning, you must wait another 24 hours before you can use this feature again.",
+      "phoneEmail": "For each conversation, the scan also looks for a phone number and an email in roughly the latest 3 months of messages, and a little further back if none is found yet. Information a customer already has is never replaced."
     },
     "status": {
       "idle": "No scan has been run yet for this inbox. Choose a start date and run your first Automatic Customer Scan.",
@@ -10002,7 +10003,9 @@
       "waitCooldown": "You must wait another 24 hours before you can use this feature again.",
       "failed": "The last scan failed. You can try again once the cooldown ends.",
       "partial": "The last scan finished partially — some conversations could not be imported.",
-      "cancelled": "The last scan was cancelled before it finished."
+      "cancelled": "The last scan was cancelled before it finished.",
+      "filled": "Filled in {phone, plural, one {# phone number} other {# phone numbers}} and {email, plural, one {# email} other {# emails}}.",
+      "limitedCoverage": "The last scan finished, but for some conversations not every older message could be read (the channel did not return them, or the scan's reading limit was reached), so a phone number or email there may have been missed."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Scan-from time must be in the past.",
@@ -10021,7 +10024,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Phone / email filled"
       },
       "status": {
         "init": "Queued",
@@ -10031,7 +10035,8 @@
         "failed": "Failed",
         "cancelled": "Cancelled"
       },
-      "empty": "No scans have been run yet."
+      "empty": "No scans have been run yet.",
+      "limitedCoverage": "Some older messages could not be read"
     },
     "cancel": {
       "button": "Cancel scan",

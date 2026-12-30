@@ -8745,7 +8745,8 @@
     },
     "hint": {
       "range": "O sistema varrerá os clientes que enviaram mensagens para a página de {from} até agora.",
-      "beforeChoose": "Após a varredura, você deve aguardar mais 24 horas antes de usar este recurso novamente."
+      "beforeChoose": "Após a varredura, você deve aguardar mais 24 horas antes de usar este recurso novamente.",
+      "phoneEmail": "Em cada conversa, a varredura também procura um telefone e um e-mail nas mensagens dos últimos 3 meses, aproximadamente, e um pouco mais atrás se ainda não encontrar. As informações que um cliente já tem nunca são substituídas."
     },
     "status": {
       "idle": "Nenhuma varredura foi executada nesta caixa de entrada ainda. Escolha uma data de início e execute sua primeira Varredura automática de clientes.",
@@ -8756,7 +8757,9 @@
       "waitCooldown": "Você deve aguardar mais 24 horas antes de usar este recurso novamente.",
       "failed": "A última varredura falhou. Você pode tentar novamente quando o período de espera terminar.",
       "partial": "A última varredura foi concluída parcialmente — algumas conversas não puderam ser importadas.",
-      "cancelled": "A última verificação foi cancelada antes de terminar."
+      "cancelled": "A última verificação foi cancelada antes de terminar.",
+      "filled": "{phone, plural, one {# telefone preenchido} other {# telefones preenchidos}} e {email, plural, one {# e-mail preenchido} other {# e-mails preenchidos}}.",
+      "limitedCoverage": "A última varredura terminou, mas em algumas conversas não foi possível ler todas as mensagens mais antigas (o canal não as devolveu ou o limite de leitura da varredura foi atingido), então um telefone ou e-mail pode ter passado despercebido."
     },
     "errors": {
       "contactScanFromTimeInvalid": "O horário de início da varredura deve estar no passado.",
@@ -8775,7 +8778,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Telefone / e-mail preenchidos"
       },
       "status": {
         "init": "Queued",
@@ -8785,7 +8789,8 @@
         "failed": "Failed",
         "cancelled": "Cancelada"
       },
-      "empty": "Nenhuma varredura foi executada ainda."
+      "empty": "Nenhuma varredura foi executada ainda.",
+      "limitedCoverage": "Algumas mensagens antigas não puderam ser lidas"
     },
     "cancel": {
       "button": "Cancelar verificação",

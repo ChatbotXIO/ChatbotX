@@ -9253,7 +9253,8 @@
     },
     "hint": {
       "range": "Sistem, {from} tarihinden şimdiye kadar sayfaya mesaj gönderen müşterileri tarayacak.",
-      "beforeChoose": "Taramadan sonra bu özelliği tekrar kullanabilmek için 24 saat daha beklemeniz gerekir."
+      "beforeChoose": "Taramadan sonra bu özelliği tekrar kullanabilmek için 24 saat daha beklemeniz gerekir.",
+      "phoneEmail": "Her görüşme için tarama, yaklaşık son 3 aylık mesajlarda ayrıca bir telefon numarası ve e-posta arar; henüz bulunamadıysa biraz daha geriye gider. Bir müşterinin zaten sahip olduğu bilgiler asla değiştirilmez."
     },
     "status": {
       "idle": "Bu gelen kutusu için henüz tarama yapılmadı. Bir başlangıç tarihi seçin ve ilk Otomatik Müşteri Taramanızı çalıştırın.",
@@ -9264,7 +9265,9 @@
       "waitCooldown": "Bu özelliği tekrar kullanabilmek için 24 saat daha beklemeniz gerekir.",
       "failed": "Son tarama başarısız oldu. Bekleme süresi bittiğinde tekrar deneyebilirsiniz.",
       "partial": "Son tarama kısmen tamamlandı — bazı sohbetler içe aktarılamadı.",
-      "cancelled": "Son tarama bitmeden iptal edildi."
+      "cancelled": "Son tarama bitmeden iptal edildi.",
+      "filled": "{phone, plural, one {# telefon numarası} other {# telefon numarası}} ve {email, plural, one {# e-posta} other {# e-posta}} dolduruldu.",
+      "limitedCoverage": "Son tarama tamamlandı, ancak bazı görüşmelerde daha eski mesajların tamamı okunamadı (kanal bunları döndürmedi veya taramanın okuma sınırına ulaşıldı); bu nedenle orada bir telefon numarası veya e-posta kaçırılmış olabilir."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Tarama başlangıç zamanı geçmişte olmalıdır.",
@@ -9283,7 +9286,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Doldurulan telefon / e-posta"
       },
       "status": {
         "init": "Queued",
@@ -9293,7 +9297,8 @@
         "failed": "Failed",
         "cancelled": "İptal edildi"
       },
-      "empty": "Henüz tarama yapılmadı."
+      "empty": "Henüz tarama yapılmadı.",
+      "limitedCoverage": "Bazı eski mesajlar okunamadı"
     },
     "cancel": {
       "button": "Taramayı iptal et",

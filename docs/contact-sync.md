@@ -266,7 +266,7 @@ cancel action; a `read_only` token still cannot call it.
 
 While connecting a Messenger or Instagram page, turning **Sync history** on
 asks (admins, AhaChat configured) whether to **use data from AhaChat** — only
-for a page AhaChat has. Either way the normal coexist history sync runs; the
+for a page AhaChat has. Either way the normal coexist history sync runs (it also finds a phone number or email in the customer's messages, with the shared rule of `docs/contact-scan.md`; Instagram reads every message it walks, not only the stored ones); the
 import only puts the contacts in place first, as fast as possible.
 
 **Discovery before connecting.** The select page asks AhaChat about the connect

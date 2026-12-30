@@ -6,6 +6,7 @@ import { CONTACT_SCAN_ETA_MS, DATE_TIME_FORMAT_OPTIONS } from "../lib/constants"
 import {
   contactScanStatusCopy,
   contactScanStatusToneClassName,
+  resolveContactScanStatusKey,
 } from "../lib/status-copy"
 import type { GetContactScanStatusResponse } from "../schema/query"
 
@@ -45,7 +46,12 @@ export function ContactScanStatusPanel({ data }: ContactScanStatusPanelProps) {
         at: formatter.dateTime(latest.finishedAt, DATE_TIME_FORMAT_OPTIONS),
       })
     }
-    return t(copy.key)
+    return t(
+      resolveContactScanStatusKey({
+        status,
+        currentError: latest?.currentError,
+      }),
+    )
   }
 
   return (
@@ -63,6 +69,17 @@ export function ContactScanStatusPanel({ data }: ContactScanStatusPanelProps) {
           <p className="text-muted-foreground">
             {t("contactScan.status.total", {
               count: latest.importedContactCount,
+            })}
+          </p>
+        )}
+
+      {latest &&
+        latest.phoneFilledCount !== null &&
+        latest.emailFilledCount !== null && (
+          <p className="text-muted-foreground">
+            {t("contactScan.status.filled", {
+              phone: latest.phoneFilledCount,
+              email: latest.emailFilledCount,
             })}
           </p>
         )}

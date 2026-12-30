@@ -1232,9 +1232,9 @@ AI moderation itself is configured on the automation: `hideComments.aiModeration
 ### `contact-scans`
 
 ```bash
-chatbotx contact-scans status --inboxId <inboxId>     # Latest Automatic Customer Scan status for inbox
-chatbotx contact-scans list                           # [--page --perPage]
-chatbotx contact-scans create --inboxId <inboxId> --scanFromAt <scanFromAt>
+chatbotx contact-scans status --inboxId <inboxId>     # Latest Automatic Customer Scan status for inbox (also `phoneFilledCount`, `emailFilledCount`, `limitedCoverageCount`; null for older scans)
+chatbotx contact-scans list                           # [--page --perPage]; each run carries the same counters
+chatbotx contact-scans create --inboxId <inboxId> --scanFromAt <scanFromAt>   # imports contacts AND fills EMPTY phone/email of each contact (existing ones too) from the conversation's messages; never replaces a value; --scanFromAt filters conversations by last activity
 chatbotx contact-scans cancel --inboxId <inboxId>    # Cancel running Automatic Customer Scan for inbox
 ```
 

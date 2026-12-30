@@ -8817,7 +8817,8 @@
     },
     "hint": {
       "range": "Hệ thống sẽ quét khách hàng đã từng inbox page từ {from} đến hiện tại.",
-      "beforeChoose": "Sau khi quét, bạn phải chờ sau 24h tiếp theo mới tiếp tục sử dụng được tính năng này."
+      "beforeChoose": "Sau khi quét, bạn phải chờ sau 24h tiếp theo mới tiếp tục sử dụng được tính năng này.",
+      "phoneEmail": "Với mỗi cuộc hội thoại, hệ thống cũng tìm số điện thoại và email trong khoảng 3 tháng tin nhắn gần nhất, và xa hơn một chút nếu chưa thấy. Thông tin khách hàng đã có sẽ không bị thay thế."
     },
     "status": {
       "idle": "Chưa có lượt quét nào được chạy cho hộp thư này. Chọn ngày bắt đầu và chạy lượt Quét khách hàng tự động đầu tiên.",
@@ -8828,7 +8829,9 @@
       "waitCooldown": "Bạn phải chờ sau 24h tiếp theo mới tiếp tục sử dụng được tính năng này.",
       "failed": "Lượt quét gần nhất đã thất bại. Bạn có thể thử lại sau khi hết thời gian chờ.",
       "partial": "Lượt quét gần nhất chỉ hoàn tất một phần — một số cuộc hội thoại không thể nhập được.",
-      "cancelled": "Lần quét gần nhất đã bị hủy trước khi hoàn tất."
+      "cancelled": "Lần quét gần nhất đã bị hủy trước khi hoàn tất.",
+      "filled": "Đã điền thêm {phone, plural, one {# số điện thoại} other {# số điện thoại}} và {email, plural, one {# email} other {# email}}.",
+      "limitedCoverage": "Lượt quét gần nhất đã xong, nhưng với một số cuộc hội thoại không đọc được hết các tin nhắn cũ hơn (kênh không trả về, hoặc đã chạm giới hạn đọc của lượt quét), nên có thể đã bỏ sót số điện thoại hoặc email ở đó."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Thời gian quét từ phải ở trong quá khứ.",
@@ -8847,7 +8850,8 @@
         "importedContacts": "Liên hệ đã nhập",
         "scannedConversations": "Cuộc hội thoại đã quét",
         "finishedAt": "Hoàn tất lúc",
-        "error": "Lỗi"
+        "error": "Lỗi",
+        "filled": "SĐT / Email đã điền"
       },
       "status": {
         "init": "Đang chờ",
@@ -8857,7 +8861,8 @@
         "failed": "Thất bại",
         "cancelled": "Đã hủy"
       },
-      "empty": "Chưa có lượt quét nào được chạy."
+      "empty": "Chưa có lượt quét nào được chạy.",
+      "limitedCoverage": "Một số tin nhắn cũ không đọc được"
     },
     "cancel": {
       "button": "Hủy quét",

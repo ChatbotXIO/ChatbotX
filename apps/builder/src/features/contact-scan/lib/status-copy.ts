@@ -1,4 +1,5 @@
 import type { ContactScanViewStatus } from "@chatbotx.io/database/partials"
+import { LIMITED_COVERAGE_ERROR } from "./constants"
 
 export type ContactScanStatusTone =
   | "muted"
@@ -29,6 +30,23 @@ export const contactScanStatusCopy = {
   cancelled: { key: "contactScan.status.cancelled", tone: "warning" },
   failed: { key: "contactScan.status.failed", tone: "destructive" },
 } satisfies Record<ContactScanViewStatus, ContactScanStatusCopy>
+
+/** The i18n key of the status line: the status's own, or the limited-coverage copy for a partial scan that ended so. */
+export const resolveContactScanStatusKey = (input: {
+  status: ContactScanViewStatus
+  currentError: string | null | undefined
+}): string =>
+  input.status === "partial" && input.currentError === LIMITED_COVERAGE_ERROR
+    ? "contactScan.status.limitedCoverage"
+    : contactScanStatusCopy[input.status].key
+
+/** i18n key of a short, friendly label for a scan error that is not a failure, if it has one. */
+export const contactScanErrorLabelKey = (
+  error: string | null | undefined,
+): string | null =>
+  error === LIMITED_COVERAGE_ERROR
+    ? "contactScan.histories.limitedCoverage"
+    : null
 
 /** Tailwind text color per tone — kept as a table for the same reason. */
 export const contactScanStatusToneClassName = {

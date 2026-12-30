@@ -698,3 +698,72 @@ describe("a cancelled scan is shown as cancelled", () => {
     })
   })
 })
+
+describe("the counters on the status and history views", () => {
+  const finishedRun = {
+    id: "run-9",
+    workspaceId: WORKSPACE_ID,
+    channel: "messenger",
+    status: "partial",
+    currentError: "limitedCoverage",
+    scanFromAt: pastDate,
+    createdAt: pastDate,
+    startedAt: pastDate,
+    finishedAt: pastDate,
+    importedContactCount: 3,
+    currentScan: 5,
+    requestedByUserId: null,
+    phoneFilledCount: 12,
+    emailFilledCount: 3,
+    limitedCoverageCount: 2,
+    // The run's durable batch: it must never reach a view.
+    progressCheckpoint: { v: 1, batch: null, discoveryRequests: 4 },
+  }
+
+  test("getStatus and listHistory carry the three counters and never the checkpoint", async () => {
+    mocks.findWithIntegrations.mockResolvedValue(connectedMessengerInbox)
+    mocks.findLatestContactScanRun.mockResolvedValue(finishedRun)
+    mocks.listContactScanRuns.mockResolvedValue({
+      data: [finishedRun],
+      pageCount: 1,
+    })
+
+    const status = await contactScanService.getStatus({
+      workspaceId: WORKSPACE_ID,
+      inboxId: INBOX_ID,
+    })
+    const history = await contactScanService.listHistory({
+      workspaceId: WORKSPACE_ID,
+    })
+
+    for (const view of [status.latest, history.data[0]]) {
+      expect(view).toMatchObject({
+        phoneFilledCount: 12,
+        emailFilledCount: 3,
+        limitedCoverageCount: 2,
+      })
+      expect(view).not.toHaveProperty("progressCheckpoint")
+    }
+  })
+
+  test("a scan made before the counters existed keeps them null", async () => {
+    mocks.findWithIntegrations.mockResolvedValue(connectedMessengerInbox)
+    mocks.findLatestContactScanRun.mockResolvedValue({
+      ...finishedRun,
+      phoneFilledCount: null,
+      emailFilledCount: null,
+      limitedCoverageCount: null,
+    })
+
+    const status = await contactScanService.getStatus({
+      workspaceId: WORKSPACE_ID,
+      inboxId: INBOX_ID,
+    })
+
+    expect(status.latest).toMatchObject({
+      phoneFilledCount: null,
+      emailFilledCount: null,
+      limitedCoverageCount: null,
+    })
+  })
+})

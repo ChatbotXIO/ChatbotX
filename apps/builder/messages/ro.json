@@ -9253,7 +9253,8 @@
     },
     "hint": {
       "range": "Sistemul va scana clienții care au trimis mesaje paginii de la {from} până acum.",
-      "beforeChoose": "După scanare, trebuie să așteptați încă 24 de ore înainte de a putea folosi din nou această funcție."
+      "beforeChoose": "După scanare, trebuie să așteptați încă 24 de ore înainte de a putea folosi din nou această funcție.",
+      "phoneEmail": "Pentru fiecare conversație, scanarea caută și un număr de telefon și un e-mail în mesajele din ultimele aproximativ 3 luni, și puțin mai în urmă dacă încă nu a găsit nimic. Informațiile pe care un client le are deja nu sunt niciodată înlocuite."
     },
     "status": {
       "idle": "Nu a fost rulată încă nicio scanare pentru acest inbox. Alegeți o dată de început și rulați prima Scanare automată a clienților.",
@@ -9264,7 +9265,9 @@
       "waitCooldown": "Trebuie să așteptați încă 24 de ore înainte de a putea folosi din nou această funcție.",
       "failed": "Ultima scanare a eșuat. Puteți încerca din nou după încheierea perioadei de așteptare.",
       "partial": "Ultima scanare s-a finalizat parțial — unele conversații nu au putut fi importate.",
-      "cancelled": "Ultima scanare a fost anulată înainte de a se termina."
+      "cancelled": "Ultima scanare a fost anulată înainte de a se termina.",
+      "filled": "Completat: {phone, plural, one {# număr de telefon} other {# numere de telefon}} și {email, plural, one {# e-mail} other {# e-mailuri}}.",
+      "limitedCoverage": "Ultima scanare s-a încheiat, dar la unele conversații nu au putut fi citite toate mesajele mai vechi (canalul nu le-a returnat sau a fost atinsă limita de citire a scanării), deci este posibil să fi fost ratat un număr de telefon sau un e-mail."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Data de început a scanării trebuie să fie în trecut.",
@@ -9283,7 +9286,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Telefon / e-mail completate"
       },
       "status": {
         "init": "Queued",
@@ -9293,7 +9297,8 @@
         "failed": "Failed",
         "cancelled": "Anulată"
       },
-      "empty": "Nu a fost rulată încă nicio scanare."
+      "empty": "Nu a fost rulată încă nicio scanare.",
+      "limitedCoverage": "Unele mesaje mai vechi nu au putut fi citite"
     },
     "cancel": {
       "button": "Anulează scanarea",

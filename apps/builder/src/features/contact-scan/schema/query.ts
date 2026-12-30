@@ -37,6 +37,24 @@ export const contactScanRunResource = z.object({
   importedContactCount: z.number(),
   currentScan: z.number(),
   currentError: z.string().nullable(),
+  phoneFilledCount: z
+    .number()
+    .nullable()
+    .describe(
+      "Phone numbers this scan filled into contacts from the customer's messages. A value the contact already had is never replaced. `null` for scans made before this was available.",
+    ),
+  emailFilledCount: z
+    .number()
+    .nullable()
+    .describe(
+      "Emails this scan filled into contacts from the customer's messages. A value the contact already had is never replaced. `null` for scans made before this was available.",
+    ),
+  limitedCoverageCount: z
+    .number()
+    .nullable()
+    .describe(
+      "Conversations whose older messages could not all be read (the channel did not return them, or the scan's reading limit was reached), so a phone number or email there may have been missed. `null` for scans made before this was available.",
+    ),
 })
 export type ContactScanRunResource = z.infer<typeof contactScanRunResource>
 
@@ -88,6 +106,9 @@ export type ListContactScanHistoryItem = {
   createdAt: Date
   requestedByUserId: string | null
   currentError: string | null
+  phoneFilledCount: number | null
+  emailFilledCount: number | null
+  limitedCoverageCount: number | null
 }
 
 export const listContactScanHistorySearchParamsCache = createSearchParamsCache({

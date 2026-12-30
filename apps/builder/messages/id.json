@@ -9253,7 +9253,8 @@
     },
     "hint": {
       "range": "Sistem akan memindai pelanggan yang mengirim pesan ke halaman sejak {from} hingga sekarang.",
-      "beforeChoose": "Setelah pemindaian, Anda harus menunggu 24 jam lagi sebelum dapat menggunakan fitur ini kembali."
+      "beforeChoose": "Setelah pemindaian, Anda harus menunggu 24 jam lagi sebelum dapat menggunakan fitur ini kembali.",
+      "phoneEmail": "Untuk setiap percakapan, pemindaian juga mencari nomor telepon dan email dalam pesan sekitar 3 bulan terakhir, dan sedikit lebih jauh ke belakang jika belum ditemukan. Informasi yang sudah dimiliki pelanggan tidak pernah diganti."
     },
     "status": {
       "idle": "Belum ada pemindaian yang dijalankan untuk inbox ini. Pilih tanggal mulai dan jalankan Pemindaian Pelanggan Otomatis pertama Anda.",
@@ -9264,7 +9265,9 @@
       "waitCooldown": "Anda harus menunggu 24 jam lagi sebelum dapat menggunakan fitur ini kembali.",
       "failed": "Pemindaian terakhir gagal. Anda dapat mencoba lagi setelah masa tunggu berakhir.",
       "partial": "Pemindaian terakhir selesai sebagian — beberapa percakapan tidak dapat diimpor.",
-      "cancelled": "Pemindaian terakhir dibatalkan sebelum selesai."
+      "cancelled": "Pemindaian terakhir dibatalkan sebelum selesai.",
+      "filled": "Terisi {phone, plural, one {# nomor telepon} other {# nomor telepon}} dan {email, plural, one {# email} other {# email}}.",
+      "limitedCoverage": "Pemindaian terakhir selesai, tetapi pada beberapa percakapan tidak semua pesan lama dapat dibaca (saluran tidak mengembalikannya, atau batas baca pemindaian tercapai), sehingga nomor telepon atau email di sana mungkin terlewat."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Waktu mulai pemindaian harus di masa lalu.",
@@ -9283,7 +9286,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Telepon / email terisi"
       },
       "status": {
         "init": "Queued",
@@ -9293,7 +9297,8 @@
         "failed": "Failed",
         "cancelled": "Dibatalkan"
       },
-      "empty": "Belum ada pemindaian yang dijalankan."
+      "empty": "Belum ada pemindaian yang dijalankan.",
+      "limitedCoverage": "Beberapa pesan lama tidak dapat dibaca"
     },
     "cancel": {
       "button": "Batalkan pemindaian",

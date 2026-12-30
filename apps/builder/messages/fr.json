@@ -9253,7 +9253,8 @@
     },
     "hint": {
       "range": "Le système analysera les clients ayant écrit à la page du {from} jusqu'à maintenant.",
-      "beforeChoose": "Après une analyse, vous devez attendre 24 heures avant de pouvoir réutiliser cette fonctionnalité."
+      "beforeChoose": "Après une analyse, vous devez attendre 24 heures avant de pouvoir réutiliser cette fonctionnalité.",
+      "phoneEmail": "Pour chaque conversation, l'analyse recherche aussi un numéro de téléphone et un e-mail dans environ les 3 derniers mois de messages, et un peu plus loin si rien n'est encore trouvé. Les informations qu'un client possède déjà ne sont jamais remplacées."
     },
     "status": {
       "idle": "Aucune analyse n'a encore été lancée pour cette boîte de réception. Choisissez une date de début et lancez votre première analyse automatique des clients.",
@@ -9264,7 +9265,9 @@
       "waitCooldown": "Vous devez attendre 24 heures avant de pouvoir réutiliser cette fonctionnalité.",
       "failed": "La dernière analyse a échoué. Vous pourrez réessayer à la fin du délai d'attente.",
       "partial": "La dernière analyse ne s'est terminée que partiellement — certaines conversations n'ont pas pu être importées.",
-      "cancelled": "Le dernier scan a été annulé avant la fin."
+      "cancelled": "Le dernier scan a été annulé avant la fin.",
+      "filled": "{phone, plural, one {# numéro de téléphone ajouté} other {# numéros de téléphone ajoutés}} et {email, plural, one {# e-mail ajouté} other {# e-mails ajoutés}}.",
+      "limitedCoverage": "La dernière analyse est terminée, mais pour certaines conversations tous les messages plus anciens n'ont pas pu être lus (le canal ne les a pas renvoyés, ou la limite de lecture de l'analyse a été atteinte) ; un numéro de téléphone ou un e-mail a donc pu être manqué."
     },
     "errors": {
       "contactScanFromTimeInvalid": "L'heure de début de l'analyse doit être dans le passé.",
@@ -9283,7 +9286,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Téléphone / e-mail ajoutés"
       },
       "status": {
         "init": "Queued",
@@ -9293,7 +9297,8 @@
         "failed": "Failed",
         "cancelled": "Annulé"
       },
-      "empty": "Aucune analyse n'a encore été lancée."
+      "empty": "Aucune analyse n'a encore été lancée.",
+      "limitedCoverage": "Certains anciens messages n'ont pas pu être lus"
     },
     "cancel": {
       "button": "Annuler le scan",
