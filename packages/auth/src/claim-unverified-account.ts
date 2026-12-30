@@ -1,3 +1,7 @@
+import { accountApiTokenService } from "@chatbotx.io/business/account-api-token"
+import { deviceTokenService } from "@chatbotx.io/business/device-token"
+import { mobileRefreshTokenService } from "@chatbotx.io/business/mobile-auth"
+import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { isPlaceholderEmail } from "@chatbotx.io/utils/placeholder-email"
 import type { AuthContext, BetterAuthOptions } from "better-auth"
 import { env } from "./keys"
@@ -34,12 +38,47 @@ type AccessContext = {
   >
 }
 
+type MagicLinkContext = AccessContext & {
+  internalAdapter: Pick<
+    AuthContext["internalAdapter"],
+    "findUserByEmail" | "findVerificationValue"
+  >
+}
+
+type StoredUser = NonNullable<
+  Awaited<ReturnType<AccessContext["internalAdapter"]["findUserById"]>>
+>
+
+/**
+ * In a reseller's tenant the reseller mints tokens for a sub-account that has
+ * not verified yet, and a token does not record who made it, so they are kept.
+ */
+const isResellerSubAccount = (user: StoredUser): boolean =>
+  "tenantId" in user &&
+  typeof user.tenantId === "string" &&
+  user.tenantId !== ROOT_TENANT_ID
+
+/**
+ * Credentials that outlive a session. A mobile access JWT already issued cannot
+ * be revoked; it runs out by itself. Workspace API tokens stay.
+ */
+const revokeStandingCredentials = async (user: StoredUser): Promise<void> => {
+  const userId = user.id
+  await mobileRefreshTokenService.revokeAllForUser({ userId })
+  await deviceTokenService.deleteAllForUser({ userId })
+  if (!isResellerSubAccount(user)) {
+    await accountApiTokenService.deleteAllForUser({ userId })
+  }
+}
+
 /**
  * Removes the access gained before anyone proved the mailbox: every session and
- * OAuth grant of the user, and the given account rows. Sessions and grants go
- * first, so a later failure does not leave them alive, and again after the
- * account rows, also when removing one fails, for a sign-in made while they
- * were still there. Returns the number of revoked sessions.
+ * OAuth grant of the user, the standing credentials and the given account rows.
+ * Sessions and grants go first, so a later failure does not leave them alive,
+ * and again after the account rows, also when removing one fails, for a sign-in
+ * made while they were still there. Standing credentials go before the account
+ * rows, so that after their failure a retry still finds those rows, and again
+ * after them. Returns the number of revoked sessions.
  *
  * This repo configures no `secondaryStorage`, so database rows are the only
  * session store. `internalAdapter.listSessions` is capped by the core adapter's
@@ -47,9 +86,10 @@ type AccessContext = {
  */
 const removeUnprovenAccess = async (
   { adapter, internalAdapter }: AccessContext,
-  userId: string,
+  user: StoredUser,
   accounts: { id: string }[],
 ): Promise<number> => {
+  const userId = user.id
   const where = [{ field: "userId", value: userId }]
   const revokeSessions = () => adapter.deleteMany({ model: "session", where })
   const revokeGrants = async () => {
@@ -59,6 +99,7 @@ const removeUnprovenAccess = async (
   }
   let revokedSessions = await revokeSessions()
   await revokeGrants()
+  await revokeStandingCredentials(user)
   try {
     for (const row of accounts) {
       await internalAdapter.deleteAccount(row.id)
@@ -71,39 +112,86 @@ const removeUnprovenAccess = async (
     revokedSessions += await revokeSessions()
     await revokeGrants()
   }
+  await revokeStandingCredentials(user)
   return revokedSessions
 }
 
 /**
- * Runs after a password reset. The reset token was mailed, so using it proves
- * the mailbox and verifies the user. For an unverified user that is the first
- * proof of ownership, so (as for a social claim) earlier access is removed
- * first, keeping only the `credential` account; a removal failure throws and
- * leaves the user unverified. A verified user is left untouched.
+ * The cleanup before an account is first verified. A verified user is left
+ * untouched and `false` is returned. A removal failure throws, so the caller
+ * must not verify the user.
+ * `keepPassword` keeps the `credential` account: the password of a normal
+ * sign-up, or the one a reset just set.
  */
-export const verifyEmailAfterPasswordReset = async (
+export const removeAccessBeforeVerification = async (
   context: AccessContext,
   userId: string,
-): Promise<void> => {
-  // Read now: the endpoint's copy of the user predates the password hashing.
+  { keepPassword }: { keepPassword: boolean },
+): Promise<boolean> => {
+  // Read now: an endpoint's copy of the user can predate a slow step.
   const user = await context.internalAdapter.findUserById(userId)
   if (!user) {
     throw new Error("Cannot verify an unknown user")
   }
   if (user.emailVerified) {
-    return
+    return false
   }
   const accounts = await context.internalAdapter.findAccounts(userId)
   const unproven = accounts.filter(
-    (account) => account.providerId !== CREDENTIAL_PROVIDER,
+    (account) => !keepPassword || account.providerId !== CREDENTIAL_PROVIDER,
   )
-  const revokedSessions = await removeUnprovenAccess(context, userId, unproven)
-  await context.internalAdapter.updateUser(userId, { emailVerified: true })
+  const revokedSessions = await removeUnprovenAccess(context, user, unproven)
 
   logger.info(
     { userId, removedAccounts: unproven.length, revokedSessions },
-    "Unverified account verified by a password reset",
+    "Removed the access of an account before its first verification",
   )
+  return true
+}
+
+/**
+ * Runs after a password reset. The reset token was mailed, so using it proves
+ * the mailbox and verifies the user.
+ */
+export const verifyEmailAfterPasswordReset = async (
+  context: AccessContext,
+  userId: string,
+): Promise<void> => {
+  const unverified = await removeAccessBeforeVerification(context, userId, {
+    keepPassword: true,
+  })
+  if (unverified) {
+    await context.internalAdapter.updateUser(userId, { emailVerified: true })
+  }
+}
+
+/**
+ * Runs before `/magic-link/verify`, ahead of better-auth's own
+ * `revokeUnprovenAccountAccess`, which only removes accounts and sessions. The
+ * token is read, not consumed: the endpoint still has to accept it. An unknown
+ * or expired one is left for the endpoint to refuse.
+ */
+export const removeAccessBeforeMagicLink = async (
+  context: MagicLinkContext,
+  token: string,
+): Promise<void> => {
+  const pending = await context.internalAdapter.findVerificationValue(
+    `magic-link:${token}`,
+  )
+  if (!pending || pending.expiresAt < new Date()) {
+    return
+  }
+  const { email } = JSON.parse(pending.value) as { email?: unknown }
+  if (typeof email !== "string") {
+    return
+  }
+  const match = await context.internalAdapter.findUserByEmail(email)
+  if (!match) {
+    return
+  }
+  await removeAccessBeforeVerification(context, match.user.id, {
+    keepPassword: false,
+  })
 }
 
 /**
@@ -290,7 +378,7 @@ export const claimUnverifiedAccountBeforeLink: AccountCreateBeforeHook = async (
 
   const revokedSessions = await removeUnprovenAccess(
     context.context,
-    userId,
+    user,
     others,
   )
   if (shouldPromote) {
