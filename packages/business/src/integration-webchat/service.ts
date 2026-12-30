@@ -24,6 +24,7 @@ import type {
   WorkspaceModel,
 } from "@chatbotx.io/database/types"
 import { parsePagination } from "@chatbotx.io/database/utils"
+import { emit } from "@chatbotx.io/event-bus"
 import { emitContactCreated } from "@chatbotx.io/events"
 import type { AuthValue } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
@@ -578,6 +579,26 @@ class IntegrationWebchatService extends BaseService {
       result.value.contact.email || undefined,
       result.value.contactInbox.id,
     )
+    // Counted at creation: the widget creates the guest on page open, usually
+    // before any message is sent.
+    emit("analytics:dashboard", {
+      eventType: "contact:created",
+      workspaceId: input.workspaceId,
+      contactId: result.value.contactInbox.id,
+      occurredAt: result.value.contact.createdAt,
+      source: result.value.contactInbox.source,
+      sourceId: result.value.contactInbox.sourceId,
+      channel: result.value.contactInbox.channel,
+      inboxId: result.value.contactInbox.inboxId,
+      language: result.value.contactInbox.language,
+      metadata: {
+        triggerContext: {
+          triggerSource: "api",
+          triggerHandler: "createWebchatMessage",
+          triggerType: "contact_created",
+        },
+      },
+    })
     // `webTouches` is the guest's canonical page set, so a first message sent
     // in the same request does not resolve it again for the contact's origin.
     return { ...result.value, webTouches }
