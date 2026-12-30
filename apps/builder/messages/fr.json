@@ -6330,6 +6330,84 @@
     "description": "La page que vous recherchez n'existe pas ou a peut-être été déplacée.",
     "backToHome": "Retour à l'accueil"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Dernière mise à jour : {date}",
+      "copyText": "Copier le texte",
+      "copied": "Copié",
+      "copyFailed": "Impossible de copier le texte",
+      "print": "Imprimer ou enregistrer en PDF",
+      "navLabel": "Documents juridiques",
+      "notPublishedTitle": "Non publiée"
+    },
+    "settings": {
+      "title": "Pages juridiques",
+      "description": "Conditions d'utilisation, politique de confidentialité, politique de cookies et accord de traitement des données pour vos clients, modèles prêts à l'emploi déjà remplis avec vos informations et hébergés sur votre propre domaine.",
+      "previewAndDownload": "Aperçu et téléchargement",
+      "disclaimer": {
+        "title": "Des modèles, pas un conseil juridique",
+        "body": "Ces pages sont des modèles génériques. Faites-les relire par votre propre conseil juridique et adaptez-les à votre activité, à vos tarifs et aux lois qui s'appliquent à vous avant de vous y fier. Vous êtes la partie nommée dans ces documents."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Entité juridique",
+          "description": "Le nom d'entreprise enregistré avec lequel vos clients contractent. Par défaut, le nom de votre marque."
+        },
+        "registeredAddress": {
+          "label": "Adresse enregistrée",
+          "description": "Une ligne par élément (rue, ville, pays). Affichée dans les blocs de contact."
+        },
+        "countryCode": {
+          "label": "Pays",
+          "description": "Où l'entreprise est établie. Utilisé comme droit applicable et tribunaux compétents dans les Conditions."
+        },
+        "registrationNumber": {
+          "label": "Numéro d'immatriculation",
+          "description": "Numéro de chambre de commerce ou d'entreprise, facultatif."
+        },
+        "contactEmail": {
+          "label": "E-mail de contact pour la confidentialité",
+          "description": "Où arrivent les demandes de protection des données."
+        }
+      },
+      "publish": {
+        "label": "Publier les pages sur mon domaine",
+        "description": "Sert /legal/terms, /legal/privacy, /legal/cookie-policy et /legal/dpa sur votre domaine personnalisé.",
+        "needsDomain": "La publication nécessite un domaine personnalisé actif.",
+        "domainGone": "Vos pages ne sont pas accessibles tant que vous n'avez pas de domaine personnalisé actif.",
+        "setUpDomain": "Configurer un domaine personnalisé",
+        "review": "Je ferai relire ces modèles par mon propre conseil juridique"
+      },
+      "hosted": {
+        "title": "Vos pages hébergées",
+        "linkButton": "Utiliser ces liens sur la page d'inscription",
+        "linked": "Utilisés sur votre page d'inscription",
+        "undo": "Annuler"
+      },
+      "unpublish": {
+        "title": "Dépublier les pages juridiques ?",
+        "description": "Les quatre pages afficheront « Non publiée » et les liens qui y mènent sur la page d'inscription seront retirés.",
+        "confirm": "Dépublier"
+      },
+      "preview": {
+        "downloadWord": "Télécharger pour Word",
+        "loading": "Chargement du document…",
+        "failed": "Impossible de charger le document."
+      },
+      "documents": {
+        "terms": "Conditions d'utilisation",
+        "privacy": "Politique de confidentialité",
+        "cookiePolicy": "Politique de cookies",
+        "dpa": "Accord de traitement des données"
+      },
+      "errors": {
+        "contactEmailRequired": "Saisissez une adresse e-mail pour les demandes de protection des données.",
+        "legalNameRequired": "Saisissez une entité juridique ou un nom de marque dans le formulaire ci-dessus.",
+        "domainRequired": "Ajoutez et activez un domaine personnalisé avant de publier.",
+        "notPublished": "Publiez les pages avant de les utiliser sur la page d'inscription."
+      }
+    }
+  },
   "channels": {
     "title": "Canaux",
     "duplicated": {
@@ -11074,7 +11152,8 @@
       "rename": "Renommer les espaces",
       "delete": "Supprimer les espaces",
       "workspaceData": "Accéder aux données de l'espace (boîte de réception, contacts, flux…)",
-      "aiCreditUsage": "Lire le solde et l’utilisation personnels des crédits IA"
+      "aiCreditUsage": "Lire le solde et l’utilisation personnels des crédits IA",
+      "legalPages": "Gérer les pages légales de votre domaine en marque blanche"
     }
   },
   "connectLinkDialog": {

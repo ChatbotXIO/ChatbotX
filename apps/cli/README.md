@@ -920,7 +920,7 @@ chatbotx conversion-events imports-cancel <id>
 chatbotx conversion-events imports-test-row --fileId <id> --destinationKey <key> --testEventCode <code> [--rowNumber 2 + the imports create options]  # One row to Meta Test events
 ```
 
-`conversions settings`, `ads settings`, `conversion-events imports` and the `retry` / `resend` verbs are named by `METHOD_VERBED_SINGLETON_PATHS`, `METHOD_VERBED_COLLECTION_PATHS` and `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`; without them `GET` and `PATCH /v1/conversions/settings` and `/v1/ads/settings` (and `GET` and `POST /v1/conversion-events/imports`) would collide and one would be dropped. The names are pinned in `apps/cli/__tests__/openapi-loader-command-names.test.ts`.
+`conversions settings`, `ads settings`, `white-label legal-pages`, `conversion-events imports` and the `retry` / `resend` verbs are named by `METHOD_VERBED_SINGLETON_PATHS`, `METHOD_VERBED_COLLECTION_PATHS` and `COMMAND_NAME_OVERRIDES` in `apps/cli/src/openapi-loader.ts`; without them `GET` and `PATCH /v1/conversions/settings`, `/v1/ads/settings` and `/v1/white-label/legal-pages` (and `GET` and `POST /v1/conversion-events/imports`) would collide and one would be dropped. The names are pinned in `apps/cli/__tests__/openapi-loader-command-names.test.ts`.
 
 ---
 
@@ -2289,3 +2289,7 @@ chatbotx contacts message send --help    # Show options for a specific action
 `account-ai-credit-usage` requires an account token explicitly granted `ai_credit_usage`; workspace tokens cannot read this account surface. The group exposes balance, overview, transaction history/detail, CSV export and `listWorkspaces` (`GET /v1/account-ai-credit-usage/workspaces`). Workspace choices stay independent of report filters, accept optional `search`/`cursor`, and return at most 50 retained payer workspaces per page with masked inaccessible names. There is no workspace-level AI credit report command group. Use `--refresh-spec` after upgrading, then inspect the account group's `--help` for generated command names and flags.
 
 Reports require inclusive UTC `from`/`to` dates within 400 days. Optional filters are `filterWorkspaceId`, `feature`, `status`, and `free`; `cursor` continues history. CSV export supports at most 31 days and 5,000 rows. Amounts are exact decimal strings; pending fees are null. `ai-platform get/update` no longer return account balances. See [AI credit usage](../../docs/ai-credit-usage.md).
+
+### White-label legal pages
+
+`chatbotx white-label legal-pages get | update | preview` (the Terms, Privacy, Cookie Policy and DPA hosted on an agency's custom domain) need an account token explicitly granted `legal_pages`; workspace tokens are refused. `update` changes only the flags you pass: `--legalName null` (or an empty value) clears a detail, and a flag you leave out keeps its value. `--published true|false` publishes or takes the pages down, and `--linkedOnSignUp true|false` links them on the sign-up page. `preview --document terms|privacy|cookie-policy|dpa` returns the document in `markdown`, built from the saved details plus any flags passed, and saves nothing. These are templates, not legal advice: review them with your own legal counsel. See [White-label legal pages](../../docs/white-label-legal-pages.md).

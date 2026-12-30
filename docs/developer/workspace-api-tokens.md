@@ -1215,3 +1215,12 @@ Personal operations under
 `/v1/account-ai-credit-usage` require an account token with the explicit
 `ai_credit_usage` grant; `workspace_data` does not imply it, and workspace
 credentials cannot use it. See [AI credit usage](../ai-credit-usage.md).
+
+### White-label legal pages
+
+`/v1/white-label/legal-pages` (get, update, preview) is account-token only and
+needs the explicit `legal_pages` grant. It is not in the default account-token
+scopes, `workspace_data` does not imply it, and workspace credentials cannot use
+it. The tenant is always the token owner's, never an input. A `read_only` token
+can read and preview but not update. See
+[White-label legal pages](../white-label-legal-pages.md).

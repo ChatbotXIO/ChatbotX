@@ -6578,6 +6578,84 @@
     "description": "Aradığınız sayfa mevcut değil veya taşınmış olabilir.",
     "backToHome": "Ana sayfaya dön"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Son güncelleme: {date}",
+      "copyText": "Metni kopyala",
+      "copied": "Kopyalandı",
+      "copyFailed": "Metin kopyalanamadı",
+      "print": "Yazdır veya PDF olarak kaydet",
+      "navLabel": "Yasal belgeler",
+      "notPublishedTitle": "Yayınlanmadı"
+    },
+    "settings": {
+      "title": "Hukuki sayfalar",
+      "description": "Müşterileriniz için hazır Hizmet Şartları, Gizlilik Politikası, Çerez Politikası ve Veri İşleme Sözleşmesi; bilgilerinizle doldurulur ve kendi alan adınızda yayınlanır.",
+      "previewAndDownload": "Önizle ve indir",
+      "disclaimer": {
+        "title": "Şablondur, hukuki danışmanlık değildir",
+        "body": "Bu sayfalar genel şablonlardır. Güvenmeden önce kendi hukuk danışmanınıza inceletin ve işletmenize, fiyatlandırmanıza ve size uygulanan yasalara göre uyarlayın. Metinlerde adı geçen taraf sizsiniz."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Tüzel kişi",
+          "description": "Müşterilerinizin sözleşme yaptığı tescilli şirket adı. Varsayılan olarak marka adınızdır."
+        },
+        "registeredAddress": {
+          "label": "Tescilli adres",
+          "description": "Her öğe için bir satır (sokak, şehir, ülke). İletişim bloklarında gösterilir."
+        },
+        "countryCode": {
+          "label": "Ülke",
+          "description": "Şirketin kurulu olduğu yer. Şartlarda geçerli hukuk ve mahkemeler olarak kullanılır."
+        },
+        "registrationNumber": {
+          "label": "Sicil numarası",
+          "description": "Ticaret odası veya şirket numarası, isteğe bağlı."
+        },
+        "contactEmail": {
+          "label": "Gizlilik iletişim e-postası",
+          "description": "Veri koruma taleplerinin gideceği adres."
+        }
+      },
+      "publish": {
+        "label": "Sayfaları alan adımda yayınla",
+        "description": "/legal/terms, /legal/privacy, /legal/cookie-policy ve /legal/dpa adreslerini özel alan adınızda sunar.",
+        "needsDomain": "Yayınlamak için etkin bir özel alan adı gerekir.",
+        "domainGone": "Etkin bir özel alan adınız olana kadar sayfalarınıza erişilemez.",
+        "setUpDomain": "Özel alan adı ayarla",
+        "review": "Bu şablonları kendi hukuk danışmanımla inceleyeceğim"
+      },
+      "hosted": {
+        "title": "Yayındaki sayfalarınız",
+        "linkButton": "Bu bağlantıları kayıt sayfasında kullan",
+        "linked": "Kayıt sayfanızda kullanılıyor",
+        "undo": "Geri al"
+      },
+      "unpublish": {
+        "title": "Hukuki sayfaların yayını kaldırılsın mı?",
+        "description": "Dört sayfada “Yayınlanmadı” görünür ve kayıt sayfasındaki bu sayfalara giden bağlantılar kaldırılır.",
+        "confirm": "Yayını kaldır"
+      },
+      "preview": {
+        "downloadWord": "Word için indir",
+        "loading": "Belge yükleniyor…",
+        "failed": "Belge yüklenemedi."
+      },
+      "documents": {
+        "terms": "Hizmet Şartları",
+        "privacy": "Gizlilik Politikası",
+        "cookiePolicy": "Çerez Politikası",
+        "dpa": "Veri İşleme Sözleşmesi"
+      },
+      "errors": {
+        "contactEmailRequired": "Veri koruma talepleri için bir e-posta adresi girin.",
+        "legalNameRequired": "Yukarıdaki formda bir tüzel kişi veya marka adı girin.",
+        "domainRequired": "Yayınlamadan önce özel bir alan adı ekleyip etkinleştirin.",
+        "notPublished": "Kayıt sayfasında kullanmadan önce sayfaları yayınlayın."
+      }
+    }
+  },
   "messages": {
     "timeAgo": {
       "now": "şimdi",
@@ -11074,7 +11152,8 @@
       "rename": "Çalışma alanlarını yeniden adlandır",
       "delete": "Çalışma alanlarını sil",
       "workspaceData": "Çalışma alanı verilerine eriş (gelen kutusu, kişiler, akışlar…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "White-label alan adınızın yasal sayfalarını yönetin"
     }
   },
   "connectLinkDialog": {

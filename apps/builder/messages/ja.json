@@ -10301,6 +10301,84 @@
     "description": "お探しのページは存在しないか、移動された可能性があります。",
     "backToHome": "ホームに戻る"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "最終更新日: {date}",
+      "copyText": "テキストをコピー",
+      "copied": "コピーしました",
+      "copyFailed": "テキストをコピーできませんでした",
+      "print": "印刷または PDF として保存",
+      "navLabel": "法的文書",
+      "notPublishedTitle": "未公開"
+    },
+    "settings": {
+      "title": "法的ページ",
+      "description": "すぐに使える利用規約、プライバシーポリシー、Cookie ポリシー、お客様向けのデータ処理契約を、あなたの情報で入力済みの状態で、独自ドメインに公開します。",
+      "previewAndDownload": "プレビューとダウンロード",
+      "disclaimer": {
+        "title": "ひな形であり、法的助言ではありません",
+        "body": "これらのページは汎用のテンプレートです。内容に依拠する前に、ご自身の法律顧問に確認してもらい、ご自身の事業、料金、適用される法律に合わせて調整してください。これらに記載される当事者はあなたです。"
+      },
+      "fields": {
+        "legalName": {
+          "label": "法人名",
+          "description": "お客様が契約する登録済みの会社名。初期値はブランド名です。"
+        },
+        "registeredAddress": {
+          "label": "登録住所",
+          "description": "1 行に 1 項目 (番地、市区町村、国)。連絡先ブロックに表示されます。"
+        },
+        "countryCode": {
+          "label": "国",
+          "description": "会社の設立地。利用規約の準拠法および裁判所として使われます。"
+        },
+        "registrationNumber": {
+          "label": "登録番号",
+          "description": "商工会議所番号または会社番号。任意です。"
+        },
+        "contactEmail": {
+          "label": "プライバシー担当の連絡先メール",
+          "description": "データ保護に関する請求の送付先です。"
+        }
+      },
+      "publish": {
+        "label": "ページを自分のドメインで公開する",
+        "description": "カスタムドメインで /legal/terms、/legal/privacy、/legal/cookie-policy、/legal/dpa を配信します。",
+        "needsDomain": "公開には有効な独自ドメインが必要です。",
+        "domainGone": "有効な独自ドメインを設定するまで、ページにはアクセスできません。",
+        "setUpDomain": "独自ドメインを設定",
+        "review": "これらのひな形を自分の法律顧問と確認します"
+      },
+      "hosted": {
+        "title": "公開中のページ",
+        "linkButton": "サインアップページでこれらのリンクを使う",
+        "linked": "サインアップページで使用中",
+        "undo": "元に戻す"
+      },
+      "unpublish": {
+        "title": "法的ページの公開を停止しますか?",
+        "description": "4 つのページに「未公開」と表示され、サインアップページにあるそれらへのリンクは削除されます。",
+        "confirm": "公開を停止"
+      },
+      "preview": {
+        "downloadWord": "Word 用にダウンロード",
+        "loading": "文書を読み込み中…",
+        "failed": "文書を読み込めませんでした。"
+      },
+      "documents": {
+        "terms": "利用規約",
+        "privacy": "プライバシーポリシー",
+        "cookiePolicy": "Cookie ポリシー",
+        "dpa": "データ処理契約"
+      },
+      "errors": {
+        "contactEmailRequired": "データ保護に関する請求用のメールアドレスを入力してください。",
+        "legalNameRequired": "上のフォームで法人名またはブランド名を入力してください。",
+        "domainRequired": "公開する前に独自ドメインを追加して有効にしてください。",
+        "notPublished": "サインアップページで使う前に、ページを公開してください。"
+      }
+    }
+  },
   "ecommerce": {
     "title": "Eコマース",
     "description": "Eコマースストアを作成・管理します。"
@@ -11074,7 +11152,8 @@
       "rename": "ワークスペース名の変更",
       "delete": "ワークスペースの削除",
       "workspaceData": "ワークスペースデータへのアクセス（受信トレイ、連絡先、フローなど）",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "ホワイトラベルドメインの法的ページを管理"
     }
   },
   "connectLinkDialog": {

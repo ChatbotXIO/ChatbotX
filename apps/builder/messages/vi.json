@@ -6620,6 +6620,84 @@
     "description": "Trang bạn đang tìm không tồn tại hoặc có thể đã được di chuyển.",
     "backToHome": "Về trang chủ"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Cập nhật lần cuối: {date}",
+      "copyText": "Sao chép văn bản",
+      "copied": "Đã sao chép",
+      "copyFailed": "Không thể sao chép văn bản",
+      "print": "In hoặc lưu thành PDF",
+      "navLabel": "Tài liệu pháp lý",
+      "notPublishedTitle": "Chưa công bố"
+    },
+    "settings": {
+      "title": "Trang pháp lý",
+      "description": "Điều khoản dịch vụ, Chính sách quyền riêng tư, Chính sách cookie và Thỏa thuận xử lý dữ liệu cho khách hàng, đều là bản soạn sẵn, được điền thông tin của bạn và đăng trên tên miền riêng của bạn.",
+      "previewAndDownload": "Xem trước và tải về",
+      "disclaimer": {
+        "title": "Chỉ là mẫu, không phải tư vấn pháp lý",
+        "body": "Các trang này là mẫu chung. Hãy nhờ luật sư của bạn xem lại và điều chỉnh cho phù hợp với hoạt động kinh doanh, bảng giá và các luật áp dụng với bạn trước khi sử dụng. Bạn là bên được nêu tên trong các văn bản này."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Tên pháp nhân",
+          "description": "Tên công ty đã đăng ký, là bên ký hợp đồng với khách hàng của bạn. Để trống thì dùng tên thương hiệu."
+        },
+        "registeredAddress": {
+          "label": "Địa chỉ đăng ký",
+          "description": "Ghi mỗi phần trên một dòng (số nhà và đường, thành phố, quốc gia). Hiển thị trong các khối thông tin liên hệ."
+        },
+        "countryCode": {
+          "label": "Quốc gia",
+          "description": "Nơi công ty được thành lập. Được dùng làm luật áp dụng và tòa án trong Điều khoản."
+        },
+        "registrationNumber": {
+          "label": "Số đăng ký kinh doanh",
+          "description": "Số đăng ký phòng thương mại hoặc mã số công ty, không bắt buộc."
+        },
+        "contactEmail": {
+          "label": "Email liên hệ về quyền riêng tư",
+          "description": "Email nhận các yêu cầu về bảo vệ dữ liệu."
+        }
+      },
+      "publish": {
+        "label": "Công bố các trang trên tên miền của tôi",
+        "description": "Đăng các trang /legal/terms, /legal/privacy, /legal/cookie-policy và /legal/dpa lên tên miền riêng của bạn.",
+        "needsDomain": "Bạn cần có tên miền riêng đang hoạt động để công bố.",
+        "domainGone": "Các trang của bạn chưa truy cập được cho đến khi bạn có tên miền riêng đang hoạt động.",
+        "setUpDomain": "Thiết lập tên miền riêng",
+        "review": "Tôi sẽ nhờ luật sư của mình xem lại các văn bản mẫu này"
+      },
+      "hosted": {
+        "title": "Các trang đã công bố của bạn",
+        "linkButton": "Dùng các liên kết này cho trang đăng ký",
+        "linked": "Đang dùng cho trang đăng ký của bạn",
+        "undo": "Hoàn tác"
+      },
+      "unpublish": {
+        "title": "Ngừng công bố các trang pháp lý?",
+        "description": "Cả bốn trang sẽ hiển thị “Chưa công bố” và các liên kết tới chúng trên trang đăng ký sẽ bị gỡ.",
+        "confirm": "Ngừng công bố"
+      },
+      "preview": {
+        "downloadWord": "Tải file Word",
+        "loading": "Đang tải văn bản…",
+        "failed": "Không thể tải văn bản."
+      },
+      "documents": {
+        "terms": "Điều khoản dịch vụ",
+        "privacy": "Chính sách quyền riêng tư",
+        "cookiePolicy": "Chính sách cookie",
+        "dpa": "Thỏa thuận xử lý dữ liệu"
+      },
+      "errors": {
+        "contactEmailRequired": "Nhập email nhận các yêu cầu về bảo vệ dữ liệu.",
+        "legalNameRequired": "Nhập tên pháp nhân hoặc tên thương hiệu ở phía trên.",
+        "domainRequired": "Hãy thêm và kích hoạt tên miền riêng trước khi công bố.",
+        "notPublished": "Hãy công bố các trang trước khi dùng cho trang đăng ký."
+      }
+    }
+  },
   "messages": {
     "timeAgo": {
       "now": "Vừa xong",
@@ -11328,7 +11406,8 @@
       "rename": "Đổi tên workspace",
       "delete": "Xóa workspace",
       "workspaceData": "Truy cập dữ liệu workspace (hộp thư, liên hệ, flow…)",
-      "aiCreditUsage": "Đọc số dư và báo cáo AI Credit cá nhân"
+      "aiCreditUsage": "Đọc số dư và báo cáo AI Credit cá nhân",
+      "legalPages": "Quản lý các trang pháp lý của tên miền white-label của bạn"
     }
   },
   "connectLinkDialog": {

@@ -3711,6 +3711,84 @@
     "description": "הדף שחיפשתם אינו קיים או שהועבר.",
     "backToHome": "חזרה לדף הבית"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "עודכן לאחרונה: {date}",
+      "copyText": "העתקת הטקסט",
+      "copied": "הועתק",
+      "copyFailed": "לא ניתן להעתיק את הטקסט",
+      "print": "הדפסה או שמירה כ-PDF",
+      "navLabel": "מסמכים משפטיים",
+      "notPublishedTitle": "לא פורסם"
+    },
+    "settings": {
+      "title": "דפים משפטיים",
+      "description": "תנאי שימוש, מדיניות פרטיות, מדיניות קובצי Cookie והסכם עיבוד נתונים ללקוחות שלך, מוכנים וממולאים בפרטים שלך ומתארחים בדומיין שלך.",
+      "previewAndDownload": "תצוגה מקדימה והורדה",
+      "disclaimer": {
+        "title": "תבניות, לא ייעוץ משפטי",
+        "body": "דפים אלה הם תבניות כלליות. בדוק אותם עם היועץ המשפטי שלך והתאם אותם לעסק שלך, לתמחור שלך ולחוקים החלים עליך לפני שאתה מסתמך עליהם. אתה הצד המוזכר בהם."
+      },
+      "fields": {
+        "legalName": {
+          "label": "ישות משפטית",
+          "description": "שם החברה הרשום שאיתו הלקוחות שלך מתקשרים. ברירת המחדל היא שם המותג שלך."
+        },
+        "registeredAddress": {
+          "label": "כתובת רשומה",
+          "description": "שורה אחת לכל פריט (רחוב, עיר, מדינה). מוצג בבלוקי יצירת הקשר."
+        },
+        "countryCode": {
+          "label": "מדינה",
+          "description": "היכן החברה התאגדה. משמש כדין החל ובתי המשפט בתנאים."
+        },
+        "registrationNumber": {
+          "label": "מספר רישום",
+          "description": "מספר לשכת מסחר או מספר חברה, אופציונלי."
+        },
+        "contactEmail": {
+          "label": "אימייל ליצירת קשר בנושא פרטיות",
+          "description": "לאן מגיעות בקשות להגנת מידע."
+        }
+      },
+      "publish": {
+        "label": "פרסם את הדפים בדומיין שלי",
+        "description": "מציג את /legal/terms, /legal/privacy, /legal/cookie-policy ו-/legal/dpa בדומיין המותאם אישית שלך.",
+        "needsDomain": "הפרסום דורש דומיין מותאם אישית פעיל.",
+        "domainGone": "הדפים שלך אינם נגישים עד שיהיה לך דומיין מותאם אישית פעיל.",
+        "setUpDomain": "הגדרת דומיין מותאם אישית",
+        "review": "אבדוק את התבניות האלה עם היועץ המשפטי שלי"
+      },
+      "hosted": {
+        "title": "הדפים המתארחים שלך",
+        "linkButton": "השתמש בקישורים האלה בדף ההרשמה",
+        "linked": "בשימוש בדף ההרשמה שלך",
+        "undo": "ביטול"
+      },
+      "unpublish": {
+        "title": "לבטל את פרסום הדפים המשפטיים?",
+        "description": "בארבעת הדפים יופיע “לא פורסם” והקישורים אליהם בדף ההרשמה יוסרו.",
+        "confirm": "בטל פרסום"
+      },
+      "preview": {
+        "downloadWord": "הורד עבור Word",
+        "loading": "טוען את המסמך…",
+        "failed": "לא ניתן לטעון את המסמך."
+      },
+      "documents": {
+        "terms": "תנאי שימוש",
+        "privacy": "מדיניות פרטיות",
+        "cookiePolicy": "מדיניות קובצי Cookie",
+        "dpa": "הסכם עיבוד נתונים"
+      },
+      "errors": {
+        "contactEmailRequired": "הזן כתובת אימייל לבקשות להגנת מידע.",
+        "legalNameRequired": "הזן ישות משפטית או שם מותג בטופס למעלה.",
+        "domainRequired": "הוסף והפעל דומיין מותאם אישית לפני הפרסום.",
+        "notPublished": "פרסם את הדפים לפני שתשתמש בהם בדף ההרשמה."
+      }
+    }
+  },
   "channels": {
     "title": "ערוצים",
     "duplicated": {
@@ -8455,7 +8533,8 @@
       "rename": "שינוי שם של סביבות עבודה",
       "delete": "מחיקת סביבות עבודה",
       "workspaceData": "גישה לנתוני סביבת העבודה (תיבת דואר, אנשי קשר, זרימות…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "ניהול העמודים המשפטיים של דומיין המותג הלבן שלך"
     }
   },
   "connectLinkDialog": {

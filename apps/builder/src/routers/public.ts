@@ -1,4 +1,5 @@
 import { inboxTeamsPublicRouter } from "@/enterprise/features/inbox-teams/api/public"
+import { whiteLabelLegalPagesPublicRouter } from "@/enterprise/features/legal-pages/api/public"
 import { adsPublicRouter } from "@/features/ads/api/public"
 import { aiAgentsPublicRouter } from "@/features/ai-agents/api/public"
 import { accountAiCreditUsagePublicRouter } from "@/features/ai-credit-usage/api/public"
@@ -175,6 +176,7 @@ export const publicRouter = {
   aiMcpServers: aiMcpServersPublicRouter,
   aiPlatform: aiPlatformPublicRouter,
   accountAiCreditUsage: accountAiCreditUsagePublicRouter,
+  whiteLabelLegalPages: whiteLabelLegalPagesPublicRouter,
   analytics: analyticsPublicRouter,
   appointmentCalendars: appointmentCalendarsPublicRouter,
   appointmentExternalCalendars: appointmentExternalCalendarsPublicRouter,

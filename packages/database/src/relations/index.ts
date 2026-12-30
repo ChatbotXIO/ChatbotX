@@ -91,6 +91,7 @@ import { instanceSettingRelations } from "./enterprise/instance-setting"
 import { licenseRelations } from "./enterprise/license"
 import { platformAdminRelations } from "./enterprise/platform-admin"
 import { tenantRelations } from "./enterprise/tenant"
+import { tenantBusinessProfileRelations } from "./enterprise/tenant-business-profile"
 import { tenantDefaultTemplateRelations } from "./enterprise/tenant-default-template"
 import { tenantDefaultTemplateEventRelations } from "./enterprise/tenant-default-template-event"
 import { tenantHelpItemRelations } from "./enterprise/tenant-help-item"
@@ -323,6 +324,7 @@ export const relations = {
   ...licenseRelations,
   ...platformAdminRelations,
   ...tenantRelations,
+  ...tenantBusinessProfileRelations,
   ...tenantDefaultTemplateRelations,
   ...tenantDefaultTemplateEventRelations,
   ...tenantHelpItemRelations,

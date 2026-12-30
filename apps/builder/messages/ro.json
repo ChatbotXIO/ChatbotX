@@ -3216,6 +3216,84 @@
     "description": "Pagina pe care o cauți nu există sau ar putea fi mutată.",
     "backToHome": "Înapoi la pagina principală"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Ultima actualizare: {date}",
+      "copyText": "Copiază textul",
+      "copied": "Copiat",
+      "copyFailed": "Textul nu a putut fi copiat",
+      "print": "Tipărește sau salvează ca PDF",
+      "navLabel": "Documente juridice",
+      "notPublishedTitle": "Nepublicată"
+    },
+    "settings": {
+      "title": "Pagini legale",
+      "description": "Termenii și condițiile, Politica de confidențialitate, Politica de cookie-uri și un Acord de prelucrare a datelor pentru clienții tăi, gata făcute, completate cu datele tale și găzduite pe propriul domeniu.",
+      "previewAndDownload": "Previzualizare și descărcare",
+      "disclaimer": {
+        "title": "Șabloane, nu consultanță juridică",
+        "body": "Aceste pagini sunt șabloane generice. Pune-le la verificat la propriul consilier juridic și adaptează-le la afacerea ta, la prețurile tale și la legile care se aplică ție înainte de a te baza pe ele. Tu ești partea numită în ele."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Entitate juridică",
+          "description": "Denumirea înregistrată a companiei cu care contractează clienții tăi. Implicit, numele mărcii tale."
+        },
+        "registeredAddress": {
+          "label": "Adresa înregistrată",
+          "description": "O linie pentru fiecare element (stradă, oraș, țară). Apare în blocurile de contact."
+        },
+        "countryCode": {
+          "label": "Țară",
+          "description": "Unde este înființată compania. Folosită ca lege aplicabilă și instanțe în Termeni."
+        },
+        "registrationNumber": {
+          "label": "Număr de înregistrare",
+          "description": "Număr de la camera de comerț sau al companiei, opțional."
+        },
+        "contactEmail": {
+          "label": "E-mail de contact pentru confidențialitate",
+          "description": "Unde ajung cererile privind protecția datelor."
+        }
+      },
+      "publish": {
+        "label": "Publică paginile pe domeniul meu",
+        "description": "Afișează /legal/terms, /legal/privacy, /legal/cookie-policy și /legal/dpa pe domeniul tău personalizat.",
+        "needsDomain": "Publicarea necesită un domeniu personalizat activ.",
+        "domainGone": "Paginile tale nu sunt accesibile până când ai un domeniu personalizat activ.",
+        "setUpDomain": "Configurează un domeniu personalizat",
+        "review": "Voi verifica aceste șabloane cu propriul consilier juridic"
+      },
+      "hosted": {
+        "title": "Paginile tale găzduite",
+        "linkButton": "Folosește aceste linkuri pe pagina de înregistrare",
+        "linked": "Folosite pe pagina ta de înregistrare",
+        "undo": "Anulează"
+      },
+      "unpublish": {
+        "title": "Retragi paginile legale de la publicare?",
+        "description": "Cele patru pagini vor afișa „Nepublicată” și linkurile către ele de pe pagina de înregistrare vor fi șterse.",
+        "confirm": "Retrage de la publicare"
+      },
+      "preview": {
+        "downloadWord": "Descarcă pentru Word",
+        "loading": "Se încarcă documentul…",
+        "failed": "Documentul nu a putut fi încărcat."
+      },
+      "documents": {
+        "terms": "Termenii și condițiile",
+        "privacy": "Politica de confidențialitate",
+        "cookiePolicy": "Politica de cookie-uri",
+        "dpa": "Acord de prelucrare a datelor"
+      },
+      "errors": {
+        "contactEmailRequired": "Introdu o adresă de e-mail pentru cererile privind protecția datelor.",
+        "legalNameRequired": "Introdu o entitate juridică sau numele mărcii în formularul de mai sus.",
+        "domainRequired": "Adaugă și activează un domeniu personalizat înainte de publicare.",
+        "notPublished": "Publică paginile înainte să le folosești pe pagina de înregistrare."
+      }
+    }
+  },
   "actions": {
     "scrollToBottom": "Derulează în jos",
     "retry": "Reîncearcă",
@@ -12598,7 +12676,8 @@
       "rename": "Redenumește spații",
       "delete": "Șterge spații",
       "workspaceData": "Accesează datele spațiului (inbox, contacte, fluxuri…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "Gestionează paginile legale ale domeniului tău white-label"
     }
   },
   "connectLinkDialog": {

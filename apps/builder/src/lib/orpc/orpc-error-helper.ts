@@ -13,6 +13,7 @@ import type { adsSyncErrors } from "@chatbotx.io/business/ads-sync/errors"
 import { conversionsErrors } from "@chatbotx.io/business/conversions/error-table"
 import { BROADCAST_PLAN_LIMIT_CODE } from "@chatbotx.io/business/errors"
 import { metaConversionsErrors } from "@chatbotx.io/business/meta-conversions/error-table"
+import type { LEGAL_PAGES_INCOMPLETE_CODE } from "@chatbotx.io/business/tenant-legal-pages"
 import type { CONTACT_SYNC_ERROR_CODES } from "@chatbotx.io/database/partials"
 import {
   ATTACHMENT_UPLOAD_INVALID_CODE,
@@ -200,6 +201,8 @@ export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
   "adsSyncCooldown" satisfies typeof adsSyncErrors.syncCooldown.code,
   "adsSyncInProgress" satisfies typeof adsSyncErrors.syncInProgress.code,
   "adsRediscoveryCooldown" satisfies typeof adsSyncErrors.rediscoveryCooldown.code,
+  // Publishing the legal pages without a contact email or name: `data.missingFields`.
+  "legalPagesIncomplete" satisfies typeof LEGAL_PAGES_INCOMPLETE_CODE,
 ])
 
 /**

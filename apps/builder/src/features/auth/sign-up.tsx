@@ -1,6 +1,7 @@
 "use client"
 
 import type { SocialProvider } from "@chatbotx.io/auth/server"
+import type { LegalLinks } from "@chatbotx.io/business/tenant-legal-pages"
 import {
   Card,
   CardContent,
@@ -26,17 +27,20 @@ export type SignUpFormProps = {
   /** Social providers configured for this tenant (own app or platform default). */
   enabledProviders?: SocialProvider[]
   genericOAuth?: GenericOAuthButton | null
+  /** The agency's hosted Terms and Privacy pages, when it linked them; they win over its own links. */
+  hostedLegalLinks: LegalLinks | null
   signUpAllowed: boolean
 }
 
 export const SignUpForm = ({
   enabledProviders = [],
   genericOAuth = null,
+  hostedLegalLinks,
   signUpAllowed,
   ...props
 }: SignUpFormProps) => {
   const t = useTranslations()
-  const { name, policyUrl, termsOfServiceUrl } = useTenantSettings()
+  const { name } = useTenantSettings()
   const searchParams = useSearchParams()
   const signInHref = withCallbackUrlParam(
     "/auth/sign-in",
@@ -99,10 +103,7 @@ export const SignUpForm = ({
         </CardContent>
       </Card>
 
-      <AcceptTermsAndPolicy
-        privacyPolicy={policyUrl ?? "https://chatbotx.io/privacy/"}
-        termsOfService={termsOfServiceUrl ?? "https://chatbotx.io/terms/"}
-      />
+      <AcceptTermsAndPolicy hostedLinks={hostedLegalLinks} />
     </div>
   )
 }

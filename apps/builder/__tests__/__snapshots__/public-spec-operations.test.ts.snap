@@ -6093,6 +6093,21 @@ exports[`public API spec — operation naming guard > operation list (operationI
     "path": "/v1/whatsapp-channels/{id}/templates/sync",
   },
   {
+    "method": "GET",
+    "operationId": "whiteLabelLegalPages.get",
+    "path": "/v1/white-label/legal-pages",
+  },
+  {
+    "method": "POST",
+    "operationId": "whiteLabelLegalPages.preview",
+    "path": "/v1/white-label/legal-pages/preview",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "whiteLabelLegalPages.update",
+    "path": "/v1/white-label/legal-pages",
+  },
+  {
     "method": "POST",
     "operationId": "woocommerce.connect",
     "path": "/v1/woocommerce",

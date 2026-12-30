@@ -103,6 +103,16 @@ const applyCustomDomain = (
   }
 }
 
+/** The platform's own host is never a reseller custom domain. */
+export const isPlatformHost = (host: string): boolean => {
+  const builderUrl = integrationContextEnv().NEXT_PUBLIC_BUILDER_URL
+  return URL.canParse(builderUrl) && new URL(builderUrl).hostname === host
+}
+
+/** A tenant's own storage address, with exactly one trailing slash. */
+export const tenantStorageBase = (storageUrl: string): string =>
+  `${storageUrl.replace(TRAILING_SLASH_RE, "")}/`
+
 const applyTenantSetting = (
   defaults: TenantSettings,
   setting: TenantModel,
@@ -110,7 +120,7 @@ const applyTenantSetting = (
   brandingEnabled: boolean,
 ): TenantSettings => {
   const storageUrl = setting.storageUrl
-    ? `${setting.storageUrl.replace(TRAILING_SLASH_RE, "")}/`
+    ? tenantStorageBase(setting.storageUrl)
     : defaults.storageUrl
   // Branding (name, logos, favicon, theme), custom JS/CSS, and email
   // templates are all gated on the license's `customBranding` feature.
@@ -311,11 +321,7 @@ export const resolveTenantSettingsByDomain = async (
 
   // The platform's own host is never a reseller custom domain — skip the
   // `CustomDomain` lookup.
-  const builderUrl = integrationContextEnv().NEXT_PUBLIC_BUILDER_URL
-  if (
-    URL.canParse(builderUrl) &&
-    new URL(builderUrl).hostname === domain.toLowerCase()
-  ) {
+  if (isPlatformHost(domain.toLowerCase())) {
     return getDefaultSettings()
   }
 

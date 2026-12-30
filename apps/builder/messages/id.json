@@ -6330,6 +6330,84 @@
     "description": "Halaman yang Anda cari tidak ada atau mungkin telah dipindahkan.",
     "backToHome": "Kembali ke halaman utama"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Terakhir diperbarui: {date}",
+      "copyText": "Salin teks",
+      "copied": "Tersalin",
+      "copyFailed": "Tidak dapat menyalin teks",
+      "print": "Cetak atau simpan sebagai PDF",
+      "navLabel": "Dokumen hukum",
+      "notPublishedTitle": "Belum diterbitkan"
+    },
+    "settings": {
+      "title": "Halaman hukum",
+      "description": "Ketentuan Layanan, Kebijakan Privasi, Kebijakan Cookie, dan Perjanjian Pemrosesan Data untuk klien Anda, semuanya siap pakai dan sudah diisi dengan data Anda dan dihosting di domain Anda sendiri.",
+      "previewAndDownload": "Pratinjau dan unduh",
+      "disclaimer": {
+        "title": "Templat, bukan nasihat hukum",
+        "body": "Halaman-halaman ini adalah templat umum. Minta penasihat hukum Anda meninjaunya dan sesuaikan dengan bisnis, harga, dan hukum yang berlaku bagi Anda sebelum mengandalkannya. Anda adalah pihak yang disebut di dalamnya."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Badan hukum",
+          "description": "Nama perusahaan terdaftar yang menjadi pihak kontrak klien Anda. Default-nya nama merek Anda."
+        },
+        "registeredAddress": {
+          "label": "Alamat terdaftar",
+          "description": "Satu baris per elemen (jalan, kota, negara). Ditampilkan di blok kontak."
+        },
+        "countryCode": {
+          "label": "Negara",
+          "description": "Tempat perusahaan didirikan. Digunakan sebagai hukum yang berlaku dan pengadilan dalam Ketentuan."
+        },
+        "registrationNumber": {
+          "label": "Nomor registrasi",
+          "description": "Nomor kamar dagang atau nomor perusahaan, opsional."
+        },
+        "contactEmail": {
+          "label": "Email kontak privasi",
+          "description": "Tujuan permintaan perlindungan data."
+        }
+      },
+      "publish": {
+        "label": "Publikasikan halaman di domain saya",
+        "description": "Menyajikan /legal/terms, /legal/privacy, /legal/cookie-policy, dan /legal/dpa di domain kustom Anda.",
+        "needsDomain": "Publikasi memerlukan domain kustom yang aktif.",
+        "domainGone": "Halaman Anda tidak dapat diakses sampai Anda memiliki domain kustom yang aktif.",
+        "setUpDomain": "Siapkan domain kustom",
+        "review": "Saya akan meninjau templat ini dengan penasihat hukum saya sendiri"
+      },
+      "hosted": {
+        "title": "Halaman Anda yang di-host",
+        "linkButton": "Gunakan tautan ini di halaman pendaftaran",
+        "linked": "Digunakan di halaman pendaftaran Anda",
+        "undo": "Urungkan"
+      },
+      "unpublish": {
+        "title": "Batalkan publikasi halaman hukum?",
+        "description": "Keempat halaman akan menampilkan “Belum diterbitkan” dan tautan ke halaman tersebut di halaman pendaftaran dihapus.",
+        "confirm": "Batalkan publikasi"
+      },
+      "preview": {
+        "downloadWord": "Unduh untuk Word",
+        "loading": "Memuat dokumen…",
+        "failed": "Dokumen tidak dapat dimuat."
+      },
+      "documents": {
+        "terms": "Ketentuan Layanan",
+        "privacy": "Kebijakan Privasi",
+        "cookiePolicy": "Kebijakan Cookie",
+        "dpa": "Perjanjian Pemrosesan Data"
+      },
+      "errors": {
+        "contactEmailRequired": "Masukkan alamat email untuk permintaan perlindungan data.",
+        "legalNameRequired": "Masukkan badan hukum atau nama merek pada formulir di atas.",
+        "domainRequired": "Tambahkan dan aktifkan domain kustom sebelum memublikasikan.",
+        "notPublished": "Publikasikan halaman sebelum menggunakannya di halaman pendaftaran."
+      }
+    }
+  },
   "channels": {
     "title": "Saluran",
     "duplicated": {
@@ -11074,7 +11152,8 @@
       "rename": "Mengganti nama workspace",
       "delete": "Menghapus workspace",
       "workspaceData": "Mengakses data workspace (kotak masuk, kontak, flow…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "Kelola halaman hukum untuk domain white-label Anda"
     }
   },
   "connectLinkDialog": {

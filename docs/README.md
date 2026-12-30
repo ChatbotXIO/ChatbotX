@@ -78,3 +78,4 @@ When you add a feature doc, add its line here (not in `AGENTS.md`).
 - SMS channel (Twilio: one Messaging Service per workspace and Twilio account, connect/disconnect and reason codes, per-contact `smsOptIn` consent with its three writers and STOP/START/21610 handling, the early `SMS_OPT_IN_REQUIRED` gate and the worker last-line gate (broadcast "skipped" vs Error Log), signature check and `webhookBaseUrl`, frozen-workspace behaviour, MMS limits, Virtual Phone test recipe, `smsChannels.*` public API): `docs/sms.md`
 
 - AI credit usage (personal account reports, payer privacy, UTC retention, API/CLI/MCP and status contract): `docs/ai-credit-usage.md`
+- White-label legal pages (an agency's Terms, Privacy, Cookie Policy and DPA on its own domain: details and publish rules, sign-up links, serving by host, the `legal_pages` account-token scope and `whiteLabelLegalPages.*` API/CLI/MCP contract): `docs/white-label-legal-pages.md`

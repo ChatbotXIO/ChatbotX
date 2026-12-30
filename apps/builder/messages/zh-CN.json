@@ -6870,6 +6870,84 @@
     "description": "您访问的页面不存在，或可能已被移动。",
     "backToHome": "返回首页"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "最后更新：{date}",
+      "copyText": "复制文本",
+      "copied": "已复制",
+      "copyFailed": "无法复制文本",
+      "print": "打印或另存为 PDF",
+      "navLabel": "法律文件",
+      "notPublishedTitle": "未发布"
+    },
+    "settings": {
+      "title": "法律页面",
+      "description": "现成的服务条款、隐私政策、Cookie 政策和面向客户的数据处理协议,已填入您的信息,并托管在您自己的域名上。",
+      "previewAndDownload": "预览和下载",
+      "disclaimer": {
+        "title": "仅为模板,不构成法律意见",
+        "body": "这些页面是通用模板。在依赖它们之前,请让您自己的法律顾问审阅,并根据您的业务、定价以及适用于您的法律进行调整。文中指明的当事方就是您。"
+      },
+      "fields": {
+        "legalName": {
+          "label": "法律实体",
+          "description": "您的客户签约时对应的注册公司名称。默认使用您的品牌名称。"
+        },
+        "registeredAddress": {
+          "label": "注册地址",
+          "description": "每个要素一行(街道、城市、国家)。显示在联系信息区块中。"
+        },
+        "countryCode": {
+          "label": "国家/地区",
+          "description": "公司设立地。用作条款中的适用法律和管辖法院。"
+        },
+        "registrationNumber": {
+          "label": "注册号",
+          "description": "商会编号或公司编号,选填。"
+        },
+        "contactEmail": {
+          "label": "隐私联系邮箱",
+          "description": "数据保护请求的接收地址。"
+        }
+      },
+      "publish": {
+        "label": "在我的域名上发布这些页面",
+        "description": "在您的自定义域名上提供 /legal/terms、/legal/privacy、/legal/cookie-policy 和 /legal/dpa。",
+        "needsDomain": "发布需要已启用的自定义域名。",
+        "domainGone": "在你拥有已启用的自定义域名之前，页面无法访问。",
+        "setUpDomain": "设置自定义域名",
+        "review": "我会请自己的法律顾问审阅这些模板"
+      },
+      "hosted": {
+        "title": "您已发布的页面",
+        "linkButton": "在注册页面使用这些链接",
+        "linked": "已用于您的注册页面",
+        "undo": "撤销"
+      },
+      "unpublish": {
+        "title": "取消发布法律页面?",
+        "description": "四个页面将显示“未发布”,注册页面上指向它们的链接也会被移除。",
+        "confirm": "取消发布"
+      },
+      "preview": {
+        "downloadWord": "下载为 Word 文件",
+        "loading": "正在加载文档…",
+        "failed": "无法加载文档。"
+      },
+      "documents": {
+        "terms": "服务条款",
+        "privacy": "隐私政策",
+        "cookiePolicy": "Cookie 政策",
+        "dpa": "数据处理协议"
+      },
+      "errors": {
+        "contactEmailRequired": "请输入用于数据保护请求的邮箱地址。",
+        "legalNameRequired": "请在上方表单中填写法律实体或品牌名称。",
+        "domainRequired": "发布前请先添加并启用自定义域名。",
+        "notPublished": "请先发布这些页面,再用于注册页面。"
+      }
+    }
+  },
   "inboxes": {
     "markReadOnOutbound": {
       "label": "将机器人消息标记为已读",
@@ -11436,7 +11514,8 @@
       "rename": "重命名工作区",
       "delete": "删除工作区",
       "workspaceData": "访问工作区数据（收件箱、联系人、流程等）",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "管理白标域名的法律页面"
     }
   },
   "connectLinkDialog": {

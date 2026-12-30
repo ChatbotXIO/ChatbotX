@@ -197,6 +197,8 @@ export type DeploymentUsagePeriodModel =
 export type LicenseModel = typeof schema.licenseModel.$inferSelect
 export type PlatformAdminModel = typeof schema.platformAdminModel.$inferSelect
 export type TenantHelpItemModel = typeof schema.tenantHelpItemModel.$inferSelect
+export type TenantBusinessProfileModel =
+  typeof schema.tenantBusinessProfileModel.$inferSelect
 export type TenantDefaultTemplateModel =
   typeof schema.tenantDefaultTemplateModel.$inferSelect
 export type TenantDefaultTemplateEventModel =

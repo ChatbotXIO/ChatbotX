@@ -1,3 +1,4 @@
+import { LEGAL_PAGES_PREVIEW_TOKEN_PATH } from "@/enterprise/features/legal-pages/lib/api-paths"
 import {
   ADS_BULK_UPDATE_ENTITIES_PATH,
   ADS_DECIDE_STAGED_CHANGE_PATH,
@@ -79,6 +80,9 @@ export const IDEMPOTENCY_EXEMPT_PATHS: ReadonlySet<string> = new Set([
   ADS_PREVIEW_BULK_CHANGE_PATH,
   // Rotation answers with the new signing secret: never stored for 24 hours.
   WEBHOOK_SIGNING_SECRET_ROTATE_PATH,
+  // A dry run of the legal pages: nothing is written, and the text follows the
+  // saved details and the domain as they are now, so a replay would go stale.
+  LEGAL_PAGES_PREVIEW_TOKEN_PATH,
   // Pasting a Meta dataset ID and access token: the request carries a credential
   // that must not even be fingerprinted for 24 hours, and a replay would report a
   // connection the member may have removed since.

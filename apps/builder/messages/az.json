@@ -7316,6 +7316,84 @@
     "description": "Axtardığınız səhifə mövcud deyil və ya başqa yerə köçürülüb.",
     "backToHome": "Əsas səhifəyə qayıt"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Son yenilənmə: {date}",
+      "copyText": "Mətni kopyala",
+      "copied": "Kopyalandı",
+      "copyFailed": "Mətni kopyalamaq alınmadı",
+      "print": "Çap et və ya PDF kimi saxla",
+      "navLabel": "Hüquqi sənədlər",
+      "notPublishedTitle": "Dərc edilməyib"
+    },
+    "settings": {
+      "title": "Hüquqi səhifələr",
+      "description": "Hazır Xidmət Şərtləri, Məxfilik Siyasəti, Cookie Siyasəti və müştərilər üçün Məlumatların Emalı Sazişi: məlumatlarınızla doldurulub öz domeninizdə yerləşdirilir.",
+      "previewAndDownload": "Önizləmə və yükləmə",
+      "disclaimer": {
+        "title": "Şablondur, hüquqi məsləhət deyil",
+        "body": "Bu səhifələr ümumi şablonlardır. Onlara etibar etməzdən əvvəl öz hüquqi məsləhətçinizlə yoxlayın və biznesinizə, qiymətlərinizə və sizə tətbiq olunan qanunlara uyğunlaşdırın. Onlarda adı çəkilən tərəf sizsiniz."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Hüquqi şəxs",
+          "description": "Müştərilərinizin müqavilə bağladığı qeydiyyatdan keçmiş şirkət adı. Susmaya görə marka adınızdır."
+        },
+        "registeredAddress": {
+          "label": "Qeydiyyat ünvanı",
+          "description": "Hər sətirdə bir element (küçə, şəhər, ölkə). Əlaqə bloklarında göstərilir."
+        },
+        "countryCode": {
+          "label": "Ölkə",
+          "description": "Şirkətin yaradıldığı yer. Şərtlərdə tətbiq olunan hüquq və məhkəmələr kimi istifadə olunur."
+        },
+        "registrationNumber": {
+          "label": "Qeydiyyat nömrəsi",
+          "description": "Ticarət palatası və ya şirkət nömrəsi, könüllü."
+        },
+        "contactEmail": {
+          "label": "Məxfilik üzrə əlaqə e-poçtu",
+          "description": "Məlumatların qorunması sorğularının göndərildiyi ünvan."
+        }
+      },
+      "publish": {
+        "label": "Səhifələri domenimdə dərc et",
+        "description": "/legal/terms, /legal/privacy, /legal/cookie-policy və /legal/dpa ünvanları fərdi domeninizdə təqdim olunur.",
+        "needsDomain": "Dərc etmək üçün aktiv fərdi domen lazımdır.",
+        "domainGone": "Aktiv fərdi domeniniz olmayana qədər səhifələriniz əlçatan deyil.",
+        "setUpDomain": "Fərdi domen qur",
+        "review": "Bu şablonları öz hüquqi məsləhətçimlə yoxlayacağam"
+      },
+      "hosted": {
+        "title": "Yerləşdirilmiş səhifələriniz",
+        "linkButton": "Bu keçidləri qeydiyyat səhifəsində istifadə et",
+        "linked": "Qeydiyyat səhifənizdə istifadə olunur",
+        "undo": "Geri al"
+      },
+      "unpublish": {
+        "title": "Hüquqi səhifələrin dərci dayandırılsın?",
+        "description": "Dörd səhifədə “Dərc edilməyib” göstəriləcək və qeydiyyat səhifəsindəki keçidlər silinəcək.",
+        "confirm": "Dərci dayandır"
+      },
+      "preview": {
+        "downloadWord": "Word üçün yüklə",
+        "loading": "Sənəd yüklənir…",
+        "failed": "Sənəd yüklənmədi."
+      },
+      "documents": {
+        "terms": "Xidmət Şərtləri",
+        "privacy": "Məxfilik Siyasəti",
+        "cookiePolicy": "Cookie Siyasəti",
+        "dpa": "Məlumatların Emalı Sazişi"
+      },
+      "errors": {
+        "contactEmailRequired": "Məlumatların qorunması sorğuları üçün e-poçt ünvanı daxil edin.",
+        "legalNameRequired": "Yuxarıdakı formada hüquqi şəxsi və ya marka adını daxil edin.",
+        "domainRequired": "Dərc etməzdən əvvəl fərdi domen əlavə edin və aktivləşdirin.",
+        "notPublished": "Qeydiyyat səhifəsində istifadə etməzdən əvvəl səhifələri dərc edin."
+      }
+    }
+  },
   "messages": {
     "timeAgo": {
       "now": "indi",
@@ -12024,7 +12102,8 @@
       "rename": "İş sahələrini yenidən adlandır",
       "delete": "İş sahələrini sil",
       "workspaceData": "İş sahəsi məlumatlarına giriş (gələnlər, kontaktlar, axınlar…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "White-label domeninizin hüquqi səhifələrini idarə etmək"
     }
   },
   "connectLinkDialog": {

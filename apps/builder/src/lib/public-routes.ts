@@ -67,6 +67,8 @@ export const PUBLIC_ROUTES = [
   "/account/delete",
   // Static info page for app-store data-deletion disclosures; no session data.
   "/delete-account",
+  // Hosted legal pages of a white-label agency, read by anyone who signs up on its domain.
+  "/legal",
 ]
 
 /**

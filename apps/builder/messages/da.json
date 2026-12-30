@@ -6330,6 +6330,84 @@
     "description": "Den side, du leder efter, findes ikke eller er muligvis blevet flyttet.",
     "backToHome": "Tilbage til forsiden"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Sidst opdateret: {date}",
+      "copyText": "Kopiér tekst",
+      "copied": "Kopieret",
+      "copyFailed": "Teksten kunne ikke kopieres",
+      "print": "Udskriv eller gem som PDF",
+      "navLabel": "Juridiske dokumenter",
+      "notPublishedTitle": "Ikke udgivet"
+    },
+    "settings": {
+      "title": "Juridiske sider",
+      "description": "Færdige servicevilkår, privatlivspolitik, cookiepolitik og en databehandleraftale til dine kunder, udfyldt med dine oplysninger og hostet på dit eget domæne.",
+      "previewAndDownload": "Vis og download",
+      "disclaimer": {
+        "title": "Skabeloner, ikke juridisk rådgivning",
+        "body": "Disse sider er generiske skabeloner. Få dem gennemgået af din egen jurist, og tilpas dem til din virksomhed, dine priser og de love, der gælder for dig, før du forlader dig på dem. Du er den part, der er nævnt i dem."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Juridisk enhed",
+          "description": "Det registrerede firmanavn, som dine kunder indgår aftale med. Som standard dit brandnavn."
+        },
+        "registeredAddress": {
+          "label": "Registreret adresse",
+          "description": "Én linje pr. element (gade, by, land). Vises i kontaktblokkene."
+        },
+        "countryCode": {
+          "label": "Land",
+          "description": "Hvor virksomheden er etableret. Bruges som lovvalg og værneting i vilkårene."
+        },
+        "registrationNumber": {
+          "label": "Registreringsnummer",
+          "description": "Handelskammer- eller virksomhedsnummer, valgfrit."
+        },
+        "contactEmail": {
+          "label": "Kontakt-e-mail for privatliv",
+          "description": "Hvor anmodninger om databeskyttelse sendes hen."
+        }
+      },
+      "publish": {
+        "label": "Udgiv siderne på mit domæne",
+        "description": "Viser /legal/terms, /legal/privacy, /legal/cookie-policy og /legal/dpa på dit eget domæne.",
+        "needsDomain": "Udgivelse kræver et aktivt eget domæne.",
+        "domainGone": "Dine sider er ikke tilgængelige, før du har et aktivt eget domæne.",
+        "setUpDomain": "Opsæt et eget domæne",
+        "review": "Jeg gennemgår disse skabeloner med min egen jurist"
+      },
+      "hosted": {
+        "title": "Dine hostede sider",
+        "linkButton": "Brug disse links på tilmeldingssiden",
+        "linked": "Bruges på din tilmeldingsside",
+        "undo": "Fortryd"
+      },
+      "unpublish": {
+        "title": "Fjern de juridiske sider fra udgivelse?",
+        "description": "De fire sider viser “Ikke udgivet”, og linkene til dem på tilmeldingssiden fjernes.",
+        "confirm": "Fjern fra udgivelse"
+      },
+      "preview": {
+        "downloadWord": "Download til Word",
+        "loading": "Henter dokumentet…",
+        "failed": "Dokumentet kunne ikke hentes."
+      },
+      "documents": {
+        "terms": "Servicevilkår",
+        "privacy": "Privatlivspolitik",
+        "cookiePolicy": "Cookiepolitik",
+        "dpa": "Databehandleraftale"
+      },
+      "errors": {
+        "contactEmailRequired": "Angiv en e-mailadresse til anmodninger om databeskyttelse.",
+        "legalNameRequired": "Angiv en juridisk enhed eller et brandnavn i formularen ovenfor.",
+        "domainRequired": "Tilføj og aktivér et eget domæne, før du udgiver.",
+        "notPublished": "Udgiv siderne, før du bruger dem på tilmeldingssiden."
+      }
+    }
+  },
   "channels": {
     "title": "Kanaler",
     "duplicated": {
@@ -11074,7 +11152,8 @@
       "rename": "Omdøbe arbejdsområder",
       "delete": "Slette arbejdsområder",
       "workspaceData": "Få adgang til arbejdsområdets data (indbakke, kontakter, flows…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "Administrer de juridiske sider på dit white label-domæne"
     }
   },
   "connectLinkDialog": {

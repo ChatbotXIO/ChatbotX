@@ -6330,6 +6330,84 @@
     "description": "A página que procura não existe ou pode ter sido movida.",
     "backToHome": "Voltar à página inicial"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Última atualização: {date}",
+      "copyText": "Copiar texto",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar o texto",
+      "print": "Imprimir ou guardar como PDF",
+      "navLabel": "Documentos legais",
+      "notPublishedTitle": "Não publicada"
+    },
+    "settings": {
+      "title": "Páginas legais",
+      "description": "Termos de Serviço, Política de Privacidade, Política de Cookies e um Acordo de Tratamento de Dados para os seus clientes, modelos prontos já preenchidos com os seus dados e alojados no seu próprio domínio.",
+      "previewAndDownload": "Pré-visualizar e transferir",
+      "disclaimer": {
+        "title": "Modelos, não aconselhamento jurídico",
+        "body": "Estas páginas são modelos genéricos. Peça ao seu próprio advogado que as reveja e adapte-as ao seu negócio, aos seus preços e às leis que se aplicam a si antes de confiar nelas. Você é a parte referida nelas."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Entidade legal",
+          "description": "O nome registado da empresa com a qual os seus clientes contratam. Por predefinição, o nome da sua marca."
+        },
+        "registeredAddress": {
+          "label": "Morada registada",
+          "description": "Uma linha por elemento (rua, cidade, país). Apresentado nos blocos de contacto."
+        },
+        "countryCode": {
+          "label": "País",
+          "description": "Onde a empresa está estabelecida. Usado como lei aplicável e foro nos Termos."
+        },
+        "registrationNumber": {
+          "label": "Número de registo",
+          "description": "Número da câmara de comércio ou da empresa, opcional."
+        },
+        "contactEmail": {
+          "label": "E-mail de contacto de privacidade",
+          "description": "Para onde vão os pedidos de proteção de dados."
+        }
+      },
+      "publish": {
+        "label": "Publicar as páginas no meu domínio",
+        "description": "Disponibiliza /legal/terms, /legal/privacy, /legal/cookie-policy e /legal/dpa no seu domínio personalizado.",
+        "needsDomain": "Para publicar é necessário um domínio personalizado ativo.",
+        "domainGone": "As suas páginas não ficam acessíveis até ter um domínio personalizado ativo.",
+        "setUpDomain": "Configurar um domínio personalizado",
+        "review": "Vou rever estes modelos com o meu próprio advogado"
+      },
+      "hosted": {
+        "title": "As suas páginas alojadas",
+        "linkButton": "Usar estas ligações na página de registo",
+        "linked": "Em uso na sua página de registo",
+        "undo": "Anular"
+      },
+      "unpublish": {
+        "title": "Anular a publicação das páginas legais?",
+        "description": "As quatro páginas mostrarão “Não publicada” e as ligações para elas na página de registo serão removidas.",
+        "confirm": "Anular publicação"
+      },
+      "preview": {
+        "downloadWord": "Transferir para Word",
+        "loading": "A carregar o documento…",
+        "failed": "Não foi possível carregar o documento."
+      },
+      "documents": {
+        "terms": "Termos de Serviço",
+        "privacy": "Política de Privacidade",
+        "cookiePolicy": "Política de Cookies",
+        "dpa": "Acordo de Tratamento de Dados"
+      },
+      "errors": {
+        "contactEmailRequired": "Indique um e-mail para pedidos de proteção de dados.",
+        "legalNameRequired": "Indique uma entidade legal ou o nome da marca no formulário acima.",
+        "domainRequired": "Adicione e ative um domínio personalizado antes de publicar.",
+        "notPublished": "Publique as páginas antes de as usar na página de registo."
+      }
+    }
+  },
   "channels": {
     "title": "Canais",
     "duplicated": {
@@ -11074,7 +11152,8 @@
       "rename": "Mudar o nome dos espaços",
       "delete": "Eliminar espaços",
       "workspaceData": "Aceder aos dados do espaço (caixa de entrada, contactos, fluxos…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "Gerir as páginas legais do seu domínio white label"
     }
   },
   "connectLinkDialog": {
