@@ -19,11 +19,10 @@ import { inboxRelations } from "../../database/src/relations/inbox"
  * The matrix is derived, never hardcoded: every `integration*` relation defined
  * on `inboxModel` must have a case that deletes the matching schema model.
  *
- * Not covered here, deliberately: `api`. `IntegrationApi` has an `inboxId` like
- * the others, but it has no `integration*` relation on `inboxModel` and is not
- * in `InboxService.withIntegrations`, so teardown never loads it and no `case`
- * could act on it. That is a pre-existing gap in the teardown itself, not
- * something a `case` here would fix.
+ * `api` has its own tests below: `IntegrationApi` has no `integration*` relation
+ * on `inboxModel`, so teardown never loads the row and its `case` deletes by
+ * `inboxId` instead. The completeness test keeps every other channel in the
+ * matrix.
  */
 
 const listWithIntegrationsByWorkspaceMock = vi.fn()
@@ -185,5 +184,73 @@ test.each(
   ).toContain(modelFor(modelName))
   expect(disconnectInboxMock).toHaveBeenCalledWith(
     expect.objectContaining({ inboxId: `inbox-${channel}` }),
+  )
+})
+
+test("every channel is covered by the derived matrix or by the api tests", () => {
+  const covered = new Set([
+    ...channelsWithInboxIntegration.map(({ channel }) => channel),
+    channelTypes.enum.api,
+  ])
+
+  expect(
+    channelTypes.options.filter(
+      (channel) =>
+        channel !== channelTypes.enum.omnichannel && !covered.has(channel),
+    ),
+  ).toEqual([])
+})
+
+const teardownApiInbox = async (teardownLevel: "disconnect" | "pause") => {
+  const deleteWhereMock = vi.fn().mockResolvedValue(undefined)
+  const deleteMock = vi.fn((_model: unknown) => ({ where: deleteWhereMock }))
+  const updateMock = vi.fn((_model: unknown) => ({
+    set: vi.fn(() => ({ where: vi.fn().mockResolvedValue(undefined) })),
+  }))
+
+  // No `integrationApi` property: `listWithIntegrationsByWorkspace` never
+  // loads that row.
+  listWithIntegrationsByWorkspaceMock.mockResolvedValue([
+    { id: "inbox-api", channel: "api", workspaceId: "workspace-1" },
+  ])
+
+  const { workspaceLifecycleService } = await import(
+    "../src/workspace-lifecycle/service"
+  )
+  await workspaceLifecycleService.disconnectWorkspaceChannels({
+    workspaceId: "workspace-1",
+    ownerId: "owner-1",
+    reason: teardownLevel === "pause" ? "tenant_suspended" : "trial_expired",
+    teardownLevel,
+    tx: { delete: deleteMock, update: updateMock } as never,
+  })
+
+  return { deleteMock, deleteWhereMock, updateMock }
+}
+
+test("a disconnect teardown deletes the api integration row by inbox id", async () => {
+  const { deleteMock, deleteWhereMock } = await teardownApiInbox("disconnect")
+
+  expect(deleteMock).toHaveBeenCalledOnce()
+  expect(deleteMock.mock.calls[0]?.[0]).toBe(schema.integrationApiModel)
+  expect(deleteWhereMock).toHaveBeenCalledOnce()
+  const [column, value] = deleteWhereMock.mock.calls[0]?.[0]?.eq ?? []
+  expect(column).toBe(schema.integrationApiModel.inboxId)
+  expect(value).toBe("inbox-api")
+  expect(disconnectInboxMock).toHaveBeenCalledWith(
+    expect.objectContaining({ inboxId: "inbox-api", reason: "trial_expired" }),
+  )
+})
+
+test("a pause teardown leaves the api integration row untouched", async () => {
+  const { deleteMock, updateMock } = await teardownApiInbox("pause")
+
+  expect(deleteMock).not.toHaveBeenCalled()
+  expect(updateMock).not.toHaveBeenCalled()
+  expect(disconnectInboxMock).toHaveBeenCalledWith(
+    expect.objectContaining({
+      inboxId: "inbox-api",
+      reason: "tenant_suspended",
+    }),
   )
 })

@@ -6,6 +6,7 @@ import { auditService } from "@chatbotx.io/business/audit"
 import { getChildLogger } from "@chatbotx.io/logger"
 import { runJobWithAuditContext } from "../../lib/run-job-with-audit-context"
 import { allIntegrations } from "../../services/integrations"
+import { getTrialTeardownCutoff } from "../trial-teardown-cutoff"
 
 const log = getChildLogger("teardown-expired-trial")
 
@@ -14,6 +15,19 @@ export async function teardownExpiredTrial(userId: string): Promise<void> {
     { requestedUserId: userId, source: "schedule:teardownExpiredTrial" },
     async () => {
       try {
+        // The owner may have paid between the scan and this job (or its retry).
+        const isDue = await userQuotaService.isTrialTeardownDue({
+          userId,
+          cutoff: getTrialTeardownCutoff(),
+        })
+        if (!isDue) {
+          log.info(
+            { ownerId: userId },
+            "teardownExpiredTrial: owner no longer due, skipped",
+          )
+          return
+        }
+
         const tornDownWorkspaceIds =
           await workspaceLifecycleService.deactivateOwnerWorkspaces({
             ownerId: userId,

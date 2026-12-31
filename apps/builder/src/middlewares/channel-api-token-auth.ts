@@ -4,6 +4,7 @@ import {
   workspaceService,
 } from "@chatbotx.io/business"
 import { hashToken } from "@chatbotx.io/business/workspace-api-token/credentials"
+import { inboxStatuses } from "@chatbotx.io/utils/conversation"
 import { ORPCError } from "@orpc/server"
 import { findIntegrationApiByTokenHash } from "@/features/integration-api/queries/find-by-token-hash"
 import { base } from "./context"
@@ -44,6 +45,9 @@ export const channelApiTokenAuthMidddleware = base.middleware(
     })
     if (!inbox) {
       throw new ORPCError("UNAUTHORIZED", { message: "Inbox not found" })
+    }
+    if (inbox.status !== inboxStatuses.enum.connected) {
+      throw new ORPCError("UNAUTHORIZED", { message: "Inbox is disconnected" })
     }
 
     return await next({
