@@ -33,6 +33,11 @@ vi.mock("next/navigation", () => ({
   notFound: vi.fn(() => {
     throw new Error("notFound")
   }),
+  // Throws like the real one: a mock that returns would let the page go on
+  // and sign a token.
+  redirect: vi.fn((url: string) => {
+    throw new Error(`redirect:${url}`)
+  }),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -100,6 +105,12 @@ const { default: WebchatPage } = await import(
   "../src/app/(no-sidebar)/webchat/page"
 )
 
+const { default: WebchatUnavailablePage } = await import(
+  "../src/app/(no-sidebar)/webchat/unavailable/page"
+)
+
+const REFUSAL_REDIRECT = /^redirect:\/webchat\/unavailable$/
+
 const targetWebchat = {
   id: "2",
   workspaceId: "1",
@@ -120,6 +131,15 @@ const setReferer = (referer: string | null, secFetchDest?: string) => {
       return name === "sec-fetch-dest" ? (secFetchDest ?? null) : null
     }),
   })
+}
+
+const expectRefused = async (urlParams: Record<string, string> = {}) => {
+  await expect(
+    WebchatPage({
+      searchParams: Promise.resolve({ ...searchParams, ...urlParams }),
+    }),
+  ).rejects.toThrow(REFUSAL_REDIRECT)
+  expect(mockCreateWebchatAccessToken).not.toHaveBeenCalled()
 }
 
 describe("WebchatPage", () => {
@@ -150,15 +170,10 @@ describe("WebchatPage", () => {
     "frame",
     "object",
     "embed",
-  ])("shows the unauthorized-domain message for a referer-less %s when authorizedDomains is configured", async (destination) => {
+  ])("refuses a referer-less %s when authorizedDomains is configured", async (destination) => {
     setReferer(null, destination)
 
-    const element = await WebchatPage({
-      searchParams: Promise.resolve(searchParams),
-    })
-
-    expect((element as { type: string }).type).toBe("main")
-    expect(mockCreateWebchatAccessToken).not.toHaveBeenCalled()
+    await expectRefused()
   })
 
   test.each(
@@ -173,15 +188,45 @@ describe("WebchatPage", () => {
     mockFindFirst.mockResolvedValue({ ...targetWebchat, authorizedDomains })
     setReferer("https://attacker.test/", destination)
 
+    await expectRefused({ parentOrigin: "https://allowed.example" })
+  })
+
+  test.each(
+    ["iframe", "frame", "object", "embed"].flatMap((destination) => [
+      { destination, urlParams: { parentOrigin: "https://unlisted.example" } },
+      { destination, urlParams: { domain: "unlisted.example" } },
+    ]),
+  )("refuses an $destination reload, sent with our own referer, whose URL names an unlisted website: $urlParams", async ({
+    destination,
+    urlParams,
+  }) => {
+    setReferer(
+      "https://app.chatbotx.io/webchat?workspaceId=1&webchatId=2",
+      destination,
+    )
+
+    await expectRefused(urlParams)
+  })
+
+  // `router.refresh()` is a fetch, so it is not labelled as a framed load. The
+  // open chat keeps its first token, so refusing here would close a working chat.
+  test("keeps the chat on a soft refresh with our own referer when the URL names an unlisted website", async () => {
+    setReferer(
+      "https://app.chatbotx.io/webchat?workspaceId=1&webchatId=2",
+      "empty",
+    )
+
     const element = await WebchatPage({
       searchParams: Promise.resolve({
         ...searchParams,
-        parentOrigin: "https://allowed.example",
+        domain: "unlisted.example",
+        parentOrigin: "https://unlisted.example",
       }),
     })
 
-    expect((element as { type: string }).type).toBe("main")
-    expect(mockCreateWebchatAccessToken).not.toHaveBeenCalled()
+    expect((element as { type: { name: string } }).type.name).toBe(
+      "GuestSessionStoreProvider",
+    )
   })
 
   test.each([
@@ -228,6 +273,16 @@ describe("WebchatPage", () => {
       signedOrigin: "https://allowed.example",
     },
     {
+      name: "the bot simulator's iframe on the app host",
+      referer: "https://app.chatbotx.io/bs/1/2",
+      destination: "iframe",
+      urlParams: {
+        domain: "app.chatbotx.io",
+        parentOrigin: "https://app.chatbotx.io",
+      },
+      signedOrigin: "https://app.chatbotx.io",
+    },
+    {
       name: "a top-level open",
       referer: "https://app.chatbotx.io/space/1",
       destination: "document",
@@ -268,6 +323,38 @@ describe("WebchatPage", () => {
 
     expect(isValidElement(element)).toBe(true)
     expect(mockCreateWebchatAccessToken).toHaveBeenCalled()
+  })
+
+  test("keeps the chat on a frame reload when authorizedDomains is empty", async () => {
+    setReferer("https://app.chatbotx.io/webchat", "iframe")
+    mockFindFirst.mockResolvedValue({ ...targetWebchat, authorizedDomains: [] })
+
+    await WebchatPage({
+      searchParams: Promise.resolve({
+        ...searchParams,
+        parentOrigin: "https://anywhere.example",
+      }),
+    })
+
+    expect(mockCreateWebchatAccessToken).toHaveBeenCalledWith(
+      expect.objectContaining({ origin: "https://anywhere.example" }),
+    )
+  })
+
+  test("renders the bot simulator's iframe on a white-label host", async () => {
+    mockGetDomainFromHeader.mockResolvedValue("chat.reseller.example")
+    setReferer("https://chat.reseller.example/bs/1/2", "iframe")
+
+    await WebchatPage({
+      searchParams: Promise.resolve({
+        ...searchParams,
+        parentOrigin: "https://chat.reseller.example",
+      }),
+    })
+
+    expect(mockCreateWebchatAccessToken).toHaveBeenCalledWith(
+      expect.objectContaining({ origin: "https://chat.reseller.example" }),
+    )
   })
 
   test("does not trust a URL parent origin when a direct open has no referer", async () => {
@@ -346,15 +433,7 @@ describe("WebchatPage", () => {
   test("refuses an attacker referer even when the URL parent origin is allowed", async () => {
     setReferer("https://attacker.test")
 
-    const element = await WebchatPage({
-      searchParams: Promise.resolve({
-        ...searchParams,
-        parentOrigin: "https://allowed.example",
-      }),
-    })
-
-    expect(JSON.stringify(element)).toContain("Webchat unavailable")
-    expect(mockCreateWebchatAccessToken).not.toHaveBeenCalled()
+    await expectRefused({ parentOrigin: "https://allowed.example" })
   })
 
   test("mints an access token from the referer when URL origin parameters are absent", async () => {
@@ -369,35 +448,17 @@ describe("WebchatPage", () => {
     )
   })
 
-  test("shows the unauthorized-domain message for a third-party referer not in authorizedDomains", async () => {
+  test("refuses a third-party referer not in authorizedDomains", async () => {
     setReferer("https://attacker.test")
 
-    const element = await WebchatPage({
-      searchParams: Promise.resolve(searchParams),
-    })
-
-    expect(isValidElement<{ children: unknown }>(element)).toBe(true)
-    const rendered = JSON.stringify(element)
-    expect(rendered).toContain("Webchat unavailable")
-    expect(rendered).toContain(
-      "This website is not authorized to load this chat widget.",
-    )
+    await expectRefused()
   })
 
-  test("shows the unauthorized-domain message for a third-party referer when authorizedDomains is empty (fail closed)", async () => {
+  test("refuses a third-party referer when authorizedDomains is empty (fail closed)", async () => {
     mockFindFirst.mockResolvedValue({ ...targetWebchat, authorizedDomains: [] })
     setReferer("https://anyone.example")
 
-    const element = await WebchatPage({
-      searchParams: Promise.resolve(searchParams),
-    })
-
-    expect(isValidElement<{ children: unknown }>(element)).toBe(true)
-    const rendered = JSON.stringify(element)
-    expect(rendered).toContain("Webchat unavailable")
-    expect(rendered).toContain(
-      "This website is not authorized to load this chat widget.",
-    )
+    await expectRefused()
   })
 
   test("shows the chat-unavailable message when the workspace is scheduled for deletion", async () => {
@@ -533,5 +594,16 @@ describe("WebchatPage", () => {
     await expect(
       WebchatPage({ searchParams: Promise.resolve({}) }),
     ).rejects.toThrow("notFound")
+  })
+})
+
+describe("WebchatUnavailablePage", () => {
+  test("renders the refusal text", async () => {
+    const rendered = JSON.stringify(await WebchatUnavailablePage())
+
+    expect(rendered).toContain("Webchat unavailable")
+    expect(rendered).toContain(
+      "This website is not authorized to load this chat widget.",
+    )
   })
 })
