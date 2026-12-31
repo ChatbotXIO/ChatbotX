@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://opensource.org/license/mit">
-    <img alt="License" src="https://img.shields.io/badge/license-MIT-blue?labelColor=111827">
+  <a href="https://github.com/ChatbotXIO/ChatbotX/blob/main/LICENSE">
+    <img alt="License" src="https://img.shields.io/badge/license-MIT%20%2B%20Commercial-blue?labelColor=111827">
   </a>
 </p>
 
@@ -114,7 +114,7 @@
 - **Third-Party Integrations:** Native integrations with Google Sheets (bi-directional), Make.com, n8n, Meta Business AI, and email marketing platforms (Mailchimp, Klaviyo, ActiveCampaign, SendGrid, GetResponse, MailerLite, Moosend, Drip)
 - **Templates & Template Store:** Package 20 resource types (flows, AI agents, tools, products, calendars, and more) into shareable links with view-only copyright locks, one-click install, auto-sync updates, and tenant template stores
 - **Analytics & Error Logs:** Real-time dashboards for contacts, bot vs. human performance, agent productivity, flows, broadcasts, sequences, comment automation, social posts, ecommerce sales, and Click-to-Chat ad ROI/ROAS, plus provider-attributed error logs
-- **Team Management, White Label & Enterprise:** Granular role-based permissions (assigned-only views & PII masking), inbox teams, audit logs, multi-language UI with RTL support, MIT self-hosting via Docker, White Label SaaS portal (custom domain, branding, plans, Stripe billing), and Enterprise OIDC SSO
+- **Team Management, White Label & Enterprise:** Granular role-based permissions (assigned-only views & PII masking), inbox teams, audit logs, multi-language UI with RTL support, self-hosting via Docker, White Label SaaS portal (custom domain, branding, plans, Stripe billing), and Enterprise OIDC SSO
 - **APIs, CLI, and MCP:** Public REST API with 1,000+ endpoints, official CLI (chatbotx), and hosted/self-hosted MCP server (chatbotx-mcp) with OAuth 2.0, human-in-the-loop safeguards, FlowSpec DSL, and plugins/skills for Claude, ChatGPT, Cursor, Codex, VS Code, Gemini CLI, Antigravity, Windsurf, Grok, OpenClaw, and Hermes
 
 | ![AI Agents and Flows](.github/assets/readme/1-ai-agents-and-flows.webp) | ![Live Chat and Team](.github/assets/readme/2-live-chat-and-team.webp) |
@@ -260,4 +260,9 @@ We're also working hard to bring open-source mobile apps to **iOS and Android** 
 
 ## License
 
-ChatbotX' Community Edition is released as open source under the [MIT License](https://github.com/ChatbotXIO/ChatbotX/blob/main/LICENSE) and enterprise features are released under [Commercial License](https://github.com/ChatbotXIO/ChatbotX/blob/main/apps/builder/src/enterprise/LICENSE)
+Code outside the commercial directories is released as open source under the [MIT License](https://github.com/ChatbotXIO/ChatbotX/blob/main/LICENSE). Two directories are under the [ChatbotX Commercial License](https://github.com/ChatbotXIO/ChatbotX/blob/main/apps/builder/src/enterprise/LICENSE):
+
+- `apps/builder/src/enterprise`
+- `packages/business/src/enterprise`
+
+Community Edition uses code from these directories under the license's **Community Edition Exception**: you may run and modify it, including in production, for your own organization without a subscription, and publish source code forks that keep all license files intact. Selling it, shipping it in a packaged or hosted product, or unlocking features that need a license key requires an agreement with us. See [Which license covers which code](docs/licensing.md#which-license-covers-which-code).

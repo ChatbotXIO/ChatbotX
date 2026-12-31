@@ -10,6 +10,32 @@ How the **enterprise** edition of ChatbotX is unlocked and verified.
   repo** and is never shipped here.
 - **Core module:** `packages/business/src/enterprise/license/`.
 
+## Which license covers which code
+
+The root [`LICENSE`](../LICENSE) is authoritative.
+
+| Code | License |
+| ---- | ------- |
+| `apps/builder/src/enterprise/`, `packages/business/src/enterprise/` | ChatbotX Commercial License |
+| `packages/database/`, including its `enterprise` schema and relations directories and its SQL migrations | MIT |
+| `apps/builder/src/app/**/(enterprise)/` route groups | MIT (the name is not a license boundary) |
+| Everything else in this repository | MIT; third-party components keep their original license |
+
+Versions of `packages/business/src/enterprise/` published before the root
+`LICENSE` listed it remain available under the license they were published with.
+
+Community Edition uses commercial code under the **Community Edition
+Exception** in the
+[Commercial License](../apps/builder/src/enterprise/LICENSE): it may be run and
+modified, including in production, for your own organization without a
+subscription, and published as a source code fork with all license files intact.
+
+Each commercial directory carries the same full license text in `LICENSE`, or in
+`LICENSE.txt` where a `license/` directory would collide with that name on a
+case-insensitive filesystem. `pnpm lint` runs `check:license-scope`, which fails
+when the root list and these files disagree, or when a new `enterprise`
+directory outside `packages/database` is not listed.
+
 ## Why a signed license
 
 The only edition signal is `NEXT_PUBLIC_EDITION` (`community | enterprise |
@@ -18,7 +44,7 @@ cloud`) — a client-exposed env var with no verification. Anyone could set
 
 The enterprise edition is installed on customer-owned, often near-air-gapped
 servers, so the gate must verify **fully offline** and be **tamper-proof** in an
-open-source (MIT) codebase. The answer is an **Ed25519-signed JWS token**:
+codebase whose source is public. The answer is an **Ed25519-signed JWS token**:
 
 - The **vendor** signs a payload (features, limits, customer, expiry) with a
   private key held only in `../aha.chat-enterprise`.
@@ -329,7 +355,7 @@ never raises a deployment cap.
   `"grace"`); only after that window does the deployment degrade to the
   community feature set. The window is a source constant, not an env var —
   an operator-tunable grace length would be an unbounded free-enterprise
-  switch in an MIT codebase — and is anchored to the signed `exp` claim, not
+  switch in public source code — and is anchored to the signed `exp` claim, not
   to "time since last successful refresh", so an unreachable vendor endpoint
   never disables a license that is still paid for. The cloud trial path has
   its own, separate degraded grace window: an expired trial workspace is
@@ -359,8 +385,8 @@ there is no grant ledger in the token. Online tokens are short-lived
 capacity within about 30 days plus the 14-day grace. A `licenseId` stays stable
 across renewals, top-ups and redemptions; only `iat` advances.
 
-**Threat model: honest customer + contract + true-up.** Enforcement lives in MIT
-code and can be patched out; it keeps honest customers within what they bought
+**Threat model: honest customer + contract + true-up.** Enforcement lives in source
+shipped to the customer and can be patched out; it keeps honest customers within what they bought
 and makes overage visible. `installationId` is telemetry for true-up, not DRM.
 An expired license (past grace) falls back to the community feature set with no
 pool limits and no destructive changes.
