@@ -7,19 +7,21 @@ import {
   WebchatRealtime,
 } from "@/features/integration-webchat/webchat-realtime"
 
-const { capturedSocketOptions, loggerWarn, setIsTyping } = vi.hoisted(() => ({
-  capturedSocketOptions: {
-    current: null as null | {
-      getUrl: () => Promise<string>
-      onError: (error: unknown) => void
-      onMessage: (data: string) => void
-      onOpen: () => void
-      onResync: () => void
+const { capturedSocketOptions, loggerWarn, setIsTyping, syncLatestMessages } =
+  vi.hoisted(() => ({
+    capturedSocketOptions: {
+      current: null as null | {
+        getUrl: () => Promise<string>
+        onError: (error: unknown) => void
+        onMessage: (data: string) => void
+        onOpen: () => void
+        onResync: () => void
+      },
     },
-  },
-  loggerWarn: vi.fn(),
-  setIsTyping: vi.fn(),
-}))
+    loggerWarn: vi.fn(),
+    setIsTyping: vi.fn(),
+    syncLatestMessages: vi.fn(),
+  }))
 
 vi.mock("@/features/tenant", () => ({
   useTenantSettings: () => ({ publicRealtimeUrl: "wss://app.test/ws/" }),
@@ -32,6 +34,7 @@ vi.mock(
       selector({
         handleNewMessage: vi.fn(),
         setIsTyping,
+        syncLatestMessages,
       }),
   }),
 )
@@ -51,6 +54,7 @@ afterEach(() => {
   capturedSocketOptions.current = null
   loggerWarn.mockClear()
   setIsTyping.mockClear()
+  syncLatestMessages.mockClear()
   vi.unstubAllGlobals()
 })
 
@@ -281,4 +285,39 @@ test("an outgoing message clears timed typing and nothing turns it back on", () 
     root.unmount()
   })
   vi.useRealTimers()
+})
+
+test("catches up on missed messages each time the socket opens", () => {
+  const container = document.createElement("div")
+  const root: Root = createRoot(container)
+  act(() => {
+    root.render(
+      <WebchatRealtime
+        accessToken="access-token-1"
+        guestConversationId="workspace-1:guest-1"
+        webchatId="webchat-1"
+        workspaceId="workspace-1"
+      />,
+    )
+  })
+
+  const options = capturedSocketOptions.current
+  if (!options) {
+    throw new Error("Realtime socket options were not captured")
+  }
+  expect(syncLatestMessages).not.toHaveBeenCalled()
+
+  act(() => {
+    options.onOpen()
+  })
+  expect(syncLatestMessages).toHaveBeenCalledTimes(1)
+
+  act(() => {
+    options.onOpen()
+  })
+  expect(syncLatestMessages).toHaveBeenCalledTimes(2)
+
+  act(() => {
+    root.unmount()
+  })
 })

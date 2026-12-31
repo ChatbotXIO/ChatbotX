@@ -51,9 +51,8 @@ export function WebchatRealtime({
   workspaceId,
 }: WebchatRealtimeProps) {
   const { publicRealtimeUrl } = useTenantSettings()
-  const { handleNewMessage, setIsTyping } = useGuestSessionStore(
-    (state) => state,
-  )
+  const { handleNewMessage, setIsTyping, syncLatestMessages } =
+    useGuestSessionStore((state) => state)
   const frameReaderRef =
     useRef<RealtimeFrameReader<GuestRealtimeEnvelope> | null>(null)
   const hasOpenedOnceRef = useRef(false)
@@ -186,6 +185,9 @@ export function WebchatRealtime({
     },
     onOpen: () => {
       hasOpenedOnceRef.current = true
+      // The gateway replays nothing on a first connection, so read what was
+      // sent before the socket opened.
+      syncLatestMessages()
     },
     onResync: () => {
       frameReaderRef.current?.reset()
