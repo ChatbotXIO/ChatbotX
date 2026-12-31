@@ -102,4 +102,58 @@ describe("LicenseManageCard", () => {
       returnUrl: window.location.href,
     })
   })
+
+  const listedPack = async (patch: Record<string, unknown>) => {
+    mocks.listPacks.mockResolvedValue({
+      data: {
+        status: "ok",
+        data: {
+          packs: [
+            {
+              id: "pack-1",
+              name: "5 seats",
+              unitAmountCents: 1500,
+              currency: "usd",
+              ...patch,
+            },
+          ],
+        },
+      },
+    })
+    const c = await mount(true)
+    const button = Array.from(c.querySelectorAll("button")).find(
+      (el) => el.textContent === "Buy more",
+    )
+    await act(() => {
+      button?.click()
+    })
+    return c.querySelector("li")?.textContent
+  }
+
+  test("shows the Custom provider's label", async () => {
+    expect(await listedPack({ paymentMethod: "Acme Pay" })).toBe(
+      "5 seats — $15.00via Acme PayBuy",
+    )
+  })
+
+  test.each([
+    undefined,
+    null,
+  ])("shows no label when it is %s", async (value) => {
+    expect(await listedPack({ paymentMethod: value })).toBe(
+      "5 seats — $15.00Buy",
+    )
+  })
+
+  test.each([
+    ["vnd", 500_000, "₫500,000"],
+    ["VND", 500_000, "₫500,000"],
+    ["jpy", 500_000, "¥500,000"],
+    ["idr", 50_000_000, "IDR\u00a0500,000"],
+    ["usd", 500_000, "$5,000.00"],
+  ])("prices %s %i as %s", async (currency, unitAmountCents, price) => {
+    expect(await listedPack({ currency, unitAmountCents })).toBe(
+      `5 seats — ${price}Buy`,
+    )
+  })
 })

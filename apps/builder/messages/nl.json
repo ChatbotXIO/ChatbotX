@@ -2730,7 +2730,8 @@
       "rotateToken": "Token vernieuwen",
       "status": {
         "enabled": "Ingeschakeld",
-        "disabled": "Uitgeschakeld"
+        "disabled": "Uitgeschakeld",
+        "disconnected": "Ontkoppeld"
       },
       "tokenReveal": {
         "title": "Kopieer je API-token",
@@ -10833,6 +10834,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "via {method}",
       "noPacks": "Er zijn momenteel geen capaciteitspakketten beschikbaar.",
       "buyFailed": "Kon de checkout niet starten ({reason}).",
       "superseded": "Deze licentie is vervangen. Plak de nieuwe licentiesleutel om je enterprise-functies te behouden.",

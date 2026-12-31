@@ -3004,7 +3004,8 @@
       "rotateToken": "Rotér token",
       "status": {
         "enabled": "Aktiveret",
-        "disabled": "Deaktiveret"
+        "disabled": "Deaktiveret",
+        "disconnected": "Afbrudt"
       },
       "tokenReveal": {
         "title": "Kopiér dit API-token",
@@ -10833,6 +10834,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "via {method}",
       "noPacks": "Der er ingen kapacitetspakker tilgængelige lige nu.",
       "buyFailed": "Betalingen kunne ikke startes ({reason}).",
       "superseded": "Denne licens er blevet erstattet. Indsæt den nye licensnøgle for at beholde dine enterprise-funktioner.",

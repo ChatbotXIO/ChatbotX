@@ -8214,6 +8214,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "באמצעות {method}",
       "noPacks": "אין כרגע חבילות קיבולת זמינות.",
       "buyFailed": "לא ניתן היה להתחיל את התשלום ({reason}).",
       "superseded": "הרישיון הזה הוחלף. הדביקו את מפתח הרישיון החדש כדי לשמור על יכולות ה-Enterprise.",
@@ -11732,7 +11733,8 @@
       "rotateToken": "החלף אסימון",
       "status": {
         "enabled": "מופעל",
-        "disabled": "מושבת"
+        "disabled": "מושבת",
+        "disconnected": "מנותק"
       },
       "tokenReveal": {
         "title": "העתיקו את אסימון ה-API שלכם",

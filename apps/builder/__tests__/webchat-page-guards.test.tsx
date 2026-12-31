@@ -9,6 +9,7 @@ const {
   mockGetDomainFromHeader,
   mockHeaders,
   mockIsCommunity,
+  mockResolveFreezeReason,
   mockWorkspaceFind,
 } = vi.hoisted(() => ({
   mockCreateWebchatAccessToken: vi.fn().mockResolvedValue("access-token"),
@@ -16,6 +17,7 @@ const {
   mockGetDomainFromHeader: vi.fn(),
   mockHeaders: vi.fn(),
   mockIsCommunity: vi.fn(() => false),
+  mockResolveFreezeReason: vi.fn(),
   mockWorkspaceFind: vi.fn(),
 }))
 
@@ -34,12 +36,7 @@ vi.mock("next/navigation", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  isWorkspaceScheduledForDeletion: (
-    workspace:
-      | { scheduledDeletionAt?: Date | string | null }
-      | null
-      | undefined,
-  ) => Boolean(workspace?.scheduledDeletionAt),
+  resolveWorkspaceFreezeReasonById: mockResolveFreezeReason,
   integrationWebchatService: { findByIdForWorkspaceOrNull: mockFindFirst },
   workspaceService: { find: mockWorkspaceFind },
 }))
@@ -131,6 +128,7 @@ describe("WebchatPage", () => {
     mockIsCommunity.mockReturnValue(false)
     mockFindFirst.mockResolvedValue(targetWebchat)
     mockWorkspaceFind.mockResolvedValue({ scheduledDeletionAt: null })
+    mockResolveFreezeReason.mockResolvedValue({ freezeReason: null })
     mockGetDomainFromHeader.mockResolvedValue("app.chatbotx.io")
   })
 
@@ -301,8 +299,8 @@ describe("WebchatPage", () => {
   })
 
   test("shows the chat-unavailable message when the workspace is scheduled for deletion", async () => {
-    mockWorkspaceFind.mockResolvedValue({
-      scheduledDeletionAt: new Date("2026-01-01T00:00:00Z"),
+    mockResolveFreezeReason.mockResolvedValue({
+      freezeReason: "scheduledForDeletion",
     })
     setReferer(null)
 
@@ -314,9 +312,24 @@ describe("WebchatPage", () => {
     expect(rendered).toContain("This chat is currently unavailable.")
   })
 
+  test("shows the chat-unavailable message while the owner is blocked", async () => {
+    mockResolveFreezeReason.mockResolvedValue({ freezeReason: "ownerBlocked" })
+    setReferer(null)
+
+    const element = await WebchatPage({
+      searchParams: Promise.resolve(searchParams),
+    })
+
+    expect(JSON.stringify(element)).toContain(
+      "This chat is currently unavailable.",
+    )
+    expect(mockResolveFreezeReason).toHaveBeenCalledExactlyOnceWith("1")
+    expect(mockCreateWebchatAccessToken).not.toHaveBeenCalled()
+  })
+
   test("checks scheduled deletion before the authorized-domain gate", async () => {
-    mockWorkspaceFind.mockResolvedValue({
-      scheduledDeletionAt: new Date("2026-01-01T00:00:00Z"),
+    mockResolveFreezeReason.mockResolvedValue({
+      freezeReason: "scheduledForDeletion",
     })
     setReferer("https://attacker.test")
 

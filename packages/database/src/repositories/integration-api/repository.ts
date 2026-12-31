@@ -1,10 +1,14 @@
-import { and, type DatabaseClient, db, eq } from "../../client"
-import { integrationApiModel } from "../../schema"
-import type { IntegrationApiModel } from "../../types"
+import { and, type DatabaseClient, db, eq, exists } from "../../client"
+import { inboxModel, integrationApiModel } from "../../schema"
+import type { InboxModel, IntegrationApiModel } from "../../types"
 
 type WorkspaceIntegrationRef = {
   id: string
   workspaceId: string
+}
+
+export type IntegrationApiWithInboxStatus = IntegrationApiModel & {
+  inbox: Pick<InboxModel, "status">
 }
 
 type UpdateIntegrationApiSettingsInput = WorkspaceIntegrationRef & {
@@ -50,9 +54,10 @@ export const integrationApiRepository = {
   async findWorkspaceIntegration(
     input: WorkspaceIntegrationRef,
     tx: DatabaseClient = db,
-  ): Promise<IntegrationApiModel | null> {
+  ): Promise<IntegrationApiWithInboxStatus | null> {
     const row = await tx.query.integrationApiModel.findFirst({
       where: { id: input.id, workspaceId: input.workspaceId },
+      with: { inbox: { columns: { status: true } } },
     })
 
     return row ?? null
@@ -61,9 +66,10 @@ export const integrationApiRepository = {
   async listByWorkspace(
     workspaceId: string,
     tx: DatabaseClient = db,
-  ): Promise<IntegrationApiModel[]> {
+  ): Promise<IntegrationApiWithInboxStatus[]> {
     return await tx.query.integrationApiModel.findMany({
       where: { workspaceId },
+      with: { inbox: { columns: { status: true } } },
       orderBy: { createdAt: "desc" },
     })
   },
@@ -87,14 +93,24 @@ export const integrationApiRepository = {
     return row ?? null
   },
 
+  /** Writes nothing and returns null unless the channel's inbox is connected. */
   async rotateToken(
     input: RotateIntegrationApiTokenInput,
     tx: DatabaseClient = db,
   ): Promise<IntegrationApiModel | null> {
+    const connectedInbox = tx
+      .select({ id: inboxModel.id })
+      .from(inboxModel)
+      .where(
+        and(
+          eq(inboxModel.id, integrationApiModel.inboxId),
+          eq(inboxModel.status, "connected"),
+        ),
+      )
     const [row] = await tx
       .update(integrationApiModel)
       .set({ tokenHash: input.tokenHash, tokenPrefix: input.tokenPrefix })
-      .where(workspaceIntegrationFilter(input))
+      .where(and(workspaceIntegrationFilter(input), exists(connectedInbox)))
       .returning()
 
     return row ?? null

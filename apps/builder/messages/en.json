@@ -3294,7 +3294,8 @@
       "rotateToken": "Rotate token",
       "status": {
         "enabled": "Enabled",
-        "disabled": "Disabled"
+        "disabled": "Disabled",
+        "disconnected": "Disconnected"
       },
       "tokenReveal": {
         "title": "Copy your API token",
@@ -11768,6 +11769,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "via {method}",
       "noPacks": "No capacity packs are available right now.",
       "buyFailed": "Could not start checkout ({reason}).",
       "activate": {

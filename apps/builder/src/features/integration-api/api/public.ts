@@ -2,7 +2,7 @@ import { incomingApiMessageSchema } from "@chatbotx.io/integration-api"
 import { enqueueIntegrationJob } from "@chatbotx.io/worker-config"
 import { z } from "zod"
 import { logger } from "@/lib/log"
-import { possibleErrorsOnCreatingResource } from "@/lib/orpc/orpc-error-helper"
+import { possibleErrorsOnWritingToApiChannel } from "@/lib/orpc/orpc-error-helper"
 import { assertApiNotRateLimited } from "@/lib/rate-limit/api-rate-limit"
 import { channelApiTokenAPI } from "@/orpc"
 
@@ -34,7 +34,7 @@ export const channelsPublicRouter = {
         messageSourceId: z.string(),
       }),
     )
-    .errors(possibleErrorsOnCreatingResource)
+    .errors(possibleErrorsOnWritingToApiChannel)
     .handler(async ({ context, input }) => {
       await assertNotRateLimited(context.inbox.id, context.resHeaders)
 
@@ -72,7 +72,7 @@ export const channelsPublicRouter = {
           .describe("Whether the contact started or stopped typing."),
       }),
     )
-    .errors(possibleErrorsOnCreatingResource)
+    .errors(possibleErrorsOnWritingToApiChannel)
     .handler(async ({ context, input }) => {
       await assertNotRateLimited(context.inbox.id, context.resHeaders)
 
@@ -105,7 +105,7 @@ export const channelsPublicRouter = {
           .describe("Contact who read the messages."),
       }),
     )
-    .errors(possibleErrorsOnCreatingResource)
+    .errors(possibleErrorsOnWritingToApiChannel)
     .handler(async ({ context, input }) => {
       await assertNotRateLimited(context.inbox.id, context.resHeaders)
 
@@ -157,7 +157,7 @@ export const channelsPublicRouter = {
           .describe("Provider error details, present when status is `failed`."),
       }),
     )
-    .errors(possibleErrorsOnCreatingResource)
+    .errors(possibleErrorsOnWritingToApiChannel)
     .handler(async ({ context, input }) => {
       await assertNotRateLimited(context.inbox.id, context.resHeaders)
 

@@ -6,7 +6,15 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
  */
 const { betterAuthMock, drizzleAdapterMock, findById, revokeAllForUser } =
   vi.hoisted(() => ({
-    betterAuthMock: vi.fn((config: Record<string, unknown>) => config),
+    betterAuthMock: vi.fn((config: Record<string, unknown>) => ({
+      ...config,
+      // `onPasswordReset` reads the user through the instance's context.
+      $context: Promise.resolve({
+        internalAdapter: {
+          findUserById: async () => ({ id: "user-1", emailVerified: true }),
+        },
+      }),
+    })),
     drizzleAdapterMock: vi.fn((..._args: unknown[]) => ({})),
     findById: vi.fn(),
     revokeAllForUser: vi.fn(async () => undefined),
@@ -66,6 +74,12 @@ vi.mock("@chatbotx.io/business/custom-domain", () => ({
 }))
 vi.mock("@chatbotx.io/business/invitation", () => ({
   invitationService: { findActiveByCode: vi.fn().mockResolvedValue(null) },
+}))
+vi.mock("@chatbotx.io/business/account-api-token", () => ({
+  accountApiTokenService: { deleteAllForUser: vi.fn() },
+}))
+vi.mock("@chatbotx.io/business/device-token", () => ({
+  deviceTokenService: { deleteAllForUser: vi.fn() },
 }))
 vi.mock("@chatbotx.io/business/mobile-auth", () => ({
   mobileRefreshTokenService: { revokeAllForUser },

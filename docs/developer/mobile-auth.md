@@ -11,9 +11,68 @@ the same `MobileTokenResponse`:
 | `grantType`     | Used for                                                       |
 | --------------- | -------------------------------------------------------------- |
 | `password`      | Email + password                                               |
-| `exchange_code` | End of the browser social flow (Google/Facebook), PKCE         |
+| `exchange_code` | End of the browser social flow (Google/Facebook) or of `/mobile/discover`, PKCE |
 | `refresh_token` | Rotating a refresh token                                       |
 | `id_token`      | Native provider sign-in (today: Sign in with Apple on iOS)     |
+
+## Shared white-label app
+
+One app serves every reseller, so at sign-in it does not know the domain yet. It
+sends the email and password to the platform host once, then works only with the
+origin it gets back. Enable it with `MOBILE_SHARED_APP_ENABLED=true` (off by
+default; the endpoint answers 404 when off, and on every host other than
+`NEXT_PUBLIC_BUILDER_URL`).
+
+```http
+POST <platform>/api/auth/mobile/discover
+Content-Type: application/json
+
+{
+  "email": "agent@example.com",
+  "password": "<password>",
+  "codeChallenge": "<base64url(SHA-256(codeVerifier))>",
+  "deviceId": "<optional install id>"
+}
+```
+
+`200` lists the whitelabels whose password matches:
+
+```json
+{
+  "accounts": [
+    {
+      "domain": "app.reseller.com",
+      "origin": "https://app.reseller.com",
+      "name": "Reseller",
+      "logoLightUrl": null,
+      "logoDarkUrl": null,
+      "policyUrl": null,
+      "termsOfServiceUrl": null,
+      "code": "<one-time code>"
+    }
+  ]
+}
+```
+
+- `name` is the domain when the reseller set no brand name. A logo or legal link
+  that is not set is `null`; the app shows its own default.
+- `code` lives 5 minutes (a social login code: 60 seconds) and works once. Redeem it
+  with `POST <origin>/api/auth/mobile/token`, `grantType: "exchange_code"` and the
+  `codeVerifier`. Codes of the whitelabels the user did not pick just expire.
+- A code is refused with `401 INVALID_EXCHANGE_CODE` when, since it was issued, the
+  password changed, or the whitelabel's tenant or domain stopped being active.
+
+| Status | `code`                      | Meaning                                                        |
+| ------ | --------------------------- | -------------------------------------------------------------- |
+| 400    | `INVALID_EMAIL`, `PASSWORD_TOO_LONG`, (validation) | Malformed request                       |
+| 401    | `INVALID_EMAIL_OR_PASSWORD` | No match, whatever the reason (unknown email, suspended tenant, platform-only account) |
+| 403    | `EMAIL_NOT_VERIFIED`        | The password is right, but no matching account is verified     |
+| 404    | `NOT_FOUND`                 | Disabled, or not the platform host (a malformed body still gets 400) |
+| 429    | `TOO_MANY_REQUESTS`, or none | Per-email limit, or per-IP limit (no `code`); see [Rate limiting](#rate-limiting) |
+
+At most ten accounts per email are checked, verified ones first. See
+[tenancy.md](../tenancy.md#shared-mobile-app-sign-in-without-a-domain) for which
+accounts count.
 
 ## Sign in with Apple (iOS)
 
@@ -97,10 +156,14 @@ placeholder's earlier logins and sessions, as for Google.
 
 ### Rate limiting
 
-The builder-level password throttle (`password-grant-rate-limit.ts`) lets
-`id_token` through untouched because the grant carries no password. The
-better-auth rate limit on `/mobile/token` (3 requests per 10 seconds per IP)
-still applies.
+The builder-level password throttle (`password-grant-rate-limit.ts`) allows 5
+attempts per email across the `password` grant and `/mobile/discover` together: both
+count in one bucket, so using the two paths does not add guesses. It lets `id_token`
+through untouched because the grant carries no password, and `/mobile/discover`
+where it answers 404. Over the limit it answers `429` with `code:
+"TOO_MANY_REQUESTS"` and `Retry-After`. The better-auth rate limit
+on `/mobile/token` and `/mobile/discover` (3 requests per 10 seconds per IP, counted
+per path) still applies; its `429` body has only a `message`, no `code`.
 
 ### Not covered
 

@@ -3252,7 +3252,8 @@
       "rotateToken": "تجديد الرمز المميز",
       "status": {
         "enabled": "مفعّل",
-        "disabled": "معطّلة"
+        "disabled": "معطّلة",
+        "disconnected": "غير متصل"
       },
       "tokenReveal": {
         "title": "انسخ رمز API المميز الخاص بك",
@@ -10437,6 +10438,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "عبر {method}",
       "noPacks": "لا توجد حزم سعة متاحة حاليًا.",
       "buyFailed": "تعذّر بدء الدفع ({reason}).",
       "superseded": "تم استبدال هذا الترخيص. الصق مفتاح الترخيص الجديد للحفاظ على ميزات المؤسسات.",

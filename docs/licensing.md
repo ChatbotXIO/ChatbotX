@@ -430,7 +430,10 @@ billing ledger.
 ### Self-serve top-ups and codes
 
 On an online license, `/admin/license` redeems license codes and, under **Buy
-more**, lists the vendor's capacity packs and starts a hosted checkout for one. The vendor's answers are
+more**, lists the vendor's capacity packs and starts a hosted checkout for one.
+A pack may carry `paymentMethod`, a ready-made label ("Stripe", "PayPal" or a
+Custom provider's display name), shown as "via {method}"; a vendor server that
+omits it changes nothing else. The vendor's answers are
 parsed with the schemas in `schema.ts` (`licensePacksResponseSchema`,
 `licenseTopUpSessionResponseSchema`, `licenseRedeemResponseSchema`), which the
 vendor also builds its responses from. After paying, the admin returns to the

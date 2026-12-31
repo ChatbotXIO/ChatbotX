@@ -6,6 +6,7 @@ import {
   inArray,
 } from "@chatbotx.io/database/client"
 import type { DevicePlatformType } from "@chatbotx.io/database/partials"
+import { userDeviceTokenRepository } from "@chatbotx.io/database/repositories"
 import { userDeviceTokenModel } from "@chatbotx.io/database/schema"
 import type { UserDeviceTokenModel } from "@chatbotx.io/database/types"
 import { BaseService } from "../base.service"
@@ -17,15 +18,32 @@ class DeviceTokenService extends BaseService {
     workspaceId?: string | null
     platform: DevicePlatformType
     token: string
+    /** Omitted by old app builds; a stored value is then kept. */
+    expoProjectId?: string
   }): Promise<UserDeviceTokenModel> {
-    const { tx = db, userId, workspaceId, platform, token } = props
+    const {
+      tx = db,
+      userId,
+      workspaceId,
+      platform,
+      token,
+      expoProjectId,
+    } = props
     const now = new Date()
     const [row] = await tx
       .insert(userDeviceTokenModel)
-      .values({ userId, workspaceId, platform, token, lastSeenAt: now })
+      .values({
+        userId,
+        workspaceId,
+        platform,
+        token,
+        expoProjectId,
+        lastSeenAt: now,
+      })
       .onConflictDoUpdate({
         target: [userDeviceTokenModel.token],
-        set: { userId, workspaceId, platform, lastSeenAt: now },
+        // Drizzle leaves `undefined` keys out of the update.
+        set: { userId, workspaceId, platform, expoProjectId, lastSeenAt: now },
       })
       .returning()
     return row
@@ -45,6 +63,10 @@ class DeviceTokenService extends BaseService {
           eq(userDeviceTokenModel.userId, userId),
         ),
       )
+  }
+
+  async deleteAllForUser(props: { userId: string }): Promise<void> {
+    await userDeviceTokenRepository.deleteByUserId(props.userId)
   }
 
   /** Prunes tokens rejected by Expo (e.g. DeviceNotRegistered), plus invalid-format tokens. */

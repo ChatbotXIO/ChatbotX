@@ -2,11 +2,13 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const deactivateOwnerWorkspaces = vi.fn()
 const markChannelsTornDown = vi.fn()
+const isTrialTeardownDue = vi.fn()
 const recordAuditLog = vi.fn()
 const error = vi.fn()
+const info = vi.fn()
 
 vi.mock("@chatbotx.io/business", () => ({
-  userQuotaService: { markChannelsTornDown },
+  userQuotaService: { isTrialTeardownDue, markChannelsTornDown },
   workspaceLifecycleService: { deactivateOwnerWorkspaces },
 }))
 // Real AsyncLocalStorage context, isolated from `./service`'s Snowflake id
@@ -24,7 +26,7 @@ vi.mock("@chatbotx.io/business/audit", async () => {
   }
 })
 vi.mock("@chatbotx.io/logger", () => ({
-  getChildLogger: () => ({ error }),
+  getChildLogger: () => ({ error, info }),
 }))
 vi.mock("../src/services/integrations", () => ({
   allIntegrations: ["integration"],
@@ -39,6 +41,9 @@ beforeEach(() => {
   markChannelsTornDown.mockReset()
   recordAuditLog.mockReset()
   error.mockReset()
+  info.mockReset()
+  isTrialTeardownDue.mockReset()
+  isTrialTeardownDue.mockResolvedValue(true)
   deactivateOwnerWorkspaces.mockResolvedValue([])
   markChannelsTornDown.mockResolvedValue(undefined)
   recordAuditLog.mockResolvedValue(undefined)
@@ -55,6 +60,51 @@ describe("teardownExpiredTrial", () => {
       teardownLevel: "disconnect",
     })
     expect(markChannelsTornDown).toHaveBeenCalledWith("owner-1")
+  })
+
+  test("re-checks the owner with a cutoff 7 days before the job runs", async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date("2026-09-08T12:00:00.000Z"))
+
+    try {
+      await teardownExpiredTrial("owner-1")
+    } finally {
+      vi.useRealTimers()
+    }
+
+    expect(isTrialTeardownDue).toHaveBeenCalledExactlyOnceWith({
+      userId: "owner-1",
+      cutoff: new Date("2026-09-01T12:00:00.000Z"),
+    })
+    expect(isTrialTeardownDue.mock.invocationCallOrder[0]).toBeLessThan(
+      deactivateOwnerWorkspaces.mock.invocationCallOrder[0] as number,
+    )
+  })
+
+  test("keeps every channel when the owner is no longer due", async () => {
+    isTrialTeardownDue.mockResolvedValue(false)
+    deactivateOwnerWorkspaces.mockResolvedValue(["workspace-1"])
+
+    await teardownExpiredTrial("owner-1")
+
+    expect(deactivateOwnerWorkspaces).not.toHaveBeenCalled()
+    expect(markChannelsTornDown).not.toHaveBeenCalled()
+    expect(recordAuditLog).not.toHaveBeenCalled()
+    expect(info).toHaveBeenCalledOnce()
+  })
+
+  test("fails the job without disconnecting when the re-check throws", async () => {
+    const failure = new Error("database unavailable")
+    isTrialTeardownDue.mockRejectedValue(failure)
+
+    await expect(teardownExpiredTrial("owner-1")).rejects.toBe(failure)
+
+    expect(error).toHaveBeenCalledWith(
+      { err: failure, ownerId: "owner-1" },
+      "teardownExpiredTrial: owner teardown failed",
+    )
+    expect(deactivateOwnerWorkspaces).not.toHaveBeenCalled()
+    expect(markChannelsTornDown).not.toHaveBeenCalled()
   })
 
   test("logs and rethrows teardown errors without marking the owner", async () => {

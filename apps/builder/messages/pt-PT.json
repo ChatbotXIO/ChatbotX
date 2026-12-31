@@ -3004,7 +3004,8 @@
       "rotateToken": "Renovar token",
       "status": {
         "enabled": "Ativado",
-        "disabled": "Desativada"
+        "disabled": "Desativada",
+        "disconnected": "Desligada"
       },
       "tokenReveal": {
         "title": "Copiar o seu token da API",
@@ -10833,6 +10834,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "através de {method}",
       "noPacks": "Não há pacotes de capacidade disponíveis neste momento.",
       "buyFailed": "Não foi possível iniciar o checkout ({reason}).",
       "superseded": "Esta licença foi substituída. Cole a nova chave de licença para manter as suas funcionalidades enterprise.",

@@ -3252,7 +3252,8 @@
       "rotateToken": "Jetonu yenile",
       "status": {
         "enabled": "Etkin",
-        "disabled": "Devre Dışı"
+        "disabled": "Devre Dışı",
+        "disconnected": "Bağlantı kesildi"
       },
       "tokenReveal": {
         "title": "API jetonunuzu kopyalayın",
@@ -10833,6 +10834,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "{method} ile",
       "noPacks": "Şu anda kullanılabilir kapasite paketi yok.",
       "buyFailed": "Ödeme başlatılamadı ({reason}).",
       "superseded": "Bu lisans değiştirildi. Enterprise özelliklerinizi korumak için yeni lisans anahtarını yapıştırın.",

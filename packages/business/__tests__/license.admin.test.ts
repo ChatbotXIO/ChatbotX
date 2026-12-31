@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import { licensePacksResponseSchema } from "../src/enterprise/license/schema"
 
 const mocks = vi.hoisted(() => ({
   upsert: vi.fn(async () => undefined),
@@ -329,6 +330,29 @@ describe("licenseAdminService vendor calls", () => {
       expect.anything(),
     )
     vi.unstubAllGlobals()
+  })
+})
+
+describe("licensePacksResponseSchema paymentMethod", () => {
+  const pack = {
+    currency: "vnd",
+    description: null,
+    durationKind: "lifetime",
+    id: "1",
+    limitKey: "maxSeats",
+    name: "5 seats",
+    quantity: 5,
+    unitAmountCents: 500_000,
+  }
+
+  test.each([
+    ["a label", { paymentMethod: "Acme Pay" }],
+    ["null", { paymentMethod: null }],
+    ["no field", {}],
+  ])("parses a pack with %s", (_name, patch) => {
+    const body = { packs: [{ ...pack, ...patch }] }
+
+    expect(licensePacksResponseSchema.parse(body)).toEqual(body)
   })
 })
 

@@ -90,6 +90,12 @@ vi.mock("@chatbotx.io/business/tenant", () => ({
     isSignUpDisabled: vi.fn().mockResolvedValue(false),
   },
 }))
+vi.mock("@chatbotx.io/business/account-api-token", () => ({
+  accountApiTokenService: { deleteAllForUser: vi.fn() },
+}))
+vi.mock("@chatbotx.io/business/device-token", () => ({
+  deviceTokenService: { deleteAllForUser: vi.fn() },
+}))
 vi.mock("@chatbotx.io/business/mobile-auth", () => ({}))
 vi.mock("@chatbotx.io/business/platform/smtp", () => ({}))
 vi.mock("@chatbotx.io/business/user", () => ({}))

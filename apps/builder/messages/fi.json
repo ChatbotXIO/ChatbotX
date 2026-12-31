@@ -3004,7 +3004,8 @@
       "rotateToken": "Vaihda tunnus",
       "status": {
         "enabled": "Käytössä",
-        "disabled": "Ei käytössä"
+        "disabled": "Ei käytössä",
+        "disconnected": "Katkaistu"
       },
       "tokenReveal": {
         "title": "Kopioi API-tunnuksesi",
@@ -10833,6 +10834,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "maksutapa: {method}",
       "noPacks": "Kapasiteettipaketteja ei ole tällä hetkellä saatavilla.",
       "buyFailed": "Maksun aloittaminen epäonnistui ({reason}).",
       "superseded": "Tämä lisenssi on korvattu. Liitä uusi lisenssiavain säilyttääksesi enterprise-ominaisuudet.",

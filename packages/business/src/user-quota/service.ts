@@ -206,6 +206,18 @@ const uncappedBotMessages = (): (SQL | undefined)[] => [
 /** Scopes a user or pool level counts; the deployment scope is the deployment level's. */
 type UserTeamMemberScope = Exclude<TeamMemberScope, { deployment: true }>
 
+type UserQuotaWhere = NonNullable<
+  NonNullable<Parameters<typeof db.query.userQuotaModel.findFirst>[0]>["where"]
+>
+
+/** An ended trial whose channels still have to be torn down. */
+const trialTeardownDueWhere = (cutoff: Date) =>
+  ({
+    planStatus: planStatuses.enum.trial,
+    periodEnd: { isNotNull: true, lte: cutoff },
+    channelsTornDownAt: { isNull: true },
+  }) satisfies UserQuotaWhere
+
 class UserQuotaService extends BaseService {
   /** Shared Redis-counter + row-cache + upsert mechanics (per-user scope). */
   private readonly store = new LiveCounterStore<UserQuotaModel>({
@@ -688,9 +700,7 @@ class UserQuotaService extends BaseService {
   }): Promise<{ userIds: string[]; nextCursor?: string }> {
     const rows = await db.query.userQuotaModel.findMany({
       where: {
-        planStatus: planStatuses.enum.trial,
-        periodEnd: { isNotNull: true, lte: params.cutoff },
-        channelsTornDownAt: { isNull: true },
+        ...trialTeardownDueWhere(params.cutoff),
         ...(params.cursor ? { userId: { gt: params.cursor } } : {}),
       },
       columns: { userId: true },
@@ -703,6 +713,22 @@ class UserQuotaService extends BaseService {
       nextCursor:
         rows.length === params.limit ? rows.at(-1)?.userId : undefined,
     }
+  }
+
+  /**
+   * Whether this owner still matches the `listDueExpiredTrials` scan. Reads the
+   * database, not the Redis-backed quota: the teardown it gates is irreversible.
+   */
+  async isTrialTeardownDue(params: {
+    userId: string
+    cutoff: Date
+  }): Promise<boolean> {
+    const row = await db.query.userQuotaModel.findFirst({
+      where: { userId: params.userId, ...trialTeardownDueWhere(params.cutoff) },
+      columns: { userId: true },
+    })
+
+    return row !== undefined
   }
 
   async markChannelsTornDown(userId: string): Promise<void> {

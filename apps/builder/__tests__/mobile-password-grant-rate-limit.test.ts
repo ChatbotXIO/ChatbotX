@@ -3,17 +3,25 @@
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-const { assertApiNotRateLimited } = vi.hoisted(() => ({
-  assertApiNotRateLimited: vi.fn().mockResolvedValue(undefined),
-}))
+const { assertApiNotRateLimited, isMobileDiscoverAvailable } = vi.hoisted(
+  () => ({
+    isMobileDiscoverAvailable: vi.fn(),
+    assertApiNotRateLimited: vi.fn().mockResolvedValue(undefined),
+  }),
+)
 
 vi.mock("@/lib/rate-limit/api-rate-limit", () => ({ assertApiNotRateLimited }))
+
+vi.mock("@chatbotx.io/auth/mobile-discover", () => ({
+  isMobileDiscoverAvailable,
+}))
 
 const { rateLimitMobilePasswordGrant } = await import(
   "@/lib/mobile-auth/password-grant-rate-limit"
 )
 
 const TOKEN_PATH = "/api/auth/mobile/token"
+const DISCOVER_PATH = "/api/auth/mobile/discover"
 
 const post = (body: unknown, path = TOKEN_PATH) =>
   new Request(`https://app.example.com${path}`, {
@@ -32,6 +40,7 @@ const formPost = (body: Record<string, string>, path = TOKEN_PATH) =>
 beforeEach(() => {
   vi.clearAllMocks()
   assertApiNotRateLimited.mockResolvedValue(undefined)
+  isMobileDiscoverAvailable.mockReturnValue(true)
 })
 
 describe("rateLimitMobilePasswordGrant", () => {
@@ -69,6 +78,53 @@ describe("rateLimitMobilePasswordGrant", () => {
     expect(response).toBeUndefined()
 
     expect(assertApiNotRateLimited).toHaveBeenCalledOnce()
+  })
+
+  test("counts /mobile/discover in the same per-email bucket as the password grant", async () => {
+    const discover = { email: " Agent@Example.com", password: "x" }
+    await rateLimitMobilePasswordGrant(
+      post({ grantType: "password", ...discover }),
+      TOKEN_PATH,
+    )
+    await rateLimitMobilePasswordGrant(
+      post(discover, `${DISCOVER_PATH}/`),
+      `${DISCOVER_PATH}/`,
+    )
+
+    const [tokenCall, discoverCall] = assertApiNotRateLimited.mock.calls
+    expect(discoverCall).toEqual(tokenCall)
+  })
+
+  test("a grantType in the /mobile/discover body does not skip the throttle", async () => {
+    assertApiNotRateLimited.mockRejectedValueOnce(
+      new ChatbotXException(
+        "Too many requests. Retry after 7s.",
+        "tooManyRequests",
+        429,
+      ),
+    )
+
+    const response = await rateLimitMobilePasswordGrant(
+      post(
+        { grantType: "refresh_token", email: "a@b.co", password: "x" },
+        DISCOVER_PATH,
+      ),
+      DISCOVER_PATH,
+    )
+
+    expect(response?.status).toBe(429)
+  })
+
+  test("/mobile/discover uses no attempt where it is not available", async () => {
+    isMobileDiscoverAvailable.mockReturnValue(false)
+    const request = post({ email: "a@b.co", password: "x" }, DISCOVER_PATH)
+
+    await expect(
+      rateLimitMobilePasswordGrant(request, DISCOVER_PATH),
+    ).resolves.toBeUndefined()
+
+    expect(isMobileDiscoverAvailable).toHaveBeenCalledWith(request.headers)
+    expect(assertApiNotRateLimited).not.toHaveBeenCalled()
   })
 
   test("answers 429 with Retry-After once either bucket is exhausted", async () => {

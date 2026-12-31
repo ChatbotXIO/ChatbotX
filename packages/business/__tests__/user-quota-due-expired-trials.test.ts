@@ -9,8 +9,15 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // ---------------------------------------------------------------------------
 
 const findManyQuota = vi.fn(async () => [] as { userId: string }[])
+const findFirstQuota = vi.fn(
+  async (_args: unknown) => undefined as { userId: string } | undefined,
+)
 vi.mock("@chatbotx.io/database/client", () => ({
-  db: { query: { userQuotaModel: { findMany: findManyQuota } } },
+  db: {
+    query: {
+      userQuotaModel: { findFirst: findFirstQuota, findMany: findManyQuota },
+    },
+  },
   eq: vi.fn(),
   sql: vi.fn(),
 }))
@@ -25,12 +32,13 @@ const redisClient = {
 const cacheConnections = {
   useExisting: vi.fn(async () => redisClient),
 }
+const distributedStore = {
+  get: vi.fn(async () => null),
+  put: vi.fn(async () => undefined),
+  delete: vi.fn(async () => undefined),
+}
 vi.mock("@chatbotx.io/redis", () => ({
-  distributedStore: {
-    get: vi.fn(async () => null),
-    put: vi.fn(async () => undefined),
-    delete: vi.fn(async () => undefined),
-  },
+  distributedStore,
   cacheConnections,
   invalidateCacheByTags: vi.fn(async () => undefined),
 }))
@@ -40,6 +48,7 @@ const { userQuotaService } = await import("../src/user-quota/service")
 beforeEach(() => {
   vi.clearAllMocks()
   findManyQuota.mockResolvedValue([])
+  findFirstQuota.mockResolvedValue(undefined)
 })
 
 describe("userQuotaService.listDueExpiredTrials", () => {
@@ -115,5 +124,50 @@ describe("userQuotaService.listDueExpiredTrials", () => {
       limit: 2,
     })
     expect(short.nextCursor).toBeUndefined()
+  })
+})
+
+describe("userQuotaService.isTrialTeardownDue", () => {
+  const cutoff = new Date("2026-09-01T00:00:00.000Z")
+
+  test("queries one owner with exactly the scan's conditions", async () => {
+    await userQuotaService.isTrialTeardownDue({ userId: "user-1", cutoff })
+    await userQuotaService.listDueExpiredTrials({ cutoff, limit: 500 })
+
+    const scanWhere = (
+      findManyQuota.mock.calls as unknown as [{ where: object }][]
+    )[0]?.[0].where
+    expect(findFirstQuota).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        where: {
+          userId: "user-1",
+          planStatus: "trial",
+          periodEnd: { isNotNull: true, lte: cutoff },
+          channelsTornDownAt: { isNull: true },
+        },
+      }),
+    )
+    expect(findFirstQuota.mock.calls[0]?.[0]).toMatchObject({
+      where: { userId: "user-1", ...scanWhere },
+    })
+  })
+
+  test("is true only when a row matches", async () => {
+    await expect(
+      userQuotaService.isTrialTeardownDue({ userId: "user-1", cutoff }),
+    ).resolves.toBe(false)
+
+    findFirstQuota.mockResolvedValue({ userId: "user-1" })
+    await expect(
+      userQuotaService.isTrialTeardownDue({ userId: "user-1", cutoff }),
+    ).resolves.toBe(true)
+  })
+
+  test("reads the database, never Redis", async () => {
+    await userQuotaService.isTrialTeardownDue({ userId: "user-1", cutoff })
+
+    expect(findFirstQuota).toHaveBeenCalledOnce()
+    expect(distributedStore.get).not.toHaveBeenCalled()
+    expect(cacheConnections.useExisting).not.toHaveBeenCalled()
   })
 })

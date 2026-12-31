@@ -39,7 +39,7 @@ import {
   sendResetPassword,
   sendSignUpVerification,
 } from "@chatbotx.io/mail"
-import { createId, getPublicOriginFromRequest } from "@chatbotx.io/utils"
+import { createId } from "@chatbotx.io/utils"
 import {
   isPlaceholderEmail,
   mapFacebookProfileToUser,
@@ -58,7 +58,12 @@ import {
 } from "better-auth/plugins"
 import { PHASE_PRODUCTION_BUILD } from "next/constants"
 import { createAppleIdTokenVerifier } from "./apple-id-token"
-import { claimUnverifiedAccountBeforeLink } from "./claim-unverified-account"
+import {
+  claimUnverifiedAccountBeforeLink,
+  removeAccessBeforeMagicLink,
+  removeAccessBeforeVerification,
+  verifyEmailAfterPasswordReset,
+} from "./claim-unverified-account"
 import { resolveGenericOAuthConfig } from "./generic-oauth"
 import {
   env,
@@ -69,6 +74,7 @@ import {
   getMcpResourceUrlForOrigin,
 } from "./keys"
 import { logger } from "./logger"
+import { resolveMailLinkOrigin, toMailLink } from "./mail-link-origin"
 import { buildMcpPluginOptions, defaultMcpResource } from "./mcp-config"
 import { mobileAuth } from "./mobile-auth"
 import { GENERIC_OAUTH_PROVIDER_ID } from "./oauth-constants"
@@ -200,9 +206,30 @@ export function createTenantScopedAdapter(
               callback(wrapAdapter(trx as AuthAdapter)),
             )) as AuthAdapter["transaction"])
         : baseTransaction
-    return {
+    const wrapped: AuthAdapter = {
       ...adapter,
       transaction: wrappedTransaction,
+      // `/verify-email` writes by email, which would also verify the same
+      // address in every other tenant, with no cleanup. Write the one user the
+      // scoped lookup resolves.
+      update: async <T>(data: Parameters<AuthAdapter["update"]>[0]) => {
+        const byEmail =
+          data.model === "user" &&
+          data.where.some((clause) => clause.field === "email")
+        if (!byEmail) {
+          return adapter.update<T>(data)
+        }
+        const match = await wrapped.findOne<{ id: string }>({
+          model: data.model,
+          where: data.where,
+        })
+        return match
+          ? adapter.update<T>({
+              ...data,
+              where: [{ field: "id", value: match.id }],
+            })
+          : null
+      },
       findOne: async <T>(data: Parameters<AuthAdapter["findOne"]>[0]) => {
         const result = await adapter.findOne<T>({
           ...data,
@@ -286,6 +313,7 @@ export function createTenantScopedAdapter(
         })
       },
     }
+    return wrapped
   }
 
   return (options) => {
@@ -661,6 +689,12 @@ const createGuardAuthEntryPoints = (mcpResource: string) =>
         message: "Provider is not enabled",
       })
     }
+    if (ctx.path === "/magic-link/verify") {
+      const token: unknown = ctx.query?.token
+      if (typeof token === "string") {
+        await removeAccessBeforeMagicLink(ctx.context, token)
+      }
+    }
     if (ctx.path === "/sign-up/email" && isPlaceholderEmail(body?.email)) {
       throw new APIError("BAD_REQUEST", { message: "Invalid email" })
     }
@@ -696,7 +730,7 @@ export function createAuth(config: AuthConfig) {
     ? getMcpResourceUrlForOrigin(publicOrigin)
     : getMcpResourceUrl()
 
-  return betterAuth({
+  const auth = betterAuth({
     ...(publicOrigin && { baseURL: publicOrigin }),
     databaseHooks: buildDatabaseHooks({
       onUserCreated: config.onUserCreated,
@@ -803,7 +837,21 @@ export function createAuth(config: AuthConfig) {
       enabled: true,
       requireEmailVerification: true,
       onPasswordReset: async ({ user }) => {
-        await mobileRefreshTokenService.revokeAllForUser({ userId: user.id })
+        // Mobile tokens are revoked after the cleanup removed the sessions that
+        // could mint new ones, and also when the cleanup fails.
+        try {
+          // `auth` is assigned by the time any endpoint can run this.
+          await verifyEmailAfterPasswordReset(await auth.$context, user.id)
+        } catch (error) {
+          // A revocation failure in `finally` would replace this error.
+          logger.error(
+            { err: error, userId: user.id },
+            "Account cleanup after a password reset failed",
+          )
+          throw error
+        } finally {
+          await mobileRefreshTokenService.revokeAllForUser({ userId: user.id })
+        }
       },
       sendResetPassword: async ({ user, url }, request) => {
         if (isPlaceholderEmail(user.email)) {
@@ -816,7 +864,7 @@ export function createAuth(config: AuthConfig) {
         }
 
         const [originUrl, platformInfo, smtpResolution] = await Promise.all([
-          getPublicOriginFromRequest(request as unknown as Request),
+          resolveMailLinkOrigin(request as unknown as Request),
           getTenantSettings(request),
           resolveSmtpForTenant(),
         ])
@@ -825,8 +873,7 @@ export function createAuth(config: AuthConfig) {
           return
         }
 
-        const resetPasswordUrl = new URL(url)
-        resetPasswordUrl.hostname = new URL(originUrl).hostname
+        const resetPasswordUrl = toMailLink(url, originUrl)
 
         const {
           name: brandName,
@@ -840,7 +887,7 @@ export function createAuth(config: AuthConfig) {
           brandUrl: new URL("/", originUrl).toString(),
           subject: DEFAULT_FORGOT_PASSWORD_SUBJECT,
           userName: user.name ?? user.email,
-          resetPasswordUrl: resetPasswordUrl.toString(),
+          resetPasswordUrl,
           customTemplate: forgotPasswordEmailTemplate,
         }
         if (smtpResolution.kind === "transport") {
@@ -851,6 +898,11 @@ export function createAuth(config: AuthConfig) {
       },
     },
     emailVerification: {
+      beforeEmailVerification: async ({ id }) => {
+        await removeAccessBeforeVerification(await auth.$context, id, {
+          keepPassword: true,
+        })
+      },
       sendVerificationEmail: async ({ user, url }, request) => {
         if (isPlaceholderEmail(user.email)) {
           return
@@ -862,7 +914,7 @@ export function createAuth(config: AuthConfig) {
         }
 
         const [originUrl, platformInfo, smtpResolution] = await Promise.all([
-          getPublicOriginFromRequest(request as unknown as Request),
+          resolveMailLinkOrigin(request as unknown as Request),
           getTenantSettings(request),
           resolveSmtpForTenant(),
         ])
@@ -871,8 +923,7 @@ export function createAuth(config: AuthConfig) {
           return
         }
 
-        const verificationUrl = new URL(url)
-        verificationUrl.hostname = new URL(originUrl).hostname
+        const verificationUrl = toMailLink(url, originUrl)
 
         const {
           name: brandName,
@@ -886,7 +937,7 @@ export function createAuth(config: AuthConfig) {
           brandUrl: new URL("/", originUrl).toString(),
           subject: DEFAULT_SIGNUP_SUBJECT,
           userName: user.name ?? user.email,
-          verificationUrl: verificationUrl.toString(),
+          verificationUrl,
           customTemplate: signupEmailTemplate,
         }
         if (smtpResolution.kind === "transport") {
@@ -913,7 +964,7 @@ export function createAuth(config: AuthConfig) {
           }
 
           const [originUrl, platformInfo, smtpResolution] = await Promise.all([
-            getPublicOriginFromRequest(request as unknown as Request),
+            resolveMailLinkOrigin(request as unknown as Request),
             getTenantSettings(request as unknown as Request),
             resolveSmtpForTenant(),
           ])
@@ -922,8 +973,7 @@ export function createAuth(config: AuthConfig) {
             return
           }
 
-          const magicUrl = new URL(url)
-          magicUrl.hostname = new URL(originUrl).hostname
+          const magicUrl = toMailLink(url, originUrl)
 
           const {
             name: brandName,
@@ -968,7 +1018,7 @@ export function createAuth(config: AuthConfig) {
             brandUrl: new URL("/", originUrl).toString(),
             subject: DEFAULT_MAGIC_LINK_SUBJECT,
             userName: user.name ?? email,
-            magicUrl: magicUrl.toString(),
+            magicUrl,
             customTemplate: magicLinkEmailTemplate,
           }
           if (smtpResolution.kind === "transport") {
@@ -1101,6 +1151,7 @@ export function createAuth(config: AuthConfig) {
       )
     },
   })
+  return auth
 }
 
 export type Auth = ReturnType<typeof createAuth>

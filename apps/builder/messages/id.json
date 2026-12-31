@@ -3004,7 +3004,8 @@
       "rotateToken": "Perbarui token",
       "status": {
         "enabled": "Diaktifkan",
-        "disabled": "Dinonaktifkan"
+        "disabled": "Dinonaktifkan",
+        "disconnected": "Terputus"
       },
       "tokenReveal": {
         "title": "Salin token API Anda",
@@ -10833,6 +10834,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "melalui {method}",
       "noPacks": "Belum ada paket kapasitas yang tersedia saat ini.",
       "buyFailed": "Tidak dapat memulai checkout ({reason}).",
       "superseded": "Lisensi ini telah diganti. Tempel kunci lisensi baru untuk mempertahankan fitur enterprise Anda.",

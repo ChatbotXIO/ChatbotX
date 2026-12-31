@@ -29,6 +29,7 @@ import {
   unassignUserBatch,
   userDeviceTokenRepository,
   userRepository,
+  type WhitelabelAccount,
   workspaceRepository,
 } from "@chatbotx.io/database/repositories"
 import { ROOT_TENANT_ID, userModel } from "@chatbotx.io/database/schema"
@@ -60,6 +61,8 @@ const accountDeletionTarget = (user: Pick<UserModel, "id">) => ({
 
 const DELETION_OVERVIEW_SAMPLE_SIZE = 3
 const EMAIL_CACHE_TTL_SECONDS = 300
+/** Each account costs one password hash at sign-in, so the list is bounded. */
+const MAX_WHITELABEL_ACCOUNTS_PER_EMAIL = 10
 const USER_PURGE_RETRY_DELAY_MS = 60 * 60 * 1000
 const USER_FINAL_DELETE_STATEMENT_TIMEOUT = "30s"
 const USER_REFERENCE_DRAIN_BATCH_SIZE = 5000
@@ -209,6 +212,30 @@ class UserService extends BaseService {
       },
       { ttl: EMAIL_CACHE_TTL_SECONDS },
     )
+  }
+
+  /**
+   * Every whitelabel this email has an account in, at most one account per
+   * whitelabel and `MAX_WHITELABEL_ACCOUNTS_PER_EMAIL` in total, verified
+   * accounts first.
+   *
+   * Reveals whose customer an email is: callers must prove the password, or mail
+   * the address, and never answer an anonymous request with the result.
+   */
+  async listWhitelabelAccountsByEmail(
+    email: string,
+  ): Promise<WhitelabelAccount[]> {
+    const accounts = await userRepository.listWhitelabelAccountsByEmail({
+      email: email.trim().toLowerCase(),
+      limit: MAX_WHITELABEL_ACCOUNTS_PER_EMAIL + 1,
+    })
+    if (accounts.length > MAX_WHITELABEL_ACCOUNTS_PER_EMAIL) {
+      logger.warn(
+        { limit: MAX_WHITELABEL_ACCOUNTS_PER_EMAIL },
+        "Email has accounts in too many whitelabels; the last ones are ignored",
+      )
+    }
+    return accounts.slice(0, MAX_WHITELABEL_ACCOUNTS_PER_EMAIL)
   }
 
   async findNameAndEmail(

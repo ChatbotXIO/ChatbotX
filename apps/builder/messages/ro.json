@@ -6132,7 +6132,8 @@
       "rotateToken": "Regenerează token-ul",
       "status": {
         "enabled": "Activat",
-        "disabled": "Dezactivat"
+        "disabled": "Dezactivat",
+        "disconnected": "Deconectat"
       },
       "tokenReveal": {
         "title": "Copiază token-ul tău API",
@@ -10975,6 +10976,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "prin {method}",
       "noPacks": "Momentan nu sunt disponibile pachete de capacitate.",
       "buyFailed": "Plata nu a putut fi pornită ({reason}).",
       "superseded": "Această licență a fost înlocuită. Lipiți noua cheie de licență pentru a păstra funcțiile enterprise.",

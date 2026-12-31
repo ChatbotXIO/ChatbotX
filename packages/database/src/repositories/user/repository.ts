@@ -1,8 +1,10 @@
+import { alias } from "drizzle-orm/pg-core"
 import {
   and,
   asc,
   type DatabaseClient,
   db,
+  desc,
   eq,
   gt,
   inArray,
@@ -10,6 +12,9 @@ import {
   isNull,
   isUniqueViolationError,
   lte,
+  ne,
+  notExists,
+  or,
   sql,
 } from "../../client"
 import {
@@ -18,9 +23,25 @@ import {
   userConnectionAuthorizationSchema,
 } from "../../partials/connection"
 import type { IntegrationType } from "../../partials/integration"
-import { accountModel, userModel } from "../../schema"
+import {
+  accountModel,
+  customDomainModel,
+  ROOT_TENANT_ID,
+  tenantModel,
+  userModel,
+} from "../../schema"
 import type { UserModel } from "../../types"
 import { userColumnsWithoutSecrets } from "./columns"
+
+/** One account an email can sign in to on a white-label domain. */
+export type WhitelabelAccount = {
+  userId: string
+  emailVerified: boolean
+  /** The whitelabel, not the account's own tenant (a reseller owner is in root). */
+  tenantId: string
+  /** The whitelabel's active custom domain. */
+  domain: string
+}
 
 class UserRepository {
   /** The user row without the secret columns (see `userColumnsWithoutSecrets`). */
@@ -74,6 +95,71 @@ class UserRepository {
       },
       columns: { id: true },
     })
+  }
+
+  /**
+   * The accounts of one (lowercase) email across ALL tenants, one per
+   * whitelabel: its sub-accounts, plus the root-tenant account when it owns a
+   * whitelabel. As when signing in on the domain itself, a sub-account hides an
+   * owner with the same email. Only active tenants with an active custom
+   * domain; accounts awaiting deletion are left out.
+   *
+   * Verified accounts come first: anyone can sign up with someone else's
+   * address, and those rows must not push the real ones past `limit`.
+   *
+   * Pre-authentication: never return the result to a client as is.
+   */
+  async listWhitelabelAccountsByEmail(
+    props: { email: string; limit: number },
+    tx: DatabaseClient = db,
+  ): Promise<WhitelabelAccount[]> {
+    const subAccount = alias(userModel, "subAccount")
+    return await tx
+      .select({
+        userId: userModel.id,
+        emailVerified: userModel.emailVerified,
+        tenantId: tenantModel.id,
+        domain: customDomainModel.domain,
+      })
+      .from(userModel)
+      .innerJoin(
+        tenantModel,
+        or(
+          and(
+            eq(tenantModel.id, userModel.tenantId),
+            ne(tenantModel.id, ROOT_TENANT_ID),
+          ),
+          and(
+            eq(tenantModel.ownerId, userModel.id),
+            eq(userModel.tenantId, ROOT_TENANT_ID),
+            notExists(
+              tx
+                .select({ id: subAccount.id })
+                .from(subAccount)
+                .where(
+                  and(
+                    eq(subAccount.email, props.email),
+                    eq(subAccount.tenantId, tenantModel.id),
+                  ),
+                ),
+            ),
+          ),
+        ),
+      )
+      .innerJoin(
+        customDomainModel,
+        eq(customDomainModel.tenantId, tenantModel.id),
+      )
+      .where(
+        and(
+          eq(userModel.email, props.email),
+          isNull(userModel.deletionRequestedAt),
+          eq(tenantModel.status, "active"),
+          eq(customDomainModel.status, "active"),
+        ),
+      )
+      .orderBy(desc(userModel.emailVerified), asc(userModel.id))
+      .limit(props.limit)
   }
 
   async insertWithCredential(props: {
