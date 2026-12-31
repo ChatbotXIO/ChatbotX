@@ -6,13 +6,13 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { createWebchatMessageAction } from "@/features/messages/actions/create-webchat-message.action"
 import { getWebchatProfileFields } from "../browser-profile-fields"
-import { getClientEmbeddingOrigin } from "../lib/authorized-domain"
 
 type WebchatRefProps = {
   workspaceId: string
   webchatId: string
   guestConversationId: string
   accessToken?: string | null
+  parentOrigin: string | null
 }
 
 export default function WebchatRef({
@@ -20,6 +20,7 @@ export default function WebchatRef({
   webchatId,
   guestConversationId,
   accessToken,
+  parentOrigin,
 }: WebchatRefProps) {
   const t = useTranslations()
   const searchParams = useSearchParams()
@@ -46,7 +47,7 @@ export default function WebchatRef({
       ...(ref ? { initRef: ref } : { init: true }),
       ...getWebchatProfileFields(),
       accessToken: accessToken ?? undefined,
-      parentOrigin: getClientEmbeddingOrigin() ?? undefined,
+      parentOrigin: parentOrigin ?? undefined,
     })
   }, [
     searchParams,
@@ -56,6 +57,7 @@ export default function WebchatRef({
     webchatId,
     guestConversationId,
     accessToken,
+    parentOrigin,
   ])
 
   return null

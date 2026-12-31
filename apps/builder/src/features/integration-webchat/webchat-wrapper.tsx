@@ -10,9 +10,8 @@ import { WebchatMessageList } from "./webchat-message-list"
 import { WebchatRealtime } from "./webchat-realtime"
 
 export const WebchatWrapper = ({ referral }: { referral?: string }) => {
-  const { guestConversationId, accessToken, config } = useGuestSessionStore(
-    (state) => state,
-  )
+  const { guestConversationId, accessToken, parentOrigin, config } =
+    useGuestSessionStore((state) => state)
 
   const brandColorStyle = {
     "--primary": config.brandColor,
@@ -34,6 +33,7 @@ export const WebchatWrapper = ({ referral }: { referral?: string }) => {
       <WebchatRef
         accessToken={accessToken}
         guestConversationId={guestConversationId ?? ""}
+        parentOrigin={parentOrigin}
         webchatId={config.id}
         workspaceId={config.workspaceId}
       />

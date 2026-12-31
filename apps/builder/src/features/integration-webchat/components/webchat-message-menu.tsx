@@ -21,7 +21,6 @@ import { Fragment, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { createWebchatMessageAction } from "@/features/messages/actions/create-webchat-message.action"
 import { getWebchatProfileFields } from "../browser-profile-fields"
-import { getClientEmbeddingOrigin } from "../lib/authorized-domain"
 import { useGuestSessionStore } from "../providers/store/guest-session-provider"
 
 type WebchatMessageMenuProps = {
@@ -43,9 +42,8 @@ export default function WebchatMessageMenu({
     setMenus(getMenus())
   }, [getMenus])
 
-  const { appendMessage, guestConversationId } = useGuestSessionStore(
-    (state) => state,
-  )
+  const { appendMessage, guestConversationId, parentOrigin } =
+    useGuestSessionStore((state) => state)
 
   const { execute } = useAction(createWebchatMessageAction, {
     onExecute: ({ input }) => {
@@ -98,7 +96,7 @@ export default function WebchatMessageMenu({
                     guestConversationId: guestConversationId ?? "",
                     ...getWebchatProfileFields(),
                     accessToken: accessToken ?? undefined,
-                    parentOrigin: getClientEmbeddingOrigin() ?? undefined,
+                    parentOrigin: parentOrigin ?? undefined,
                   })
                 }
               >
