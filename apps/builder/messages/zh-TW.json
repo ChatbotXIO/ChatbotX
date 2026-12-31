@@ -1586,7 +1586,8 @@
       "rotateToken": "重新產生代幣",
       "status": {
         "enabled": "已啟用",
-        "disabled": "已停用"
+        "disabled": "已停用",
+        "disconnected": "已中斷連接"
       },
       "tokenReveal": {
         "title": "複製您的 API 代幣",

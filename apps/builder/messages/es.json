@@ -3252,7 +3252,8 @@
       "rotateToken": "Rotar token",
       "status": {
         "enabled": "Activado",
-        "disabled": "Desactivado"
+        "disabled": "Desactivado",
+        "disconnected": "Desconectada"
       },
       "tokenReveal": {
         "title": "Copia tu token de API",

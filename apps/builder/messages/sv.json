@@ -5963,7 +5963,8 @@
       "rotateToken": "Förnya token",
       "status": {
         "enabled": "Aktiverad",
-        "disabled": "Inaktiverad"
+        "disabled": "Inaktiverad",
+        "disconnected": "Frånkopplad"
       },
       "tokenReveal": {
         "title": "Kopiera din API-token",

@@ -6132,7 +6132,8 @@
       "rotateToken": "Regenerează token-ul",
       "status": {
         "enabled": "Activat",
-        "disabled": "Dezactivat"
+        "disabled": "Dezactivat",
+        "disconnected": "Deconectat"
       },
       "tokenReveal": {
         "title": "Copiază token-ul tău API",

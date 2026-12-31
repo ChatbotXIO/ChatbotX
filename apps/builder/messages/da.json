@@ -3004,7 +3004,8 @@
       "rotateToken": "Rotér token",
       "status": {
         "enabled": "Aktiveret",
-        "disabled": "Deaktiveret"
+        "disabled": "Deaktiveret",
+        "disconnected": "Afbrudt"
       },
       "tokenReveal": {
         "title": "Kopiér dit API-token",

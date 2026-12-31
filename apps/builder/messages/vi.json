@@ -3294,7 +3294,8 @@
       "rotateToken": "Làm mới token",
       "status": {
         "enabled": "Đang bật",
-        "disabled": "Tắt"
+        "disabled": "Tắt",
+        "disconnected": "Đã ngắt kết nối"
       },
       "tokenReveal": {
         "title": "Sao chép token API của bạn",

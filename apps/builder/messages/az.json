@@ -3294,7 +3294,8 @@
       "rotateToken": "Tokeni yenilə",
       "status": {
         "enabled": "Aktivdir",
-        "disabled": "Deaktiv"
+        "disabled": "Deaktiv",
+        "disconnected": "Ayrılıb"
       },
       "tokenReveal": {
         "title": "API tokenini kopyala",

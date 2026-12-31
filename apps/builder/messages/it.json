@@ -1586,7 +1586,8 @@
       "rotateToken": "Rigenera token",
       "status": {
         "enabled": "Attivo",
-        "disabled": "Disattivato"
+        "disabled": "Disattivato",
+        "disconnected": "Scollegato"
       },
       "tokenReveal": {
         "title": "Copia il tuo token API",

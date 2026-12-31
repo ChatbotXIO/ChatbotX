@@ -2730,7 +2730,8 @@
       "rotateToken": "Token vernieuwen",
       "status": {
         "enabled": "Ingeschakeld",
-        "disabled": "Uitgeschakeld"
+        "disabled": "Uitgeschakeld",
+        "disconnected": "Ontkoppeld"
       },
       "tokenReveal": {
         "title": "Kopieer je API-token",

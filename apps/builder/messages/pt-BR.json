@@ -3004,7 +3004,8 @@
       "rotateToken": "Renovar token",
       "status": {
         "enabled": "Ativado",
-        "disabled": "Desativada"
+        "disabled": "Desativada",
+        "disconnected": "Desconectada"
       },
       "tokenReveal": {
         "title": "Copiar seu token da API",
