@@ -123,6 +123,9 @@ and only when `MOBILE_SHARED_APP_ENABLED` is on; anywhere else it answers 404.
   email, wrong password, suspended tenant and plain platform account all give the same
   401 after at least three password hashes. The candidate list says whose customer
   an email is, so never return it to a caller who has not proven the password.
+- **Forgot password** (`POST /api/mobile/password-reset`) uses the same candidates and
+  the same 404 rule. It answers before looking them up, then sends each mail inside
+  `withTenant` of its whitelabel.
 - **After that** the app talks to the whitelabel's own domain, where the normal
   tenant scoping above applies.
 

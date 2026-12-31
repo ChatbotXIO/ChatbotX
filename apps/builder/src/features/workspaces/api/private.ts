@@ -21,8 +21,8 @@ export const workspacesAuthenticatedAPI = {
     .output(z.object({ workspaces: z.array(workspaceResource) }))
     .handler(async ({ context }) => {
       // Session RPC runs on a browser host, so it lists only that host's
-      // tenant. The workspace-token public API / mobile `GET /v1/me/workspaces`
-      // share `listMyWorkspaces` but have no host and stay unscoped.
+      // tenant. The mobile `GET /v1/me/workspaces` does the same on a
+      // white-label domain, but lists every tenant on the platform host.
       const { workspaces } = await listMyWorkspaces(context.user.id)
       return {
         workspaces: filterWorkspacesForHost(
