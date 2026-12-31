@@ -23,6 +23,7 @@ interface SupportChatScriptProps {
 function isSupportChatHidden(pathname: string) {
   return (
     pathname === WEBCHAT_PATH ||
+    pathname.startsWith(`${WEBCHAT_PATH}/`) ||
     pathname.startsWith(BOT_SIMULATOR_PATH_PREFIX) ||
     pathname.startsWith(WEBSHOP_PATH_PREFIX)
   )

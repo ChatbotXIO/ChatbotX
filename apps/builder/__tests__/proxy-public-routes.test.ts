@@ -50,6 +50,12 @@ describe("isPublicRoute", () => {
     expect(isPublicRoute("/mediator")).toBe(false)
   })
 
+  test("/webchat and its refusal page are public so a visitor needs no session", () => {
+    expect(isPublicRoute("/webchat")).toBe(true)
+    expect(isPublicRoute("/webchat/unavailable")).toBe(true)
+    expect(isPublicRoute("/webchats")).toBe(false)
+  })
+
   test("/bs is public so a bot simulator link opens without a session", () => {
     expect(isPublicRoute("/bs/ws-1/webchat-1")).toBe(true)
     expect(isPublicRoute("/bsx")).toBe(false)

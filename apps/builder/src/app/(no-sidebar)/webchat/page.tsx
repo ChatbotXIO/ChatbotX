@@ -7,7 +7,7 @@ import { ensureBrandingMenuEntry } from "@chatbotx.io/business/branding"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import type { SearchParams } from "next/dist/server/request/search-params"
 import { headers } from "next/headers"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import z from "zod"
 import { isCommunity } from "@/env"
@@ -16,6 +16,7 @@ import {
   getBrandingUrl,
 } from "@/features/integration-webchat/lib"
 import {
+  isAllowedGuestOrigin,
   isFirstPartyOrigin,
   isOriginAuthorized,
   resolveEmbeddingOrigin,
@@ -38,6 +39,13 @@ export const dynamic = "force-dynamic"
 
 /** `Sec-Fetch-Dest` values of a page loaded inside another page. */
 const EMBEDDED_DESTINATIONS = new Set(["iframe", "frame", "object", "embed"])
+
+/**
+ * A refusal redirects here instead of rendering in place: a refresh or reload
+ * from inside the frame sends our own referer, so on `/webchat` it would pass
+ * the gate as first-party and open the chat that was just refused.
+ */
+const UNAVAILABLE_PATH = "/webchat/unavailable"
 
 export default async function WebchatPage(props: WebchatPageProps) {
   const searchParams = await props.searchParams
@@ -93,13 +101,14 @@ export default async function WebchatPage(props: WebchatPageProps) {
   const appHost = await getDomainFromHeader()
   const hasFirstPartyReferer =
     !!embeddingOrigin && isFirstPartyOrigin(embeddingOrigin, appHost)
+  const isEmbeddedLoad =
+    !!fetchDestination && EMBEDDED_DESTINATIONS.has(fetchDestination)
   // A site can hide its Referer (`referrerpolicy="no-referrer"`), which would
   // pass as a direct open and skip the allowlist. Browsers still label the
   // load with where it is embedded, so a restricted webchat refuses it.
   const isRefererlessEmbed =
     !embeddingOrigin &&
-    !!fetchDestination &&
-    EMBEDDED_DESTINATIONS.has(fetchDestination) &&
+    isEmbeddedLoad &&
     targetWebchat.authorizedDomains.length > 0
   if (
     isRefererlessEmbed ||
@@ -108,16 +117,7 @@ export default async function WebchatPage(props: WebchatPageProps) {
       isOriginAuthorized(embeddingOrigin, targetWebchat.authorizedDomains)
     )
   ) {
-    const t = await getTranslations("webchat.unauthorizedDomain")
-
-    return (
-      <main className="flex h-screen w-screen items-center justify-center bg-background p-6 text-center">
-        <div className="max-w-sm space-y-2">
-          <h1 className="font-semibold text-lg">{t("title")}</h1>
-          <p className="text-muted-foreground text-sm">{t("description")}</p>
-        </div>
-      </main>
-    )
+    redirect(UNAVAILABLE_PATH)
   }
 
   // The access token is session-scoped (workspace/webchat/origin/exp) and
@@ -137,6 +137,20 @@ export default async function WebchatPage(props: WebchatPageProps) {
         referer: embeddingOrigin,
       })
     : embeddingOrigin
+  // A chat that reloads its own frame passes the gate above with our referer.
+  // Hold it to the rule of the guest APIs, which would refuse all its calls.
+  // Framed loads only: a soft refresh keeps the token the open chat first got,
+  // so refusing one would close a working chat.
+  if (
+    isEmbeddedLoad &&
+    !isAllowedGuestOrigin(
+      accessTokenOrigin ?? undefined,
+      targetWebchat.authorizedDomains,
+      appHost,
+    )
+  ) {
+    redirect(UNAVAILABLE_PATH)
+  }
   const accessToken = await createWebchatAccessToken({
     origin: accessTokenOrigin,
     webchatId: targetWebchat.id,

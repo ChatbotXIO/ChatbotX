@@ -24,12 +24,23 @@ describe("SupportChatScript", () => {
     vi.clearAllMocks()
   })
 
-  test("renders nothing on the /webchat route", () => {
-    mockUsePathname.mockReturnValue("/webchat")
+  test.each([
+    "/webchat",
+    "/webchat/unavailable",
+  ])("renders nothing on the %s route", (pathname) => {
+    mockUsePathname.mockReturnValue(pathname)
 
     const result = SupportChatScript({ pageId: "page-123" })
 
     expect(result).toBeNull()
+  })
+
+  test("renders the script on a route that only starts with the same letters as /webchat", () => {
+    mockUsePathname.mockReturnValue("/webchats")
+
+    const [script] = renderChildren(SupportChatScript({ pageId: "page-123" }))
+
+    expect(script.props.src).toContain("page_id=page-123")
   })
 
   test("renders nothing on the bot simulator route", () => {
