@@ -7,6 +7,7 @@ import type { CreateWebchatMessageRequest } from "@/features/messages/schema/mut
 import type { ListMessagesResponse } from "@/features/messages/schema/query"
 import type { MessageResource } from "@/features/messages/schema/resource"
 import type { UserResource } from "@/features/users/schema/resource"
+import { logRealtimeWarning } from "../../../realtime/realtime-warn-limiter"
 import { getWebchatProfileFields } from "../../browser-profile-fields"
 import { getClientEmbeddingOrigin } from "../../lib/authorized-domain"
 import { isValidGuestConversationId } from "../../lib/guest-conversation-id"
@@ -54,6 +55,11 @@ export type GuestSessionActions = {
     perPage: number,
   ) => Promise<void>
   handleNewMessage: (message: MessageResource) => void
+  /**
+   * Adds the bot messages the socket missed, read from the latest history page.
+   * Never rejects: the next socket open tries again.
+   */
+  syncLatestMessages: () => Promise<void>
   markMessageFailed: (clientId: string, error: string) => void
   sendMessage: (content: string, clientId: string) => void
   /** `fallbackError` is the translated text shown when the send fails for a reason other than a refusal. */
@@ -83,9 +89,46 @@ export type GuestSessionStore = GuestSessionState & GuestSessionActions
 
 export const OPTIMISTIC_TYPING_DELAY_MS = 1000
 export const OPTIMISTIC_TYPING_TIMEOUT_MS = 15_000
+const CATCH_UP_PER_PAGE = 50
 
 /** Statuses the server answers with a translated message meant for the visitor. */
 const REFUSAL_STATUSES = new Set([403, 429])
+
+/**
+ * Adds the bot messages of the latest page (newest first) that are not on
+ * screen, each before the next message of that page already shown, else before
+ * the first bot message that arrived live during the read, else at the end. The
+ * visitor's own messages are already shown under a local id.
+ */
+const mergeLatestPage = (
+  current: MessageResource[],
+  newestFirst: MessageResource[],
+  idsBeforeRead: Set<string>,
+): MessageResource[] => {
+  const pageIds = new Set(newestFirst.map((message) => message.id))
+  const merged = [...current]
+  // Older history can be prepended during the read, so only what follows the
+  // last message shown before it is newer.
+  const lastShownBefore = merged.findLastIndex((shown) =>
+    idsBeforeRead.has(shown.id),
+  )
+  const newerIndex = merged.findIndex(
+    (shown, index) =>
+      index > lastShownBefore &&
+      shown.messageType === "outgoing" &&
+      !pageIds.has(shown.id),
+  )
+  let insertAt = newerIndex === -1 ? merged.length : newerIndex
+  for (const message of newestFirst) {
+    const index = merged.findIndex((shown) => shown.id === message.id)
+    if (index !== -1) {
+      insertAt = index
+    } else if (message.messageType === "outgoing") {
+      merged.splice(insertAt, 0, message)
+    }
+  }
+  return merged
+}
 
 /** The server's message for a refusal; any other failure can carry technical text. */
 const refusalMessage = (error: unknown): string | undefined => {
@@ -98,6 +141,41 @@ const refusalMessage = (error: unknown): string | undefined => {
   return typeof data === "object" ? data?.message : undefined
 }
 
+/** One page of the guest conversation, newest first. */
+const fetchMessagesPage = ({
+  accessToken,
+  config,
+  cursor,
+  guestConversationId,
+  perPage,
+}: {
+  accessToken: string | null
+  config: WebchatClientConfig
+  cursor: string | null
+  guestConversationId: string
+  perPage: number
+}): Promise<ListMessagesResponse> => {
+  const params = new URLSearchParams({
+    perPage: `${perPage}`,
+    cursor: cursor ?? "",
+    guestConversationId,
+    workspaceId: config.workspaceId,
+    webchatId: config.id,
+  })
+  const parentOrigin = getClientEmbeddingOrigin()
+  if (parentOrigin) {
+    params.set("parentOrigin", parentOrigin)
+  }
+
+  return ky
+    .get<ListMessagesResponse>(`/api/guest/messages?${params.toString()}`, {
+      headers: accessToken
+        ? { Authorization: `Bearer ${accessToken}` }
+        : undefined,
+    })
+    .json()
+}
+
 export const createGuestSessionStore = (
   props: WebchatClientConfig,
   accessToken: string | null = null,
@@ -107,6 +185,9 @@ export const createGuestSessionStore = (
   // When a timed typing from the server ends; the guest's own message must not
   // cut it short.
   let serverTypingEndsAt = 0
+  // Counts typing-on events from the server, so a catch-up can tell that one
+  // started while it was reading.
+  let serverTypingCount = 0
 
   const clearTypingTimeout = () => {
     if (typingTimeout) {
@@ -114,6 +195,9 @@ export const createGuestSessionStore = (
       typingTimeout = null
     }
   }
+
+  // The history read in flight, which a catch-up waits for.
+  let historyLoad: Promise<void> | null = null
 
   return createStore<GuestSessionStore>((set, get) => ({
     // default state
@@ -173,64 +257,113 @@ export const createGuestSessionStore = (
       set({ user })
     },
 
-    loadMoreMessages: async (guestConversationId: string, perPage: number) => {
-      const {
-        isLoadMoreMessage,
-        hasNextMessagePage,
-        nextCursorMessage,
-        config,
-        accessToken,
-      } = get()
+    loadMoreMessages: (guestConversationId: string, perPage: number) => {
+      const { isLoadMoreMessage, hasNextMessagePage, nextCursorMessage } = get()
 
       if (isLoadMoreMessage || !hasNextMessagePage) {
-        return
+        return Promise.resolve()
       }
 
       set({ isLoadMoreMessage: true })
 
+      const load = async () => {
+        try {
+          const { data, nextCursor } = await fetchMessagesPage({
+            accessToken: get().accessToken,
+            config: get().config,
+            cursor: nextCursorMessage,
+            guestConversationId,
+            perPage,
+          })
+
+          set((state) => {
+            const existingMessageIds = new Set(
+              state.messages.map((message) => message.id),
+            )
+            const olderMessages = [...data]
+              .reverse()
+              .filter((message) => !existingMessageIds.has(message.id))
+
+            return {
+              hasNextMessagePage: Boolean(nextCursor),
+              isLoadMoreMessage: false,
+              messages: [...olderMessages, ...state.messages],
+              nextCursorMessage: nextCursor,
+            }
+          })
+        } catch (error) {
+          set({ isLoadMoreMessage: false })
+          console.error("Failed to load more messages:", error)
+          throw error
+        }
+      }
+
+      historyLoad = load().finally(() => {
+        historyLoad = null
+      })
+      return historyLoad
+    },
+
+    syncLatestMessages: async () => {
+      // Taken before waiting: typing that starts from here on is newer than
+      // the messages this catch-up adds.
+      const typingCountAtStart = serverTypingCount
       try {
-        const params = new URLSearchParams({
-          perPage: `${perPage}`,
-          cursor: nextCursorMessage ?? "",
-          guestConversationId,
-          workspaceId: config.workspaceId,
-          webchatId: config.id,
-        })
-        const parentOrigin = getClientEmbeddingOrigin()
-        if (parentOrigin) {
-          params.set("parentOrigin", parentOrigin)
+        // A failed load is reported by its caller; here it only ends the wait.
+        while (historyLoad) {
+          await historyLoad.catch(() => undefined)
         }
 
-        const { data, nextCursor } = await ky
-          .get<ListMessagesResponse>(
-            `/api/guest/messages?${params.toString()}`,
-            {
-              headers: accessToken
-                ? { Authorization: `Bearer ${accessToken}` }
-                : undefined,
-            },
-          )
-          .json()
+        const {
+          guestConversationId,
+          hasNextMessagePage,
+          messages,
+          nextCursorMessage,
+        } = get()
+        if (!guestConversationId) {
+          return
+        }
 
-        set((state) => {
-          const existingMessageIds = new Set(
-            state.messages.map((message) => message.id),
-          )
-          const olderMessages = [...data]
-            .reverse()
-            .filter((message) => !existingMessageIds.has(message.id))
-
-          return {
-            hasNextMessagePage: Boolean(nextCursor),
-            isLoadMoreMessage: false,
-            messages: [...olderMessages, ...state.messages],
-            nextCursorMessage: nextCursor,
+        const clearOlderTyping = () => {
+          if (serverTypingCount === typingCountAtStart) {
+            get().setIsTyping(false)
           }
+        }
+
+        const neverLoaded = hasNextMessagePage && nextCursorMessage === null
+        if (neverLoaded && messages.length === 0) {
+          await get().loadMoreMessages(guestConversationId, CATCH_UP_PER_PAGE)
+          if (
+            get().messages.some((message) => message.messageType === "outgoing")
+          ) {
+            clearOlderTyping()
+          }
+          return
+        }
+
+        const idsBeforeRead = new Set(messages.map((message) => message.id))
+        const { data } = await fetchMessagesPage({
+          accessToken: get().accessToken,
+          config: get().config,
+          cursor: null,
+          guestConversationId,
+          perPage: CATCH_UP_PER_PAGE,
         })
+        const shownCount = get().messages.length
+        set((state) => ({
+          messages: mergeLatestPage(state.messages, data, idsBeforeRead),
+        }))
+        if (get().messages.length > shownCount) {
+          clearOlderTyping()
+        }
       } catch (error) {
-        set({ isLoadMoreMessage: false })
-        console.error("Failed to load more messages:", error)
-        throw error
+        logRealtimeWarning({
+          error,
+          message: "Webchat realtime: message catch-up failed",
+          reason: "guest-catch-up",
+          suppressionMessage:
+            "Webchat realtime: further catch-up warnings suppressed for this window",
+        })
       }
     },
 
@@ -371,6 +504,9 @@ export const createGuestSessionStore = (
     setIsTyping: (isTyping: boolean, seconds?: number) => {
       clearTypingTimeout()
       serverTypingEndsAt = 0
+      if (isTyping) {
+        serverTypingCount += 1
+      }
       set({ isTyping })
       if (
         isTyping &&

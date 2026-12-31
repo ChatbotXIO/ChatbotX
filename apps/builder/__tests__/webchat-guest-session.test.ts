@@ -25,7 +25,18 @@ import {
   safeStorageSet,
 } from "@/features/integration-webchat/providers/store/lib/guest-session"
 import { toWebchatClientConfig } from "@/features/integration-webchat/providers/store/lib/webchat-client-config"
+import { resetRealtimeWarnLimiterForTests } from "@/features/realtime/realtime-warn-limiter"
 import { checkGuestRateLimit } from "@/lib/rate-limit/guest-rate-limit"
+
+const { loggerWarn } = vi.hoisted(() => ({ loggerWarn: vi.fn() }))
+vi.mock("@/lib/log", () => ({
+  logger: {
+    debug: vi.fn(),
+    error: vi.fn(),
+    info: vi.fn(),
+    warn: loggerWarn,
+  },
+}))
 
 vi.mock("@/features/messages/actions/create-webchat-message.action", () => ({
   createWebchatMessageAction: {},
@@ -479,6 +490,305 @@ describe("webchat guest session store", () => {
       "message-older",
       "message-realtime",
     ])
+  })
+})
+
+describe("webchat guest session catch-up", () => {
+  const botMessage = (id: string) =>
+    ({
+      ...(makeWebchatMessage(id, "") as object),
+      clientId: null,
+      messageType: "outgoing",
+    }) as never
+  const visitorMessage = (id: string) =>
+    ({
+      ...(makeWebchatMessage(id, "") as object),
+      clientId: null,
+      messageType: "incoming",
+    }) as never
+
+  /** The server answers newest first. */
+  const page = (newestFirst: unknown[], nextCursor: string | null = null) => ({
+    data: newestFirst,
+    nextCursor,
+  })
+
+  const respond = (body: ReturnType<typeof page>) => {
+    kyGet.mockReturnValueOnce({ json: () => Promise.resolve(body) })
+  }
+
+  const defer = () => {
+    const deferred = Promise.withResolvers<ReturnType<typeof page>>()
+    kyGet.mockReturnValueOnce({ json: () => deferred.promise })
+    return deferred
+  }
+
+  const createStartedStore = () => {
+    const store = createGuestSessionStore(createWebchatConfig())
+    store.getState().initGuestSession("workspace-1:guest-1")
+    return store
+  }
+
+  const ids = (store: ReturnType<typeof createStartedStore>) =>
+    store.getState().messages.map((message) => message.id)
+
+  const requestedParams = (call: number) =>
+    new URL(String(kyGet.mock.calls[call]?.[0]), "https://app.test")
+      .searchParams
+
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+    vi.clearAllMocks()
+    kyGet.mockReset()
+    resetRealtimeWarnLimiterForTests()
+    vi.stubGlobal("localStorage", createLocalStorageMock())
+  })
+
+  test("shows messages stored after an empty first history read, in order", async () => {
+    const store = createStartedStore()
+    respond(page([]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+
+    respond(page([botMessage("welcome-2"), botMessage("welcome-1")]))
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["welcome-1", "welcome-2"])
+    expect(requestedParams(1).get("perPage")).toBe("50")
+    expect(requestedParams(1).get("cursor")).toBe("")
+    expect(requestedParams(1).get("guestConversationId")).toBe(
+      "workspace-1:guest-1",
+    )
+  })
+
+  test("waits for a history load in flight before reading", async () => {
+    const store = createStartedStore()
+    const history = defer()
+    respond(page([botMessage("welcome-1")]))
+
+    const load = store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    const sync = store.getState().syncLatestMessages()
+    await Promise.resolve()
+    expect(kyGet).toHaveBeenCalledTimes(1)
+
+    history.resolve(page([]))
+    await Promise.all([load, sync])
+
+    expect(kyGet).toHaveBeenCalledTimes(2)
+    expect(ids(store)).toEqual(["welcome-1"])
+  })
+
+  test("loads the history when the load it waited for failed", async () => {
+    const store = createStartedStore()
+    const history = defer()
+    respond(page([botMessage("welcome-1")], "cursor-1"))
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined)
+
+    const load = store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    const failure = expect(load).rejects.toThrow("offline")
+    const sync = store.getState().syncLatestMessages()
+    history.reject(new Error("offline"))
+    await Promise.all([failure, sync])
+
+    expect(ids(store)).toEqual(["welcome-1"])
+    expect(store.getState().nextCursorMessage).toBe("cursor-1")
+  })
+
+  test("loads the history itself when none was loaded and the list is empty", async () => {
+    const store = createStartedStore()
+    respond(page([botMessage("welcome-1")], "cursor-1"))
+
+    await store.getState().syncLatestMessages()
+
+    expect(kyGet).toHaveBeenCalledTimes(1)
+    expect(ids(store)).toEqual(["welcome-1"])
+    expect(store.getState().nextCursorMessage).toBe("cursor-1")
+  })
+
+  test("does not move the history cursor", async () => {
+    const store = createStartedStore()
+    respond(page([botMessage("message-2")], "cursor-older"))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+
+    respond(
+      page([botMessage("message-3"), botMessage("message-2")], "cursor-newer"),
+    )
+    await store.getState().syncLatestMessages()
+
+    expect(store.getState().nextCursorMessage).toBe("cursor-older")
+    expect(store.getState().hasNextMessagePage).toBe(true)
+  })
+
+  test("keeps history, live and just sent messages once each, in order", async () => {
+    const store = createStartedStore()
+    respond(page([botMessage("history-1")]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+
+    const latest = defer()
+    const sync = store.getState().syncLatestMessages()
+    store.getState().handleNewMessage(botMessage("live-3"))
+    store.getState().sendMessage("hi", "client-a")
+    const sentId = ids(store).at(-1)
+    latest.resolve(
+      page([
+        visitorMessage("server-copy-of-hi"),
+        botMessage("live-3"),
+        botMessage("missed-2"),
+        botMessage("history-1"),
+      ]),
+    )
+    await sync
+
+    expect(ids(store)).toEqual(["history-1", "missed-2", "live-3", sentId])
+  })
+
+  test("puts a missed message before a newer one that arrived live during the read", async () => {
+    const store = createStartedStore()
+    respond(page([]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    const latest = defer()
+
+    const sync = store.getState().syncLatestMessages()
+    store.getState().handleNewMessage(botMessage("welcome-2"))
+    latest.resolve(page([botMessage("welcome-1")]))
+    await sync
+
+    expect(ids(store)).toEqual(["welcome-1", "welcome-2"])
+  })
+
+  test.each([
+    ["loaded", true],
+    ["never loaded", false],
+  ])("keeps a typing bubble that started during the read, history %s", async (_name, loaded) => {
+    const store = createStartedStore()
+    if (loaded) {
+      respond(page([]))
+      await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    }
+    const latest = defer()
+
+    const sync = store.getState().syncLatestMessages()
+    await Promise.resolve()
+    store.getState().setIsTyping(true)
+    latest.resolve(page([botMessage("welcome-1")]))
+    await sync
+
+    expect(ids(store)).toEqual(["welcome-1"])
+    expect(store.getState().isTyping).toBe(true)
+  })
+
+  test("keeps a typing bubble that started while waiting for the history load", async () => {
+    const store = createStartedStore()
+    const history = defer()
+    respond(page([botMessage("welcome-1")]))
+
+    const load = store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    const sync = store.getState().syncLatestMessages()
+    store.getState().setIsTyping(true)
+    history.resolve(page([]))
+    await Promise.all([load, sync])
+
+    expect(ids(store)).toEqual(["welcome-1"])
+    expect(store.getState().isTyping).toBe(true)
+  })
+
+  test("keeps a missed message below older history loaded during the read", async () => {
+    const store = createStartedStore()
+    respond(page([botMessage("message-2")], "cursor-older"))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    const latest = defer()
+    respond(page([botMessage("message-1")]))
+
+    const sync = store.getState().syncLatestMessages()
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    latest.resolve(page([botMessage("missed-3"), botMessage("message-2")]))
+    await sync
+
+    expect(ids(store)).toEqual(["message-1", "message-2", "missed-3"])
+  })
+
+  test("keeps the typing bubble when the loaded history has no bot message", async () => {
+    const store = createStartedStore()
+    store.getState().setIsTyping(true)
+    respond(page([visitorMessage("message-1")]))
+
+    await store.getState().syncLatestMessages()
+
+    expect(store.getState().isTyping).toBe(true)
+  })
+
+  test("adds no server copy of a message sent before the history loaded", async () => {
+    const store = createStartedStore()
+    store.getState().sendMessage("hi", "client-a")
+    const sentId = ids(store).at(-1)
+    respond(
+      page([botMessage("welcome-1"), visitorMessage("server-copy-of-hi")]),
+    )
+
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual([sentId, "welcome-1"])
+  })
+
+  test("overlapping catch-ups add each missed message once", async () => {
+    const store = createStartedStore()
+    respond(page([]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    const first = defer()
+    const second = defer()
+
+    const syncs = [
+      store.getState().syncLatestMessages(),
+      store.getState().syncLatestMessages(),
+    ]
+    second.resolve(page([botMessage("message-2"), botMessage("message-1")]))
+    first.resolve(page([botMessage("message-1")]))
+    await Promise.all(syncs)
+
+    expect(ids(store)).toEqual(["message-1", "message-2"])
+  })
+
+  test("clears the typing bubble only when a missed message is added", async () => {
+    const store = createStartedStore()
+    respond(page([]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+
+    store.getState().setIsTyping(true)
+    respond(page([]))
+    await store.getState().syncLatestMessages()
+    expect(store.getState().isTyping).toBe(true)
+
+    respond(page([botMessage("missed-1")]))
+    await store.getState().syncLatestMessages()
+    expect(store.getState().isTyping).toBe(false)
+  })
+
+  test("clears the typing bubble when the catch-up loads the history", async () => {
+    const store = createStartedStore()
+    store.getState().setIsTyping(true)
+    respond(page([botMessage("welcome-1")]))
+
+    await store.getState().syncLatestMessages()
+
+    expect(store.getState().isTyping).toBe(false)
+  })
+
+  test("logs a failed catch-up and reads again on the next one", async () => {
+    const store = createStartedStore()
+    respond(page([]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    const error = new Error("offline")
+    kyGet.mockReturnValueOnce({ json: () => Promise.reject(error) })
+
+    await store.getState().syncLatestMessages()
+
+    expect(loggerWarn).toHaveBeenCalledWith(
+      { err: error, suppressed: false },
+      "Webchat realtime: message catch-up failed",
+    )
+
+    respond(page([botMessage("missed-1")]))
+    await store.getState().syncLatestMessages()
+    expect(ids(store)).toEqual(["missed-1"])
   })
 })
 

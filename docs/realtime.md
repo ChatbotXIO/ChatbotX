@@ -72,6 +72,17 @@ or oversized replay window.
 | 4003 | Gateway capacity limit | Reconnect after the JSON `retryAfter` hint. |
 | 4004 | Connection lifetime, membership, permission, or team change | Mint a fresh token and reconnect with the existing replay cursor. |
 
+## Guest webchat catch-up
+
+A guest socket's first connection carries no cursor, so the gateway replays
+nothing, and the worker may send the welcome flow before the socket is open.
+`WebchatRealtime` therefore calls `syncLatestMessages` on every socket open
+(first connection and reconnects). It reads the newest history page and adds
+only the missing `outgoing` messages by id; the visitor's own are already on
+screen. This relies on a message being stored before it is published. Typing
+events sent before the open are not recovered, and a socket that never opens
+gets no catch-up. A failed read is retried on the next open.
+
 ## Subscribing to events
 
 ```tsx
