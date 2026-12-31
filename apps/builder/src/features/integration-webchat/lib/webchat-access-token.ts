@@ -6,9 +6,8 @@ const TOKEN_TTL_SECONDS = 30 * 60
 
 type WebchatAccessTokenPayload = {
   exp: number
-  // Normalized host (not the raw origin/referer string) so mint-time values
-  // (a full referer URL with path) and verify-time values (a bare
-  // `window.location.origin`) compare equal — see getHostFromOrigin.
+  // Host only: the signed origin may be a full referer URL. Null when the page
+  // was signed with no origin, as on a top-level open — see getHostFromOrigin.
   originHost: string | null
   webchatId: string
   workspaceId: string
@@ -82,28 +81,19 @@ export const verifyWebchatAccessToken = async ({
     const payload = JSON.parse(
       base64UrlDecode(encodedPayload),
     ) as WebchatAccessTokenPayload
-    // Bind-on-first-use: the token always carries the host it was minted
-    // for (captured from the referer at page-load time), and every caller
-    // must present a matching host to use it — this holds regardless of
-    // whether the webchat has an admin-configured authorizedDomains
-    // allowlist. Compare normalized hosts (not raw strings) since mint-time
-    // (referer header, may include a path) and verify-time
-    // (window.location.origin, bare) values differ in shape even for the
-    // same site.
+    // Bind-on-first-use: the token carries the host of the origin the page
+    // signed (the referer, or for a first-party referer possibly a URL
+    // parameter), and the caller's `origin` must have that same host, with or
+    // without an authorizedDomains allowlist.
     //
-    // Threat model: the `origin` passed in here at verify time is
-    // client-supplied (a request body/query field), not read from a
-    // server-trusted header, and the mint-time `referer` can itself be
-    // forged by a direct (non-browser) caller. So this check stops a
-    // *passive* leaked/replayed token from being reused from a genuinely
-    // different origin (that origin's real `window.location.origin` won't
-    // match the host baked into someone else's token) — it does NOT stop an
-    // *active* attacker who controls both the mint request's Referer and the
-    // verify request's origin field and can simply keep them consistent.
-    // The admin-configured authorizedDomains allowlist has the same
-    // limitation (also checked against the client-supplied origin). Treat
-    // both as defense-in-depth, not a substitute for origin verification
-    // from a trusted transport-layer signal.
+    // Threat model: `origin` is client-supplied (a request body/query field),
+    // and the widget just echoes what the page signed. The token payload is
+    // readable, so anyone holding a leaked token can send the matching value
+    // from anywhere: this does NOT stop replay. It only stops a caller from
+    // presenting a different host than the signed one to the allowlist check.
+    // The signed value is no proof either: a non-browser caller can forge or
+    // omit the headers it comes from. Treat this and the allowlist as
+    // defense-in-depth, not origin verification.
     //
     // The token is session-scoped only (workspace/webchat/origin/exp) and
     // is not bound to a specific guestConversationId: the iframe embed has
