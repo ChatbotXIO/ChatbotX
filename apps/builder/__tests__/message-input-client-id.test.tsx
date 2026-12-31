@@ -301,6 +301,7 @@ const guestStore = {
   appendMessage: vi.fn(),
   markMessagesDeleted: vi.fn(),
   guestConversationId: "1:00000000-0000-0000-0000-000000000000",
+  parentOrigin: null as string | null,
   markMessageFailed: vi.fn(),
   confirmSentMessage: vi.fn(),
   sendMessage: vi.fn(),
@@ -433,6 +434,7 @@ describe("message composers", () => {
     action.resolveRequests.length = 0
     disableBotExecute.mockClear()
     toast.error.mockClear()
+    guestStore.parentOrigin = null
     guestStore.appendMessage.mockClear()
     guestStore.markMessageFailed.mockClear()
     guestStore.sendMessage.mockClear()
@@ -672,6 +674,37 @@ describe("message composers", () => {
     )
 
     await expectRapidSubmissions()
+  })
+
+  test.each([
+    {
+      signed: "https://app.example/space/1",
+      sent: "https://app.example/space/1",
+    },
+    { signed: null, sent: undefined },
+  ])("sends a typed webchat message with the origin the server signed: $signed", async ({
+    signed,
+    sent,
+  }) => {
+    const referrer = vi
+      .spyOn(document, "referrer", "get")
+      .mockReturnValue("https://referrer.example/")
+    try {
+      guestStore.parentOrigin = signed
+      act(() =>
+        root.render(<WebchatMessageInput webchatId="1" workspaceId="1" />),
+      )
+
+      await submitMessages(["hello"])
+
+      expect(action.executeAsync).toHaveBeenCalledOnce()
+      const input = action.executeAsync.mock.calls[0]?.[0] as {
+        parentOrigin?: string
+      }
+      expect(input.parentOrigin).toBe(sent)
+    } finally {
+      referrer.mockRestore()
+    }
   })
 
   test("submits an inbox message when Enter is pressed on a desktop keyboard", async () => {

@@ -36,6 +36,9 @@ type WebchatPageProps = {
 
 export const dynamic = "force-dynamic"
 
+/** `Sec-Fetch-Dest` values of a page loaded inside another page. */
+const EMBEDDED_DESTINATIONS = new Set(["iframe", "frame", "object", "embed"])
+
 export default async function WebchatPage(props: WebchatPageProps) {
   const searchParams = await props.searchParams
 
@@ -81,20 +84,25 @@ export default async function WebchatPage(props: WebchatPageProps) {
   }
 
   const requestHeaders = await headers()
-  const embeddingOrigin = requestHeaders.get("referer")
+  const fetchDestination = requestHeaders.get("sec-fetch-dest")
+  // The allowlist guards embedding only. Browsers label a page opened on its
+  // own `document`, and page scripts cannot set the header, so its referer is
+  // just the site that linked here, not a site embedding the chat.
+  const embeddingOrigin =
+    fetchDestination === "document" ? null : requestHeaders.get("referer")
   const appHost = await getDomainFromHeader()
   const hasFirstPartyReferer =
     !!embeddingOrigin && isFirstPartyOrigin(embeddingOrigin, appHost)
-  // A `referrerpolicy="no-referrer"` iframe has no Referer, which would pass
-  // as a direct open and skip the allowlist. Browsers still label iframe
-  // navigations with `Sec-Fetch-Dest: iframe`, so a restricted webchat
-  // refuses a referer-less iframe load.
-  const isRefererlessIframe =
+  // A site can hide its Referer (`referrerpolicy="no-referrer"`), which would
+  // pass as a direct open and skip the allowlist. Browsers still label the
+  // load with where it is embedded, so a restricted webchat refuses it.
+  const isRefererlessEmbed =
     !embeddingOrigin &&
-    requestHeaders.get("sec-fetch-dest") === "iframe" &&
+    !!fetchDestination &&
+    EMBEDDED_DESTINATIONS.has(fetchDestination) &&
     targetWebchat.authorizedDomains.length > 0
   if (
-    isRefererlessIframe ||
+    isRefererlessEmbed ||
     !(
       isFirstPartyOrigin(embeddingOrigin, appHost) ||
       isOriginAuthorized(embeddingOrigin, targetWebchat.authorizedDomains)
@@ -121,7 +129,7 @@ export default async function WebchatPage(props: WebchatPageProps) {
     createGuestConversationId(targetWebchat.workspaceId)
 
   // Only a first-party referer can make URL origin parameters trustworthy.
-  // Direct opens and third-party embeds use their referer.
+  // Third-party embeds use their referer; a page opened on its own has none.
   const accessTokenOrigin = hasFirstPartyReferer
     ? resolveEmbeddingOrigin({
         domain: data.domain,
@@ -163,6 +171,7 @@ export default async function WebchatPage(props: WebchatPageProps) {
     <GuestSessionStoreProvider
       accessToken={accessToken}
       config={config}
+      parentOrigin={accessTokenOrigin}
       serverGuestConversationId={guestConversationId}
       workspaceLogoUrl={workspaceLogoUrl}
     >

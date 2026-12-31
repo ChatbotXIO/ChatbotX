@@ -20,9 +20,29 @@ vi.mock("next/navigation", async (importOriginal) => ({
 vi.mock("@/features/integration-webchat/browser-profile-fields", () => ({
   getWebchatProfileFields: () => ({}),
 }))
+// The wrapper's other children make their own calls; only the start call is
+// under test here.
+vi.mock("@/features/integration-webchat/webchat-header", () => ({
+  WebchatHeader: () => null,
+}))
+vi.mock("@/features/integration-webchat/webchat-message-input", () => ({
+  WebchatMessageInput: () => null,
+}))
+vi.mock("@/features/integration-webchat/webchat-message-list", () => ({
+  WebchatMessageList: () => null,
+}))
+vi.mock("@/features/integration-webchat/webchat-realtime", () => ({
+  WebchatRealtime: () => null,
+}))
 
 const { default: WebchatRef } = await import(
   "@/features/integration-webchat/components/webchat-ref"
+)
+const { GuestSessionStoreProvider } = await import(
+  "@/features/integration-webchat/providers/store/guest-session-provider"
+)
+const { WebchatWrapper } = await import(
+  "@/features/integration-webchat/webchat-wrapper"
 )
 
 describe("WebchatRef", () => {
@@ -39,6 +59,7 @@ describe("WebchatRef", () => {
   afterEach(() => {
     act(() => root.unmount())
     container.remove()
+    vi.restoreAllMocks()
   })
 
   const openChat = () =>
@@ -46,6 +67,7 @@ describe("WebchatRef", () => {
       root.render(
         <WebchatRef
           guestConversationId="guest-1"
+          parentOrigin={null}
           webchatId="2"
           workspaceId="1"
         />,
@@ -79,6 +101,41 @@ describe("WebchatRef", () => {
         "messages.unknownError",
       ),
     )
+  })
+
+  test.each([
+    {
+      signed: "https://app.example/space/1",
+      sent: "https://app.example/space/1",
+    },
+    { signed: null, sent: undefined },
+  ])("starts the session with the origin the server signed: $signed", async ({
+    signed,
+    sent,
+  }) => {
+    vi.spyOn(document, "referrer", "get").mockReturnValue(
+      "https://referrer.example/",
+    )
+    mocks.action.mockResolvedValue({ data: null })
+
+    act(() =>
+      root.render(
+        <GuestSessionStoreProvider
+          accessToken="access-token"
+          config={{ id: "2", workspaceId: "1", brandColor: "#000000" } as never}
+          parentOrigin={signed}
+          serverGuestConversationId="1:guest-1"
+          workspaceLogoUrl="https://storage.example/logo.png"
+        >
+          <WebchatWrapper />
+        </GuestSessionStoreProvider>,
+      ),
+    )
+
+    await vi.waitFor(() => expect(mocks.action).toHaveBeenCalledOnce())
+    const input = mocks.action.mock.calls[0]?.[0]
+    expect(input).toMatchObject({ accessToken: "access-token", init: true })
+    expect(input.parentOrigin).toBe(sent)
   })
 
   test("shows no error when the session starts", async () => {

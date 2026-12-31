@@ -7,21 +7,27 @@ import {
   WebchatRealtime,
 } from "@/features/integration-webchat/webchat-realtime"
 
-const { capturedSocketOptions, loggerWarn, setIsTyping, syncLatestMessages } =
-  vi.hoisted(() => ({
-    capturedSocketOptions: {
-      current: null as null | {
-        getUrl: () => Promise<string>
-        onError: (error: unknown) => void
-        onMessage: (data: string) => void
-        onOpen: () => void
-        onResync: () => void
-      },
+const {
+  capturedSocketOptions,
+  guestStore,
+  loggerWarn,
+  setIsTyping,
+  syncLatestMessages,
+} = vi.hoisted(() => ({
+  guestStore: { parentOrigin: null as string | null },
+  capturedSocketOptions: {
+    current: null as null | {
+      getUrl: () => Promise<string>
+      onError: (error: unknown) => void
+      onMessage: (data: string) => void
+      onOpen: () => void
+      onResync: () => void
     },
-    loggerWarn: vi.fn(),
-    setIsTyping: vi.fn(),
-    syncLatestMessages: vi.fn(),
-  }))
+  },
+  loggerWarn: vi.fn(),
+  setIsTyping: vi.fn(),
+  syncLatestMessages: vi.fn(),
+}))
 
 vi.mock("@/features/tenant", () => ({
   useTenantSettings: () => ({ publicRealtimeUrl: "wss://app.test/ws/" }),
@@ -33,6 +39,7 @@ vi.mock(
     useGuestSessionStore: (selector: (state: unknown) => unknown) =>
       selector({
         handleNewMessage: vi.fn(),
+        parentOrigin: guestStore.parentOrigin,
         setIsTyping,
         syncLatestMessages,
       }),
@@ -55,6 +62,9 @@ afterEach(() => {
   loggerWarn.mockClear()
   setIsTyping.mockClear()
   syncLatestMessages.mockClear()
+  guestStore.parentOrigin = null
+  window.history.replaceState(null, "", "/")
+  vi.restoreAllMocks()
   vi.unstubAllGlobals()
 })
 
@@ -149,56 +159,51 @@ test("keeps guest conversation ids unescaped in the proxied realtime route", asy
   })
 })
 
-test("uses the URL parent origin when minting a realtime token", async () => {
-  const fetchMock = vi
-    .fn()
-    .mockResolvedValue(Response.json({ token: "realtime-token" }))
+test("mints a realtime token with the origin the server signed, also after it changes", async () => {
+  const fetchMock = vi.fn(async (_url: string, _init: { body: string }) =>
+    Response.json({ token: "realtime-token" }),
+  )
   vi.stubGlobal("fetch", fetchMock)
+  vi.spyOn(document, "referrer", "get").mockReturnValue(
+    "https://referrer.example/",
+  )
   window.history.replaceState(
     null,
     "",
-    "/webchat?parentOrigin=https%3A%2F%2Fwww.example.com",
+    "/webchat?parentOrigin=https%3A%2F%2Furl.example",
   )
 
   const container = document.createElement("div")
   const root: Root = createRoot(container)
-  act(() => {
-    root.render(
-      <WebchatRealtime
-        accessToken="access-token-1"
-        guestConversationId="workspace-1:guest-1"
-        webchatId="webchat-1"
-        workspaceId="workspace-1"
-      />,
-    )
-  })
-
-  const options = capturedSocketOptions.current
-  expect(options).not.toBeNull()
-  if (!options) {
-    throw new Error("Realtime socket options were not captured")
+  const mintedOrigin = async (signed: string | null) => {
+    guestStore.parentOrigin = signed
+    act(() => {
+      root.render(
+        <WebchatRealtime
+          accessToken="access-token-1"
+          guestConversationId="workspace-1:guest-1"
+          webchatId="webchat-1"
+          workspaceId="workspace-1"
+        />,
+      )
+    })
+    await capturedSocketOptions.current?.getUrl()
+    const body = fetchMock.mock.lastCall?.[1].body
+    if (!body) {
+      throw new Error("Realtime token request body was not captured")
+    }
+    return JSON.parse(body).parentOrigin
   }
 
-  await options.getUrl()
-
-  const request = fetchMock.mock.calls[0]?.[1]
-  if (
-    !request ||
-    typeof request !== "object" ||
-    !("body" in request) ||
-    typeof request.body !== "string"
-  ) {
-    throw new Error("Realtime token request body was not captured")
-  }
-
-  expect(JSON.parse(request.body)).toMatchObject({
-    parentOrigin: "https://www.example.com",
-  })
+  expect(await mintedOrigin("https://app.example/space/1")).toBe(
+    "https://app.example/space/1",
+  )
+  expect(await mintedOrigin(null)).toBeUndefined()
+  expect(fetchMock).toHaveBeenCalledTimes(2)
 
   act(() => {
     root.unmount()
   })
-  window.history.replaceState(null, "", "/")
 })
 
 test.each([

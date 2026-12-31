@@ -3,7 +3,6 @@
 import type { IntegrationWebchatModel } from "@chatbotx.io/database/types"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import {
-  getClientEmbeddingOrigin,
   isOriginAuthorized,
   resolveEmbeddingOrigin,
 } from "@/features/integration-webchat/lib/authorized-domain"
@@ -1213,6 +1212,81 @@ describe("webchat guest session catch-up", () => {
   })
 })
 
+describe("webchat guest session origin", () => {
+  const SIGNED_ORIGIN = "https://app.example/space/1"
+
+  beforeEach(() => {
+    vi.unstubAllGlobals()
+    vi.clearAllMocks()
+    kyGet.mockReset()
+    kyGet.mockReturnValue({
+      json: () => Promise.resolve({ data: [], nextCursor: null }),
+    })
+    vi.stubGlobal("localStorage", createLocalStorageMock())
+    // What the browser would report must never reach the server.
+    vi.stubGlobal("window", {
+      location: { search: "?parentOrigin=https%3A%2F%2Furl.example" },
+    })
+    vi.stubGlobal("document", { referrer: "https://referrer.example/" })
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const createStoreSignedFor = (parentOrigin: string | null) => {
+    const store = createGuestSessionStore(
+      createWebchatConfig(),
+      "access-token",
+      undefined,
+      parentOrigin,
+    )
+    store.getState().initGuestSession("workspace-1:guest-1")
+    return store
+  }
+
+  const requestedOrigins = () =>
+    kyGet.mock.calls.map(([url]) =>
+      new URL(String(url), "https://app.test").searchParams.get("parentOrigin"),
+    )
+
+  test.each([
+    { signed: SIGNED_ORIGIN, sent: SIGNED_ORIGIN },
+    { signed: null, sent: null },
+  ])("history and catch-up send the signed origin $signed", async ({
+    signed,
+    sent,
+  }) => {
+    const store = createStoreSignedFor(signed)
+
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    await store.getState().syncLatestMessages()
+
+    expect(requestedOrigins()).toEqual([sent, sent])
+  })
+
+  test.each([
+    { signed: SIGNED_ORIGIN, sent: SIGNED_ORIGIN },
+    { signed: null, sent: undefined },
+  ])("a postback sends the signed origin $signed", async ({ signed, sent }) => {
+    const store = createStoreSignedFor(signed)
+
+    await store.getState().sendPostback(
+      {
+        id: "1",
+        label: "More",
+        buttonType: "postback",
+        postback: "more-payload",
+      },
+      "Unknown error",
+    )
+
+    expect(kyPost).toHaveBeenCalledOnce()
+    const body = kyPost.mock.calls[0]?.[1].json as { parentOrigin?: string }
+    expect(body.parentOrigin).toBe(sent)
+  })
+})
+
 describe("webchat guest session postback", () => {
   beforeEach(() => {
     vi.unstubAllGlobals()
@@ -1424,17 +1498,6 @@ describe("webchat authorized domains", () => {
       resolveEmbeddingOrigin({ referer: "https://referer.example/path" }),
     ).toBe("https://referer.example/path")
     expect(resolveEmbeddingOrigin({})).toBeNull()
-  })
-
-  test("reads parentOrigin from the webchat URL", () => {
-    vi.stubGlobal("window", {
-      location: {
-        search: "?parentOrigin=https%3A%2F%2Fwww.example.com",
-      },
-    })
-    vi.stubGlobal("document", { referrer: "https://referer.example" })
-
-    expect(getClientEmbeddingOrigin()).toBe("https://www.example.com")
   })
 })
 

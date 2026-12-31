@@ -145,8 +145,13 @@ describe("WebchatPage", () => {
     )
   })
 
-  test("shows the unauthorized-domain message for a referer-less iframe when authorizedDomains is configured", async () => {
-    setReferer(null, "iframe")
+  test.each([
+    "iframe",
+    "frame",
+    "object",
+    "embed",
+  ])("shows the unauthorized-domain message for a referer-less %s when authorizedDomains is configured", async (destination) => {
+    setReferer(null, destination)
 
     const element = await WebchatPage({
       searchParams: Promise.resolve(searchParams),
@@ -154,6 +159,103 @@ describe("WebchatPage", () => {
 
     expect((element as { type: string }).type).toBe("main")
     expect(mockCreateWebchatAccessToken).not.toHaveBeenCalled()
+  })
+
+  test.each(
+    ["iframe", "frame", "object", "embed"].flatMap((destination) => [
+      { destination, authorizedDomains: ["allowed.example"] },
+      { destination, authorizedDomains: [] },
+    ]),
+  )("refuses an $destination load from a site outside authorizedDomains $authorizedDomains", async ({
+    destination,
+    authorizedDomains,
+  }) => {
+    mockFindFirst.mockResolvedValue({ ...targetWebchat, authorizedDomains })
+    setReferer("https://attacker.test/", destination)
+
+    const element = await WebchatPage({
+      searchParams: Promise.resolve({
+        ...searchParams,
+        parentOrigin: "https://allowed.example",
+      }),
+    })
+
+    expect((element as { type: string }).type).toBe("main")
+    expect(mockCreateWebchatAccessToken).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    { name: "a restricted webchat", authorizedDomains: ["allowed.example"] },
+    { name: "a webchat with an empty list", authorizedDomains: [] },
+  ])("opens $name as its own page from a link on an unlisted site, with no origin in the token", async ({
+    authorizedDomains,
+  }) => {
+    mockFindFirst.mockResolvedValue({ ...targetWebchat, authorizedDomains })
+    setReferer("https://unlisted.example/", "document")
+
+    const element = await WebchatPage({
+      searchParams: Promise.resolve(searchParams),
+    })
+
+    expect((element as { type: { name: string } }).type.name).toBe(
+      "GuestSessionStoreProvider",
+    )
+    expect(mockCreateWebchatAccessToken).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ origin: null }),
+    )
+  })
+
+  test.each([
+    {
+      name: "an in-app navigation",
+      referer: "https://app.chatbotx.io/space/1",
+      destination: "empty",
+      urlParams: {},
+      signedOrigin: "https://app.chatbotx.io/space/1",
+    },
+    {
+      name: "an allowed iframe",
+      referer: "https://allowed.example/",
+      destination: "iframe",
+      urlParams: { parentOrigin: "https://other.example" },
+      signedOrigin: "https://allowed.example/",
+    },
+    {
+      name: "a first-party iframe that names its parent",
+      referer: "https://app.chatbotx.io/webchat",
+      destination: "iframe",
+      urlParams: { parentOrigin: "https://allowed.example" },
+      signedOrigin: "https://allowed.example",
+    },
+    {
+      name: "a top-level open",
+      referer: "https://app.chatbotx.io/space/1",
+      destination: "document",
+      urlParams: {
+        domain: "unlisted.example",
+        parentOrigin: "https://unlisted.example",
+      },
+      signedOrigin: null,
+    },
+  ])("gives the provider the origin the token was signed for: $name", async ({
+    referer,
+    destination,
+    urlParams,
+    signedOrigin,
+  }) => {
+    setReferer(referer, destination)
+
+    const element = await WebchatPage({
+      searchParams: Promise.resolve({ ...searchParams, ...urlParams }),
+    })
+
+    expect(mockCreateWebchatAccessToken).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ origin: signedOrigin }),
+    )
+    expect(
+      (element as { props: { parentOrigin?: string | null } }).props
+        .parentOrigin,
+    ).toBe(signedOrigin)
   })
 
   test("still allows a referer-less iframe when authorizedDomains is empty", async () => {

@@ -12,7 +12,6 @@ import type { MessageResource } from "../messages/schema/resource"
 import { logRealtimeWarning } from "../realtime/realtime-warn-limiter"
 import { useRealtimeSocket } from "../realtime/use-realtime-socket"
 import { useTenantSettings } from "../tenant"
-import { getClientEmbeddingOrigin } from "./lib/authorized-domain"
 import { useGuestSessionStore } from "./providers/store/guest-session-provider"
 
 type GuestRealtimeEnvelope = {
@@ -51,7 +50,7 @@ export function WebchatRealtime({
   workspaceId,
 }: WebchatRealtimeProps) {
   const { publicRealtimeUrl } = useTenantSettings()
-  const { handleNewMessage, setIsTyping, syncLatestMessages } =
+  const { handleNewMessage, parentOrigin, setIsTyping, syncLatestMessages } =
     useGuestSessionStore((state) => state)
   const frameReaderRef =
     useRef<RealtimeFrameReader<GuestRealtimeEnvelope> | null>(null)
@@ -112,7 +111,7 @@ export function WebchatRealtime({
     const response = await fetch("/api/guest/realtime-token", {
       body: JSON.stringify({
         guestConversationId,
-        parentOrigin: getClientEmbeddingOrigin() ?? undefined,
+        parentOrigin: parentOrigin ?? undefined,
         webchatId,
         workspaceId,
       }),
@@ -152,6 +151,7 @@ export function WebchatRealtime({
   }, [
     accessToken,
     guestConversationId,
+    parentOrigin,
     publicRealtimeUrl,
     webchatId,
     workspaceId,

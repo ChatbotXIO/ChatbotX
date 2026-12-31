@@ -9,7 +9,6 @@ import type { MessageResource } from "@/features/messages/schema/resource"
 import type { UserResource } from "@/features/users/schema/resource"
 import { logRealtimeWarning } from "../../../realtime/realtime-warn-limiter"
 import { getWebchatProfileFields } from "../../browser-profile-fields"
-import { getClientEmbeddingOrigin } from "../../lib/authorized-domain"
 import { isValidGuestConversationId } from "../../lib/guest-conversation-id"
 import {
   buildGuestStorageKey,
@@ -26,6 +25,12 @@ export type GuestSessionState = {
   guestConversationId: string | null
   isNewGuestSession: boolean
   accessToken: string | null
+  /**
+   * The origin the server signed `accessToken` for, null when the page was
+   * opened on its own. Every guest call sends it back unchanged: the browser
+   * cannot work it out, as `document.referrer` misses in-app navigations.
+   */
+  parentOrigin: string | null
   /**
    * Resolved workspace logo URL, already gated server-side on
    * `config.showLogo` (undefined when the flag is off or no logo is set).
@@ -234,12 +239,14 @@ const fetchMessagesPage = ({
   config,
   cursor,
   guestConversationId,
+  parentOrigin,
   perPage,
 }: {
   accessToken: string | null
   config: WebchatClientConfig
   cursor: string | null
   guestConversationId: string
+  parentOrigin: string | null
   perPage: number
 }): Promise<ListMessagesResponse> => {
   const params = new URLSearchParams({
@@ -249,7 +256,6 @@ const fetchMessagesPage = ({
     workspaceId: config.workspaceId,
     webchatId: config.id,
   })
-  const parentOrigin = getClientEmbeddingOrigin()
   if (parentOrigin) {
     params.set("parentOrigin", parentOrigin)
   }
@@ -267,6 +273,7 @@ export const createGuestSessionStore = (
   props: WebchatClientConfig,
   accessToken: string | null = null,
   workspaceLogoUrl?: string,
+  parentOrigin: string | null = null,
 ) => {
   let typingTimeout: ReturnType<typeof setTimeout> | null = null
   // When a timed typing from the server ends; the guest's own message must not
@@ -308,6 +315,7 @@ export const createGuestSessionStore = (
     guestConversationId: null,
     isNewGuestSession: false,
     accessToken,
+    parentOrigin,
     workspaceLogoUrl,
     user: null,
     config: props,
@@ -377,6 +385,7 @@ export const createGuestSessionStore = (
             config: get().config,
             cursor: nextCursorMessage,
             guestConversationId,
+            parentOrigin: get().parentOrigin,
             perPage,
           })
 
@@ -462,6 +471,7 @@ export const createGuestSessionStore = (
             config: get().config,
             cursor,
             guestConversationId,
+            parentOrigin: get().parentOrigin,
             perPage: MESSAGES_PER_PAGE,
           })
           missed.push(...data)
@@ -651,7 +661,7 @@ export const createGuestSessionStore = (
               webchatId: config.id,
               ...getWebchatProfileFields(),
               accessToken: accessToken ?? undefined,
-              parentOrigin: getClientEmbeddingOrigin() ?? undefined,
+              parentOrigin: get().parentOrigin ?? undefined,
             } as CreateWebchatMessageRequest,
             headers: accessToken
               ? { Authorization: `Bearer ${accessToken}` }

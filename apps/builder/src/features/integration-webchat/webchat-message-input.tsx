@@ -20,7 +20,6 @@ import { flattenValidationErrors } from "../messages/lib/validation-errors"
 import { createWebchatMessageRequest } from "../messages/schema/mutation"
 import { getWebchatProfileFields } from "./browser-profile-fields"
 import WebchatMessageMenu from "./components/webchat-message-menu"
-import { getClientEmbeddingOrigin } from "./lib/authorized-domain"
 import { useGuestSessionStore } from "./providers/store/guest-session-provider"
 
 type WebchatMessageInputProps = {
@@ -35,6 +34,7 @@ export const WebchatMessageInput = (props: WebchatMessageInputProps) => {
   const {
     sendMessage,
     guestConversationId,
+    parentOrigin,
     confirmSentMessage,
     markMessageFailed,
     showOptimisticTyping,
@@ -123,7 +123,7 @@ export const WebchatMessageInput = (props: WebchatMessageInputProps) => {
     const values = {
       ...form.getValues(),
       clientId,
-      parentOrigin: getClientEmbeddingOrigin() ?? undefined,
+      parentOrigin: parentOrigin ?? undefined,
     }
     const parsed = createWebchatMessageRequest.safeParse(values)
     if (!parsed.success) {
