@@ -21,9 +21,6 @@ The root [`LICENSE`](../LICENSE) is authoritative.
 | `apps/builder/src/app/**/(enterprise)/` route groups | MIT (the name is not a license boundary) |
 | Everything else in this repository | MIT; third-party components keep their original license |
 
-Versions of `packages/business/src/enterprise/` published before the root
-`LICENSE` listed it remain available under the license they were published with.
-
 Community Edition uses commercial code under the **Community Edition
 Exception** in the
 [Commercial License](../apps/builder/src/enterprise/LICENSE): it may be run and

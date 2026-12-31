@@ -10,8 +10,6 @@ Portions of this software are licensed as follows:
 * For clarity, "packages/database", including its "enterprise" schema and
   relations directories and its SQL migrations, is available under the MIT
   license.
-* Versions of "packages/business/src/enterprise" published before this notice
-  was added remain available under the license they were published with.
 * All third party components incorporated into the ChatbotX Software are
   licensed under the original license provided by the owner of the applicable
   component.
