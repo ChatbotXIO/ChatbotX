@@ -107,6 +107,27 @@ Tenant scoping lives in `packages/auth/src/tenant-context.ts` and `server.ts`.
 The auth route (`apps/builder/src/app/api/auth/[...all]/route.ts`) binds the tenant
 with `withTenant` around the whole better-auth pipeline.
 
+### Shared mobile app (sign-in without a domain)
+
+The shared white-label app has no domain to send its first request to, so
+`POST /api/auth/mobile/discover` (`packages/auth/src/mobile-discover.ts`) is the one
+sign-in path that reads accounts across tenants. It works only on the platform host
+and only when `MOBILE_SHARED_APP_ENABLED` is on; anywhere else it answers 404.
+
+- **Candidates** (`userService.listWhitelabelAccountsByEmail`): the sub-accounts of
+  that email, plus the root-tenant account when it owns a tenant. The tenant must be
+  active with an active custom domain, and the account must not await deletion. A
+  plain platform account is never a candidate. When an owner also has a sub-account
+  with that email in their own tenant, only the sub-account counts, as on the domain.
+- **What is revealed.** Only whitelabels whose password matched are returned. Unknown
+  email, wrong password, suspended tenant and plain platform account all give the same
+  401 after at least three password hashes. The candidate list says whose customer
+  an email is, so never return it to a caller who has not proven the password.
+- **After that** the app talks to the whitelabel's own domain, where the normal
+  tenant scoping above applies.
+
+The endpoint is described in [mobile-auth.md](developer/mobile-auth.md#shared-white-label-app).
+
 ### Mailed auth links
 
 The reset-password, email-verification and magic-link mails carry a token, and the

@@ -1,7 +1,9 @@
+import { isMobileDiscoverAvailable } from "@chatbotx.io/auth/mobile-discover"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import { assertApiNotRateLimited } from "@/lib/rate-limit/api-rate-limit"
 
 const MOBILE_TOKEN_PATH_SUFFIX = "/mobile/token"
+const MOBILE_DISCOVER_PATH_SUFFIX = "/mobile/discover"
 const PASSWORD_GRANT_ACCOUNT_LIMIT = 5
 const RETRY_AFTER_PATTERN = /Retry after (\d+)s\./
 // Grants that carry no password to guess (an `id_token` is provider-signed), so
@@ -25,6 +27,7 @@ type PasswordGrantReadResult =
 
 const readPasswordGrant = async (
   request: Request,
+  isDiscover: boolean,
 ): Promise<PasswordGrantReadResult> => {
   try {
     const contentType = request.headers.get("content-type")?.toLowerCase() ?? ""
@@ -38,7 +41,10 @@ const readPasswordGrant = async (
         grantType: form.get("grantType") ?? form.get("grant_type"),
       }
     }
-    const grantType = body.grantType ?? body.grant_type
+    // `/mobile/discover` has no grant type: it always carries a password.
+    const grantType = isDiscover
+      ? "password"
+      : (body.grantType ?? body.grant_type)
     if (typeof grantType === "string" && NON_PASSWORD_GRANTS.has(grantType)) {
       return { kind: "other" }
     }
@@ -56,10 +62,15 @@ const readPasswordGrant = async (
 }
 
 /**
- * Throttles the `password` grant of `POST /api/auth/mobile/token` the same way
- * `/sign-in/email` is throttled, since it is the same credential-guessing
- * surface. Returns a 429 response when limited, `undefined` otherwise (also for
- * every other grant and path, which carry no password to guess).
+ * Throttles the `password` grant of `POST /api/auth/mobile/token` and
+ * `POST /api/auth/mobile/discover` the same way `/sign-in/email` is throttled,
+ * since it is the same credential-guessing surface. Both paths share one bucket
+ * per email, so using the two does not add guesses.
+ *
+ * Returns a 429 response when limited, `undefined` otherwise. That includes
+ * every other grant and path, which carry no password to guess, and
+ * `/mobile/discover` where it is not available: better-auth answers it with 404,
+ * so it must not use up the email's sign-in attempts.
  */
 export const rateLimitMobilePasswordGrant = async (
   request: Request,
@@ -69,13 +80,17 @@ export const rateLimitMobilePasswordGrant = async (
     pathname.length > 1 && pathname.endsWith("/")
       ? pathname.slice(0, -1)
       : pathname
+  const isDiscover = normalizedPathname.endsWith(MOBILE_DISCOVER_PATH_SUFFIX)
   if (
     request.method !== "POST" ||
-    !normalizedPathname.endsWith(MOBILE_TOKEN_PATH_SUFFIX)
+    !(isDiscover || normalizedPathname.endsWith(MOBILE_TOKEN_PATH_SUFFIX))
   ) {
     return
   }
-  const passwordGrant = await readPasswordGrant(request)
+  if (isDiscover && !isMobileDiscoverAvailable(request.headers)) {
+    return
+  }
+  const passwordGrant = await readPasswordGrant(request, isDiscover)
   if (passwordGrant.kind === "other") {
     return
   }

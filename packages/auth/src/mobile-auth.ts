@@ -24,6 +24,13 @@ import {
 } from "./keys"
 import { logger } from "./logger"
 import {
+  type DiscoverProof,
+  discoverWhitelabels,
+  isDiscoverProofValid,
+  isMobileDiscoverAvailable,
+  type MobileDiscoverAccount,
+} from "./mobile-discover"
+import {
   createExchangeCode,
   hashExchangeCode,
   verifyPkceChallenge,
@@ -31,10 +38,13 @@ import {
 
 export const MOBILE_ACCESS_TOKEN_TTL_SECONDS = 10 * 60
 export const MOBILE_EXCHANGE_CODE_TTL_MS = 60 * 1000
+/** Longer than a social login's: the user may have to pick a whitelabel first. */
+const MOBILE_DISCOVER_CODE_TTL_MS = 5 * 60 * 1000
 
 const MOBILE_CODE_IDENTIFIER_PREFIX = "mobile-auth-code:"
 const WEB_HANDOFF_IDENTIFIER_PREFIX = "web-handoff:"
 const MOBILE_TOKEN_PATH = "/mobile/token"
+const MOBILE_DISCOVER_PATH = "/mobile/discover"
 const DEVICE_ID_MAX_LENGTH = 128
 const DEVICE_ID_PATTERN = /^[\w.:-]+$/
 const PKCE_CHALLENGE_PATTERN = /^[A-Za-z0-9_-]+$/
@@ -53,6 +63,15 @@ const deviceIdSchema = z
   .min(1)
   .max(DEVICE_ID_MAX_LENGTH)
   .regex(DEVICE_ID_PATTERN)
+
+const codeChallengeSchema = z.string().length(43).regex(PKCE_CHALLENGE_PATTERN)
+
+const discoverRequestSchema = z.object({
+  email: z.string().min(1),
+  password: z.string().min(1),
+  codeChallenge: codeChallengeSchema,
+  deviceId: deviceIdSchema.optional(),
+})
 
 const tokenRequestSchema = z.discriminatedUnion("grantType", [
   z.object({
@@ -107,6 +126,8 @@ type ExchangeCodeRecord = {
   codeChallenge: string
   /** Whether the account was verified when the code was made. */
   emailVerified: boolean
+  /** Only on codes of `/mobile/discover`, checked again when redeemed. */
+  discover?: DiscoverProof
 }
 
 type MobileUser = {
@@ -130,6 +151,11 @@ export type MobileTokenResponse = {
   mustChangePassword: boolean
 }
 
+type MobileDiscoverResponse = {
+  /** `code` is an `exchange_code` to redeem at `origin`. */
+  accounts: (MobileDiscoverAccount & { code: string })[]
+}
+
 type JwtPluginOptions = { jwt?: Record<string, unknown> }
 type IdTokenProvider = NonNullable<
   AuthContext["context"]["socialProviders"]
@@ -138,6 +164,15 @@ type AccountSubjectInput = Parameters<IdTokenProvider["accountSubject"]>[0]
 
 const unauthorized = (code: string, message: string) =>
   APIError.from("UNAUTHORIZED", { code, message })
+
+const invalidCredentials = () =>
+  unauthorized("INVALID_EMAIL_OR_PASSWORD", "Invalid email or password")
+
+const emailNotVerified = () =>
+  APIError.from("FORBIDDEN", {
+    code: "EMAIL_NOT_VERIFIED",
+    message: "Email not verified",
+  })
 
 const assertAccountIsActive = async (userId: string): Promise<void> => {
   const user = await userService.findById(userId)
@@ -223,15 +258,11 @@ const setNoStore = (ctx: {
   ctx.setHeader("Pragma", "no-cache")
 }
 
-/**
- * Credential check for the `password` grant. Mirrors `/sign-in/email` minus
- * the session: same lookup (tenant-scoped through the adapter wrapper), same
- * dummy-hash on a miss (constant-ish timing), same email-verification gate.
- */
-const authenticateWithPassword = async (
-  ctx: Parameters<typeof mintAccessToken>[0],
+/** Rejects malformed credentials before any lookup; returns the stored email form. */
+const normalizeCredentialEmail = (
+  ctx: AuthContext,
   input: { email: string; password: string },
-): Promise<MobileUser> => {
+): string => {
   const email = input.email.trim().toLowerCase()
   if (!z.email().safeParse(email).success) {
     throw APIError.from("BAD_REQUEST", {
@@ -245,6 +276,19 @@ const authenticateWithPassword = async (
       message: "Password too long",
     })
   }
+  return email
+}
+
+/**
+ * Credential check for the `password` grant. Mirrors `/sign-in/email` minus
+ * the session: same lookup (tenant-scoped through the adapter wrapper), same
+ * dummy-hash on a miss (constant-ish timing), same email-verification gate.
+ */
+const authenticateWithPassword = async (
+  ctx: Parameters<typeof mintAccessToken>[0],
+  input: { email: string; password: string },
+): Promise<MobileUser> => {
+  const email = normalizeCredentialEmail(ctx, input)
 
   const record = await ctx.context.internalAdapter.findUserByEmail(email, {
     includeAccounts: true,
@@ -256,23 +300,20 @@ const authenticateWithPassword = async (
   )
   if (!(record && credential?.password)) {
     await ctx.context.password.hash(input.password)
-    throw unauthorized("INVALID_EMAIL_OR_PASSWORD", "Invalid email or password")
+    throw invalidCredentials()
   }
   const passwordMatches = await ctx.context.password.verify({
     hash: credential.password,
     password: input.password,
   })
   if (!passwordMatches) {
-    throw unauthorized("INVALID_EMAIL_OR_PASSWORD", "Invalid email or password")
+    throw invalidCredentials()
   }
   if (
     ctx.context.options.emailAndPassword?.requireEmailVerification &&
     !record.user.emailVerified
   ) {
-    throw APIError.from("FORBIDDEN", {
-      code: "EMAIL_NOT_VERIFIED",
-      message: "Email not verified",
-    })
+    throw emailNotVerified()
   }
   return record.user
 }
@@ -316,10 +357,7 @@ const authenticateWithIdToken = async (
   // Apple always attests the mailbox; refuse a token that does not instead of
   // linking an unverified address into an existing account.
   if (!userInfo.user.emailVerified) {
-    throw APIError.from("FORBIDDEN", {
-      code: "EMAIL_NOT_VERIFIED",
-      message: "Email not verified",
-    })
+    throw emailNotVerified()
   }
   const accountId = await resolveAccountId(provider, tokens, userInfo.data)
 
@@ -402,11 +440,19 @@ const consumeExchangeCode = async (
     ) {
       return null
     }
+    // A discover code must never pass as a social one, which skips the recheck.
+    if (
+      parsed.discover &&
+      !(parsed.discover.tenantId && parsed.discover.credentialDigest)
+    ) {
+      return null
+    }
     return {
       userId: parsed.userId,
       deviceId: typeof parsed.deviceId === "string" ? parsed.deviceId : null,
       codeChallenge: parsed.codeChallenge,
       emailVerified: parsed.emailVerified === true,
+      discover: parsed.discover,
     }
   } catch {
     return null
@@ -416,12 +462,13 @@ const consumeExchangeCode = async (
 const storeExchangeCode = async (
   ctx: AuthContext,
   record: ExchangeCodeRecord,
+  ttlMs = MOBILE_EXCHANGE_CODE_TTL_MS,
 ) => {
   const code = createExchangeCode()
   await ctx.context.internalAdapter.createVerificationValue({
     identifier: `${MOBILE_CODE_IDENTIFIER_PREFIX}${await hashExchangeCode(code)}`,
     value: JSON.stringify(record),
-    expiresAt: new Date(Date.now() + MOBILE_EXCHANGE_CODE_TTL_MS),
+    expiresAt: new Date(Date.now() + ttlMs),
   })
   return code
 }
@@ -508,6 +555,9 @@ const redirectToApp = (
  * - `POST /mobile/token`  grants `password`, `exchange_code`, `refresh_token`,
  *   `id_token` (native Sign in with Apple: the provider-signed identity token
  *   is verified server-side; needs `APPLE_APP_BUNDLE_IDS`)
+ * - `POST /mobile/discover` sign-in of the shared white-label app, platform host
+ *   only: finds the whitelabels an email + password match and answers each with
+ *   a one-time code for its own domain (`MOBILE_SHARED_APP_ENABLED`)
  * - `GET  /mobile/callback` end of the browser social-login flow; mints a
  *   one-time code and redirects to `<scheme>://auth-callback?code=`
  * - `POST /mobile/revoke` logout (revokes a refresh-token family)
@@ -600,7 +650,16 @@ export const mobileAuth = () =>
             const user = await ctx.context.internalAdapter.findUserById(
               record.userId,
             )
-            if (!user || predatesVerification(record, user)) {
+            if (
+              !user ||
+              predatesVerification(record, user) ||
+              (record.discover &&
+                !(await isDiscoverProofValid(
+                  ctx.context,
+                  user,
+                  record.discover,
+                )))
+            ) {
               throw unauthorized(
                 "INVALID_EXCHANGE_CODE",
                 "Invalid or expired code",
@@ -622,13 +681,58 @@ export const mobileAuth = () =>
         },
       ),
 
+      mobileDiscover: createAuthEndpoint(
+        MOBILE_DISCOVER_PATH,
+        { method: "POST", body: discoverRequestSchema },
+        async (ctx) => {
+          setNoStore(ctx)
+          if (!isMobileDiscoverAvailable(ctx.headers)) {
+            throw APIError.from("NOT_FOUND", {
+              code: "NOT_FOUND",
+              message: "Not found",
+            })
+          }
+          const { password, codeChallenge, deviceId } = ctx.body
+          const email = normalizeCredentialEmail(ctx, ctx.body)
+          const result = await discoverWhitelabels(ctx.context, {
+            email,
+            password,
+          })
+          if (result.kind === "invalid") {
+            throw invalidCredentials()
+          }
+          if (result.kind === "unverified") {
+            throw emailNotVerified()
+          }
+          const accounts = await Promise.all(
+            result.matches.map(
+              async ({ userId, emailVerified, proof, account }) => ({
+                ...account,
+                code: await storeExchangeCode(
+                  ctx,
+                  {
+                    userId,
+                    deviceId: deviceId ?? null,
+                    codeChallenge,
+                    emailVerified,
+                    discover: proof,
+                  },
+                  MOBILE_DISCOVER_CODE_TTL_MS,
+                ),
+              }),
+            ),
+          )
+          return ctx.json({ accounts } satisfies MobileDiscoverResponse)
+        },
+      ),
+
       mobileCallback: createAuthEndpoint(
         "/mobile/callback",
         {
           method: "GET",
           query: z.object({
             redirect_uri: z.string().optional(),
-            code_challenge: z.string().length(43).regex(PKCE_CHALLENGE_PATTERN),
+            code_challenge: codeChallengeSchema,
             device_id: deviceIdSchema.optional(),
             state: z.string().max(512).optional(),
           }),
@@ -816,7 +920,8 @@ export const mobileAuth = () =>
     },
     rateLimit: [
       {
-        pathMatcher: (path: string) => path === MOBILE_TOKEN_PATH,
+        pathMatcher: (path: string) =>
+          path === MOBILE_TOKEN_PATH || path === MOBILE_DISCOVER_PATH,
         ...SIGN_IN_RATE_LIMIT,
       },
     ],
