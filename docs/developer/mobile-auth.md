@@ -74,6 +74,25 @@ At most ten accounts per email are checked, verified ones first. See
 [tenancy.md](../tenancy.md#shared-mobile-app-sign-in-without-a-domain) for which
 accounts count.
 
+### Forgot password
+
+`POST <platform>/api/mobile/password-reset` with `{ "email": "agent@example.com" }`
+mails a reset link from each whitelabel the email has an account in (at most ten,
+verified accounts first), with that whitelabel's domain, brand and SMTP (none is sent
+for one without SMTP). It also sets a first password for an account that only used
+Google or Facebook. The answer is always `200 { "success": true }`, sent before the
+accounts are looked up. `400 INVALID_EMAIL`, `404 NOT_FOUND` when
+`MOBILE_SHARED_APP_ENABLED` is off or the host is not the platform's (whatever the
+body), `429 TOO_MANY_REQUESTS` with `Retry-After` over 3 requests per email or 20 per
+IP in 15 minutes, or 10 per email in 24 hours.
+
+### Workspaces
+
+On a white-label domain `GET /v1/me/workspaces` lists only that tenant's workspaces,
+and `POST /v1/me/workspaces/default` creates one when that list is empty and
+the user has an account in that tenant or owns it. On the platform host both see every
+workspace of the user.
+
 ## Sign in with Apple (iOS)
 
 App Store guideline 4.8 requires it once the app offers Google/Facebook login.

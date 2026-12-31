@@ -35,7 +35,9 @@ const mocks = vi.hoisted(() => {
     mobileChangePassword: vi.fn(),
     mobileCreateWebHandoff: vi.fn(),
     registerDeviceToken: vi.fn(),
+    resolveTenantByDomain: vi.fn(),
     resolveTenantSettings: vi.fn(),
+    resolveWorkspaceTenant: vi.fn(),
     unregisterDeviceToken: vi.fn(),
     upsertDeviceToken: vi.fn(),
     userService: { requestAccountDeletion: vi.fn() },
@@ -69,11 +71,18 @@ vi.mock("@/lib/auth/auth", () => ({
 vi.mock("@/features/realtime/lib/mint-member-connect-token", () => ({
   mintMemberConnectToken: mocks.mintMemberConnectToken,
 }))
+vi.mock("@chatbotx.io/auth/tenant", () => ({
+  resolveTenantByDomain: mocks.resolveTenantByDomain,
+}))
+vi.mock("@/lib/domain", () => ({
+  getDomainFromHeader: async () => "request-host.test",
+}))
 vi.mock("@chatbotx.io/business", () => ({
   deviceTokenService: { upsert: mocks.upsertDeviceToken },
   logger: { error: vi.fn() },
   resolveTenantSettings: mocks.resolveTenantSettings,
   userService: mocks.userService,
+  workspaceService: { resolveWorkspaceTenant: mocks.resolveWorkspaceTenant },
 }))
 
 const { APIError } = await import("better-auth/api")
@@ -119,8 +128,15 @@ const withContext = (
   ...extra,
 })
 
+const ROOT_TENANT_ID = "1"
+const RESELLER_TENANT_ID = "42"
+const rootWorkspace = { id: "100", tenantId: ROOT_TENANT_ID }
+const resellerWorkspace = { id: "200", tenantId: RESELLER_TENANT_ID }
+const otherResellerWorkspace = { id: "300", tenantId: "43" }
+
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.resolveTenantByDomain.mockResolvedValue(ROOT_TENANT_ID)
 })
 
 describe("GET /v1/me", () => {
@@ -163,6 +179,33 @@ describe("GET /v1/me/workspaces", () => {
 
     expect(mocks.listMyWorkspaces).toHaveBeenCalledWith("7")
     expect(result).toEqual({ workspaces: [{ id: "42" }] })
+  })
+
+  test.each([
+    [
+      "every workspace on the platform host",
+      ROOT_TENANT_ID,
+      [rootWorkspace, resellerWorkspace, otherResellerWorkspace],
+    ],
+    [
+      "only the tenant's workspaces on a white-label domain",
+      RESELLER_TENANT_ID,
+      [resellerWorkspace],
+    ],
+  ])("lists %s", async (_name, hostTenantId, expected) => {
+    mocks.resolveTenantByDomain.mockResolvedValue(hostTenantId)
+    mocks.listMyWorkspaces.mockResolvedValue({
+      workspaces: [rootWorkspace, resellerWorkspace, otherResellerWorkspace],
+    })
+
+    const result = await findProcedure("GET", "/v1/me/workspaces").handler?.({
+      context: withContext(),
+    })
+
+    expect(mocks.resolveTenantByDomain).toHaveBeenCalledWith(
+      "request-host.test",
+    )
+    expect(result).toEqual({ workspaces: expected })
   })
 })
 
@@ -491,6 +534,41 @@ describe("POST /v1/me/workspaces/default", () => {
 
   test("returns null without creating when memberships exist", async () => {
     mocks.listMyWorkspaces.mockResolvedValue({ workspaces: [{ id: "1" }] })
+
+    expect(await call()).toEqual({ workspace: null })
+    expect(mocks.ensureFirstWorkspace).not.toHaveBeenCalled()
+  })
+
+  test("creates one on a white-label domain for an owner who only has root workspaces", async () => {
+    mocks.resolveTenantByDomain.mockResolvedValue(RESELLER_TENANT_ID)
+    mocks.listMyWorkspaces.mockResolvedValue({ workspaces: [rootWorkspace] })
+    mocks.resolveWorkspaceTenant.mockResolvedValue(RESELLER_TENANT_ID)
+    mocks.ensureFirstWorkspace.mockResolvedValue(resellerWorkspace)
+
+    expect(await call()).toEqual({ workspace: resellerWorkspace })
+    expect(mocks.resolveWorkspaceTenant).toHaveBeenCalledWith({
+      ownerId: "7",
+      hostTenantId: RESELLER_TENANT_ID,
+    })
+  })
+
+  test("creates none on a white-label domain the user does not belong to", async () => {
+    mocks.resolveTenantByDomain.mockResolvedValue(RESELLER_TENANT_ID)
+    mocks.listMyWorkspaces.mockResolvedValue({
+      workspaces: [otherResellerWorkspace],
+    })
+    // Where a new workspace would go: the user's own tenant, not the host's.
+    mocks.resolveWorkspaceTenant.mockResolvedValue("43")
+    mocks.ensureFirstWorkspace.mockResolvedValue(otherResellerWorkspace)
+
+    expect(await call()).toEqual({ workspace: null })
+    expect(mocks.ensureFirstWorkspace).not.toHaveBeenCalled()
+  })
+
+  test("creates none on the platform host for an owner who only has white-label workspaces", async () => {
+    mocks.listMyWorkspaces.mockResolvedValue({
+      workspaces: [resellerWorkspace],
+    })
 
     expect(await call()).toEqual({ workspace: null })
     expect(mocks.ensureFirstWorkspace).not.toHaveBeenCalled()

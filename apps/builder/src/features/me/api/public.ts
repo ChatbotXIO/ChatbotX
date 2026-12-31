@@ -1,5 +1,6 @@
-import { userService } from "@chatbotx.io/business"
+import { userService, workspaceService } from "@chatbotx.io/business"
 import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { createId } from "@chatbotx.io/utils"
 import { ORPCError } from "@orpc/server"
 import { APIError } from "better-auth/api"
@@ -20,6 +21,10 @@ import {
   possibleErrorsOnMutatingResource,
   possibleErrorsOnSchedulingAccountDeletion,
 } from "@/lib/orpc/orpc-error-helper"
+import {
+  filterWorkspacesForHost,
+  resolveRequestTenantId,
+} from "@/lib/tenant/request-tenant"
 import { ensureFirstWorkspace } from "@/lib/workspace/create-first-workspace"
 import { mobileUserAPI, mobileUserPasswordChangeAPI } from "@/orpc"
 import {
@@ -53,6 +58,41 @@ const parseOptionalWorkspaceHeader = (headers: Headers): string | undefined => {
 }
 
 /**
+ * The user's workspaces as the app shows them: on a white-label domain only that
+ * tenant's, on the platform host all of them. The platform host stays unfiltered
+ * because a reseller owner works on their tenant's workspaces from the ChatbotX
+ * app too.
+ */
+const listWorkspacesOnHost = async (userId: string) => {
+  const [{ workspaces }, hostTenantId] = await Promise.all([
+    listMyWorkspaces(userId),
+    resolveRequestTenantId(),
+  ])
+  return {
+    hostTenantId,
+    workspaces:
+      hostTenantId === ROOT_TENANT_ID
+        ? workspaces
+        : filterWorkspacesForHost(workspaces, hostTenantId),
+  }
+}
+
+/**
+ * Whether a workspace created on this host would show up on it. False on the
+ * white-label domain of a tenant the user is not an account or the owner of:
+ * their workspace would go to their own tenant instead.
+ */
+const canCreateWorkspaceOnHost = async (
+  userId: string,
+  hostTenantId: string,
+): Promise<boolean> =>
+  hostTenantId === ROOT_TENANT_ID ||
+  (await workspaceService.resolveWorkspaceTenant({
+    ownerId: userId,
+    hostTenantId,
+  })) === hostTenantId
+
+/**
  * User-level operations for the native mobile app. They act for the signed-in
  * person, not a workspace, so they take no `x-workspace-id` and only a mobile
  * access JWT is accepted (`POST /api/auth/mobile/token`).
@@ -83,13 +123,15 @@ export const mePublicRouter = {
       path: "/v1/me/workspaces",
       summary: "List my workspaces",
       description:
-        "Lists the workspaces the signed-in user is a member of. Use a returned `id` as the `x-workspace-id` header on every workspace-scoped operation.",
+        "Lists the workspaces the signed-in user is a member of. On a white-label domain, only the workspaces of that white label. Use a returned `id` as the `x-workspace-id` header on every workspace-scoped operation.",
       tags: ["Me"],
     })
     .output(z.object({ workspaces: z.array(workspaceResource) }))
     .errors(possibleErrorsOnListingResource)
-    // Not host-scoped: a token/mobile caller has no browser host (host scoping applies to session surfaces only).
-    .handler(async ({ context }) => await listMyWorkspaces(context.user.id)),
+    .handler(async ({ context }) => {
+      const { workspaces } = await listWorkspacesOnHost(context.user.id)
+      return { workspaces }
+    }),
 
   ensureDefaultWorkspace: mobileUserAPI
     .route({
@@ -97,7 +139,7 @@ export const mePublicRouter = {
       path: "/v1/me/workspaces/default",
       summary: "Ensure my default workspace",
       description:
-        "Idempotent. When the signed-in user belongs to no workspace, creates their first one (same as opening the web home page) and returns it. When the user already belongs to a workspace, or the plan limits block creation, returns `workspace: null`.",
+        "Idempotent. When `GET /v1/me/workspaces` lists no workspace on this host, creates their first one (same as opening the web home page) and returns it. When it lists one, the plan limits block creation, or this is the domain of a white label the user has no account in, returns `workspace: null`.",
       tags: ["Me"],
     })
     .input(
@@ -116,8 +158,13 @@ export const mePublicRouter = {
     .output(z.object({ workspace: workspaceResource.nullable() }))
     .errors(possibleErrorsOnMutatingResource)
     .handler(async ({ context, input }) => {
-      const { workspaces } = await listMyWorkspaces(context.user.id)
-      if (workspaces.length > 0) {
+      const { hostTenantId, workspaces } = await listWorkspacesOnHost(
+        context.user.id,
+      )
+      if (
+        workspaces.length > 0 ||
+        !(await canCreateWorkspaceOnHost(context.user.id, hostTenantId))
+      ) {
         return { workspace: null }
       }
       const workspace = await ensureFirstWorkspace(context.user.id, {

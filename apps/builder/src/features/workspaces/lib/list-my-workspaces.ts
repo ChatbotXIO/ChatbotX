@@ -1,10 +1,10 @@
 import { workspaceMemberService } from "@chatbotx.io/business"
 
 /**
- * The workspaces `userId` is a member of. Shared by the session `/rpc`
- * procedure and the mobile `GET /v1/me/workspaces`, so the two never disagree.
- * Not host-scoped: the session procedure filters by request host itself; the
- * token/mobile callers have no browser host.
+ * The workspaces `userId` is a member of, across every tenant. Shared by the
+ * session `/rpc` procedure and the mobile `/v1/me/workspaces` operations. Each
+ * caller filters by request host itself: the session one always, the mobile ones
+ * only on a white-label domain.
  */
 export const listMyWorkspaces = async (userId: string) => {
   const members = await workspaceMemberService.listByUserId({ userId })
