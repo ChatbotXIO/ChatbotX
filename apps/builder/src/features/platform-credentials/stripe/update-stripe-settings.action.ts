@@ -4,8 +4,7 @@ import { savePlatformStripe } from "@chatbotx.io/business"
 import { stripeCredentialUpdateSchema } from "@chatbotx.io/database/partials"
 import { resolveProviderOriginForCredential } from "@/lib/provider-origin"
 import { authActionClient } from "@/lib/safe-action"
-import { credentialScopeSchema } from "../scope"
-import { resolveStripeCredentialScope } from "./scope"
+import { credentialScopeSchema, resolveCredentialScopedUserId } from "../scope"
 
 /**
  * Saves the Stripe settings stores connect their account through. The
@@ -18,7 +17,7 @@ export const updateStripeSettingsAction = authActionClient
   .bindArgsSchemas([credentialScopeSchema])
   .inputSchema(stripeCredentialUpdateSchema)
   .action(async ({ ctx, bindArgsParsedInputs: [scope], parsedInput }) => {
-    const userId = await resolveStripeCredentialScope(ctx.user, scope)
+    const userId = await resolveCredentialScopedUserId(ctx.user, scope)
     await savePlatformStripe({
       userId,
       publishableKey: parsedInput.publishableKey,

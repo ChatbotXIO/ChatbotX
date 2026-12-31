@@ -10,28 +10,28 @@ export type CredentialScope = z.infer<typeof credentialScopeSchema>
 /**
  * Resolve the DB `userId` scope for a credential read/write.
  *
- * - `"platform"` → NULL (global default credentials). Requires super admin.
+ * - `"platform"` → NULL (global default credentials).
  * - `"user"`     → the caller's own credentials in cloud, or the platform-global
- *                  credentials when self-hosted. Preserves the historical
- *                  white-label `/manage` behavior.
+ *                  credentials when self-hosted.
+ *
+ * The platform-global credentials always require a super admin, however the
+ * caller asked for them: `scope` comes from the client.
  */
 export const resolveCredentialScopedUserId = async (
   user: UserModel,
   scope: CredentialScope,
   options?: { allowWithoutEntitlement?: boolean },
 ): Promise<string | undefined> => {
-  if (scope === "platform") {
+  if (scope === "platform" || !isCloud()) {
     if (!(await isSuperAdmin(user))) {
       throw new ChatbotXException("Unauthorized", "unauthorized", 403)
     }
     return
   }
   if (
-    isCloud() &&
-    !options?.allowWithoutEntitlement &&
-    !(await canUseOwnCredentials(user.id))
+    !(options?.allowWithoutEntitlement || (await canUseOwnCredentials(user.id)))
   ) {
     throw new ChatbotXException("Unauthorized", "unauthorized", 403)
   }
-  return isCloud() ? user.id : undefined
+  return user.id
 }
