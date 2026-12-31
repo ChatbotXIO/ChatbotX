@@ -1,6 +1,7 @@
 "use client"
 
 import {
+  type CredentialNotice,
   type ZaloCredentialPublic,
   type ZaloCredentialUpdate,
   zaloCredentialUpdateSchema,
@@ -21,10 +22,17 @@ import {
   DialogTrigger,
 } from "@chatbotx.io/ui/components/ui/dialog"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { SiZalo, SiZaloHex } from "@icons-pack/react-simple-icons"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
-import { CopyIcon, Loader2Icon } from "lucide-react"
+import {
+  AlertTriangleIcon,
+  CheckCircle2Icon,
+  ClockIcon,
+  CopyIcon,
+  Loader2Icon,
+} from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
@@ -34,16 +42,23 @@ import { useClipboard } from "@/hooks/use-clipboard"
 import { CredentialFallbackNote } from "../credential-fallback-note"
 import { DeleteCredentialDialog } from "../delete-credential-dialog"
 import { useCredentialScope } from "../provider/credential-scope-context"
+import { SecretField } from "../secret-field"
 import { deleteZaloSettingsAction } from "./delete-zalo-settings.action"
 import { updateZaloSettingsAction } from "./update-zalo-settings.action"
 
 export function ZaloSettings({
   publicConfig,
+  isVerified,
+  notice,
   isInherited = false,
   callbackOrigin,
   webhookUrl,
 }: {
   publicConfig: ZaloCredentialPublic | null
+  /** A real Zalo event has matched the stored OA Secret Key. */
+  isVerified: boolean
+  /** From `resolveCredentialNotice`: a key saved by the old form must be entered again. */
+  notice: CredentialNotice | null
   isInherited?: boolean
   /** Origin to register with Zalo. See `MessengerSettings`' equivalent prop. */
   callbackOrigin: string
@@ -118,21 +133,10 @@ export function ZaloSettings({
             </div>
 
             <div className="flex flex-col gap-2">
-              <div className="font-bold">
-                {t("fields.webhookVerifyToken.label")}:
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="truncate">{publicConfig.verifyToken}</span>
-                <Button
-                  className="flex-none"
-                  onClick={() => handleCopy(publicConfig.verifyToken)}
-                  size="icon"
-                  type="button"
-                  variant="outline"
-                >
-                  <CopyIcon className="size-4" />
-                </Button>
-              </div>
+              <div className="font-bold">{t("fields.oaSecretKey.label")}:</div>
+              <OaSecretKeyStatus
+                status={oaSecretKeyStatus({ publicConfig, isVerified, notice })}
+              />
             </div>
           </div>
         ) : (
@@ -140,6 +144,56 @@ export function ZaloSettings({
         )}
       </CardContent>
     </Card>
+  )
+}
+
+const OA_SECRET_KEY_STATUS = {
+  missing: {
+    Icon: AlertTriangleIcon,
+    className: "text-amber-700 dark:text-amber-400",
+  },
+  reenter: {
+    Icon: AlertTriangleIcon,
+    className: "text-amber-700 dark:text-amber-400",
+  },
+  pending: { Icon: ClockIcon, className: "text-muted-foreground" },
+  verified: {
+    Icon: CheckCircle2Icon,
+    className: "text-emerald-700 dark:text-emerald-400",
+  },
+} as const
+
+function oaSecretKeyStatus({
+  publicConfig,
+  isVerified,
+  notice,
+}: {
+  publicConfig: ZaloCredentialPublic
+  isVerified: boolean
+  notice: CredentialNotice | null
+}): keyof typeof OA_SECRET_KEY_STATUS {
+  if (notice === "reenterWebhookSecret") {
+    return "reenter"
+  }
+  if (!publicConfig.hasVerifyToken) {
+    return "missing"
+  }
+  return isVerified ? "verified" : "pending"
+}
+
+function OaSecretKeyStatus({
+  status,
+}: {
+  status: keyof typeof OA_SECRET_KEY_STATUS
+}) {
+  const t = useTranslations()
+  const { Icon, className } = OA_SECRET_KEY_STATUS[status]
+
+  return (
+    <p className="flex items-start gap-2 text-sm">
+      <Icon className={cn("mt-0.5 size-4 flex-none", className)} />
+      {t(`fields.oaSecretKey.${status}`)}
+    </p>
   )
 }
 
@@ -208,7 +262,7 @@ export function EditZaloSettingsForm({
           defaultValues: {
             clientId: publicConfig?.clientId ?? "",
             version: publicConfig?.version ?? "v2.0",
-            verifyToken: publicConfig?.verifyToken ?? "",
+            verifyToken: "",
             clientSecret: "",
           } satisfies ZaloCredentialUpdate,
         },
@@ -232,17 +286,18 @@ export function EditZaloSettingsForm({
       <form className="flex flex-col gap-4" onSubmit={handleSubmitWithAction}>
         <InputField label={t("fields.appId.label")} name="clientId" required />
 
-        <InputField
+        <SecretField
+          isSet={publicConfig !== null}
           label={t("fields.appSecret.label")}
           name="clientSecret"
-          required
-          type="password"
         />
 
-        <InputField
-          label={t("fields.webhookVerifyToken.label")}
+        <SecretField
+          description={t("fields.oaSecretKey.hint")}
+          isSet={publicConfig?.hasVerifyToken === true}
+          label={t("fields.oaSecretKey.label")}
           name="verifyToken"
-          required
+          required={false}
         />
 
         <InputField

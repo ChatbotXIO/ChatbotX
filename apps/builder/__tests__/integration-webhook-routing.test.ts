@@ -18,6 +18,7 @@ const identifyInboxAndIntegrationAuthFromIdentifier = vi.fn()
 const integrationQueueAdd = vi.fn()
 const messengerHandleRequest = vi.fn()
 const isCloud = vi.fn(() => false)
+const isBrokerHost = vi.fn<(host: string) => boolean>(() => false)
 
 vi.mock("@chatbotx.io/business", () => ({
   connectionStateService: {
@@ -70,9 +71,7 @@ vi.mock("@/lib/log", () => ({
   logger: { debug: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() },
 }))
 
-vi.mock("@/lib/oauth-broker", () => ({
-  isBrokerHost: () => false,
-}))
+vi.mock("@/lib/oauth-broker", () => ({ isBrokerHost }))
 
 vi.mock("next/navigation", () => ({
   notFound: () => new Response(null, { status: 404 }),
@@ -98,6 +97,7 @@ const asNextRequest = (url: string, body?: string) => {
 beforeEach(() => {
   vi.clearAllMocks()
   isCloud.mockReturnValue(false)
+  isBrokerHost.mockReturnValue(false)
   messengerHandleRequest.mockResolvedValue("ok")
   telegramHandleRequest.mockResolvedValue("ok")
   tiktokHandleRequest.mockResolvedValue("ok")
@@ -206,6 +206,67 @@ describe("credential-scoped webhook routing", () => {
     expect(
       new URL(messengerHandleRequest.mock.calls[0]?.[0].req.url).pathname,
     ).toBe("/integrations/messenger/webhook")
+  })
+
+  test.each([
+    {
+      route: "a /c/<id> credential",
+      finder: findDecryptedForWebhook,
+      credentialId: "credential-1",
+    },
+    {
+      route: "the broker host's platform credential",
+      finder: findDecryptedPlatform,
+      domain: "broker.example.com",
+    },
+    {
+      route: "a custom domain's own credential",
+      finder: findDecryptedForUser,
+      domain: "reseller.example.com",
+    },
+    {
+      route: "the self-hosted platform credential",
+      finder: findDecryptedPlatform,
+      selfHosted: true,
+    },
+  ])("hands $route's webhook secret proof to the integration", async ({
+    finder,
+    credentialId,
+    domain,
+    selfHosted,
+  }) => {
+    const webhookSecretProof = {
+      isProven: true,
+      isCurrentlyProven: vi.fn(),
+      markProven: vi.fn(),
+    }
+    const credential = {
+      config: { clientId: "client-1", webhookSecretProof: "from settings" },
+      userId: "owner-1",
+      webhookSecretProof,
+    }
+    isCloud.mockReturnValue(!selfHosted)
+    // Only the finder this route must use returns the credential.
+    finder.mockResolvedValue(credential)
+    findActiveCustomDomain.mockResolvedValue({ tenantId: "tenant-1" })
+    findTenant.mockResolvedValue({ ownerId: "reseller-1", status: "active" })
+    isBrokerHost.mockImplementation(
+      (host: string) => host === "broker.example.com",
+    )
+    const url = "http://localhost/integrations/messenger/webhook"
+    const request = Object.assign(
+      new Request(
+        url,
+        domain ? { headers: { "x-domain": domain } } : undefined,
+      ),
+      { nextUrl: new URL(url) },
+    ) as never
+
+    await handleWebhook("messenger", request, credentialId)
+
+    expect(
+      messengerHandleRequest.mock.calls[0]?.[0].config.webhookSecretProof,
+    ).toBe(webhookSecretProof)
   })
 
   test("a credential with no app id has no scope to judge deliveries against, so every route fails closed", async () => {

@@ -3,8 +3,10 @@ import {
   platformCredentialService,
 } from "@chatbotx.io/business"
 import type {
+  CredentialNotice,
   CredentialPublicByType,
   CredentialType,
+  CredentialTypeWithNotice,
 } from "@chatbotx.io/database/partials"
 import { isCloud } from "@/env"
 import { getBrokerOrigin } from "@/lib/oauth-broker"
@@ -13,6 +15,7 @@ import {
   resolveCredentialDisplayOrigin,
   resolveCredentialOwnerOrigin,
 } from "@/lib/provider-origin"
+import { CredentialNotices } from "./credential-notices"
 import { GiphySettings } from "./giphy/giphy-settings"
 import { GoogleSettings } from "./google/google-settings"
 import { GoogleAdsSettings } from "./google-ads/google-ads-settings"
@@ -44,6 +47,8 @@ type ResolvedCredential<T extends CredentialType> = {
   credentialId?: string
   publicConfig: CredentialPublicByType[T] | null
   isInherited: boolean
+  isVerified: boolean
+  notice: CredentialNotice | null
 }
 
 /**
@@ -60,10 +65,15 @@ async function resolveCard<T extends CredentialType>(
   type: T,
 ): Promise<ResolvedCredential<T>> {
   if (scopedUserId === undefined) {
-    const publicConfig = await platformCredentialService.findPlatformPublic({
+    const platform = await platformCredentialService.findPlatformPublic({
       type,
     })
-    return { publicConfig: publicConfig ?? null, isInherited: false }
+    return {
+      publicConfig: platform?.publicConfig ?? null,
+      isInherited: false,
+      isVerified: platform?.isVerified ?? false,
+      notice: platform?.notice ?? null,
+    }
   }
 
   const resolved = await platformCredentialService.resolvePublicForUser({
@@ -71,12 +81,19 @@ async function resolveCard<T extends CredentialType>(
     type,
   })
   if (resolved?.isInherited) {
-    return { publicConfig: null, isInherited: true }
+    return {
+      publicConfig: null,
+      isInherited: true,
+      isVerified: false,
+      notice: null,
+    }
   }
   return {
     credentialId: resolved?.credentialId,
     publicConfig: resolved?.publicConfig ?? null,
     isInherited: false,
+    isVerified: resolved?.isVerified ?? false,
+    notice: resolved?.notice ?? null,
   }
 }
 
@@ -121,7 +138,12 @@ export async function ManagePlatformCredentials({
     hasPlatformStripeWebhook({ userId: scopedUserId }),
   ])
 
-  const emptyCard = { publicConfig: null, isInherited: false } as const
+  const emptyCard = {
+    publicConfig: null,
+    isInherited: false,
+    isVerified: false,
+    notice: null,
+  } as const
   const whatsapp =
     whatsappResult.status === "fulfilled" ? whatsappResult.value : emptyCard
   const messenger =
@@ -155,6 +177,16 @@ export async function ManagePlatformCredentials({
   const hasStripeWebhook =
     stripeWebhookResult.status === "fulfilled" && stripeWebhookResult.value
 
+  // A type with a notice rule must be listed here, or this stops compiling.
+  const cardsWithNotice: Record<
+    CredentialTypeWithNotice,
+    { notice: CredentialNotice | null }
+  > = { zalo }
+  const notices = Object.entries(cardsWithNotice).map(([type, card]) => ({
+    type: type as CredentialTypeWithNotice,
+    notice: card.notice,
+  }))
+
   // Tenant-owned credentials use the reseller's custom domain. Entitled users
   // without an active tenant use the broker for callbacks and credential-scoped
   // webhooks; OAuth callback state already binds the connection to its owner.
@@ -182,6 +214,7 @@ export async function ManagePlatformCredentials({
 
   return (
     <CredentialScopeProvider scope={scope}>
+      <CredentialNotices notices={notices} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <MessengerSettings
           callbackOrigin={providerOriginFor(messenger.isInherited)}
@@ -225,6 +258,8 @@ export async function ManagePlatformCredentials({
         <ZaloSettings
           callbackOrigin={providerOriginFor(zalo.isInherited)}
           isInherited={zalo.isInherited}
+          isVerified={zalo.isVerified}
+          notice={zalo.notice}
           publicConfig={zalo.publicConfig}
           webhookUrl={webhookUrlFor("zalo", zalo)}
         />

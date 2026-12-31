@@ -14,3 +14,17 @@ export const resolveSignaturePolicy = (config: {
   !config.clientSecret && config.manualIntegration
     ? "legacy-unverified"
     : "enforce"
+
+/**
+ * Whether a credential's stored webhook secret is known to be the provider's.
+ * An admin can save a wrong secret, and rejecting on it would lose real
+ * messages, so a channel enforces signatures only once a valid one proved it.
+ */
+export type WebhookSecretProof = {
+  /** From a possibly stale cache: only decides whether to write `markProven` again. */
+  isProven: boolean
+  /** Records that a delivery's signature matched this exact secret. */
+  markProven: () => Promise<void>
+  /** Reads the stored state. Dropping an event must rely on this, never on `isProven`. */
+  isCurrentlyProven: () => Promise<boolean>
+}

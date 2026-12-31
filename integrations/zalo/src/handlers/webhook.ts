@@ -5,10 +5,11 @@ import {
   type HandleRequestProps,
   SdkException,
 } from "@chatbotx.io/sdk"
+import { sha256Hex, timingSafeStringEqual } from "@chatbotx.io/utils/crypto"
 import { logger } from "../lib/logger"
-import { sha256Hex, timingSafeStringEqual } from "../lib/webhook"
 import type { ZaloConfig } from "../schema/definition"
 import {
+  FOLLOW_EVENT_NAMES,
   TAG_EVENT_NAMES,
   ZALO_OA_SEND_EVENT_PREFIX,
   type ZaloWebhookEvent,
@@ -16,13 +17,12 @@ import {
 } from "../schema/webhook"
 
 const TAG_EVENT_NAME_SET = new Set<string>(TAG_EVENT_NAMES)
+const FOLLOW_EVENT_NAME_SET = new Set<string>(FOLLOW_EVENT_NAMES)
 
-/** Zalo sends `timestamp` as epoch milliseconds in a string. */
-const zaloTimestampToIso = (timestamp: string | undefined): string => {
+/** Zalo sends `timestamp` as epoch milliseconds in a string; null when unreadable. */
+const parseZaloTimestamp = (timestamp: string | undefined): number | null => {
   const millis = Number(timestamp)
-  return Number.isFinite(millis) && millis > 0
-    ? new Date(millis).toISOString()
-    : new Date().toISOString()
+  return Number.isFinite(millis) && millis > 0 ? millis : null
 }
 
 /**
@@ -49,58 +49,60 @@ export const parseZaloFollowEvent = (
     event: {
       kind: isFollow ? "follow" : "unfollow",
       user: { sourceId: followerId },
-      occurredAt: zaloTimestampToIso(webhookData.timestamp),
+      occurredAt: new Date(
+        parseZaloTimestamp(webhookData.timestamp) ?? Date.now(),
+      ).toISOString(),
       ...(webhookData.source ? { source: webhookData.source } : {}),
     },
   }
 }
 
-const _verifyWebhookSignature = async (
-  payload: ZaloWebhookEvent,
-  signature: string,
-  config: ZaloConfig,
-): Promise<boolean> => {
-  try {
-    const elements = signature.split("=")
-    if (elements.length !== 2) {
-      return false
-    }
+type SignatureFailure = "missingSecret" | "missingSignature" | "mismatch"
 
-    const signatureHash = elements[1]
+const SIGNATURE_HEADER_PATTERN = /^mac=([0-9a-f]{64})$/
 
-    const appId = payload.app_id
-    const timeStamp = payload.timestamp
-    const dataString = JSON.stringify(payload)
-    const content = appId + dataString + timeStamp + config.verifyToken
-    const expectedHash = await sha256Hex(content)
-
-    return timingSafeStringEqual(signatureHash, expectedHash)
-  } catch {
-    return false
+/**
+ * Checks `X-ZEvent-Signature: mac=sha256(appId + rawBody + timestamp + OA
+ * Secret Key)`; `config.verifyToken` holds that key. The body must be the text
+ * as received: re-serializing the parsed JSON changes it and never matches.
+ * Returns why the signature is not valid, or null when it is.
+ */
+const findSignatureFailure = async ({
+  rawBody,
+  webhookData,
+  signature,
+  config,
+}: {
+  rawBody: string
+  webhookData: ZaloWebhookEvent
+  signature: string | null
+  config: ZaloConfig
+}): Promise<SignatureFailure | null> => {
+  if (!config.verifyToken) {
+    return "missingSecret"
   }
+  const receivedHash = signature?.match(SIGNATURE_HEADER_PATTERN)?.[1]
+  if (!receivedHash) {
+    return "missingSignature"
+  }
+  const expectedHash = await sha256Hex(
+    `${webhookData.app_id}${rawBody}${webhookData.timestamp}${config.verifyToken}`,
+  )
+  return timingSafeStringEqual(receivedHash, expectedHash) ? null : "mismatch"
 }
 
 /**
- * Zalo signs `X-ZEvent-Signature: mac=sha256(appId + rawBody + timestamp +
- * secret)`. Verified against the RAW body (re-serializing the parsed JSON
- * changes key order/spacing and never matches — likely why the legacy
- * all-events check above stays disabled). Only enforced for (un)follow,
- * which award leaderboard points: an unsigned/forged follow is dropped.
+ * Zalo delivers a failed event again, unchanged, for up to about two hours, so
+ * the limit leaves ample room for that. It is half of the 24 hours the message
+ * upsert looks back for a known id, which leaves the other half for a queue
+ * backlog.
  */
-const verifyRawWebhookSignature = async (
-  rawBody: string,
-  payload: ZaloWebhookEvent,
-  signature: string,
-  config: ZaloConfig,
-): Promise<boolean> => {
-  const [, signatureHash] = signature.split("=")
-  if (!(signatureHash && config.verifyToken)) {
-    return false
-  }
-  const expectedHash = await sha256Hex(
-    `${payload.app_id}${rawBody}${payload.timestamp}${config.verifyToken}`,
-  )
-  return timingSafeStringEqual(signatureHash, expectedHash)
+const MAX_EVENT_AGE_MS = 12 * 60 * 60 * 1000
+
+/** Without a readable `timestamp` the age is unknown and the event is kept. */
+const isEventTooOld = (timestamp: string | undefined): boolean => {
+  const sentAt = parseZaloTimestamp(timestamp)
+  return sentAt !== null && Date.now() - sentAt > MAX_EVENT_AGE_MS
 }
 
 const handleWebhookEvent = async (
@@ -117,6 +119,60 @@ const handleWebhookEvent = async (
 
     const webhookData = zaloWebhookEventSchema.parse(body)
 
+    if (webhookData.app_id !== config.clientId) {
+      throw new SdkException("Invalid app_id in webhook payload")
+    }
+
+    const signatureFailure = await findSignatureFailure({
+      rawBody,
+      webhookData,
+      signature: req.headers.get("X-ZEvent-Signature"),
+      config,
+    })
+    const isFollowEvent = FOLLOW_EVENT_NAME_SET.has(webhookData.event_name)
+    if (signatureFailure) {
+      // Deliberate, do not make this stricter: an event is dropped only once a
+      // real delivery proved the stored OA Secret Key. A wrong key can be saved,
+      // and Zalo never resends an acked event, so enforcing earlier would lose
+      // customers' messages (docs/zalo-oa-webhook.md, "Why not earlier").
+      // (Un)follow awards leaderboard points, so it always needs a signature.
+      // The stored state decides, not the cached `isProven`, which can lag.
+      const isDropped =
+        isFollowEvent ||
+        (await config.webhookSecretProof?.isCurrentlyProven()) === true
+      logger.warn(
+        {
+          appId: webhookData.app_id,
+          eventName: webhookData.event_name,
+          reason: signatureFailure,
+          isDropped,
+        },
+        "Zalo webhook signature is not valid",
+      )
+      if (isDropped) {
+        // Acked: Zalo needs a 200, also for its test event when the webhook URL
+        // is saved, before the admin can see the OA Secret Key.
+        return
+      }
+    } else {
+      // Only a signed timestamp can be trusted, so only signed events are judged.
+      // Before `markProven`: an old event says nothing about the key in use now.
+      if (isEventTooOld(webhookData.timestamp)) {
+        logger.warn(
+          {
+            appId: webhookData.app_id,
+            eventName: webhookData.event_name,
+            timestamp: webhookData.timestamp,
+          },
+          "Zalo webhook event is too old",
+        )
+        return
+      }
+      if (config.webhookSecretProof?.isProven === false) {
+        await config.webhookSecretProof.markProven()
+      }
+    }
+
     // Tag events carry oa_id + tag (no sender/recipient). Route them before
     // the message-event handling below.
     if (TAG_EVENT_NAME_SET.has(webhookData.event_name) && webhookData.oa_id) {
@@ -131,36 +187,7 @@ const handleWebhookEvent = async (
       return
     }
 
-    // const signature = req.headers.get("X-ZEvent-Signature") ?? ""
-    // if (!signature) {
-    //   throw new SdkException("Missing webhook signature")
-    // }
-    // const isValidSignature = await _verifyWebhookSignature(
-    //   webhookData,
-    //   signature,
-    //   config,
-    // )
-    // if (!isValidSignature) {
-    //   throw new SdkException("Invalid webhook signature")
-    // }
-
-    if (webhookData.app_id !== config.clientId) {
-      throw new SdkException("Invalid app_id in webhook payload")
-    }
-
     const followEvent = parseZaloFollowEvent(webhookData)
-    if (
-      followEvent &&
-      !(await verifyRawWebhookSignature(
-        rawBody,
-        webhookData,
-        req.headers.get("X-ZEvent-Signature") ?? "",
-        config,
-      ))
-    ) {
-      // Ack (no retry) but never score an unverifiable follow.
-      return
-    }
     if (followEvent) {
       await queue.add(CHANNEL_AUDIENCE_EVENT_JOB_NAME, {
         type: CHANNEL_AUDIENCE_EVENT_JOB_NAME,
@@ -168,10 +195,7 @@ const handleWebhookEvent = async (
       })
       return
     }
-    if (
-      webhookData.event_name === "follow" ||
-      webhookData.event_name === "unfollow"
-    ) {
+    if (isFollowEvent) {
       // Malformed (un)follow without oa_id/follower: ack and drop rather
       // than fall into the message path and throw "Missing sender".
       return

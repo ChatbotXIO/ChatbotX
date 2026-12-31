@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest"
 import {
   credentialPublicSchemas,
   credentialSchemas,
+  credentialStoredPublicConfigSchemas,
   credentialTypes,
   giphyCredentialUpdateSchema,
   googleAdsCredentialPublicSchema,
@@ -12,6 +13,7 @@ import {
   googleCredentialUpdateSchema,
   instagramCredentialUpdateSchema,
   messengerCredentialUpdateSchema,
+  resolveCredentialNotice,
   smtpCredentialUpdateSchema,
   stripeCredentialUpdateSchema,
   tiktokAdsCredentialPublicSchema,
@@ -406,5 +408,94 @@ describe("metaOwnApp credential", () => {
       credentialSchemas.metaOwnApp.safeParse({ ...value, [field]: undefined })
         .success,
     ).toBe(false)
+  })
+})
+
+describe("zalo credential public view", () => {
+  const stored = credentialStoredPublicConfigSchemas.zalo
+
+  test("a row saved by the old form reads as not entered, without the token", () => {
+    const view = stored?.parse({
+      clientId: "app",
+      version: "v2.0",
+      verifyToken: "made-up",
+    })
+
+    expect(view).toEqual({
+      clientId: "app",
+      version: "v2.0",
+      hasVerifyToken: false,
+    })
+    expect(view).not.toHaveProperty("verifyToken")
+  })
+
+  test("a row saved by the new form keeps hasVerifyToken", () => {
+    expect(
+      stored?.parse({ clientId: "app", version: "v2.0", hasVerifyToken: true }),
+    ).toEqual({ clientId: "app", version: "v2.0", hasVerifyToken: true })
+  })
+
+  test("the public schema derives hasVerifyToken and never carries a secret", () => {
+    const config = {
+      clientId: "app",
+      version: "v2.0",
+      verifyToken: "oa-secret-key",
+      clientSecret: "app-secret",
+    }
+
+    const withKey = credentialPublicSchemas.zalo.parse(config)
+    const withoutKey = credentialPublicSchemas.zalo.parse({
+      ...config,
+      verifyToken: "",
+    })
+
+    expect(withKey).toEqual({
+      clientId: "app",
+      version: "v2.0",
+      hasVerifyToken: true,
+    })
+    expect(withoutKey).toMatchObject({ hasVerifyToken: false })
+    for (const view of [withKey, withoutKey]) {
+      expect(view).not.toHaveProperty("verifyToken")
+      expect(view).not.toHaveProperty("clientSecret")
+    }
+  })
+})
+
+describe("resolveCredentialNotice", () => {
+  const stored = { clientId: "app", version: "v2.0" }
+
+  test("a zalo row saved by the old form with a token must enter the key again", () => {
+    expect(
+      resolveCredentialNotice("zalo", { ...stored, verifyToken: "made-up" }),
+    ).toBe("reenterWebhookSecret")
+  })
+
+  test("an old zalo row with an empty token has no notice", () => {
+    expect(
+      resolveCredentialNotice("zalo", { ...stored, verifyToken: "" }),
+    ).toBeNull()
+  })
+
+  test("a zalo row saved by the new form has no notice", () => {
+    expect(
+      resolveCredentialNotice("zalo", { ...stored, hasVerifyToken: true }),
+    ).toBeNull()
+  })
+
+  test("a type without a rule has no notice", () => {
+    expect(
+      resolveCredentialNotice("messenger", { ...stored, verifyToken: "x" }),
+    ).toBeNull()
+  })
+
+  test.each([
+    null,
+    "text",
+    7,
+    { verifyToken: 5 },
+    { hasVerifyToken: "yes" },
+  ])("a malformed stored value (%j) has no notice", (malformed) => {
+    expect(resolveCredentialNotice("zalo", malformed)).toBeNull()
   })
 })

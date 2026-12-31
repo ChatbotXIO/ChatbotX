@@ -3002,6 +3002,15 @@
     "appSecret": {
       "label": "سر التطبيق"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > تطبيقك > Webhook، بعد حفظ عنوان URL للويب هوك.",
+      "missing": "لم يتم إدخاله. لم يتم التحقق من الويب هوك.",
+      "reenter": "يلزم إعادة الإدخال.",
+      "pending": "قيد الانتظار. أرسل رسالة إلى حساب OA ثم أعد تحميل الصفحة.",
+      "verified": "تم التحقق.",
+      "appSecretRequired": "أدخل App Secret لهذا التطبيق."
+    },
     "version": {
       "label": "الإصدار"
     },
@@ -10526,6 +10535,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: أعد إدخال {field} للتحقق من الويب هوك."
+    },
     "title": "بيانات اعتماد المنصة",
     "usingPlatformDefault": "استخدام الإعداد الافتراضي للمنصة",
     "usingPlatformDefaultHint": "تعمل هذه القناة مباشرةً باستخدام تطبيق المنصة المشترك. يمكنك إضافة إعداداتك الخاصة في أي وقت لتجاوزه.",

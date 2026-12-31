@@ -2754,6 +2754,15 @@
     "appSecret": {
       "label": "App Secret"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > din app > Webhook, efter du har gemt webhook-URL'en.",
+      "missing": "Ikke angivet. Webhooks er ikke bekræftet.",
+      "reenter": "Skal angives igen.",
+      "pending": "Afventer. Send en besked til din OA, og genindlæs siden.",
+      "verified": "Bekræftet.",
+      "appSecretRequired": "Angiv App Secret for denne app."
+    },
     "version": {
       "label": "Version"
     },
@@ -10922,6 +10931,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: angiv {field} igen for at bekræfte webhooks."
+    },
     "title": "Platform Legitimationsoplysninger",
     "usingPlatformDefault": "Using platform standard",
     "usingPlatformDefaultHint": "Denne kanal works out af den box med den platform's shared app. Tilføj din own indstillinger anytime til override it.",

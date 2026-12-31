@@ -2480,6 +2480,15 @@
     "appSecret": {
       "label": "Appgeheim"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > je app > Webhook, nadat je de webhook-URL hebt opgeslagen.",
+      "missing": "Niet ingevuld. Webhooks zijn niet geverifieerd.",
+      "reenter": "Opnieuw invullen nodig.",
+      "pending": "In afwachting. Stuur een bericht naar je OA en herlaad de pagina.",
+      "verified": "Geverifieerd.",
+      "appSecretRequired": "Voer het App Secret van deze app in."
+    },
     "version": {
       "label": "Versie"
     },
@@ -10922,6 +10931,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: voer {field} opnieuw in om webhooks te verifiëren."
+    },
     "title": "Platformreferenties",
     "usingPlatformDefault": "Platformstandaard wordt gebruikt",
     "usingPlatformDefaultHint": "Dit kanaal werkt direct met de gedeelde app van het platform. Voeg op elk gewenst moment je eigen instellingen toe om deze te overschrijven.",

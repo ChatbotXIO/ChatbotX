@@ -3053,6 +3053,15 @@
     "appSecret": {
       "label": "Tətbiqin məxfi açarı"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > tətbiqiniz > Webhook, webhook URL-ni saxladıqdan sonra.",
+      "missing": "Daxil edilməyib. Webhook-lar təsdiqlənməyib.",
+      "reenter": "Yenidən daxil etmək lazımdır.",
+      "pending": "Gözlənilir. OA hesabınıza mesaj göndərin, sonra səhifəni yeniləyin.",
+      "verified": "Təsdiqlənib.",
+      "appSecretRequired": "Bu tətbiqin App Secret dəyərini daxil edin."
+    },
     "version": {
       "label": "Versiya"
     },
@@ -11856,6 +11865,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: webhook-ları təsdiqləmək üçün {field} dəyərini yenidən daxil edin."
+    },
     "title": "Platformanın giriş məlumatları",
     "usingPlatformDefault": "Platformanın standart parametrlərindən istifadə olunur",
     "usingPlatformDefaultHint": "Bu kanal platformanın ortaq tətbiqi ilə dərhal işləyir. Onu əvəz etmək üçün istənilən vaxt öz parametrlərinizi əlavə edin.",

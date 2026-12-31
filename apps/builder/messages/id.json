@@ -2754,6 +2754,15 @@
     "appSecret": {
       "label": "Rahasia Aplikasi"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > aplikasi Anda > Webhook, setelah menyimpan URL webhook.",
+      "missing": "Belum diisi. Webhook belum terverifikasi.",
+      "reenter": "Perlu diisi ulang.",
+      "pending": "Menunggu. Kirim pesan ke OA Anda, lalu muat ulang halaman.",
+      "verified": "Terverifikasi.",
+      "appSecretRequired": "Masukkan App Secret aplikasi ini."
+    },
     "version": {
       "label": "Versi"
     },
@@ -10922,6 +10931,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: masukkan lagi {field} untuk memverifikasi webhook."
+    },
     "title": "Kredensial Platform",
     "usingPlatformDefault": "Menggunakan bawaan platform",
     "usingPlatformDefaultHint": "Saluran ini langsung berfungsi dengan aplikasi bersama milik platform. Tambahkan pengaturan Anda sendiri kapan saja untuk menggantikannya.",

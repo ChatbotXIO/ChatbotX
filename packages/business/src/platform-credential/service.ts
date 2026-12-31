@@ -11,18 +11,22 @@ import {
 } from "@chatbotx.io/database/client"
 import {
   type CredentialByType,
+  type CredentialNotice,
   type CredentialPublicByType,
   type CredentialType,
   credentialAadFor,
   credentialEncryptedSchema,
   credentialPublicSchemas,
   credentialSchemas,
+  credentialStoredPublicConfigSchemas,
+  resolveCredentialNotice,
 } from "@chatbotx.io/database/partials"
 import { integrationMessengerRepository } from "@chatbotx.io/database/repositories"
 import { platformCredentialModel } from "@chatbotx.io/database/schema"
 import type { PlatformCredentialModel } from "@chatbotx.io/database/types"
 import { encryptUtils } from "@chatbotx.io/encryption"
 import { withCache } from "@chatbotx.io/redis"
+import type { WebhookSecretProof } from "@chatbotx.io/sdk"
 import type { z } from "zod"
 import { reassignSyncCredentials } from "../ads-sync/credential-reassignment"
 import { BaseService } from "../base.service"
@@ -43,8 +47,18 @@ type DecryptedCredential<T extends CredentialType> = {
   type: T
   publicConfig: CredentialPublicByType[T]
   config: CredentialByType[T]
+  isVerified: boolean
+  verifiedAt: Date | null
+  /** Only on a credential whose webhook secret was entered and can be proven. */
+  webhookSecretProof?: WebhookSecretProof
   createdAt: Date
   updatedAt: Date
+}
+
+/** Kept by a save that leaves the verified secret unchanged; reset by default. */
+type CredentialVerification = {
+  isVerified?: boolean
+  verifiedAt?: Date | null
 }
 
 export type MetaAppCredentialType = Extract<
@@ -153,16 +167,16 @@ class PlatformCredentialService extends BaseService {
     return row ? this._decrypt(row as CredentialRow<T>) : undefined
   }
 
-  async upsertForUser<T extends CredentialType>(props: {
-    id?: string
-    userId: string
-    type: T
-    config: CredentialByType[T]
-    usePlatformCredential?: boolean
-    isVerified?: boolean
-    verifiedAt?: Date | null
-    tx?: DatabaseClient
-  }): Promise<{ id: string }> {
+  async upsertForUser<T extends CredentialType>(
+    props: {
+      id?: string
+      userId: string
+      type: T
+      config: CredentialByType[T]
+      usePlatformCredential?: boolean
+      tx?: DatabaseClient
+    } & CredentialVerification,
+  ): Promise<{ id: string }> {
     const {
       id,
       userId,
@@ -339,23 +353,31 @@ class PlatformCredentialService extends BaseService {
     return `${credential.config.clientId}|${credential.config.clientSecret}`
   }
 
-  async upsertPlatform<T extends CredentialType>(props: {
-    type: T
-    config: CredentialByType[T]
-    tx?: DatabaseClient
-  }): Promise<{ id: string }> {
-    const { type, config, tx = db } = props
+  async upsertPlatform<T extends CredentialType>(
+    props: {
+      type: T
+      config: CredentialByType[T]
+      tx?: DatabaseClient
+    } & CredentialVerification,
+  ): Promise<{ id: string }> {
+    const {
+      type,
+      config,
+      isVerified = false,
+      verifiedAt = null,
+      tx = db,
+    } = props
     const publicConfig = this._publicConfig(type, config)
     const aad = credentialAadFor({ userId: null, type })
     const value = await encryptUtils.encryptObject(config, aad)
 
     const [credential] = await tx
       .insert(platformCredentialModel)
-      .values({ type, publicConfig, value })
+      .values({ type, publicConfig, value, isVerified, verifiedAt })
       .onConflictDoUpdate({
         targetWhere: isNull(platformCredentialModel.userId),
         target: [platformCredentialModel.type],
-        set: { publicConfig, value },
+        set: { publicConfig, value, isVerified, verifiedAt },
       })
       .returning({ id: platformCredentialModel.id })
 
@@ -580,13 +602,15 @@ class PlatformCredentialService extends BaseService {
     return this.findDecryptedPlatform(props)
   }
 
-  upsert<T extends CredentialType>(props: {
-    id?: string
-    userId: string | undefined
-    type: T
-    config: CredentialByType[T]
-    tx?: DatabaseClient
-  }): Promise<{ id: string }> {
+  upsert<T extends CredentialType>(
+    props: {
+      id?: string
+      userId: string | undefined
+      type: T
+      config: CredentialByType[T]
+      tx?: DatabaseClient
+    } & CredentialVerification,
+  ): Promise<{ id: string }> {
     if (props.userId !== undefined) {
       return this.upsertForUser({ ...props, userId: props.userId })
     }
@@ -722,6 +746,8 @@ class PlatformCredentialService extends BaseService {
         credentialId?: string
         publicConfig: CredentialPublicByType[T]
         isInherited: boolean
+        isVerified: boolean
+        notice: CredentialNotice | null
       }
     | undefined
   > {
@@ -731,6 +757,8 @@ class PlatformCredentialService extends BaseService {
         credentialId: userRow.id,
         publicConfig: await this._publicWithDerivedFlags(userRow),
         isInherited: false,
+        isVerified: userRow.isVerified,
+        notice: resolveCredentialNotice(props.type, userRow.publicConfig),
       }
     }
 
@@ -742,6 +770,9 @@ class PlatformCredentialService extends BaseService {
       return {
         publicConfig: await this._publicWithDerivedFlags(platformRow),
         isInherited: true,
+        isVerified: platformRow.isVerified,
+        // The reseller cannot act on the platform's credential.
+        notice: null,
       }
     }
 
@@ -756,9 +787,22 @@ class PlatformCredentialService extends BaseService {
   async findPlatformPublic<T extends CredentialType>(props: {
     type: T
     tx?: DatabaseClient
-  }): Promise<CredentialPublicByType[T] | undefined> {
+  }): Promise<
+    | {
+        publicConfig: CredentialPublicByType[T]
+        isVerified: boolean
+        notice: CredentialNotice | null
+      }
+    | undefined
+  > {
     const row = await this.findPlatform(props)
-    return row ? this._publicWithDerivedFlags(row) : undefined
+    return row
+      ? {
+          publicConfig: await this._publicWithDerivedFlags(row),
+          isVerified: row.isVerified,
+          notice: resolveCredentialNotice(props.type, row.publicConfig),
+        }
+      : undefined
   }
 
   // ─── Private helpers ─────────────────────────────────────────────────────────
@@ -782,7 +826,7 @@ class PlatformCredentialService extends BaseService {
   private async _publicWithDerivedFlags<T extends CredentialType>(
     row: CredentialRow<T>,
   ): Promise<CredentialPublicByType[T]> {
-    const stored = row.publicConfig
+    const stored = this._storedPublicConfig(row)
     if (
       row.type !== "googleAds" ||
       typeof (stored as { hasDeveloperToken?: unknown }).hasDeveloperToken ===
@@ -803,6 +847,16 @@ class PlatformCredentialService extends BaseService {
       )
       return stored
     }
+  }
+
+  /** The stored `publicConfig` minus fields older code kept in it that are no longer public. */
+  private _storedPublicConfig<T extends CredentialType>(
+    row: CredentialRow<T>,
+  ): CredentialPublicByType[T] {
+    return (
+      credentialStoredPublicConfigSchemas[row.type]?.parse(row.publicConfig) ??
+      row.publicConfig
+    )
   }
 
   /**
@@ -844,14 +898,89 @@ class PlatformCredentialService extends BaseService {
       schema,
       credentialAadFor(row),
     )
+    const publicConfig = this._storedPublicConfig(row)
     return {
       id: row.id,
       userId: row.userId ?? null,
       type: row.type,
-      publicConfig: row.publicConfig as CredentialPublicByType[T],
+      publicConfig,
       config,
+      isVerified: row.isVerified,
+      verifiedAt: row.verifiedAt,
+      webhookSecretProof: this._webhookSecretProof(row, publicConfig),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
+    }
+  }
+
+  /**
+   * Bound to the encrypted value that was read, so a delivery signed with a
+   * secret replaced meanwhile neither proves nor enforces the new one. A secret
+   * not entered through a form that says what it is (`hasVerifyToken`) cannot be
+   * proven: anyone who guessed a made-up value could sign one event with it and
+   * have every real delivery rejected.
+   */
+  private _webhookSecretProof<T extends CredentialType>(
+    row: CredentialRow<T>,
+    publicConfig: CredentialPublicByType[T] | undefined,
+  ): WebhookSecretProof | undefined {
+    if (
+      !(
+        publicConfig &&
+        "hasVerifyToken" in publicConfig &&
+        publicConfig.hasVerifyToken
+      )
+    ) {
+      return
+    }
+    const sameSecret = and(
+      eq(platformCredentialModel.id, row.id),
+      eq(platformCredentialModel.value, row.value),
+    )
+    const refreshCache = async () => {
+      try {
+        await this.invalidateCacheTags(
+          row.userId ? `cred:u:${row.userId}` : `cred:p:${row.type}`,
+        )
+      } catch (err) {
+        // The cache expires on its own; a failed purge must not fail the delivery.
+        logger.warn(
+          { err, credentialId: row.id },
+          "Failed to refresh the credential cache",
+        )
+      }
+    }
+    return {
+      isProven: row.isVerified,
+      markProven: async () => {
+        try {
+          await db
+            .update(platformCredentialModel)
+            .set({ isVerified: true, verifiedAt: new Date() })
+            .where(
+              and(sameSecret, eq(platformCredentialModel.isVerified, false)),
+            )
+          await refreshCache()
+        } catch (err) {
+          // The next signed delivery tries again.
+          logger.error(
+            { err, credentialId: row.id },
+            "Failed to record a proven webhook secret",
+          )
+        }
+      },
+      isCurrentlyProven: async () => {
+        const [current] = await db
+          .select({ isVerified: platformCredentialModel.isVerified })
+          .from(platformCredentialModel)
+          .where(sameSecret)
+          .limit(1)
+        const isProven = current?.isVerified ?? false
+        if (isProven !== row.isVerified) {
+          await refreshCache()
+        }
+        return isProven
+      },
     }
   }
 }

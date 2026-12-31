@@ -152,8 +152,8 @@ Some sources award points from webhooks that were previously unsigned:
   until the bot is **reconnected**.
 - **Zalo follow/unfollow** (`follow`): scored only when `X-ZEvent-Signature`
   verifies against the raw body (`sha256(appId + body + timestamp + secret)`).
-  Unverifiable follows are acknowledged and dropped. Other Zalo events keep
-  their existing (unsigned) handling.
+  Unverifiable follows are acknowledged and dropped. Other Zalo events:
+  `docs/zalo-oa-webhook.md`.
 - **Referrals** credit only arrivals on a shareable channel (never webchat)
   and on the leaderboard's own inbox; the referral rule defaults to 10 credits
   per referrer per day.
