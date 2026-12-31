@@ -37,6 +37,7 @@ RUN apt update && \
   apt-get clean && \
   rm -rf /var/lib/apt/lists/*
 COPY apps/mcp-server/docker/rootfs/ /
+COPY LICENSE /app/LICENSE
 
 COPY --from=deps /app/apps/mcp-server/dist /app/apps/mcp-server/dist
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh

@@ -34,6 +34,7 @@ RUN apt-get update && \
   apt-get clean && \
   rm -rf /var/lib/apt/lists/*
 COPY apps/javascript-executor/docker/rootfs/ /
+COPY LICENSE /app/LICENSE
 
 COPY --from=deps /app/node_modules /app/node_modules
 COPY --from=deps /app/apps/javascript-executor/node_modules /app/apps/javascript-executor/node_modules

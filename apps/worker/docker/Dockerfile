@@ -44,6 +44,8 @@ RUN apt update && \
   rm -rf /var/lib/apt/lists/*
 ENV CHROME_PATH=/usr/bin/chromium
 COPY apps/worker/docker/rootfs/ /
+COPY LICENSE /app/LICENSE
+COPY packages/business/src/enterprise/LICENSE.txt /app/packages/business/src/enterprise/LICENSE.txt
 
 COPY --from=deps /app/apps/worker/dist /app/apps/worker/dist
 # The bundle leaves the native `sharp` addon external (tsdown `neverBundle`);
