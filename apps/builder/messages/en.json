@@ -11763,6 +11763,7 @@
       "redeemButton": "Redeem code",
       "buyMore": "Buy more",
       "buyPack": "Buy",
+      "payVia": "via {method}",
       "noPacks": "No capacity packs are available right now.",
       "buyFailed": "Could not start checkout ({reason}).",
       "activate": {

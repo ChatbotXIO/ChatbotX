@@ -28,6 +28,9 @@ import {
 } from "./license-actions.action"
 import { useRefreshOutcomeText } from "./use-refresh-outcome-text"
 
+/** Stored in whole units, not hundredths. Matches the list billing uses. */
+const ZERO_DECIMAL_CURRENCIES = new Set(["VND", "JPY"])
+
 function Section({
   children,
   description,
@@ -159,7 +162,12 @@ export function LicenseManageCard({ online }: { online: boolean }) {
 
   const formatPrice = (cents: number, currency: string | null) =>
     currency
-      ? format.number(cents / 100, { style: "currency", currency })
+      ? format.number(
+          ZERO_DECIMAL_CURRENCIES.has(currency.toUpperCase())
+            ? cents
+            : cents / 100,
+          { style: "currency", currency },
+        )
       : format.number(cents / 100, {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
@@ -263,6 +271,13 @@ export function LicenseManageCard({ online }: { online: boolean }) {
                     {pack.unitAmountCents !== null &&
                       ` — ${formatPrice(pack.unitAmountCents, pack.currency)}`}
                   </span>
+                  {pack.paymentMethod && (
+                    <span className="text-muted-foreground">
+                      {t("platformAdmin.license.payVia", {
+                        method: pack.paymentMethod,
+                      })}
+                    </span>
+                  )}
                   <Button
                     disabled={isBuying}
                     onClick={() =>
