@@ -38,7 +38,7 @@
     "test:db": "dotenv -e ../../.env -- vitest run --config vitest.integration.config.ts --dir __tests__/integration"
   },
   "keywords": [],
-  "license": "ISC",
+  "license": "SEE LICENSE IN ../../LICENSE",
   "dependencies": {
     "@aws-sdk/client-s3": "catalog:",
     "@chatbotx.io/ai": "workspace:*",

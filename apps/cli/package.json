@@ -7,6 +7,7 @@
     "url": "git+https://github.com/ChatbotXIO/ChatbotX.git",
     "directory": "apps/cli"
   },
+  "license": "MIT",
   "main": "dist/index.cjs",
   "type": "module",
   "files": [

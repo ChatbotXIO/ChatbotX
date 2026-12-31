@@ -27,6 +27,7 @@ RUN pnpm install --frozen-lockfile
 
 COPY --from=pre /app/out/full/ .
 # COPY --from=pre /app/.env .env
+COPY LICENSE /app/LICENSE
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 EXPOSE 1999

@@ -91,6 +91,10 @@ FROM base AS release
 
 COPY apps/builder/docker/rootfs/ /
 
+COPY LICENSE /app/LICENSE
+COPY apps/builder/src/enterprise/LICENSE /app/apps/builder/src/enterprise/LICENSE
+COPY packages/business/src/enterprise/LICENSE.txt /app/packages/business/src/enterprise/LICENSE.txt
+
 # Automatically leverage output traces to reduce image size
 # https://nextjs.org/docs/advanced-features/output-file-tracing
 COPY --from=deps /app/packages/database /app/packages/database

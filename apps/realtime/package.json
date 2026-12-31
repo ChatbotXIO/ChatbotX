@@ -10,7 +10,7 @@
     "test:watch": "vitest"
   },
   "keywords": [],
-  "license": "ISC",
+  "license": "MIT",
   "dependencies": {
     "@chatbotx.io/logger": "workspace:*",
     "@chatbotx.io/realtime-protocol": "workspace:*",
