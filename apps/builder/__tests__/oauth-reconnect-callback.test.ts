@@ -1961,4 +1961,68 @@ describe("handleCallback OAuth reconnect", () => {
     ).rejects.toThrow("boom")
     expect(mockRedirect).not.toHaveBeenCalled()
   })
+
+  // Zalo's referer is the bare workspace page, which drops `?error=`: a refusal
+  // must land on the channel's settings page, on the referer's origin.
+  describe.each([
+    ["zalo", mockConnectZaloHandler],
+    ["threads", mockThreadsConnect],
+  ] as const)("%s connect", (channel, connect) => {
+    const connectFrom = (workspaceId?: string) =>
+      handleCallback(
+        channel,
+        buildCallbackRequest(channel, {
+          ...(workspaceId ? { workspaceId } : {}),
+          referer: workspaceId
+            ? `https://app.example.com/space/${workspaceId}`
+            : "https://app.example.com/",
+          nonce: BROWSER_NONCE,
+        }),
+      )
+
+    beforeEach(() => {
+      mockExchangeThreadsCode.mockResolvedValue({
+        accessToken: "threads-token",
+      })
+      mockGetThreadsProfile.mockResolvedValue({ id: "th-1", username: "me" })
+    })
+
+    test.each([
+      ["channelDuplicated", "duplicated"],
+      ["connectionAlreadyConnected", "duplicated"],
+      ["channelLimitReached", "channelLimitReached"],
+    ])("refused with %s lands on the channel settings with error=%s", async (code, expectedError) => {
+      connect.mockRejectedValueOnce(new ChatbotXException("refused", code))
+
+      await connectFrom("1")
+
+      expect(mockRedirect.mock.calls[0][0]).toBe(
+        `https://app.example.com/space/1/settings/channels?channel=${channel}&error=${expectedError}`,
+      )
+    })
+
+    test("refused without a workspace lands on the new workspace's channel settings", async () => {
+      mockCreateFirstWorkspace.mockResolvedValueOnce({
+        id: "77",
+        ownerId: "user-1",
+        tenantId: "1",
+      })
+      connect.mockRejectedValueOnce(
+        new ChatbotXException("refused", "channelLimitReached"),
+      )
+
+      await connectFrom()
+
+      expect(mockRedirect.mock.calls[0][0]).toBe(
+        `https://app.example.com/space/77/settings/channels?channel=${channel}&error=channelLimitReached`,
+      )
+    })
+
+    test("failing for any other reason still throws", async () => {
+      connect.mockRejectedValueOnce(new Error("boom"))
+
+      await expect(connectFrom("1")).rejects.toThrow("boom")
+      expect(mockRedirect).not.toHaveBeenCalled()
+    })
+  })
 })

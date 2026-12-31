@@ -4,7 +4,6 @@ import {
   zaloIntegrationService,
 } from "@chatbotx.io/business"
 import { auditService } from "@chatbotx.io/business/audit"
-import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { ZaloCredential } from "@chatbotx.io/database/partials"
 import type { ZaloAuthValue } from "@chatbotx.io/integration-zalo"
 import { redirect } from "next/navigation"
@@ -46,26 +45,15 @@ export async function connectZaloHandler({
 
   const { ownerId } = await workspaceService.findById({ id: workspaceId })
 
-  let result: { integrationId: string | undefined; wasCreated: boolean }
-  try {
-    result = await zaloIntegrationService.connect({
-      workspaceId,
-      ownerId,
-      oaId: authValue.oaId,
-      name: authValue.metadata.oaName,
-      auth: authValue,
-    })
-  } catch (error) {
-    if (
-      error instanceof ChatbotXException &&
-      error.code === "channelDuplicated"
-    ) {
-      redirect(
-        `/space/${workspaceId}/settings/channels?channel=zalo&error=duplicated`,
-      )
-    }
-    throw error
-  }
+  // A refusal (OA held elsewhere, no channel left in the plan) propagates: the
+  // OAuth callback turns it into the channel settings toast.
+  const result = await zaloIntegrationService.connect({
+    workspaceId,
+    ownerId,
+    oaId: authValue.oaId,
+    name: authValue.metadata.oaName,
+    auth: authValue,
+  })
 
   // No integration id means the OA was already connected in this very
   // workspace (`insertIntegration` skipped the insert). Nothing failed, so the
