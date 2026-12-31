@@ -286,12 +286,12 @@ const channelSettingsUrlOnReferer = (
 }
 
 /**
- * The toast a refused TikTok connect relays back, or `null` for an error that
+ * The toast a refused channel connect relays back, or `null` for an error that
  * is a real failure. `connectionAlreadyConnected` is the same refusal as
- * `channelDuplicated`, raised by `IntegrationTiktok_openId_key` when a
- * concurrent connect slips past the duplicate check.
+ * `channelDuplicated`, raised by the account's unique key when a concurrent
+ * connect slips past the duplicate check.
  */
-const tiktokConnectErrorOf = (error: unknown): ChannelConnectError | null => {
+const channelConnectErrorOf = (error: unknown): ChannelConnectError | null => {
   if (!(error instanceof ChatbotXException)) {
     return null
   }
@@ -304,6 +304,30 @@ const tiktokConnectErrorOf = (error: unknown): ChannelConnectError | null => {
     default:
       return null
   }
+}
+
+/**
+ * Ends a failed channel connect: an expected refusal lands on the channel's
+ * settings page, which shows its toast; anything else is rethrown.
+ */
+const redirectWithChannelConnectError = (
+  error: unknown,
+  {
+    channel,
+    safeReferer,
+    workspaceId,
+  }: { channel: string; safeReferer: string; workspaceId: string },
+) => {
+  const connectError = channelConnectErrorOf(error)
+  if (!connectError) {
+    throw error
+  }
+  return redirect(
+    buildChannelErrorRedirectUrl(
+      channelSettingsUrlOnReferer(safeReferer, workspaceId, channel),
+      connectError,
+    ),
+  )
 }
 
 const redirectWithMetaCapiOutcome = (
@@ -1434,19 +1458,11 @@ export const handleCallback = async (
         })
         threadsIntegrationId = integration.id
       } catch (error) {
-        // The account is already connected — here or in another workspace
-        // (`threadsUserId` is globally unique). Surface it as the standard
-        // duplicated-channel toast instead of a 500 page. `redirect()` throws
-        // NEXT_REDIRECT, so it must stay out of the `try` above.
-        if (
-          error instanceof ChatbotXException &&
-          error.code === "channelDuplicated"
-        ) {
-          return redirect(
-            buildChannelErrorRedirectUrl(safeReferer, "duplicated"),
-          )
-        }
-        throw error
+        return redirectWithChannelConnectError(error, {
+          channel: "threads",
+          safeReferer,
+          workspaceId: workspace.id,
+        })
       }
 
       await auditService.record({
@@ -1559,7 +1575,7 @@ export const handleCallback = async (
         // for another channel: an expected refusal, shown as a toast on the
         // referer rather than a 500 page. `connectTiktokHandler` logged the
         // workspace and openId.
-        const connectError = tiktokConnectErrorOf(error)
+        const connectError = channelConnectErrorOf(error)
         if (connectError) {
           return redirect(
             buildChannelErrorRedirectUrl(tiktokErrorReferer, connectError),
@@ -1621,13 +1637,21 @@ export const handleCallback = async (
         return redirect(buildReconnectRedirectUrl(safeReferer, result))
       }
 
-      await connectZaloHandler({
-        zaloSettings: zaloCredential.config,
-        workspaceId: workspace.id,
-        userId,
-        req,
-        redirectUrl: zaloRedirectUrl,
-      })
+      try {
+        await connectZaloHandler({
+          zaloSettings: zaloCredential.config,
+          workspaceId: workspace.id,
+          userId,
+          req,
+          redirectUrl: zaloRedirectUrl,
+        })
+      } catch (error) {
+        return redirectWithChannelConnectError(error, {
+          channel: "zalo",
+          safeReferer,
+          workspaceId: workspace.id,
+        })
+      }
 
       return redirect(safeReferer)
     }
