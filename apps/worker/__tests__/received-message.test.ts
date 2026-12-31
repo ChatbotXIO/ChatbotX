@@ -5,6 +5,24 @@ const AVATAR_STORAGE_PATH_PATTERN = /^public\/space\/ws-1\/avatars\//
 
 const mockContactInfoCaptureAdd = vi.hoisted(() => vi.fn())
 
+// The address check and the pinned request of the checked download path.
+const mockNet = vi.hoisted(() => ({ check: vi.fn(), pinnedGet: vi.fn() }))
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/ssrf-guard")
+  >()),
+  checkSsrfSafety: (url: string) => mockNet.check(url),
+}))
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: mockNet.pinnedGet,
+}))
+const { checkSsrfSafety: realCheckSsrfSafety } = await vi.importActual<
+  typeof import("@chatbotx.io/utils/net/ssrf-guard")
+>("@chatbotx.io/utils/net/ssrf-guard")
+
 const mockLockContentionPolicy = vi.hoisted(() => ({
   lockWaitSeconds: 10,
   maxDeferrals: 8,
@@ -8691,7 +8709,12 @@ describe("contact source taxonomy", () => {
 
     expect(fetch).toHaveBeenCalledWith(
       "https://scontent.cdninstagram.com/avatar.jpg",
-      { headers: { Authorization: "Bearer threads-token" } },
+      expect.objectContaining({
+        headers: {
+          Authorization: "Bearer threads-token",
+          "User-Agent": "node",
+        },
+      }),
     )
     expect(mockUploaderPutObject).toHaveBeenCalledWith(
       expect.stringMatching(AVATAR_STORAGE_PATH_PATTERN),
@@ -8794,6 +8817,164 @@ describe("contact source taxonomy", () => {
         avatar: expect.stringMatching(AVATAR_STORAGE_PATH_PATTERN),
       }),
     )
+  })
+
+  describe("commenter avatar download", () => {
+    const PUBLIC_IP = "93.184.216.34"
+
+    const receiveAvatarComment = (
+      integrationType: "threads" | "tiktok",
+      fromAvatarUrl: string,
+    ) =>
+      receiveComment({
+        integrationType,
+        integrationIdentifier: "inbox-1",
+        commentData: {
+          commentId: `comment-${integrationType}-avatar-download`,
+          fromId: "commenter-1",
+          fromName: "Commenter",
+          fromAvatarUrl,
+          message: "hello",
+          postId: "post-1",
+          createdTime: 1_783_674_105,
+        },
+      })
+
+    const avatarResponse = (init: ResponseInit = {}) =>
+      new Response(new Uint8Array([1, 2, 3]), {
+        headers: { "content-type": "image/jpeg" },
+        status: 200,
+        ...init,
+      })
+
+    beforeEach(() => {
+      vi.mocked(
+        integrationService.identifyInboxAndIntegrationAuthFromIdentifier,
+      ).mockResolvedValue({
+        inbox: { ...fakeInbox, channel: "threads" },
+        integrationRow: {
+          ...fakeIntegrationRow,
+          auth: { tokens: { accessToken: "threads-token" } },
+        },
+      } as never)
+      mockNet.check.mockReset()
+      mockNet.check.mockImplementation(async (url: string) =>
+        new URL(url).hostname.endsWith(".example")
+          ? { unsafe: false, resolvedIps: [PUBLIC_IP] }
+          : await realCheckSsrfSafety(url),
+      )
+      mockNet.pinnedGet.mockReset()
+      mockNet.pinnedGet.mockImplementation(async () => avatarResponse())
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockImplementation(async () => avatarResponse()),
+      )
+    })
+
+    test.each([
+      "http://127.0.0.1/avatar.jpg",
+      "http://10.0.0.5/avatar.jpg",
+      "http://169.254.169.254/latest/meta-data",
+      "http://[::1]/avatar.jpg",
+    ])("does not request %s and stores no avatar", async (url) => {
+      await receiveAvatarComment("threads", url)
+
+      expect(fetch).not.toHaveBeenCalled()
+      expect(mockNet.pinnedGet).not.toHaveBeenCalled()
+      expect(mockUploaderPutObject).not.toHaveBeenCalled()
+      expect(mockSetAvatarIfEmptyOrSentinel).not.toHaveBeenCalled()
+    })
+
+    test("does not follow a redirect from Meta's CDN to a private address", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi
+          .fn()
+          .mockImplementation(async () =>
+            Response.redirect("http://127.0.0.1/secret", 302),
+          ),
+      )
+
+      await receiveAvatarComment(
+        "threads",
+        "https://scontent.cdninstagram.com/avatar.jpg",
+      )
+
+      expect(mockNet.pinnedGet).not.toHaveBeenCalled()
+      expect(mockUploaderPutObject).not.toHaveBeenCalled()
+    })
+
+    test("downloads an avatar on another public host without the Threads token", async () => {
+      await receiveAvatarComment("threads", "https://other.example/avatar.jpg")
+
+      expect(fetch).not.toHaveBeenCalled()
+      expect(mockNet.pinnedGet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          address: PUBLIC_IP,
+          headers: { "User-Agent": "node" },
+        }),
+      )
+      expect(mockUploaderPutObject).toHaveBeenCalledTimes(1)
+    })
+
+    test("downloads a TikTok commenter's avatar through the checked path", async () => {
+      vi.mocked(
+        integrationService.identifyInboxAndIntegrationAuthFromIdentifier,
+      ).mockResolvedValue({
+        inbox: { ...fakeInbox, channel: "tiktok" },
+        integrationRow: fakeIntegrationRow,
+      } as never)
+      mockResolveTiktokCommenterIdentity.mockResolvedValue({
+        displayName: "Commenter",
+        isOwner: false,
+      })
+
+      await receiveAvatarComment(
+        "tiktok",
+        "https://p16.tiktokcdn.example/a.jpg",
+      )
+
+      expect(mockNet.pinnedGet).toHaveBeenCalledWith(
+        expect.objectContaining({ headers: { "User-Agent": "node" } }),
+      )
+      expect(mockUploaderPutObject).toHaveBeenCalledTimes(1)
+    })
+
+    test("stores no avatar when the answer is not OK", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockImplementation(async () => avatarResponse({ status: 404 })),
+      )
+
+      await receiveAvatarComment(
+        "threads",
+        "https://scontent.cdninstagram.com/avatar.jpg",
+      )
+
+      expect(mockUploaderPutObject).not.toHaveBeenCalled()
+      expect(mockSetAvatarIfEmptyOrSentinel).not.toHaveBeenCalled()
+    })
+
+    test("stores no avatar over 10 MiB", async () => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn().mockImplementation(async () =>
+          avatarResponse({
+            headers: {
+              "content-length": String(10 * 1024 * 1024 + 1),
+              "content-type": "image/jpeg",
+            },
+          }),
+        ),
+      )
+
+      await receiveAvatarComment(
+        "threads",
+        "https://scontent.cdninstagram.com/avatar.jpg",
+      )
+
+      expect(mockUploaderPutObject).not.toHaveBeenCalled()
+    })
   })
 })
 

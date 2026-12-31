@@ -6,7 +6,6 @@
     "@chatbotx.io/typescript-config": "workspace:*",
     "@chatbotx.io/vitest-config": "workspace:*",
     "@types/node": "catalog:",
-    "@types/probe-image-size": "^7.2.5",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
@@ -19,7 +18,6 @@
     "@t3-oss/env-core": "catalog:",
     "aws4fetch": "^1.0.20",
     "image-size": "catalog:",
-    "probe-image-size": "^7.4.0",
     "zod": "catalog:"
   },
   "exports": {

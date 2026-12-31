@@ -1,6 +1,12 @@
 import type { ObjectCannedACL } from "@aws-sdk/client-s3"
 import { getChildLogger } from "@chatbotx.io/logger"
 import { createId } from "@chatbotx.io/utils"
+import { cancelBodyQuietly } from "@chatbotx.io/utils/media-download"
+import {
+  type GuardedGetFailure,
+  guardedGet,
+} from "@chatbotx.io/utils/net/guarded-get"
+import { isTrustedFileUrl } from "@chatbotx.io/utils/net/own-storage-url"
 import { fetchFollowingSafeRedirects, readBodyWithLimit } from "./bounded-fetch"
 import { getImageDimensions, pathJoin } from "./helper"
 import { normalizeMimeType } from "./mime-type"
@@ -25,8 +31,8 @@ export class UploadValidationError extends Error {
    */
   readonly reason?: string
 
-  constructor(message: string, reason?: string) {
-    super(message)
+  constructor(message: string, reason?: string, options?: { cause?: unknown }) {
+    super(message, options)
     this.name = "UploadValidationError"
     this.reason = reason
   }
@@ -79,6 +85,57 @@ export async function uploadMultipleFiles(
   )
 }
 
+/** As many as `fetch` follows. */
+const MAX_DOWNLOAD_REDIRECTS = 20
+/** Applies to the download only when the caller gives no signal; it never reaches the storage upload. */
+const DEFAULT_DOWNLOAD_TIMEOUT_MS = 5 * 60 * 1000
+
+/** The message never holds the URL or a `Location`: it can reach an API response. */
+const toDownloadError = (
+  failure: GuardedGetFailure,
+  cause?: unknown,
+): UploadValidationError => {
+  if (failure === "tooManyRedirects") {
+    return new UploadValidationError(
+      "Too many redirects while downloading file",
+      "tooManyRedirects",
+      { cause },
+    )
+  }
+  if (failure === "noLocation") {
+    return new UploadValidationError(
+      "Redirect response has no Location header",
+      "invalidRedirect",
+      { cause },
+    )
+  }
+  const isRefused = failure === "blocked" || failure === "notWeb"
+  return new UploadValidationError(
+    isRefused
+      ? "The file address is not allowed"
+      : `Failed to download file: ${failure}`,
+    "downloadFailed",
+    { cause },
+  )
+}
+
+/**
+ * The download for callers without their own URL check: only a public address
+ * is requested, checked again on every redirect. This server's own storage is
+ * requested as it is, so a file kept on a local or private storage address
+ * still works.
+ */
+const downloadChecked = (url: string, signal: AbortSignal | undefined) =>
+  guardedGet({
+    fail: toDownloadError,
+    headers: { "User-Agent": "node" },
+    isTrusted: isTrustedFileUrl,
+    maxRedirects: MAX_DOWNLOAD_REDIRECTS,
+    reuseAddresses: true,
+    signal: signal ?? AbortSignal.timeout(DEFAULT_DOWNLOAD_TIMEOUT_MS),
+    start: url,
+  })
+
 export async function uploadFileFromUrl(
   url: string,
   path: string,
@@ -114,16 +171,7 @@ export async function uploadFileFromUrl(
         url,
         validateUrl,
       })
-    : {
-        response: await fetch(url, { redirect: "follow" as const, signal }),
-        finalUrl: url,
-      }
-  if (!response.ok) {
-    throw new UploadValidationError(
-      `Failed to download file: ${response.status}`,
-      "downloadFailed",
-    )
-  }
+    : await downloadChecked(url, signal)
 
   const headerMimeType = normalizeMimeType(
     (response.headers.get("content-type") || DEFAULT_MIME_TYPE).split(";")[0],
@@ -132,29 +180,43 @@ export async function uploadFileFromUrl(
     response.headers.get("content-length") ?? "0",
     10,
   )
-  if (maxBytes !== undefined && headerLength > maxBytes) {
-    throw new UploadValidationError(
-      `File exceeds the maximum allowed size of ${maxBytes} bytes`,
-      "fileTooLarge",
-    )
+  let overrides: { mimeType?: string; name?: string }
+  try {
+    if (!response.ok) {
+      throw new UploadValidationError(
+        `Failed to download file: ${response.status}`,
+        "downloadFailed",
+      )
+    }
+    if (maxBytes !== undefined && headerLength > maxBytes) {
+      throw new UploadValidationError(
+        `File exceeds the maximum allowed size of ${maxBytes} bytes`,
+        "fileTooLarge",
+      )
+    }
+    overrides = validateResponse
+      ? await validateResponse({
+          finalUrl,
+          mimeType: headerMimeType,
+          contentDisposition: response.headers.get("content-disposition"),
+          contentLength:
+            Number.isFinite(headerLength) && headerLength > 0
+              ? headerLength
+              : null,
+        })
+      : {}
+  } catch (error) {
+    // Stopping before the body is read: release the connection.
+    await cancelBodyQuietly(response.body)
+    throw error
   }
-
-  const overrides = validateResponse
-    ? await validateResponse({
-        finalUrl,
-        mimeType: headerMimeType,
-        contentDisposition: response.headers.get("content-disposition"),
-        contentLength:
-          Number.isFinite(headerLength) && headerLength > 0
-            ? headerLength
-            : null,
-      })
-    : {}
   const mimeType = overrides.mimeType ?? headerMimeType
 
+  // The checked download names the file by the address it was given, not by
+  // where a redirect ended.
   let name = createId()
   try {
-    const u = new URL(finalUrl)
+    const u = new URL(validateUrl ? finalUrl : url)
     const last = u.pathname.split("/").pop() ?? ""
     if (last) {
       name = decodeURIComponent(last)

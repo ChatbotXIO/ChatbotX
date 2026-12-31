@@ -1,4 +1,4 @@
-import { assertPublicUrl, buildContext } from "@chatbotx.io/business"
+import { buildContext } from "@chatbotx.io/business"
 import {
   type ChannelMediaLocation,
   getChannelMediaPrefix,
@@ -15,8 +15,8 @@ const COMMENT_MEDIA_MAX_BYTES = 25 * 1024 * 1024
 /**
  * Re-hosts a comment's image/GIF on the tenant's storage. The URL comes from a
  * third-party CDN (Giphy, TikTok…), so it is fetched without any channel token
- * and behind the SSRF guard. Never throws: a comment without its media still
- * beats a comment that is not saved at all.
+ * and through the checked download of `uploadFileFromUrl`. Never throws: a
+ * comment without its media still beats a comment that is not saved at all.
  */
 export async function downloadCommentMediaAttachment(
   props: ChannelMediaLocation & {
@@ -31,7 +31,6 @@ export async function downloadCommentMediaAttachment(
       `${getChannelMediaPrefix(location)}/${createId()}`,
       "public-read",
       COMMENT_MEDIA_MAX_BYTES,
-      (candidateUrl) => assertPublicUrl(candidateUrl, "Comment media URL"),
     )
     if (uploaded.fileType !== "image" && uploaded.fileType !== "video") {
       logger.warn(

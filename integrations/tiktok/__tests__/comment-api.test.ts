@@ -264,10 +264,7 @@ describe("uploadCommentImage", () => {
   const stubFetchOk = () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        blob: () => Promise.resolve(new Blob(["image"])),
-      }),
+      vi.fn().mockImplementation(async () => new Response("image")),
     )
   }
 
@@ -281,7 +278,7 @@ describe("uploadCommentImage", () => {
     await expect(
       uploadCommentImage("token", {
         businessId: "biz-1",
-        imageUrl: "https://example.com/a.png",
+        imageUrl: "http://localhost:3123/storage/a.png",
       }),
     ).resolves.toEqual({ image_uri: "uri-1", width: 10, height: 20 })
   })
@@ -293,18 +290,23 @@ describe("uploadCommentImage", () => {
     await expect(
       uploadCommentImage("token", {
         businessId: "biz-1",
-        imageUrl: "https://example.com/a.png",
+        imageUrl: "http://localhost:3123/storage/a.png",
       }),
     ).rejects.toThrow("No image_uri")
   })
 
   test("throws when the source image cannot be fetched", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false }))
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockImplementation(async () => new Response(null, { status: 404 })),
+    )
 
     await expect(
       uploadCommentImage("token", {
         businessId: "biz-1",
-        imageUrl: "https://example.com/a.png",
+        imageUrl: "http://localhost:3123/storage/a.png",
       }),
     ).rejects.toThrow("Failed to fetch image")
   })

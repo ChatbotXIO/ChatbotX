@@ -5,6 +5,30 @@ import {
   unwrapFacebookRedirectUrl,
 } from "../src/apis/comment"
 
+// A host outside Meta goes through the checked download: it is public here and
+// its pinned request is served by msw, which only sees the global `fetch`.
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", () => ({
+  checkSsrfSafety: async () => ({
+    unsafe: false,
+    resolvedIps: ["93.184.216.34"],
+  }),
+}))
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: (input: {
+    headers?: Record<string, string>
+    signal?: AbortSignal
+    url: string
+  }) =>
+    globalThis.fetch(input.url, {
+      headers: input.headers,
+      redirect: "manual",
+      signal: input.signal,
+    }),
+}))
+
 const AUTH = {
   clientId: "app-123",
   tokens: { accessToken: "page-token" },

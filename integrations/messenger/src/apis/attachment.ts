@@ -6,11 +6,15 @@ import {
   type IncomingAttachment,
 } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
+import { META_MEDIA_HOSTS } from "@chatbotx.io/utils/live-media"
+import {
+  readChannelMediaBytes,
+  requestProviderMedia,
+} from "@chatbotx.io/utils/net/channel-media"
 import {
   storeIncomingImage,
   toStoredMediaFields,
 } from "@chatbotx.io/utils/store-incoming-image"
-import fetch from "cross-fetch"
 import { rescue } from "../exception"
 import { facebookAttachmentClient } from "../lib/http-client"
 import type {
@@ -50,14 +54,10 @@ export const uploadAttachment = (
 export const getMessageAttachmentEntity = async ({
   ctx,
   attachment,
-  authorize = true,
   requireMedia = false,
 }: {
   ctx: Context<MessengerAuthValue>
   attachment: MessengerAttachment
-  // False for a URL outside Facebook's CDN, so the page token never leaks to a
-  // third-party host.
-  authorize?: boolean
   // Rejects a non image/video response (e.g. an HTML landing page) before it
   // is uploaded to storage.
   requireMedia?: boolean
@@ -65,15 +65,15 @@ export const getMessageAttachmentEntity = async ({
   if (!attachment.payload?.url) {
     throw new Error("No attachment URL found")
   }
-  const response = await fetch(attachment.payload?.url as string, {
-    headers: {
-      ...(authorize
-        ? { Authorization: `Bearer ${ctx.auth.tokens.accessToken}` }
-        : {}),
-      "User-Agent": "node",
-    },
+  const response = await requestProviderMedia({
+    accessToken: ctx.auth.tokens.accessToken,
+    fail: (failure, cause) =>
+      new Error(`Failed to download attachment: ${failure}`, { cause }),
+    hosts: META_MEDIA_HOSTS,
+    url: attachment.payload.url as string,
   })
   if (!(response.ok && response.body)) {
+    response.body?.cancel().catch(() => undefined)
     throw new Error(
       `Failed to download attachment (status ${response.status} ${response.statusText}): ${attachment.payload?.url}`,
     )
@@ -82,6 +82,7 @@ export const getMessageAttachmentEntity = async ({
   const mimeType = response.headers.get("content-type") ?? "image/png"
   const fileType = guessFileTypeFromMimeType(mimeType)
   if (requireMedia && fileType !== "image" && fileType !== "video") {
+    response.body?.cancel().catch(() => undefined)
     throw new Error(
       `Attachment is not an image or video (${mimeType}): ${attachment.payload?.url}`,
     )
@@ -91,7 +92,7 @@ export const getMessageAttachmentEntity = async ({
   const stored = await storeIncomingImage({
     uploader: ctx.uploader,
     key: `${getMediaStoragePrefix(ctx)}/${createId()}`,
-    bytes: await response.arrayBuffer(),
+    bytes: await readChannelMediaBytes(response),
     mimeType,
     profile: isPhotoMessage ? "media" : "original",
     acl: "public-read",

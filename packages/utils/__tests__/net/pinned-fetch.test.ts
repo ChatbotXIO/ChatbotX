@@ -6,7 +6,7 @@ import {
   parseRetryAfterSeconds,
   pinnedGet,
   pinnedPost,
-} from "../src/net/pinned-fetch"
+} from "../../src/net/pinned-fetch"
 
 type Seen = { host: string | undefined; url: string | undefined }
 

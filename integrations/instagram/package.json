@@ -9,7 +9,6 @@
     "@chatbotx.io/logger": "workspace:*",
     "@chatbotx.io/sdk": "workspace:*",
     "@chatbotx.io/utils": "workspace:*",
-    "cross-fetch": "catalog:",
     "ky": "catalog:",
     "remeda": "catalog:",
     "zod": "catalog:"

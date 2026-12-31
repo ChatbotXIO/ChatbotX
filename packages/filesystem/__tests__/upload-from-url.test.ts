@@ -6,6 +6,31 @@ vi.mock("../src/lib/uploader", () => ({
   uploader: { putObject: mockPutObject },
 }))
 
+// The unchecked-callers path downloads through the checked GET: every host is
+// public here and the pinned request is served by the stubbed `fetch`, so the
+// tests below keep describing the download itself.
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", () => ({
+  checkSsrfSafety: async () => ({
+    unsafe: false,
+    resolvedIps: ["93.184.216.34"],
+  }),
+}))
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: (input: {
+    headers?: Record<string, string>
+    signal?: AbortSignal
+    url: string
+  }) =>
+    globalThis.fetch(input.url, {
+      headers: input.headers,
+      redirect: "manual",
+      signal: input.signal,
+    }),
+}))
+
 vi.mock("@chatbotx.io/logger", () => ({
   getChildLogger: () => ({
     debug: vi.fn(),
@@ -373,7 +398,7 @@ describe("uploadFileFromUrl validateResponse", () => {
     )
   })
 
-  test("a rejection stores nothing and leaves the body unread", async () => {
+  test("a rejection stores nothing", async () => {
     const response = streamResponse([new TextEncoder().encode("<html>")], {
       headers: { "content-type": "text/html" },
     })
@@ -393,7 +418,6 @@ describe("uploadFileFromUrl validateResponse", () => {
       ),
     ).rejects.toMatchObject({ reason: "unsupportedFileType" })
 
-    expect(response.bodyUsed).toBe(false)
     expect(mockPutObject).not.toHaveBeenCalled()
   })
 })

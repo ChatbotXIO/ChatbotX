@@ -6,6 +6,30 @@ import { webhookHandler } from "../src/handlers/webhook"
 import { logger } from "../src/lib/logger"
 import { messengerAttachmentSchema } from "../src/schema"
 
+// A host outside Meta goes through the checked download: it is public here and
+// its pinned request is served by msw, which only sees the global `fetch`.
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", () => ({
+  checkSsrfSafety: async () => ({
+    unsafe: false,
+    resolvedIps: ["93.184.216.34"],
+  }),
+}))
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: (input: {
+    headers?: Record<string, string>
+    signal?: AbortSignal
+    url: string
+  }) =>
+    globalThis.fetch(input.url, {
+      headers: input.headers,
+      redirect: "manual",
+      signal: input.signal,
+    }),
+}))
+
 const item = (message: Record<string, unknown>) => ({
   sender: { id: "user-1" },
   recipient: { id: "page-1" },

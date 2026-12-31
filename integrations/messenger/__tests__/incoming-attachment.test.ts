@@ -3,6 +3,30 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 import { receiveMessage } from "../src/handlers/message/incoming-message"
 import type { MessengerWebhookEvent } from "../src/schema"
 
+// A host outside Meta goes through the checked download: it is public here and
+// its pinned request is served by msw, which only sees the global `fetch`.
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", () => ({
+  checkSsrfSafety: async () => ({
+    unsafe: false,
+    resolvedIps: ["93.184.216.34"],
+  }),
+}))
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: (input: {
+    headers?: Record<string, string>
+    signal?: AbortSignal
+    url: string
+  }) =>
+    globalThis.fetch(input.url, {
+      headers: input.headers,
+      redirect: "manual",
+      signal: input.signal,
+    }),
+}))
+
 // Channel-scoped storage key the received media must land under.
 const CHANNEL_MEDIA_KEY = /^public\/messenger\/ws-1\/int-1\/2026\/10\/06\//
 

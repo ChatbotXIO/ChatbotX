@@ -5,8 +5,13 @@ const mocks = vi.hoisted(() => ({
   pinnedGet: vi.fn(),
 }))
 
-vi.mock("../src/net/pinned-fetch", () => ({ pinnedGet: mocks.pinnedGet }))
-vi.mock("../src/net/ssrf-guard", () => ({
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: mocks.pinnedGet,
+}))
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", () => ({
   checkSsrfSafety: mocks.checkSsrfSafety,
 }))
 

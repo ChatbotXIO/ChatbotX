@@ -1,4 +1,5 @@
 import { rescue, throwBusinessApiError } from "../exception"
+import { downloadImage } from "../lib/download-image"
 import { createTiktokBusinessClient } from "../lib/http-client"
 import type {
   BusinessApiResponse,
@@ -257,11 +258,7 @@ export const uploadCommentImage = (
   params: { businessId: string; imageUrl: string },
 ): Promise<TiktokCommentImageUploadResult> =>
   rescue("business/comment/image/upload", async () => {
-    const imageResponse = await fetch(params.imageUrl)
-    if (!imageResponse.ok) {
-      throw new Error(`Failed to fetch image: ${params.imageUrl}`)
-    }
-    const blob = await imageResponse.blob()
+    const blob = await downloadImage(params.imageUrl)
 
     const form = new FormData()
     form.append("business_id", params.businessId)

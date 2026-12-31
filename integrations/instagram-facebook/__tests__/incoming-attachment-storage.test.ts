@@ -6,7 +6,29 @@ const WORKSPACE_MEDIA_KEY = /^public\/ws\/ws-1\/2026\/10\/06\//
 
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }))
 
-vi.mock("cross-fetch", () => ({ default: mocks.fetch }))
+// A host outside Meta goes through the checked download: it is public here and
+// its pinned request is served by the stubbed global `fetch`.
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", () => ({
+  checkSsrfSafety: async () => ({
+    unsafe: false,
+    resolvedIps: ["93.184.216.34"],
+  }),
+}))
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: (input: {
+    headers?: Record<string, string>
+    signal?: AbortSignal
+    url: string
+  }) =>
+    globalThis.fetch(input.url, {
+      headers: input.headers,
+      redirect: "manual",
+      signal: input.signal,
+    }),
+}))
 
 const { getMessageAttachmentEntity } = await import("../src/apis/attachment")
 
@@ -27,6 +49,7 @@ const attachment = {
 
 describe("instagram-facebook received attachment storage", () => {
   beforeEach(() => {
+    vi.stubGlobal("fetch", mocks.fetch)
     mocks.fetch.mockResolvedValue(
       new Response(new Uint8Array([1, 2, 3]), {
         headers: { "content-type": "application/pdf" },

@@ -1,10 +1,31 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
-// Instagram-via-Facebook downloads with `cross-fetch`, which msw does not
-// intercept here: mock it the way the storage test does.
+// The downloads are served by the stubbed global `fetch`, as in the storage
+// test. A host outside Meta goes through the checked download: it is public
+// here and its pinned request is served by that same stub.
 const mocks = vi.hoisted(() => ({ fetch: vi.fn() }))
 
-vi.mock("cross-fetch", () => ({ default: mocks.fetch }))
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", () => ({
+  checkSsrfSafety: async () => ({
+    unsafe: false,
+    resolvedIps: ["93.184.216.34"],
+  }),
+}))
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: (input: {
+    headers?: Record<string, string>
+    signal?: AbortSignal
+    url: string
+  }) =>
+    globalThis.fetch(input.url, {
+      headers: input.headers,
+      redirect: "manual",
+      signal: input.signal,
+    }),
+}))
 
 const { receiveMessage } = await import(
   "../src/handlers/message/incoming-message"
@@ -83,10 +104,12 @@ describe("instagram-via-facebook lazy live media", () => {
   beforeEach(() => {
     vi.clearAllMocks()
     mocks.fetch.mockReset()
+    vi.stubGlobal("fetch", mocks.fetch)
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
   })
 
   test("keeps a Meta CDN photo as a pending reference without downloading it", async () => {
