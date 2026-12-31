@@ -14,6 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
   claim: vi.fn(),
+  enableDiscovery: vi.fn(),
   finish: vi.fn(),
   incrementProgress: vi.fn(),
   updateProgress: vi.fn(),
@@ -42,6 +43,7 @@ vi.mock("@chatbotx.io/business", () => ({
   bulkImportChannelContacts: mocks.bulkImport,
   contactScanService: {
     claim: mocks.claim,
+    enableDiscovery: mocks.enableDiscovery,
     finish: mocks.finish,
     incrementProgress: mocks.incrementProgress,
     updateProgress: mocks.updateProgress,
@@ -234,6 +236,7 @@ beforeEach(() => {
   mocks.loadContext.mockResolvedValue(context)
   mocks.claim.mockImplementation(() => Promise.resolve(run()))
   mocks.yieldForContinuation.mockResolvedValue(1)
+  mocks.enableDiscovery.mockResolvedValue(1)
   mocks.finish.mockResolvedValue(1)
   mocks.retryOrFail.mockResolvedValue("retry")
   mocks.readBackoff.mockReturnValue(null)
@@ -313,6 +316,87 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+})
+
+describe("runContactScan — turning discovery on", () => {
+  const notStartedWithoutCounters = {
+    phoneFilledCount: null,
+    emailFilledCount: null,
+    limitedCoverageCount: null,
+  }
+
+  it("a run that has not started and has NULL counters is switched on in one claim-fenced write, then discovers", async () => {
+    mocks.claim.mockResolvedValue(run(notStartedWithoutCounters))
+    mocks.listPage.mockResolvedValue({ entries: [conversation("u1")] })
+    mocks.readMessagePage.mockResolvedValue(messagePage([{ text: PHONE_TEXT }]))
+
+    await go()
+
+    expect(mocks.enableDiscovery).toHaveBeenCalledOnce()
+    expect(mocks.enableDiscovery).toHaveBeenCalledWith({
+      runId: RUN_ID,
+      expect: GUARD,
+    })
+    expect(mocks.enableDiscovery.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.listPage.mock.invocationCallOrder[0],
+    )
+    expect(mocks.listPage.mock.calls[0][0]).toMatchObject({ limit: 25 })
+    expect(mocks.commitScanItem).toHaveBeenCalledOnce()
+  })
+
+  it("a run that already has counters is not switched on again", async () => {
+    mocks.listPage.mockResolvedValue({ entries: [] })
+
+    await go()
+
+    expect(mocks.enableDiscovery).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ["a page was walked", { currentPageNumber: 3 }],
+    ["a cursor is stored", { resumeCursor: "cursor" }],
+    [
+      "a checkpoint is stored",
+      { progressCheckpoint: { v: 1, batch: null, discoveryRequests: 0 } },
+    ],
+  ])("a run with NULL counters where %s stays on the plain walk: no write, no message read", async (_name, progress) => {
+    mocks.claim.mockResolvedValue(
+      run({ ...notStartedWithoutCounters, ...progress }),
+    )
+    mocks.listPage.mockResolvedValue({ entries: [conversation("u1")] })
+
+    await go()
+
+    expect(mocks.enableDiscovery).not.toHaveBeenCalled()
+    expect(mocks.listPage.mock.calls[0][0]).not.toHaveProperty("limit")
+    expect(mocks.readMessagePage).not.toHaveBeenCalled()
+    expect(mocks.commitScanItem).not.toHaveBeenCalled()
+  })
+
+  it("a claim lost while switching on abandons the job: nothing is listed, nothing finished", async () => {
+    mocks.claim.mockResolvedValue(run(notStartedWithoutCounters))
+    mocks.enableDiscovery.mockResolvedValue(0)
+
+    await go()
+
+    expect(mocks.listPage).not.toHaveBeenCalled()
+    expect(mocks.finish).not.toHaveBeenCalled()
+    expect(mocks.retryOrFail).not.toHaveBeenCalled()
+  })
+
+  it("a switch-on write that throws hands the run back for a retry", async () => {
+    mocks.claim.mockResolvedValue(run(notStartedWithoutCounters))
+    mocks.enableDiscovery.mockRejectedValue(new Error("db down"))
+
+    await go()
+
+    expect(mocks.retryOrFail).toHaveBeenCalledWith({
+      runId: RUN_ID,
+      expect: GUARD,
+    })
+    expect(mocks.listPage).not.toHaveBeenCalled()
+    expect(mocks.finish).not.toHaveBeenCalled()
+  })
 })
 
 describe("runContactScan — phone and email discovery", () => {
@@ -1175,6 +1259,8 @@ describe("runContactScan — phone and email discovery", () => {
           phoneFilledCount: null,
           emailFilledCount: null,
           limitedCoverageCount: null,
+          // An older worker already walked a page.
+          currentPageNumber: 1,
         }),
       )
       mocks.listPage.mockResolvedValue({

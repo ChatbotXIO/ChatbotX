@@ -369,7 +369,7 @@ describe("CoexistSyncRun type-discriminator scoping", () => {
     )
   })
 
-  test("createContactScanRun counts from 0 and starts with no batch", async () => {
+  test("createContactScanRun writes NULL counters (as an older builder does) and no batch", async () => {
     const returning = vi.fn().mockResolvedValue([{ id: "scan-1" }])
     const onConflictDoNothing = vi.fn(() => ({ returning }))
     const values = vi.fn(() => ({ onConflictDoNothing }))
@@ -387,9 +387,9 @@ describe("CoexistSyncRun type-discriminator scoping", () => {
 
     expect(values).toHaveBeenCalledWith(
       expect.objectContaining({
-        phoneFilledCount: 0,
-        emailFilledCount: 0,
-        limitedCoverageCount: 0,
+        phoneFilledCount: null,
+        emailFilledCount: null,
+        limitedCoverageCount: null,
         progressCheckpoint: null,
       }),
     )

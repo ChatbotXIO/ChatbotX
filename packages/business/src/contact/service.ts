@@ -1435,12 +1435,13 @@ class ContactService extends BaseService {
   }
 
   /**
-   * Cache drop for a profile write that is already committed. The row is
-   * written, so a Redis failure must not reach the caller: it would discard
-   * the avatar the row now references and report the refresh as failed. The
-   * stale entry expires on its own with the cache TTL (24 hours by default).
+   * Cache drop for a write that is already committed (a profile refresh, a
+   * phone or email filled from messages). The row is written, so a Redis
+   * failure must not reach the caller: it would discard what the row now holds
+   * (an avatar) or retry a write that is done. The stale entry expires on its
+   * own with the cache TTL (24 hours by default).
    */
-  private async invalidateAfterCommittedWrite(ctx: {
+  async invalidateAfterCommittedWrite(ctx: {
     workspaceId: string
     id: string
   }): Promise<void> {
@@ -1450,7 +1451,7 @@ class ContactService extends BaseService {
     }).catch((err) => {
       logger.warn(
         { err, workspaceId: ctx.workspaceId, contactId: ctx.id },
-        "contact profile written but its cache could not be invalidated",
+        "contact written but its cache could not be invalidated",
       )
     })
   }

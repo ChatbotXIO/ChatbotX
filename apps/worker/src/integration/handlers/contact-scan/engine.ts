@@ -238,6 +238,41 @@ export const runContactScan = async (
     return
   }
 
+  // Discovery (phone and email from messages) is on for a run whose counters
+  // are set. A run created without them (by an older builder, or before any
+  // worker turned it on) is switched on here, in one claim-fenced write, only
+  // while it has not started: it then has nothing imported yet. One that
+  // already walked pages with NULL counters (an older worker) keeps the plain
+  // walk, so a deploy of builder and worker in either order is safe, except
+  // a run an old worker takes over after this worker turned discovery on (see
+  // docs/contact-scan.md, "The one window left").
+  let discoveryEnabled = run.phoneFilledCount != null
+  const notStarted =
+    run.currentPageNumber === 0 &&
+    run.resumeCursor == null &&
+    run.progressCheckpoint == null
+  if (!discoveryEnabled && notStarted) {
+    let enabledRows: number
+    try {
+      enabledRows = await contactScanService.enableDiscovery({ runId, expect })
+    } catch (error) {
+      logger.error(
+        { err: error, runId },
+        "[contact-scan] enabling discovery threw — retrying",
+      )
+      await contactScanService.retryOrFail({ runId, expect })
+      return
+    }
+    if (enabledRows === 0) {
+      logger.warn(
+        { runId },
+        "[contact-scan] claim lost while enabling discovery — abandoning",
+      )
+      return
+    }
+    discoveryEnabled = true
+  }
+
   // Step 3 — chunk state.
   const ownerId = workspace?.ownerId
   const walk: WalkState = {
@@ -260,9 +295,6 @@ export const runContactScan = async (
   // A wait the pacing asked for after a page.
   let nextChunkDelayMs: number = CONTACT_SCAN_PACING.chunkGapMs
 
-  // A scan created before discovery existed has no counters: it keeps the plain
-  // walk (no batches, no message reads).
-  const discoveryEnabled = run.phoneFilledCount != null
   // The same ~2.5M-conversation ceiling, counted in the pages this run lists.
   const maxPages = discoveryEnabled
     ? CONTACT_SCAN_MAX_DISCOVERY_PAGES

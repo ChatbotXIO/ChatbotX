@@ -17,6 +17,7 @@ import {
 } from "@chatbotx.io/utils/channel"
 import { BaseService } from "../base.service"
 import type { ExtractedContactInfo } from "../contact/extract-contact"
+import { contactService } from "../contact/service"
 import { ChatbotXException } from "../errors"
 import { inboxService } from "../inbox/service"
 import {
@@ -477,7 +478,7 @@ class ContactScanService extends BaseService {
    * @returns `false` when the run is no longer the caller's: nothing at all
    * was written.
    */
-  commitScanItem(input: {
+  async commitScanItem(input: {
     runId: string
     expect: CoexistRunWriteGuard
     workspaceId: string
@@ -489,14 +490,14 @@ class ContactScanService extends BaseService {
     /** Message requests the whole run has made so far (any page); the stored count never goes down. */
     discoveryRequests: number
   }): Promise<boolean> {
-    return db.transaction(async (tx) => {
+    const committed = await db.transaction(async (tx) => {
       const run = await coexistSyncRunRepository.lockContactScanRun({
         runId: input.runId,
         expect: input.expect,
         tx,
       })
       if (!run) {
-        return false
+        return null
       }
       const checkpoint = readContactScanCheckpoint(run.progressCheckpoint)
       const item = findCheckpointItem(checkpoint, input.conversationId)
@@ -508,21 +509,25 @@ class ContactScanService extends BaseService {
         )
       }
       if (item.done) {
-        return true
+        return { filledContactId: null }
       }
-      const filled = await contactRepository.enrichIfNullForContactInbox(
-        {
-          workspaceId: input.workspaceId,
-          inboxId: input.inboxId,
-          contactInboxId: input.contactInboxId,
-          // From the locked batch, never from the caller: the contact written
-          // is the one of THIS conversation.
-          sourceId: item.sourceId,
-          phoneNumber: input.found.phoneNumber,
-          email: input.found.email,
-        },
-        tx,
-      )
+      // Most conversations find nothing: then there is no fill statement at all.
+      const filled =
+        input.found.phoneNumber || input.found.email
+          ? await contactRepository.enrichIfNullForContactInbox(
+              {
+                workspaceId: input.workspaceId,
+                inboxId: input.inboxId,
+                contactInboxId: input.contactInboxId,
+                // From the locked batch, never from the caller: the contact
+                // written is the one of THIS conversation.
+                sourceId: item.sourceId,
+                phoneNumber: input.found.phoneNumber,
+                email: input.found.email,
+              },
+              tx,
+            )
+          : { contactId: null, phoneNumber: false, email: false }
       await coexistSyncRunRepository.incrementProgress({
         runId: input.runId,
         increments: {
@@ -549,8 +554,38 @@ class ContactScanService extends BaseService {
         expect: input.expect,
         tx,
       })
-      return true
+      return {
+        filledContactId:
+          filled.phoneNumber || filled.email ? filled.contactId : null,
+      }
     })
+    if (!committed) {
+      return false
+    }
+    // After the commit, like every other fill of a contact: a cached contact
+    // would otherwise keep showing the empty phone or email for up to a day.
+    if (committed.filledContactId) {
+      await contactService.invalidateAfterCommittedWrite({
+        workspaceId: input.workspaceId,
+        id: committed.filledContactId,
+      })
+    }
+    return true
+  }
+
+  /**
+   * Turns phone and email discovery on for a scan that has not started: its
+   * counters go from NULL to 0 in one guarded write. A scan that already made
+   * progress with NULL counters (an older worker) is left on the plain walk.
+   *
+   * @returns 1 when enabled, 0 when the claim or the "not started" guard did
+   * not hold.
+   */
+  enableDiscovery(input: {
+    runId: string
+    expect: CoexistRunWriteGuard
+  }): Promise<number> {
+    return coexistSyncRunRepository.enableContactScanDiscovery(input)
   }
 
   /**

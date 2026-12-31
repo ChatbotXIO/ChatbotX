@@ -129,6 +129,10 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
       status: "running" as const,
       claimToken: claimed?.claimToken,
     }
+    await coexistSyncRunRepository.enableContactScanDiscovery({
+      runId,
+      expect: expectGuard,
+    })
     await coexistSyncRunRepository.updateProgress({
       runId,
       fields: {

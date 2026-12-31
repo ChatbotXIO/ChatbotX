@@ -43,8 +43,8 @@ so a misrouted job can never mutate a coexist row.
 Columns added for the scan (NULL/default for coexist rows): `type`,
 `scanFromAt` (walk ceiling), `requestedByUserId`, `resumeCursor` (continuation
 cursor), `phoneFilledCount` / `emailFilledCount` / `limitedCoverageCount`
-(NULL on coexist runs and on scans made before they existed: "did not look",
-never a fake 0) and `progressCheckpoint` (jsonb, the durable batch below; never
+(NULL on coexist runs, on scans made before they existed, and on every new
+scan until a worker starts it: "did not look", never a fake 0) and `progressCheckpoint` (jsonb, the durable batch below; never
 returned by the API, cleared on every terminal write). Two new partial indexes scope the scan's "one active per integration"
 uniqueness and the sweeper's due-scan; the existing `_integration_init_uq` was
 narrowed with `AND type = 'coexist'`.
@@ -139,11 +139,29 @@ picks filters **conversations by their last activity**, not messages.
   A scan with any limited conversation ends `partial` with `currentError =
   limitedCoverage` (computed in SQL from the counters at the page end), shown as
   "for some conversations not every older message could be read (the channel did not return them, or the scan's reading limit was reached)".
-- **Older scans.** A scan created before this existed has no counters
-  (`phoneFilledCount IS NULL`) and keeps the plain walk: no batch, no message
-  reads, the earlier page ceiling (`CONTACT_SCAN_MAX_PAGES`, 5000 full pages; a
-  discovery scan lists 25 a page and uses `CONTACT_SCAN_MAX_DISCOVERY_PAGES`, the
-  same ~2.5M conversations).
+- **Older scans and the deploy order.** A new scan is created with NULL
+  counters, exactly as an older builder creates it, so builder and worker can be
+  deployed in either order. The worker that runs the scan turns discovery on
+  while the run has not started (no page, no cursor, no checkpoint): one
+  claim-fenced write sets the three counters to 0 (`enableContactScanDiscovery`;
+  0 rows means the claim was lost and the job is abandoned). A run that already
+  walked pages with NULL counters (an older worker started it) keeps the plain
+  walk: no batch, no message reads, the earlier page ceiling
+  (`CONTACT_SCAN_MAX_PAGES`, 5000 full pages; a discovery scan lists 25 a page
+  and uses `CONTACT_SCAN_MAX_DISCOVERY_PAGES`, the same ~2.5M conversations). An
+  older worker leaves the counters NULL, so the filled line stays hidden.
+
+  **The one window left.** Workers that still run the old code cannot be
+  changed. If a new worker turned discovery on for a run (counters set to 0) and
+  then crashes or yields while old workers are still consuming jobs, an old
+  worker can claim that run and finish it the plain way. Every chunk of a long
+  scan ends with a yield, so the window is open between any two chunks during the
+  overlap, not only after a crash. The old worker reads no messages: the filled
+  line shows 0 for a scan that did not look, and a run with limited conversations
+  already counted ends `succeeded` instead of `partial` with `limitedCoverage`.
+  **Deploy instruction:** stop the old workers promptly once the new workers are
+  running, so no old worker claims a run a new worker started. Apart from that
+  overlap, the order of the builder and the worker deploy does not matter.
 
 **Not covered.** A conversation without a date, or without a participant other
 than the page, never enters the window (the same filters as before) and is not

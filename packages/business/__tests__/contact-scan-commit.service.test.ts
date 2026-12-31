@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   lockContactScanRun: vi.fn(),
   completeContactScanPage: vi.fn(),
   transaction: vi.fn(),
+  invalidateAfterCommittedWrite: vi.fn(),
 }))
 
 const tx = { marker: "tx" }
@@ -26,6 +27,11 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
 }))
 
+vi.mock("../src/contact/service", () => ({
+  contactService: {
+    invalidateAfterCommittedWrite: mocks.invalidateAfterCommittedWrite,
+  },
+}))
 vi.mock("../src/inbox/service", () => ({ inboxService: {} }))
 vi.mock("@chatbotx.io/redis", () => ({ invalidateCacheByTags: vi.fn() }))
 
@@ -78,9 +84,11 @@ beforeEach(() => {
     progressCheckpoint: checkpoint(),
   })
   mocks.enrichForContactInbox.mockResolvedValue({
+    contactId: "contact-1",
     phoneNumber: true,
     email: true,
   })
+  mocks.invalidateAfterCommittedWrite.mockResolvedValue(undefined)
   mocks.incrementProgress.mockResolvedValue(1)
 })
 
@@ -176,6 +184,7 @@ describe("contactScanService.commitScanItem", () => {
 
   test("counts only the fields this call really filled, and a limited conversation once", async () => {
     mocks.enrichForContactInbox.mockResolvedValue({
+      contactId: "contact-1",
       phoneNumber: false,
       email: true,
     })
@@ -192,6 +201,66 @@ describe("contactScanService.commitScanItem", () => {
       emailFilledCount: 1,
       limitedCoverageCount: 1,
     })
+  })
+
+  test("a filled phone or email invalidates that contact's cache once, after the transaction", async () => {
+    let transactionDone = false
+    mocks.transaction.mockImplementation(
+      async (work: (t: unknown) => unknown) => {
+        const result = await work(tx)
+        transactionDone = true
+        return result
+      },
+    )
+    mocks.invalidateAfterCommittedWrite.mockImplementation(() => {
+      expect(transactionDone).toBe(true)
+      return Promise.resolve()
+    })
+
+    await contactScanService.commitScanItem(commitInput)
+
+    expect(mocks.invalidateAfterCommittedWrite).toHaveBeenCalledOnce()
+    expect(mocks.invalidateAfterCommittedWrite).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      id: "contact-1",
+    })
+  })
+
+  test("nothing filled, a replay or a lost run invalidates nothing", async () => {
+    mocks.enrichForContactInbox.mockResolvedValue({
+      contactId: null,
+      phoneNumber: false,
+      email: false,
+    })
+    await contactScanService.commitScanItem(commitInput)
+
+    mocks.lockContactScanRun.mockResolvedValue({
+      progressCheckpoint: checkpoint(["conv-1"]),
+    })
+    await contactScanService.commitScanItem(commitInput)
+
+    mocks.lockContactScanRun.mockResolvedValue(null)
+    await contactScanService.commitScanItem(commitInput)
+
+    expect(mocks.invalidateAfterCommittedWrite).not.toHaveBeenCalled()
+  })
+
+  test("an empty find runs no fill statement, counts nothing filled and invalidates nothing", async () => {
+    const result = await contactScanService.commitScanItem({
+      ...commitInput,
+      found: {},
+      coverageLimited: true,
+    })
+
+    expect(result).toBe(true)
+    expect(mocks.enrichForContactInbox).not.toHaveBeenCalled()
+    expect(mocks.incrementProgress.mock.calls[0][0].increments).toEqual({
+      currentScan: 1,
+      phoneFilledCount: 0,
+      emailFilledCount: 0,
+      limitedCoverageCount: 1,
+    })
+    expect(mocks.invalidateAfterCommittedWrite).not.toHaveBeenCalled()
   })
 
   test("a committed item clears a transient error left by an earlier failed read", async () => {

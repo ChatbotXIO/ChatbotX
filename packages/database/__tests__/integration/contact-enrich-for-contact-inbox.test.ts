@@ -147,7 +147,11 @@ describe.skipIf(!databaseUrl)(
         },
       )
 
-      expect(filled).toEqual({ phoneNumber: true, email: true })
+      expect(filled).toEqual({
+        contactId,
+        phoneNumber: true,
+        email: true,
+      })
       expect(await rowOf(contactId)).toEqual({
         phoneNumber: "+84900000001",
         email: "a@b.co",
@@ -169,7 +173,11 @@ describe.skipIf(!databaseUrl)(
         },
       )
 
-      expect(filled).toEqual({ phoneNumber: false, email: false })
+      expect(filled).toEqual({
+        contactId: null,
+        phoneNumber: false,
+        email: false,
+      })
       expect(await rowOf(contactId)).toEqual({
         phoneNumber: "+84900000002",
         email: "keep@b.co",
@@ -191,7 +199,11 @@ describe.skipIf(!databaseUrl)(
         },
       )
 
-      expect(filled).toEqual({ phoneNumber: false, email: true })
+      expect(filled).toEqual({
+        contactId,
+        phoneNumber: false,
+        email: true,
+      })
       expect(await rowOf(contactId)).toEqual({
         phoneNumber: "+84900000003",
         email: "c@d.co",
@@ -213,7 +225,11 @@ describe.skipIf(!databaseUrl)(
         },
       )
 
-      expect(filled).toEqual({ phoneNumber: false, email: true })
+      expect(filled).toEqual({
+        contactId,
+        phoneNumber: false,
+        email: true,
+      })
       expect(await rowOf(contactId)).toEqual({
         phoneNumber: null,
         email: "e@f.co",
@@ -232,7 +248,11 @@ describe.skipIf(!databaseUrl)(
         { phoneNumber: "+84900000005" },
       )
 
-      expect(filled).toEqual({ phoneNumber: false, email: false })
+      expect(filled).toEqual({
+        contactId: null,
+        phoneNumber: false,
+        email: false,
+      })
       expect(await rowOf(contactId)).toEqual({ phoneNumber: null, email: null })
     })
 
@@ -247,11 +267,39 @@ describe.skipIf(!databaseUrl)(
         { email: "only@b.co" },
       )
 
-      expect(filled).toEqual({ phoneNumber: false, email: true })
+      expect(filled).toEqual({
+        contactId,
+        phoneNumber: false,
+        email: true,
+      })
       expect(await rowOf(contactId)).toEqual({
         phoneNumber: null,
         email: "only@b.co",
       })
+    })
+
+    test("enrichIfNull answers whether it changed the row", async () => {
+      const { contactId } = await newContactInbox(workspaceId, inboxId)
+
+      const first = await contactRepository.enrichIfNull(
+        { contactId, email: "first@b.co" },
+        db,
+      )
+      const again = await contactRepository.enrichIfNull(
+        { contactId, email: "second@b.co" },
+        db,
+      )
+      const nothingGiven = await contactRepository.enrichIfNull(
+        { contactId },
+        db,
+      )
+
+      expect({ first, again, nothingGiven }).toEqual({
+        first: true,
+        again: false,
+        nothingGiven: false,
+      })
+      expect((await rowOf(contactId))?.email).toBe("first@b.co")
     })
 
     test("a contact inbox of the same inbox with another sourceId writes nothing", async () => {
@@ -265,7 +313,11 @@ describe.skipIf(!databaseUrl)(
         { phoneNumber: "+84900000009", email: "o@p.co" },
       )
 
-      expect(filled).toEqual({ phoneNumber: false, email: false })
+      expect(filled).toEqual({
+        contactId: null,
+        phoneNumber: false,
+        email: false,
+      })
       expect(await rowOf(contactId)).toEqual({ phoneNumber: null, email: null })
     })
 
@@ -283,7 +335,11 @@ describe.skipIf(!databaseUrl)(
         },
       )
 
-      expect(filled).toEqual({ phoneNumber: false, email: false })
+      expect(filled).toEqual({
+        contactId: null,
+        phoneNumber: false,
+        email: false,
+      })
       expect(await rowOf(contactId)).toEqual({ phoneNumber: null, email: null })
     })
 
@@ -299,7 +355,11 @@ describe.skipIf(!databaseUrl)(
         { workspaceId: otherWorkspaceId, inboxId },
       )
 
-      expect(filled).toEqual({ phoneNumber: false, email: false })
+      expect(filled).toEqual({
+        contactId: null,
+        phoneNumber: false,
+        email: false,
+      })
       expect(await rowOf(contactId)).toEqual({ phoneNumber: null, email: null })
     })
 
@@ -328,7 +388,11 @@ describe.skipIf(!databaseUrl)(
         },
       )
 
-      expect(filled).toEqual({ phoneNumber: false, email: false })
+      expect(filled).toEqual({
+        contactId: null,
+        phoneNumber: false,
+        email: false,
+      })
       expect(await rowOf(foreign.id)).toEqual({
         phoneNumber: null,
         email: null,
@@ -341,10 +405,7 @@ describe.skipIf(!databaseUrl)(
           { contactInboxId: "9223372036854775000", sourceId: "none" },
           { email: "m@n.co" },
         ),
-      ).toEqual({
-        phoneNumber: false,
-        email: false,
-      })
+      ).toEqual({ contactId: null, phoneNumber: false, email: false })
     })
   },
 )

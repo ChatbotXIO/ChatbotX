@@ -75,6 +75,7 @@ describe.skipIf(!databaseUrl)("scan checkpoint and counters", async () => {
       status: "running" as const,
       claimToken: claimed?.claimToken,
     }
+    await repository.enableContactScanDiscovery({ runId: run.id, expect })
     await repository.incrementProgress({
       runId: run.id,
       increments: { limitedCoverageCount },
@@ -94,7 +95,7 @@ describe.skipIf(!databaseUrl)("scan checkpoint and counters", async () => {
       .where(eq(coexistSyncRunModel.workspaceId, workspaceId))
   })
 
-  test("a new scan counts from 0 and has no batch", async () => {
+  test("a new scan has NULL counters until a worker turns discovery on, and no batch", async () => {
     const run = await repository.createContactScanRun({
       workspaceId,
       integrationId: createId(),
@@ -106,10 +107,94 @@ describe.skipIf(!databaseUrl)("scan checkpoint and counters", async () => {
 
     const row = await readRun(run?.id as string)
     expect(row).toMatchObject({
-      phoneFilledCount: 0,
-      emailFilledCount: 0,
-      limitedCoverageCount: 0,
+      phoneFilledCount: null,
+      emailFilledCount: null,
+      limitedCoverageCount: null,
       progressCheckpoint: null,
+    })
+  })
+
+  describe("enableContactScanDiscovery", () => {
+    /** A claimed scan that has not started, with NULL counters (as created). */
+    const claimedScan = async () => {
+      const run = await repository.createContactScanRun({
+        workspaceId,
+        integrationId: createId(),
+        channel: "messenger",
+        requestedByUserId: null,
+        scanFromAt: new Date(),
+        triggerSource: "test",
+      })
+      const runId = run?.id as string
+      const claimed = await repository.claimContactScanRun({ runId })
+      return {
+        runId,
+        expect: {
+          status: "running" as const,
+          claimToken: claimed?.claimToken,
+        },
+      }
+    }
+
+    test("sets the three counters to 0 for a run that has not started", async () => {
+      const { runId, expect: guard } = await claimedScan()
+
+      expect(
+        await repository.enableContactScanDiscovery({ runId, expect: guard }),
+      ).toBe(1)
+
+      expect(await readRun(runId)).toMatchObject({
+        phoneFilledCount: 0,
+        emailFilledCount: 0,
+        limitedCoverageCount: 0,
+      })
+    })
+
+    test("does it once: counters already set are left alone", async () => {
+      const { runId, expect: guard } = await claimedScan()
+      await repository.enableContactScanDiscovery({ runId, expect: guard })
+      await repository.incrementProgress({
+        runId,
+        increments: { phoneFilledCount: 3 },
+        expect: guard,
+      })
+
+      expect(
+        await repository.enableContactScanDiscovery({ runId, expect: guard }),
+      ).toBe(0)
+      expect((await readRun(runId)).phoneFilledCount).toBe(3)
+    })
+
+    test.each([
+      ["a page was walked", { currentPageNumber: 2 }],
+      ["a resume cursor is stored", { resumeCursor: "cursor" }],
+      ["a checkpoint is stored", { progressCheckpoint: checkpoint }],
+    ])("leaves the counters NULL when %s (an older worker started the run)", async (_name, fields) => {
+      const { runId, expect: guard } = await claimedScan()
+      await repository.updateProgress({ runId, fields, expect: guard })
+
+      expect(
+        await repository.enableContactScanDiscovery({ runId, expect: guard }),
+      ).toBe(0)
+
+      expect(await readRun(runId)).toMatchObject({
+        phoneFilledCount: null,
+        emailFilledCount: null,
+        limitedCoverageCount: null,
+      })
+    })
+
+    test("writes nothing when the claim is no longer the caller's", async () => {
+      const { runId } = await claimedScan()
+
+      expect(
+        await repository.enableContactScanDiscovery({
+          runId,
+          expect: { status: "running", claimToken: "another-worker" },
+        }),
+      ).toBe(0)
+
+      expect((await readRun(runId)).phoneFilledCount).toBeNull()
     })
   })
 

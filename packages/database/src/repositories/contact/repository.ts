@@ -475,6 +475,9 @@ export const contactRepository = {
    * transaction. The double-`::text` cast and the compound `WHERE` guard are
    * load-bearing; do not simplify (`enrichSetSql` / `enrichGuardSql` hold them
    * for both writers).
+   *
+   * @returns whether a row was changed (a value already set, or none given,
+   * changes nothing).
    */
   async enrichIfNull(
     props: {
@@ -483,15 +486,17 @@ export const contactRepository = {
       email?: string
     },
     tx: DatabaseClient = db,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const { contactId, phoneNumber, email } = props
-    await tx.transaction(async (innerTx) => {
-      await innerTx.execute(sql`
+    return await tx.transaction(async (innerTx) => {
+      const result = await innerTx.execute<{ id: string }>(sql`
         UPDATE "Contact" SET
           ${enrichSetSql({ phoneNumber, email })}
         WHERE "id" = ${contactId}
           AND ${enrichGuardSql({ phoneNumber, email })}
+        RETURNING "id"
       `)
+      return result.rows.length > 0
     })
   },
   /**
@@ -514,7 +519,12 @@ export const contactRepository = {
       email?: string
     },
     tx: DatabaseClient = db,
-  ): Promise<{ phoneNumber: boolean; email: boolean }> {
+  ): Promise<{
+    /** The contact that was written; `null` when nothing was written. */
+    contactId: string | null
+    phoneNumber: boolean
+    email: boolean
+  }> {
     const {
       workspaceId,
       inboxId,
@@ -524,6 +534,7 @@ export const contactRepository = {
       email,
     } = props
     const result = await tx.execute<{
+      contactId: string
       phoneFilled: boolean
       emailFilled: boolean
     }>(
@@ -546,12 +557,14 @@ export const contactRepository = {
         WHERE "Contact"."id" = target."contactId"
           AND ${enrichGuardSql({ phoneNumber, email })}
         RETURNING
+          target."contactId" AS "contactId",
           (${phoneNumber ?? null}::text IS NOT NULL AND target."phoneFillable") AS "phoneFilled",
           (${email ?? null}::text IS NOT NULL AND target."emailFillable") AS "emailFilled"
       `,
     )
     const row = result.rows[0]
     return {
+      contactId: row?.contactId ?? null,
       phoneNumber: Boolean(row?.phoneFilled),
       email: Boolean(row?.emailFilled),
     }

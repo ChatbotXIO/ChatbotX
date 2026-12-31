@@ -1208,18 +1208,59 @@ export class CoexistSyncRunRepository {
         pendingPatches: null,
         claimToken: null,
         resumeCursor: null,
-        // A scan counts what it fills and what it could not fully read from 0
-        // (NULL means "this run did not look": a coexist run, or a scan
-        // created before these columns).
-        phoneFilledCount: 0,
-        emailFilledCount: 0,
-        limitedCoverageCount: 0,
+        // NULL, exactly as an older builder wrote them, so the deploy order of
+        // builder and worker does not matter: the worker that runs the scan
+        // turns discovery on (`enableContactScanDiscovery`), an older worker
+        // leaves them NULL and walks the plain way (the UI then hides the
+        // filled line).
+        phoneFilledCount: null,
+        emailFilledCount: null,
+        limitedCoverageCount: null,
         progressCheckpoint: null,
       })
       .onConflictDoNothing()
       .returning()
 
     return run ?? null
+  }
+
+  /**
+   * Turns phone and email discovery on for a scan that has not started: sets
+   * the three counters to 0 in ONE guarded write, only while they are still
+   * NULL and the run has made no progress (no page, no cursor, no checkpoint)
+   * and the claim is still the caller's. A run that already walked pages with
+   * NULL counters (an older worker) is not touched and stays on the plain walk.
+   *
+   * @returns 1 when discovery was enabled, 0 when the guard did not hold.
+   */
+  async enableContactScanDiscovery(input: {
+    runId: string
+    expect: CoexistRunWriteGuard
+    tx?: DatabaseClient
+  }): Promise<number> {
+    const { tx = db } = input
+    const rows = await tx
+      .update(coexistSyncRunModel)
+      .set({
+        phoneFilledCount: 0,
+        emailFilledCount: 0,
+        limitedCoverageCount: 0,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(coexistSyncRunModel.type, "contact_scan"),
+          ...runWriteFilter(input.runId, input.expect),
+          isNull(coexistSyncRunModel.phoneFilledCount),
+          isNull(coexistSyncRunModel.emailFilledCount),
+          isNull(coexistSyncRunModel.limitedCoverageCount),
+          eq(coexistSyncRunModel.currentPageNumber, 0),
+          isNull(coexistSyncRunModel.resumeCursor),
+          isNull(coexistSyncRunModel.progressCheckpoint),
+        ),
+      )
+      .returning({ id: coexistSyncRunModel.id })
+    return rows.length
   }
 
   /**

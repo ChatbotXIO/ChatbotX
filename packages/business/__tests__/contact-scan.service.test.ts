@@ -39,6 +39,7 @@ vi.mock("@chatbotx.io/database/repositories", () => ({
   },
 }))
 
+vi.mock("../src/contact/service", () => ({ contactService: {} }))
 vi.mock("../src/inbox/service", () => ({
   inboxService: {
     findWithIntegrations: mocks.findWithIntegrations,
