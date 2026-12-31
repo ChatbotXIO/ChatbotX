@@ -21,7 +21,7 @@ env:
 
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   # `next build` runs with `typescript.ignoreBuildErrors: true` and the Docker
