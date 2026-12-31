@@ -41,6 +41,7 @@ export function WebchatMessageList() {
     workspaceLogoUrl,
   } = useGuestSessionStore((state) => state)
   const t = useTranslations("webchat")
+  const tMessages = useTranslations("messages")
 
   const virtuosoRef = useRef<VirtuosoHandle>(null)
 
@@ -96,7 +97,9 @@ export function WebchatMessageList() {
                 guestDisplay={true}
                 key={item.id}
                 message={item as MessageResourceWithRelations}
-                onPostback={sendPostback}
+                onPostback={(button) =>
+                  sendPostback(button, tMessages("unknownError"))
+                }
                 textFormatting={WEBCHAT_TEXT_FORMATTING}
               />
             )}

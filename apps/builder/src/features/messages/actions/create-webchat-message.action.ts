@@ -15,6 +15,7 @@ import {
   queueMessageCreatedEvent,
   recordMessageWebhookEventBestEffort,
   resolveTenantSettings,
+  resolveWorkspaceFreezeReasonById,
   workspaceService,
 } from "@chatbotx.io/business"
 import { detectContactInfoTypes } from "@chatbotx.io/business/detect-contact-info"
@@ -137,6 +138,16 @@ export async function handleCreateWebchatMessage({
       "rateLimitExceeded",
       429,
     )
+  }
+
+  // The workers drop every job of a frozen workspace, so a message stored here
+  // would never be answered. Asked only for an authorized visitor.
+  const { freezeReason } = await resolveWorkspaceFreezeReasonById(
+    parsedInput.workspaceId,
+  )
+  if (freezeReason) {
+    const t = await getTranslations("webchat")
+    throw new ChatbotXException(t("chatUnavailable"), "workspaceBlocked", 403)
   }
 
   const { conversation, isNewContact, contact, contactInbox, guestWebTouches } =

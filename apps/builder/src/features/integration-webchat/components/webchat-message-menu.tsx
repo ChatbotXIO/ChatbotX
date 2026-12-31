@@ -15,8 +15,10 @@ import {
 import { createId } from "@chatbotx.io/utils"
 import { MenuIcon } from "lucide-react"
 import Link from "next/link"
+import { useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
 import { Fragment, useEffect, useState } from "react"
+import { toast } from "sonner"
 import { createWebchatMessageAction } from "@/features/messages/actions/create-webchat-message.action"
 import { getWebchatProfileFields } from "../browser-profile-fields"
 import { getClientEmbeddingOrigin } from "../lib/authorized-domain"
@@ -33,6 +35,7 @@ export default function WebchatMessageMenu({
   webchatId,
   accessToken,
 }: WebchatMessageMenuProps) {
+  const t = useTranslations()
   const { getMenus } = useGuestSessionStore((state) => state)
   const [menus, setMenus] = useState<WebchatPersistentMenu[]>([])
 
@@ -65,6 +68,9 @@ export default function WebchatMessageMenu({
           clientId: input.clientId,
         })
       }
+    },
+    onError: ({ error }) => {
+      toast.error(error.serverError ?? t("messages.unknownError"))
     },
   })
 
