@@ -250,11 +250,7 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
 
     const result = await commit(scan, contactInboxId, "c1")
 
-    expect(result).toEqual({
-      committed: true,
-      phoneFilled: true,
-      emailFilled: true,
-    })
+    expect(result).toBe(true)
     expect(await contactOf(contactId)).toEqual({
       phoneNumber: "+84912345678",
       email: "a@b.co",
@@ -330,11 +326,7 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
     await commit(scan, contactInboxId, "c1")
     const replay = await commit(scan, contactInboxId, "c1")
 
-    expect(replay).toEqual({
-      committed: true,
-      phoneFilled: false,
-      emailFilled: false,
-    })
+    expect(replay).toBe(true)
     expect(await runOf(scan.runId)).toMatchObject({
       currentScan: 1,
       phoneFilledCount: 1,
@@ -354,11 +346,7 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
 
     const result = await commit(scan, contactInboxId, "c1")
 
-    expect(result).toEqual({
-      committed: true,
-      phoneFilled: false,
-      emailFilled: true,
-    })
+    expect(result).toBe(true)
     expect(await contactOf(contactId)).toEqual({
       phoneNumber: null,
       email: "a@b.co",
@@ -381,11 +369,7 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
       coverageLimited: true,
     })
 
-    expect(result).toEqual({
-      committed: true,
-      phoneFilled: false,
-      emailFilled: false,
-    })
+    expect(result).toBe(true)
     expect(await contactOf(contactId)).toEqual({
       phoneNumber: null,
       email: null,
@@ -407,11 +391,7 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
       otherParticipant: true,
     })
 
-    expect(result).toEqual({
-      committed: true,
-      phoneFilled: false,
-      emailFilled: false,
-    })
+    expect(result).toBe(true)
     expect(await contactOf(contactId)).toEqual({
       phoneNumber: null,
       email: null,
@@ -431,11 +411,7 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
 
     const result = await commit(scan, contactInboxId, "c1")
 
-    expect(result).toEqual({
-      committed: true,
-      phoneFilled: false,
-      emailFilled: false,
-    })
+    expect(result).toBe(true)
     expect(await contactOf(contactId)).toEqual({
       phoneNumber: null,
       email: null,
@@ -476,7 +452,7 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
 
     const result = await commit(scan, contactInboxId, "c1")
 
-    expect(result).toEqual({ committed: false })
+    expect(result).toBe(false)
     expect(await contactOf(contactId)).toEqual({
       phoneNumber: null,
       email: null,
@@ -500,7 +476,7 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
 
     const result = await commit(scan, contactInboxId, "c1")
 
-    expect(result).toEqual({ committed: false })
+    expect(result).toBe(false)
     expect(await contactOf(contactId)).toEqual({
       phoneNumber: null,
       email: null,
@@ -512,25 +488,88 @@ describe.skipIf(!databaseUrl)("scan item commit", () => {
     })
   })
 
-  test("a failure inside the transaction rolls the contact write back", async () => {
+  test("a failure after the real contact update rolls back the contact, the counters and the item; a retry fills and counts exactly once", async () => {
+    const scan = await runningScan(["c1"])
+    const { contactId, contactInboxId } = await newContactInbox(
+      workspaceId,
+      inboxId,
+    )
+    // The run write comes AFTER the contact update inside the commit
+    // transaction: failing it once leaves the update to be rolled back.
+    const realIncrement = coexistSyncRunRepository.incrementProgress.bind(
+      coexistSyncRunRepository,
+    )
+    const failing = vi
+      .spyOn(coexistSyncRunRepository, "incrementProgress")
+      .mockImplementationOnce(() => Promise.reject(new Error("db down")))
+
+    await expect(commit(scan, contactInboxId, "c1")).rejects.toThrow("db down")
+
+    expect(failing).toHaveBeenCalledOnce()
+    expect(await contactOf(contactId)).toEqual({
+      phoneNumber: null,
+      email: null,
+    })
+    const rolledBack = await runOf(scan.runId)
+    expect(rolledBack).toMatchObject({
+      currentScan: 0,
+      phoneFilledCount: 0,
+      emailFilledCount: 0,
+      limitedCoverageCount: 0,
+    })
+    expect(rolledBack.progressCheckpoint?.batch?.items[0]?.done).toBe(false)
+
+    failing.mockImplementation(realIncrement)
+    expect(await commit(scan, contactInboxId, "c1")).toBe(true)
+
+    expect(await contactOf(contactId)).toEqual({
+      phoneNumber: "+84912345678",
+      email: "a@b.co",
+    })
+    const retried = await runOf(scan.runId)
+    expect(retried).toMatchObject({
+      currentScan: 1,
+      phoneFilledCount: 1,
+      emailFilledCount: 1,
+    })
+    expect(retried.progressCheckpoint?.batch?.items[0]?.done).toBe(true)
+    failing.mockRestore()
+  })
+
+  test("a conversation outside the batch is refused before any contact write", async () => {
     const scan = await runningScan(["c1"])
     const { contactId, contactInboxId } = await newContactInbox(
       workspaceId,
       inboxId,
     )
 
-    // The item is not in the batch: the commit fails after the lock, before any write.
     await expect(
       commit(scan, contactInboxId, "not-in-batch"),
-    ).rejects.toMatchObject({
-      code: "contactScanItemUnknown",
-    })
+    ).rejects.toMatchObject({ code: "contactScanItemUnknown" })
 
     expect(await contactOf(contactId)).toEqual({
       phoneNumber: null,
       email: null,
     })
     expect(await runOf(scan.runId)).toMatchObject({ currentScan: 0 })
+  })
+
+  test("items marked done as not read count toward limited coverage, once each", async () => {
+    const scan = await runningScan(["c1", "c2"])
+
+    for (const conversationIds of [["c1", "c2"], ["c2"]]) {
+      await contactScanService.markScanItemsDone({
+        runId: scan.runId,
+        expect: scan.expect,
+        conversationIds,
+        coverageLimited: true,
+      })
+    }
+
+    expect(await runOf(scan.runId)).toMatchObject({
+      currentScan: 2,
+      limitedCoverageCount: 2,
+    })
   })
 
   test("items with nothing to fill are marked done in one write, each counted once", async () => {

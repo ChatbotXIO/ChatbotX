@@ -96,20 +96,6 @@ export type ContactScanHistoryView = {
   pageCount: number
 }
 
-/** The run is no longer the caller's (taken over, cancelled): nothing was written. */
-export type ContactScanItemNotCommitted = { committed: false }
-
-/** The item was committed; each flag says whether THIS call filled that field. */
-export type ContactScanItemCommitted = {
-  committed: true
-  phoneFilled: boolean
-  emailFilled: boolean
-}
-
-export type ContactScanItemCommit =
-  | ContactScanItemNotCommitted
-  | ContactScanItemCommitted
-
 /**
  * One `ChatbotXException` factory per `ContactScanAvailability.blockedReason`
  * — a table instead of an if/cooldown-else-running branch, so a third
@@ -488,8 +474,8 @@ class ContactScanService extends BaseService {
    * writes nothing. An item already done (a replay) changes nothing and counts
    * nothing again.
    *
-   * @returns `{ committed: false }` when the run is no longer the caller's:
-   * nothing at all was written.
+   * @returns `false` when the run is no longer the caller's: nothing at all
+   * was written.
    */
   commitScanItem(input: {
     runId: string
@@ -500,9 +486,9 @@ class ContactScanService extends BaseService {
     conversationId: string
     found: ExtractedContactInfo
     coverageLimited: boolean
-    /** Past-the-window requests the run has made so far; the stored count never goes down. */
+    /** Message requests the whole run has made so far (any page); the stored count never goes down. */
     discoveryRequests: number
-  }): Promise<ContactScanItemCommit> {
+  }): Promise<boolean> {
     return db.transaction(async (tx) => {
       const run = await coexistSyncRunRepository.lockContactScanRun({
         runId: input.runId,
@@ -510,7 +496,7 @@ class ContactScanService extends BaseService {
         tx,
       })
       if (!run) {
-        return { committed: false }
+        return false
       }
       const checkpoint = readContactScanCheckpoint(run.progressCheckpoint)
       const item = findCheckpointItem(checkpoint, input.conversationId)
@@ -522,7 +508,7 @@ class ContactScanService extends BaseService {
         )
       }
       if (item.done) {
-        return { committed: true, phoneFilled: false, emailFilled: false }
+        return true
       }
       const filled = await contactRepository.enrichIfNullForContactInbox(
         {
@@ -563,18 +549,15 @@ class ContactScanService extends BaseService {
         expect: input.expect,
         tx,
       })
-      return {
-        committed: true,
-        phoneFilled: filled.phoneNumber,
-        emailFilled: filled.email,
-      }
+      return true
     })
   }
 
   /**
    * Marks conversations of the batch done WITHOUT a contact write (they have
    * nothing to fill), in one guarded transaction: only the ones not done yet
-   * count toward `currentScan`.
+   * count toward `currentScan`. With `coverageLimited` they also count toward
+   * `limitedCoverageCount` (conversations that were not read).
    *
    * @returns `false` when the run is no longer the caller's (nothing written).
    */
@@ -582,6 +565,7 @@ class ContactScanService extends BaseService {
     runId: string
     expect: CoexistRunWriteGuard
     conversationIds: string[]
+    coverageLimited?: boolean
   }): Promise<boolean> {
     return db.transaction(async (tx) => {
       const run = await coexistSyncRunRepository.lockContactScanRun({
@@ -598,7 +582,12 @@ class ContactScanService extends BaseService {
       )
       await coexistSyncRunRepository.incrementProgress({
         runId: input.runId,
-        increments: { currentScan: marked.newlyDone },
+        increments: {
+          currentScan: marked.newlyDone,
+          ...(input.coverageLimited
+            ? { limitedCoverageCount: marked.newlyDone }
+            : {}),
+        },
         fields: {
           progressCheckpoint: marked.checkpoint,
           lastHeartbeatAt: new Date(),

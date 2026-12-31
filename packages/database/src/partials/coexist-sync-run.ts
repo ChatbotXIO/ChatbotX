@@ -142,7 +142,7 @@ export type ContactScanCheckpointBatch = z.infer<
 export const contactScanCheckpointSchema = z.object({
   v: z.literal(1),
   batch: contactScanCheckpointBatchSchema.nullable(),
-  /** Past-the-window provider requests made by the whole run so far. */
+  /** Message requests the whole run has made so far (any page). */
   discoveryRequests: z.number().int(),
 })
 

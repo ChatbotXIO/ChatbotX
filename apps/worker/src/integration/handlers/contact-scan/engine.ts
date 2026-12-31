@@ -1,20 +1,12 @@
-import {
-  bulkImportChannelContacts,
-  contactScanService,
-  quotaEnforcementService,
-  workspaceService,
-} from "@chatbotx.io/business"
+import { contactScanService, workspaceService } from "@chatbotx.io/business"
 import {
   CONTACT_SCAN_ERRORS,
   CONTACT_SCAN_MAX_DISCOVERY_PAGES,
   CONTACT_SCAN_MAX_PAGES,
+  readContactScanCheckpoint,
 } from "@chatbotx.io/business/contact-scan"
 import { logProviderError } from "@chatbotx.io/business/error-log"
 import { sanitizePublicText } from "@chatbotx.io/business/errors"
-import {
-  contactScanCheckpointSchema,
-  supportsProfileSnapshot,
-} from "@chatbotx.io/database/partials"
 import type { CoexistRunWriteGuard } from "@chatbotx.io/database/repositories"
 import type { CoexistSyncRunModel } from "@chatbotx.io/database/types"
 import { isContactScanChannel } from "@chatbotx.io/utils/channel"
@@ -26,13 +18,14 @@ import {
 } from "@chatbotx.io/worker-config"
 import { logger } from "../../../lib/logger"
 import { filterConversationWindow } from "../coexist/conversation-window"
-import { enqueueProfileSnapshotJobs } from "../profile-snapshot/queue"
 import type { ContactScanErrorClassification } from "./adapter"
 import { contactScanAdapters } from "./adapter"
 import {
   type BatchWalkDeps,
   buildBatch,
   emptyCheckpoint,
+  importPageContacts,
+  persist,
   runBatch,
   storeBatch,
 } from "./batch-walk"
@@ -297,7 +290,7 @@ export const runContactScan = async (
 
   try {
     if (discoveryEnabled && run.progressCheckpoint != null) {
-      checkpoint = contactScanCheckpointSchema.parse(run.progressCheckpoint)
+      checkpoint = readContactScanCheckpoint(run.progressCheckpoint)
     }
     while (true) {
       // Runaway guard (v1 ported its own hard lookback cap): bound the total
@@ -402,7 +395,11 @@ export const runContactScan = async (
             oldestProcessed: listed.oldestProcessed,
             stopAll: listed.stopAll,
           })
-          if (!(await storeBatch(batchDeps, checkpoint, batch))) {
+          const stored = await storeBatch(batchDeps, checkpoint, batch)
+          if (stored.kind === "stopped") {
+            return
+          }
+          if (stored.kind === "abandoned" || !stored.value) {
             abandoned = true
             break
           }
@@ -428,16 +425,26 @@ export const runContactScan = async (
           throw new Error("Contact scan batch finished without a batch")
         }
         const terminal = finished.stopAll || !finished.nextCursor
-        const status = await contactScanService.completePage({
-          runId,
-          expect,
-          resumeCursor: finished.nextCursor,
-          lastSyncedAt: finished.oldestUpdatedAt
-            ? new Date(finished.oldestUpdatedAt)
-            : undefined,
-          currentPageNumber: finished.pageNumber,
-          terminal,
-        })
+        const ended = await persist(batchDeps, "ending the page", () =>
+          contactScanService.completePage({
+            runId,
+            expect,
+            resumeCursor: finished.nextCursor,
+            lastSyncedAt: finished.oldestUpdatedAt
+              ? new Date(finished.oldestUpdatedAt)
+              : undefined,
+            currentPageNumber: finished.pageNumber,
+            terminal,
+          }),
+        )
+        if (ended.kind === "stopped") {
+          return
+        }
+        if (ended.kind === "abandoned") {
+          abandoned = true
+          break
+        }
+        const status = ended.value
         if (status === null) {
           abandoned = true
           break
@@ -478,75 +485,17 @@ export const runContactScan = async (
       // this page was durably persisted as "processed" yet, so the ONLY safe
       // move is to retry the SAME page from the last-good `resumeCursor` —
       // never advance `cursor`/`page.after` past contacts we never actually
-      // imported. `retryOrFail` hands the run back to the scheduler (or fails
-      // it on the last attempt), which re-fetches this exact page next time.
-      let pageResult: Awaited<
-        ReturnType<typeof bulkImportChannelContacts>
-      > | null = null
+      // imported. `importPageContacts` hands the run back to the scheduler
+      // (`retryOrFail`) on a throw, which re-fetches this exact page next time.
+      let pageResult: Awaited<ReturnType<typeof importPageContacts>> = null
       if (filtered.itemsToProcess.length > 0) {
-        try {
-          pageResult = await bulkImportChannelContacts({
-            captureProfileSnapshot: supportsProfileSnapshot(
-              context.inbox.channel,
-            ),
-            inbox: context.inbox,
-            workspaceId,
-            contacts: filtered.itemsToProcess.map((entry) => entry.contact),
-          })
-        } catch (error) {
-          logger.error(
-            { err: error, runId, pageNumber },
-            "[contact-scan] bulk import threw — retrying this page",
-          )
-          const outcome = await contactScanService.retryOrFail({
-            runId,
-            expect,
-            retryError: CONTACT_SCAN_ERRORS.pageImportFailed,
-          })
-          if (outcome === null) {
-            logger.warn(
-              { runId },
-              "[contact-scan] retry reset lost the claim — abandoning",
-            )
-          }
+        pageResult = await importPageContacts(batchDeps, {
+          contacts: filtered.itemsToProcess.map((entry) => entry.contact),
+          pageNumber,
+        })
+        if (!pageResult) {
           return
         }
-      }
-
-      // Contacts for this page are already durably committed at this point.
-      // Quota accounting is best-effort and must never fail or skip the page;
-      // avatars hydrate lazily through the media proxy when viewed.
-      if (pageResult && pageResult.importedContacts > 0 && ownerId) {
-        await quotaEnforcementService
-          .incrementBy({
-            userId: ownerId,
-            metric: "contacts",
-            count: pageResult.importedContacts,
-          })
-          .catch((error) => {
-            logger.error(
-              { err: error, runId, pageNumber },
-              "[contact-scan] quota increment failed — continuing (info-only)",
-            )
-          })
-      }
-
-      if (
-        supportsProfileSnapshot(context.inbox.channel) &&
-        pageResult?.newContactInboxIds.size
-      ) {
-        await enqueueProfileSnapshotJobs({
-          contactInboxIds: [...pageResult.newContactInboxIds.values()].map(
-            (link) => link.contactInboxId,
-          ),
-          inboxId: context.inbox.id,
-          workspaceId,
-        }).catch((err) => {
-          logger.warn(
-            { err, inboxId: context.inbox.id, workspaceId },
-            "[contact-scan] Profile snapshot enqueue failed; recovery will retry",
-          )
-        })
       }
 
       oldestProcessed = filtered.oldestProcessed

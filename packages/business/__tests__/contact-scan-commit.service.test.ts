@@ -89,11 +89,7 @@ describe("contactScanService.commitScanItem", () => {
   test("runs the lock, the scoped fill and the run write in one transaction", async () => {
     const result = await contactScanService.commitScanItem(commitInput)
 
-    expect(result).toEqual({
-      committed: true,
-      phoneFilled: true,
-      emailFilled: true,
-    })
+    expect(result).toBe(true)
     expect(mocks.transaction).toHaveBeenCalledOnce()
     expect(mocks.lockContactScanRun).toHaveBeenCalledWith({
       runId: "run-1",
@@ -190,11 +186,7 @@ describe("contactScanService.commitScanItem", () => {
       coverageLimited: true,
     })
 
-    expect(result).toEqual({
-      committed: true,
-      phoneFilled: false,
-      emailFilled: true,
-    })
+    expect(result).toBe(true)
     expect(mocks.incrementProgress.mock.calls[0][0].increments).toEqual({
       currentScan: 1,
       phoneFilledCount: 0,
@@ -216,7 +208,7 @@ describe("contactScanService.commitScanItem", () => {
 
     const result = await contactScanService.commitScanItem(commitInput)
 
-    expect(result).toEqual({ committed: false })
+    expect(result).toBe(false)
     expect(mocks.enrichForContactInbox).not.toHaveBeenCalled()
     expect(mocks.incrementProgress).not.toHaveBeenCalled()
   })
@@ -228,11 +220,7 @@ describe("contactScanService.commitScanItem", () => {
 
     const result = await contactScanService.commitScanItem(commitInput)
 
-    expect(result).toEqual({
-      committed: true,
-      phoneFilled: false,
-      emailFilled: false,
-    })
+    expect(result).toBe(true)
     expect(mocks.enrichForContactInbox).not.toHaveBeenCalled()
     expect(mocks.incrementProgress).not.toHaveBeenCalled()
   })
@@ -301,6 +289,24 @@ describe("contactScanService.markScanItemsDone", () => {
     expect(mocks.incrementProgress).toHaveBeenCalledOnce()
     expect(mocks.incrementProgress.mock.calls[0][0].increments).toEqual({
       currentScan: 1,
+    })
+  })
+
+  test("items marked done as not read count toward limited coverage, once each", async () => {
+    mocks.lockContactScanRun.mockResolvedValue({
+      progressCheckpoint: checkpoint(["conv-2"]),
+    })
+
+    await contactScanService.markScanItemsDone({
+      runId: "run-1",
+      expect: EXPECT,
+      conversationIds: ["conv-1", "conv-2", "conv-3"],
+      coverageLimited: true,
+    })
+
+    expect(mocks.incrementProgress.mock.calls[0][0].increments).toEqual({
+      currentScan: 2,
+      limitedCoverageCount: 2,
     })
   })
 

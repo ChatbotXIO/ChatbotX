@@ -70,7 +70,8 @@ export const CONTACT_SCAN_ERRORS = {
   /** A single conversation page failed to import; the walk continued past it. */
   pageFailed: "pageFailed",
   /**
-   * `bulkImportChannelContacts` threw for the current page. Distinct from
+   * A durable write of the current page threw (`bulkImportChannelContacts`, or
+   * saving / committing the page's batch). Distinct from
    * `pageFailed` (which used to mean "the walk continued past a lost page"):
    * this sentinel means the walk STOPPED and handed the run back to the
    * scheduler (`retryOrFail`) so the SAME page is retried from the last

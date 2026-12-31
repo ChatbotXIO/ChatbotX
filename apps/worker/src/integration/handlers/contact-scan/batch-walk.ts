@@ -52,22 +52,45 @@ export type BatchWalkDeps = {
   ownerId: string | undefined
 }
 
+/** The batch ran to its end; `checkpoint` is what to carry on with. */
+type BatchDone = { kind: "done"; checkpoint: ContactScanCheckpoint }
+
+/** Stop here and continue the SAME page after `delayMs` (a wait or the chunk deadline). */
+type BatchYield = { kind: "yield"; delayMs: number }
+
+/** The run was handed back (`retryOrFail`) or ended; nothing more to do. */
+export type BatchStopped = { kind: "stopped" }
+
+/** The claim was lost or the run cancelled; nothing was written. */
+type BatchAbandoned = { kind: "abandoned" }
+
 /** What a batch step ended with: the caller acts on it, never on a thrown sentinel. */
 export type BatchStepOutcome =
-  | { kind: "done"; checkpoint: ContactScanCheckpoint }
-  /** Stop here and continue the SAME page after `delayMs` (a wait or the chunk deadline). */
-  | { kind: "yield"; delayMs: number }
-  /** The run was handed back (`retryOrFail`) or ended; nothing more to do. */
-  | { kind: "stopped" }
-  /** The claim was lost or the run cancelled; nothing was written. */
-  | { kind: "abandoned" }
+  | BatchDone
+  | BatchYield
+  | BatchStopped
+  | BatchAbandoned
+
+/** A step went through; `checkpoint` is what to carry on with. */
+type BatchOk = { kind: "ok"; checkpoint: ContactScanCheckpoint }
 
 /** What importing a batch's contacts ended with. */
-type BatchImportOutcome =
-  | { kind: "ok"; checkpoint: ContactScanCheckpoint }
-  /** The import threw and the run was handed back for a retry of this page. */
-  | { kind: "stopped" }
-  | { kind: "abandoned" }
+type BatchImportOutcome = BatchOk | BatchStopped | BatchAbandoned
+
+/** A durable write went through; `value` is what it returned. */
+type Persisted<Value> = { kind: "written"; value: Value }
+
+/** What `persist` ended with. */
+export type PersistOutcome<Value> =
+  | Persisted<Value>
+  | BatchStopped
+  | BatchAbandoned
+
+type ContactImportResult = Awaited<ReturnType<typeof bulkImportChannelContacts>>
+
+type ContactImportInput = Parameters<
+  typeof bulkImportChannelContacts
+>[0]["contacts"]
 
 export const emptyCheckpoint = (): ContactScanCheckpoint => ({
   v: 1,
@@ -110,6 +133,129 @@ export const buildBatch = (input: {
   })),
 })
 
+/**
+ * Hands the run back for a bounded retry of the SAME page (`retryOrFail`): the
+ * last durable checkpoint stays, so nothing is listed, imported or counted twice.
+ * When the hand-back itself throws, the job is abandoned instead (see below).
+ */
+const handBack = async (
+  deps: BatchWalkDeps,
+): Promise<BatchStopped | BatchAbandoned> => {
+  let outcome: Awaited<ReturnType<typeof contactScanService.retryOrFail>>
+  try {
+    outcome = await contactScanService.retryOrFail({
+      runId: deps.runId,
+      expect: deps.expect,
+      retryError: CONTACT_SCAN_ERRORS.pageImportFailed,
+    })
+  } catch (error) {
+    // The database is failing for the hand-back too. Do NOT classify this as a
+    // provider error (that would `finish(failed)` and clear the checkpoint):
+    // abandon the job and leave the run `running` with its checkpoint. The
+    // scheduler re-picks a `running` scan whose heartbeat is over an hour stale
+    // (`pickDueRuns` via `contactScanService.pickDue`, bounded by
+    // `CONTACT_SCAN_MAX_ATTEMPTS`), and the replay resumes from the checkpoint.
+    logger.error(
+      { err: error, runId: deps.runId },
+      "[contact-scan] handing the run back failed — abandoning; the scheduler re-picks it once stale",
+    )
+    return { kind: "abandoned" }
+  }
+  if (outcome === null) {
+    logger.warn(
+      { runId: deps.runId },
+      "[contact-scan] retry reset lost the claim — abandoning",
+    )
+  }
+  return { kind: "stopped" }
+}
+
+/**
+ * Runs a durable write of the batch walk. A throw here is a database failure,
+ * not a provider one: it goes back for a bounded retry and never reaches the
+ * provider-error classifier (which would fail the run and clear the batch).
+ */
+export const persist = async <Value>(
+  deps: BatchWalkDeps,
+  step: string,
+  write: () => Promise<Value>,
+): Promise<PersistOutcome<Value>> => {
+  try {
+    return { kind: "written", value: await write() }
+  } catch (error) {
+    logger.error(
+      { err: error, runId: deps.runId },
+      `[contact-scan] ${step} threw — retrying this page`,
+    )
+    return handBack(deps)
+  }
+}
+
+/**
+ * Imports one page's contacts, counts the quota and queues profile snapshots.
+ * An import that throws hands the run back for a retry of the same page.
+ *
+ * @returns the import result, or `null` when the run was handed back (or
+ * abandoned because the hand-back failed too).
+ */
+export const importPageContacts = async (
+  deps: BatchWalkDeps,
+  input: { contacts: ContactImportInput; pageNumber: number },
+): Promise<ContactImportResult | null> => {
+  const { runId, workspaceId, context } = deps
+  let result: ContactImportResult
+  try {
+    result = await bulkImportChannelContacts({
+      captureProfileSnapshot: supportsProfileSnapshot(context.inbox.channel),
+      inbox: context.inbox,
+      workspaceId,
+      contacts: input.contacts,
+    })
+  } catch (error) {
+    logger.error(
+      { err: error, runId, pageNumber: input.pageNumber },
+      "[contact-scan] bulk import threw — retrying this page",
+    )
+    await handBack(deps)
+    return null
+  }
+
+  // The contacts are committed. Quota accounting and avatars are best effort
+  // and never fail or skip the page.
+  if (result.importedContacts > 0 && deps.ownerId) {
+    await quotaEnforcementService
+      .incrementBy({
+        userId: deps.ownerId,
+        metric: "contacts",
+        count: result.importedContacts,
+      })
+      .catch((error) => {
+        logger.error(
+          { err: error, runId, pageNumber: input.pageNumber },
+          "[contact-scan] quota increment failed — continuing (info-only)",
+        )
+      })
+  }
+  if (
+    supportsProfileSnapshot(context.inbox.channel) &&
+    result.newContactInboxIds.size
+  ) {
+    await enqueueProfileSnapshotJobs({
+      contactInboxIds: [...result.newContactInboxIds.values()].map(
+        (link) => link.contactInboxId,
+      ),
+      inboxId: context.inbox.id,
+      workspaceId,
+    }).catch((err) => {
+      logger.warn(
+        { err, inboxId: context.inbox.id, workspaceId },
+        "[contact-scan] Profile snapshot enqueue failed; recovery will retry",
+      )
+    })
+  }
+  return result
+}
+
 /** Guarded write of the checkpoint; `false` when the run is no longer ours. */
 const saveCheckpoint = async (
   deps: BatchWalkDeps,
@@ -133,84 +279,34 @@ export const storeBatch = (
   deps: BatchWalkDeps,
   checkpoint: ContactScanCheckpoint,
   batch: ContactScanCheckpointBatch,
-): Promise<boolean> => saveCheckpoint(deps, { ...checkpoint, batch })
+): Promise<PersistOutcome<boolean>> =>
+  persist(deps, "storing the batch", () =>
+    saveCheckpoint(deps, { ...checkpoint, batch }),
+  )
 
 /**
  * Imports the batch's contacts (once), counts the quota, queues profile
  * snapshots, and records `imported` with each item's contact inbox in ONE
- * guarded write. An import that throws hands the run back for a retry of the
- * same page: the batch is still stored, so nothing is listed twice.
+ * guarded write. A failure of the import or of that write hands the run back
+ * for a retry of the same page: the batch is still stored, so nothing is listed
+ * twice.
  */
 const importBatch = async (
   deps: BatchWalkDeps,
   checkpoint: ContactScanCheckpoint,
   batch: ContactScanCheckpointBatch,
 ): Promise<BatchImportOutcome> => {
-  const { runId, workspaceId, context } = deps
   if (batch.imported || batch.items.length === 0) {
     return { kind: "ok", checkpoint }
   }
-  let result: Awaited<ReturnType<typeof bulkImportChannelContacts>>
-  try {
-    result = await bulkImportChannelContacts({
-      captureProfileSnapshot: supportsProfileSnapshot(context.inbox.channel),
-      inbox: context.inbox,
-      workspaceId,
-      contacts: batch.items.flatMap((item) =>
-        item.contact ? [item.contact] : [],
-      ),
-    })
-  } catch (error) {
-    logger.error(
-      { err: error, runId, pageNumber: batch.pageNumber },
-      "[contact-scan] bulk import threw — retrying this page",
-    )
-    const outcome = await contactScanService.retryOrFail({
-      runId,
-      expect: deps.expect,
-      retryError: CONTACT_SCAN_ERRORS.pageImportFailed,
-    })
-    if (outcome === null) {
-      logger.warn(
-        { runId },
-        "[contact-scan] retry reset lost the claim — abandoning",
-      )
-    }
+  const result = await importPageContacts(deps, {
+    contacts: batch.items.flatMap((item) =>
+      item.contact ? [item.contact] : [],
+    ),
+    pageNumber: batch.pageNumber,
+  })
+  if (!result) {
     return { kind: "stopped" }
-  }
-
-  // The contacts are committed. Quota accounting and avatars are best effort
-  // and never fail or skip the page.
-  if (result.importedContacts > 0 && deps.ownerId) {
-    await quotaEnforcementService
-      .incrementBy({
-        userId: deps.ownerId,
-        metric: "contacts",
-        count: result.importedContacts,
-      })
-      .catch((error) => {
-        logger.error(
-          { err: error, runId, pageNumber: batch.pageNumber },
-          "[contact-scan] quota increment failed — continuing (info-only)",
-        )
-      })
-  }
-  if (
-    supportsProfileSnapshot(context.inbox.channel) &&
-    result.newContactInboxIds.size
-  ) {
-    await enqueueProfileSnapshotJobs({
-      contactInboxIds: [...result.newContactInboxIds.values()].map(
-        (link) => link.contactInboxId,
-      ),
-      inboxId: context.inbox.id,
-      workspaceId,
-    }).catch((err) => {
-      logger.warn(
-        { err, inboxId: context.inbox.id, workspaceId },
-        "[contact-scan] Profile snapshot enqueue failed; recovery will retry",
-      )
-    })
   }
 
   const next: ContactScanCheckpoint = {
@@ -230,22 +326,29 @@ const importBatch = async (
       }),
     },
   }
-  const rows = await contactScanService.incrementProgress({
-    runId,
-    increments: {
-      importedContactCount: result.importedContacts,
-      skippedCount: result.skippedContacts,
-    },
-    fields: {
-      progressCheckpoint: next,
-      currentStep: `page ${batch.pageNumber} imported`,
-      currentError: null,
-      attempts: 1,
-      lastHeartbeatAt: new Date(),
-    },
-    expect: deps.expect,
-  })
-  return rows === 0 ? { kind: "abandoned" } : { kind: "ok", checkpoint: next }
+  const written = await persist(deps, "recording the import", () =>
+    contactScanService.incrementProgress({
+      runId: deps.runId,
+      increments: {
+        importedContactCount: result.importedContacts,
+        skippedCount: result.skippedContacts,
+      },
+      fields: {
+        progressCheckpoint: next,
+        currentStep: `page ${batch.pageNumber} imported`,
+        currentError: null,
+        attempts: 1,
+        lastHeartbeatAt: new Date(),
+      },
+      expect: deps.expect,
+    }),
+  )
+  if (written.kind !== "written") {
+    return written
+  }
+  return written.value === 0
+    ? { kind: "abandoned" }
+    : { kind: "ok", checkpoint: next }
 }
 
 const withItem = (
@@ -304,7 +407,11 @@ const readItem = async (
       break
     }
     if (deps.pacing.waitMs > 0 || Date.now() >= deps.deadline) {
-      if (!(await save())) {
+      const saved = await persist(deps, "saving the item", save)
+      if (saved.kind !== "written") {
+        return saved
+      }
+      if (!saved.value) {
         return { kind: "abandoned" }
       }
       const delayMs =
@@ -380,23 +487,61 @@ const readItem = async (
 
   // One write finishes the conversation: the commit stores the contact info,
   // the counters, the item as done and the run-wide request count together.
-  const committed = await contactScanService.commitScanItem({
-    runId,
-    expect: deps.expect,
-    workspaceId: deps.workspaceId,
-    inboxId: context.inbox.id,
-    contactInboxId,
-    conversationId: item.conversationId,
-    found: item.discovery?.found ?? {},
-    coverageLimited: Boolean(item.coverageLimited),
-    discoveryRequests: checkpoint.discoveryRequests,
-  })
-  if (!committed.committed) {
+  const committed = await persist(deps, "committing the item", () =>
+    contactScanService.commitScanItem({
+      runId,
+      expect: deps.expect,
+      workspaceId: deps.workspaceId,
+      inboxId: context.inbox.id,
+      contactInboxId,
+      conversationId: item.conversationId,
+      found: item.discovery?.found ?? {},
+      coverageLimited: Boolean(item.coverageLimited),
+      discoveryRequests: checkpoint.discoveryRequests,
+    }),
+  )
+  if (committed.kind !== "written") {
+    return committed
+  }
+  if (!committed.value) {
     return { kind: "abandoned" }
   }
   return {
     kind: "done",
     checkpoint: withItem(checkpoint, finishedContactScanCheckpointItem(item)),
+  }
+}
+
+/** Marks items done in ONE guarded write; the checkpoint comes back with them done. */
+const markDone = async (
+  deps: BatchWalkDeps,
+  checkpoint: ContactScanCheckpoint,
+  items: ContactScanCheckpointItem[],
+  options: { coverageLimited?: boolean } = {},
+): Promise<BatchOk | BatchStopped | BatchAbandoned> => {
+  if (items.length === 0) {
+    return { kind: "ok", checkpoint }
+  }
+  const marked = await persist(deps, "marking items done", () =>
+    contactScanService.markScanItemsDone({
+      runId: deps.runId,
+      expect: deps.expect,
+      conversationIds: items.map((item) => item.conversationId),
+      ...options,
+    }),
+  )
+  if (marked.kind !== "written") {
+    return marked
+  }
+  if (!marked.value) {
+    return { kind: "abandoned" }
+  }
+  return {
+    kind: "ok",
+    checkpoint: items.reduce(
+      (next, item) => withItem(next, finishedContactScanCheckpointItem(item)),
+      checkpoint,
+    ),
   }
 }
 
@@ -422,45 +567,53 @@ export const runBatch = async (
 
   const open = (checkpoint.batch?.items ?? []).filter((item) => !item.done)
   const withInbox = open.filter((item) => item.contactInboxId)
-  const gaps =
-    withInbox.length > 0
-      ? await contactService.findEnrichableContactInfo({
-          workspaceId: deps.workspaceId,
-          inboxId: deps.context.inbox.id,
-          contactInboxIds: withInbox.map(
-            (item) => item.contactInboxId as string,
-          ),
-        })
-      : new Map<string, ContactInfoGaps>()
+  let gaps = new Map<string, ContactInfoGaps>()
+  if (withInbox.length > 0) {
+    const found = await persist(deps, "looking up the contact gaps", () =>
+      contactService.findEnrichableContactInfo({
+        workspaceId: deps.workspaceId,
+        inboxId: deps.context.inbox.id,
+        contactInboxIds: withInbox.map((item) => item.contactInboxId as string),
+      }),
+    )
+    if (found.kind !== "written") {
+      return found
+    }
+    gaps = found.value
+  }
 
   const nothingToFill = open.filter(
     (item) => !(item.contactInboxId && gaps.has(item.contactInboxId)),
   )
-  if (nothingToFill.length > 0) {
-    const marked = await contactScanService.markScanItemsDone({
-      runId: deps.runId,
-      expect: deps.expect,
-      conversationIds: nothingToFill.map((item) => item.conversationId),
-    })
-    if (!marked) {
-      return { kind: "abandoned" }
-    }
-    for (const item of nothingToFill) {
-      checkpoint = withItem(checkpoint, finishedContactScanCheckpointItem(item))
-    }
+  const finishedMarked = await markDone(deps, checkpoint, nothingToFill)
+  if (finishedMarked.kind !== "ok") {
+    return finishedMarked
   }
+  checkpoint = finishedMarked.checkpoint
 
-  for (const item of open) {
-    const contactInboxId = item.contactInboxId
-    const itemGaps = contactInboxId ? gaps.get(contactInboxId) : undefined
-    if (!(contactInboxId && itemGaps)) {
-      continue
+  const toRead = open.filter(
+    (item) => item.contactInboxId && gaps.has(item.contactInboxId),
+  )
+  for (const [index, item] of toRead.entries()) {
+    if (
+      checkpoint.discoveryRequests >=
+      CONTACT_SCAN_PACING.maxDiscoveryRequestsPerRun
+    ) {
+      // The run's request budget is used: discovery stops for the rest of the
+      // run, so every conversation left is marked done, not read, in ONE write.
+      const skipped = await markDone(deps, checkpoint, toRead.slice(index), {
+        coverageLimited: true,
+      })
+      return skipped.kind === "ok"
+        ? { kind: "done", checkpoint: skipped.checkpoint }
+        : skipped
     }
+    const contactInboxId = item.contactInboxId as string
     const outcome = await readItem(
       deps,
       checkpoint,
       item,
-      itemGaps,
+      gaps.get(contactInboxId) as ContactInfoGaps,
       contactInboxId,
     )
     if (outcome.kind !== "done") {

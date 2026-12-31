@@ -57,7 +57,9 @@ vi.mock("@chatbotx.io/business", () => ({
   workspaceService: { find: mocks.findWorkspace },
 }))
 
-vi.mock("@chatbotx.io/business/contact-scan", () => ({
+vi.mock("@chatbotx.io/business/contact-scan", async () => ({
+  readContactScanCheckpoint: (await import("@chatbotx.io/database/partials"))
+    .contactScanCheckpointSchema.parse,
   CONTACT_SCAN_ERRORS: {
     integrationUnavailable: "integrationUnavailable",
     tokenInvalid: "tokenInvalid",
@@ -296,11 +298,7 @@ beforeEach(() => {
         )
       }
       markDone([input.conversationId])
-      return Promise.resolve({
-        committed: true,
-        phoneFilled: Boolean(input.found.phoneNumber),
-        emailFilled: Boolean(input.found.email),
-      })
+      return Promise.resolve(true)
     },
   )
   mocks.markScanItemsDone.mockImplementation(
@@ -808,11 +806,39 @@ describe("runContactScan — phone and email discovery", () => {
 
       // 2 requests were left: u1 got them (cut by the budget), u2 got none.
       expect(mocks.readMessagePage).toHaveBeenCalledTimes(2)
-      expect(commits().map((commit) => commit.coverageLimited)).toEqual([
-        true,
-        true,
-      ])
+      expect(commits().map((commit) => commit.coverageLimited)).toEqual([true])
+      // u2 is not read: it is marked done as limited coverage, in one write.
+      expect(mocks.markScanItemsDone).toHaveBeenCalledOnce()
+      expect(mocks.markScanItemsDone).toHaveBeenCalledWith(
+        expect.objectContaining({
+          conversationIds: ["conv-u2"],
+          coverageLimited: true,
+        }),
+      )
       expect(mocks.bulkImport).toHaveBeenCalledOnce()
+      expect(mocks.completePage).toHaveBeenCalledWith(
+        expect.objectContaining({ terminal: true }),
+      )
+    })
+
+    it("once the run's request budget is spent, every conversation left is marked done as limited in ONE write, with no read and no commit each", async () => {
+      mocks.listPage.mockResolvedValue({
+        entries: ["u1", "u2", "u3", "u4", "u5"].map(conversation),
+      })
+      db.checkpoint = { v: 1, discoveryRequests: 6, batch: null }
+      mocks.claim.mockImplementation(() => Promise.resolve(run()))
+
+      await go()
+
+      expect(mocks.readMessagePage).not.toHaveBeenCalled()
+      expect(mocks.commitScanItem).not.toHaveBeenCalled()
+      expect(mocks.markScanItemsDone).toHaveBeenCalledOnce()
+      expect(mocks.markScanItemsDone.mock.calls[0][0]).toMatchObject({
+        conversationIds: ["u1", "u2", "u3", "u4", "u5"].map(
+          (id) => `conv-${id}`,
+        ),
+        coverageLimited: true,
+      })
       expect(mocks.completePage).toHaveBeenCalledWith(
         expect.objectContaining({ terminal: true }),
       )
@@ -982,6 +1008,106 @@ describe("runContactScan — phone and email discovery", () => {
       })
     })
 
+    it("a commit that fails to persist goes back for a bounded retry, never to the provider classifier; the resume commits it once", async () => {
+      mocks.listPage.mockResolvedValue({ entries: [conversation("u1")] })
+      mocks.readMessagePage.mockResolvedValue(
+        messagePage([{ text: PHONE_TEXT }]),
+      )
+      mocks.commitScanItem.mockRejectedValueOnce(new Error("statement timeout"))
+
+      await go()
+
+      expect(mocks.retryOrFail).toHaveBeenCalledWith({
+        runId: RUN_ID,
+        expect: GUARD,
+        retryError: "pageImportFailed",
+      })
+      expect(mocks.classifyError).not.toHaveBeenCalled()
+      expect(mocks.logProviderError).not.toHaveBeenCalled()
+      expect(mocks.finish).not.toHaveBeenCalled()
+      // The last durable checkpoint stays: batch stored, imported, item open.
+      expect(db.checkpoint?.batch?.imported).toBe(true)
+      expect(storedItems().map((item) => item.done)).toEqual([false])
+      mocks.listPage.mockClear()
+
+      await go()
+
+      expect(mocks.listPage).not.toHaveBeenCalled()
+      expect(mocks.bulkImport).toHaveBeenCalledOnce()
+      expect(mocks.retryOrFail).toHaveBeenCalledOnce()
+      // Two attempts, one success: the item is counted by that one commit.
+      expect(mocks.commitScanItem).toHaveBeenCalledTimes(2)
+      expect(mocks.commitScanItem.mock.results[1]?.type).toBe("return")
+      expect(mocks.completePage).toHaveBeenCalledWith(
+        expect.objectContaining({ terminal: true }),
+      )
+    })
+
+    it("when the hand-back fails too, the job is abandoned: no classifier, no finish, the checkpoint stays, and the scheduler's replay commits once", async () => {
+      mocks.listPage.mockResolvedValue({ entries: [conversation("u1")] })
+      mocks.readMessagePage.mockResolvedValue(
+        messagePage([{ text: PHONE_TEXT }]),
+      )
+      mocks.commitScanItem.mockRejectedValueOnce(new Error("statement timeout"))
+      mocks.retryOrFail.mockRejectedValueOnce(new Error("statement timeout"))
+
+      await go()
+
+      expect(mocks.retryOrFail).toHaveBeenCalledOnce()
+      expect(mocks.classifyError).not.toHaveBeenCalled()
+      expect(mocks.logProviderError).not.toHaveBeenCalled()
+      expect(mocks.finish).not.toHaveBeenCalled()
+      expect(mocks.completePage).not.toHaveBeenCalled()
+      expect(db.checkpoint?.batch?.imported).toBe(true)
+      expect(storedItems().map((item) => item.done)).toEqual([false])
+      mocks.listPage.mockClear()
+
+      // The scheduler re-picks the stale run: a new claim resumes the batch.
+      await go()
+
+      expect(mocks.listPage).not.toHaveBeenCalled()
+      expect(mocks.bulkImport).toHaveBeenCalledOnce()
+      // One failed attempt, one commit that went through: nothing counted twice.
+      expect(mocks.commitScanItem).toHaveBeenCalledTimes(2)
+      expect(mocks.retryOrFail).toHaveBeenCalledOnce()
+      expect(mocks.finish).not.toHaveBeenCalled()
+      expect(mocks.completePage).toHaveBeenCalledWith(
+        expect.objectContaining({ terminal: true }),
+      )
+    })
+
+    it("when the hand-back fails after a failed import or page end, the job is abandoned the same way", async () => {
+      mocks.listPage.mockResolvedValue({ entries: [conversation("u1")] })
+      mocks.readMessagePage.mockResolvedValue(
+        messagePage([{ text: "hello there" }]),
+      )
+      mocks.retryOrFail.mockRejectedValue(new Error("statement timeout"))
+      mocks.bulkImport.mockRejectedValueOnce(new Error("db down"))
+
+      await go()
+
+      mocks.completePage.mockRejectedValueOnce(new Error("db down"))
+      await go()
+
+      expect(mocks.retryOrFail).toHaveBeenCalledTimes(2)
+      expect(mocks.classifyError).not.toHaveBeenCalled()
+      expect(mocks.finish).not.toHaveBeenCalled()
+    })
+
+    it("a page end that fails to persist goes back for a bounded retry too", async () => {
+      mocks.listPage.mockResolvedValue({ entries: [conversation("u1")] })
+      mocks.readMessagePage.mockResolvedValue(
+        messagePage([{ text: "hello there" }]),
+      )
+      mocks.completePage.mockRejectedValueOnce(new Error("db down"))
+
+      await go()
+
+      expect(mocks.retryOrFail).toHaveBeenCalledOnce()
+      expect(mocks.classifyError).not.toHaveBeenCalled()
+      expect(mocks.finish).not.toHaveBeenCalled()
+    })
+
     it("a contact import that throws hands the page back for a retry; the batch stays stored", async () => {
       mocks.listPage.mockResolvedValue({ entries: [conversation("u1")] })
       mocks.bulkImport.mockRejectedValue(new Error("db down"))
@@ -1006,7 +1132,7 @@ describe("runContactScan — phone and email discovery", () => {
       mocks.readMessagePage.mockResolvedValue(
         messagePage([{ text: PHONE_TEXT }]),
       )
-      mocks.commitScanItem.mockResolvedValue({ committed: false })
+      mocks.commitScanItem.mockResolvedValue(false)
 
       await go()
 
