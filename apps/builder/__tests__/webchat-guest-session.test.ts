@@ -57,7 +57,9 @@ vi.mock("@chatbotx.io/utils", async (importOriginal) => {
 const { kyGet, kyPost } = vi.hoisted(() => ({
   kyGet: vi.fn(),
   kyPost: vi.fn(
-    async (_url: string, _options: { json: { postback?: string } }) => ({}),
+    async (_url: string, _options: { json: { postback?: string } }) => ({
+      json: async (): Promise<unknown> => ({ data: null }),
+    }),
   ),
 }))
 vi.mock("ky", async (importOriginal) => ({
@@ -98,6 +100,7 @@ const makeWebchatMessage = (id: string, clientId = "client-a") =>
     text: "message",
   }) as never
 
+const TRAILING_NUMBER = /\d+$/
 const GUEST_ID_UUID_PATTERN =
   /^workspace-1:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -494,18 +497,25 @@ describe("webchat guest session store", () => {
 })
 
 describe("webchat guest session catch-up", () => {
-  const botMessage = (id: string) =>
+  /** A server time `second` seconds into the conversation. */
+  const serverTime = (second: number) =>
+    new Date(Date.UTC(2026, 0, 1, 0, 0, second))
+  /** Ids end in the server order: `missed-2` is stored before `live-3`. */
+  const storedMessage = (
+    id: string,
+    messageType: "incoming" | "outgoing",
+    text = "message",
+  ) =>
     ({
       ...(makeWebchatMessage(id, "") as object),
       clientId: null,
-      messageType: "outgoing",
+      createdAt: serverTime(Number(id.match(TRAILING_NUMBER)?.[0] ?? 0)),
+      messageType,
+      text,
     }) as never
-  const visitorMessage = (id: string) =>
-    ({
-      ...(makeWebchatMessage(id, "") as object),
-      clientId: null,
-      messageType: "incoming",
-    }) as never
+  const botMessage = (id: string) => storedMessage(id, "outgoing")
+  const visitorMessage = (id: string, text?: string) =>
+    storedMessage(id, "incoming", text)
 
   /** The server answers newest first. */
   const page = (newestFirst: unknown[], nextCursor: string | null = null) => ({
@@ -630,7 +640,7 @@ describe("webchat guest session catch-up", () => {
     const sentId = ids(store).at(-1)
     latest.resolve(
       page([
-        visitorMessage("server-copy-of-hi"),
+        visitorMessage("server-copy-of-hi-4", "hi"),
         botMessage("live-3"),
         botMessage("missed-2"),
         botMessage("history-1"),
@@ -721,12 +731,12 @@ describe("webchat guest session catch-up", () => {
     store.getState().sendMessage("hi", "client-a")
     const sentId = ids(store).at(-1)
     respond(
-      page([botMessage("welcome-1"), visitorMessage("server-copy-of-hi")]),
+      page([visitorMessage("copy-of-hi-2", "hi"), botMessage("welcome-1")]),
     )
 
     await store.getState().syncLatestMessages()
 
-    expect(ids(store)).toEqual([sentId, "welcome-1"])
+    expect(ids(store)).toEqual(["welcome-1", sentId])
   })
 
   test("overlapping catch-ups add each missed message once", async () => {
@@ -789,6 +799,417 @@ describe("webchat guest session catch-up", () => {
     respond(page([botMessage("missed-1")]))
     await store.getState().syncLatestMessages()
     expect(ids(store)).toEqual(["missed-1"])
+  })
+
+  test("keeps server order with no duplicates after a failed first load", async () => {
+    const store = createStartedStore()
+    const failed = defer()
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined)
+    const load = store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    failed.reject(new Error("offline"))
+    await expect(load).rejects.toThrow("offline")
+    store.getState().handleNewMessage(botMessage("bot-4"))
+
+    respond(
+      page([
+        botMessage("bot-4"),
+        visitorMessage("visitor-3"),
+        botMessage("bot-2"),
+        visitorMessage("visitor-1"),
+      ]),
+    )
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["visitor-1", "bot-2", "visitor-3", "bot-4"])
+  })
+
+  test("shows a send in flight once during a catch-up, then in server order", async () => {
+    const store = createStartedStore()
+    respond(page([botMessage("welcome-1")]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    store.getState().sendMessage("hi", "client-a")
+    const sentId = ids(store).at(-1)
+
+    respond(
+      page([
+        botMessage("reply-4"),
+        visitorMessage("copy-3", "hi"),
+        botMessage("welcome-2"),
+        botMessage("welcome-1"),
+      ]),
+    )
+    await store.getState().syncLatestMessages()
+    expect(ids(store)).toEqual(["welcome-1", "welcome-2", "reply-4", sentId])
+
+    store
+      .getState()
+      .confirmSentMessage("client-a", visitorMessage("copy-3", "hi"))
+
+    expect(ids(store)).toEqual(["welcome-1", "welcome-2", "copy-3", "reply-4"])
+    expect(store.getState().messages[2]).toMatchObject({
+      clientId: "client-a",
+      conversationId: "conversation-1",
+      createdAt: serverTime(3),
+    })
+  })
+
+  test.each([
+    ["before", true],
+    ["after", false],
+  ])("shows a sent message once when its echo arrives %s the response", (_name, echoFirst) => {
+    const store = createStartedStore()
+    store.getState().sendMessage("hi", "client-a")
+    const stored = visitorMessage("copy-1", "hi")
+    const echo = () =>
+      store.getState().handleNewMessage({
+        ...(stored as object),
+        clientId: "client-a",
+      } as never)
+    const respondToSend = () =>
+      store.getState().confirmSentMessage("client-a", stored)
+
+    for (const step of echoFirst
+      ? [echo, respondToSend]
+      : [respondToSend, echo]) {
+      step()
+    }
+
+    expect(ids(store)).toEqual(["copy-1"])
+  })
+
+  test("adds an upload from its response once", async () => {
+    const store = createStartedStore()
+    respond(page([visitorMessage("upload-1")]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+
+    store.getState().confirmSentMessage("client-a", visitorMessage("upload-1"))
+    store.getState().confirmSentMessage("client-b", visitorMessage("upload-2"))
+
+    expect(ids(store)).toEqual(["upload-1", "upload-2"])
+  })
+
+  test("keeps a failed send where it was shown", async () => {
+    const store = createStartedStore()
+    respond(page([botMessage("welcome-1")]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    store.getState().sendMessage("hi", "client-a")
+    const failedId = ids(store).at(-1)
+    store.getState().markMessageFailed("client-a", "Network offline")
+
+    respond(page([botMessage("missed-2"), botMessage("welcome-1")]))
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["welcome-1", failedId, "missed-2"])
+  })
+
+  const botRange = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, index) =>
+      botMessage(`bot-${to - index}`),
+    )
+
+  test("reads older pages until one holds a message on screen", async () => {
+    const store = createStartedStore()
+    respond(page([botMessage("bot-1")]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+
+    respond(page(botRange(72, 121), "cursor-1"))
+    respond(page(botRange(22, 71), "cursor-2"))
+    respond(page(botRange(1, 21), "cursor-3"))
+    await store.getState().syncLatestMessages()
+
+    expect(kyGet).toHaveBeenCalledTimes(4)
+    expect(requestedParams(2).get("cursor")).toBe("cursor-1")
+    expect(requestedParams(3).get("cursor")).toBe("cursor-2")
+    expect(ids(store)).toEqual(
+      Array.from({ length: 121 }, (_, index) => `bot-${index + 1}`),
+    )
+  })
+
+  test("stops a catch-up after five pages", async () => {
+    const store = createStartedStore()
+    respond(page([]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+
+    for (const number of [6, 5, 4, 3, 2]) {
+      respond(page([botMessage(`bot-${number}`)], `cursor-${number}`))
+    }
+    await store.getState().syncLatestMessages()
+
+    expect(kyGet).toHaveBeenCalledTimes(6)
+    expect(ids(store)).toEqual(["bot-2", "bot-3", "bot-4", "bot-5", "bot-6"])
+  })
+  const loadedStore = async (...history: unknown[]) => {
+    const store = createStartedStore()
+    respond(page(history))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    return store
+  }
+
+  test("replaces a send whose response was lost with its stored copy", async () => {
+    const store = await loadedStore(botMessage("welcome-1"))
+    store.getState().sendMessage("hi", "client-a")
+    store
+      .getState()
+      .markMessageFailed("client-a", "Failed to fetch", { responseLost: true })
+
+    respond(page([visitorMessage("copy-2", "hi"), botMessage("welcome-1")]))
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["welcome-1", "copy-2"])
+    expect(store.getState().messages[1]?.sendError).toBeFalsy()
+  })
+
+  test("keeps a refused send beside an unseen message of the same text", async () => {
+    const store = await loadedStore(botMessage("welcome-1"))
+    store.getState().sendMessage("hi", "client-a")
+    const failedId = ids(store).at(-1)
+    store.getState().markMessageFailed("client-a", "Too many requests")
+
+    respond(page([visitorMessage("other-2", "hi"), botMessage("welcome-1")]))
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["welcome-1", failedId, "other-2"])
+  })
+
+  test("keeps a later local bubble below a send when it is confirmed", async () => {
+    const store = await loadedStore(botMessage("welcome-1"))
+    store.getState().sendMessage("hi", "client-a")
+    store.getState().sendMessage("again", "client-b")
+    const failedId = ids(store).at(-1)
+    store.getState().markMessageFailed("client-b", "Too many requests")
+
+    store
+      .getState()
+      .confirmSentMessage("client-a", visitorMessage("copy-2", "hi"))
+
+    expect(ids(store)).toEqual(["welcome-1", "copy-2", failedId])
+  })
+
+  test("keeps a failed send that was first on screen above the next one", () => {
+    const store = createStartedStore()
+    store.getState().sendMessage("no", "client-a")
+    const failedId = ids(store).at(-1)
+    store.getState().markMessageFailed("client-a", "Too many requests")
+    store.getState().sendMessage("hi", "client-b")
+
+    store
+      .getState()
+      .confirmSentMessage("client-b", visitorMessage("copy-2", "hi"))
+
+    expect(ids(store)).toEqual([failedId, "copy-2"])
+  })
+
+  test("pages back past one page when live messages are on screen and history never loaded", async () => {
+    const store = createStartedStore()
+    store.getState().handleNewMessage(botMessage("bot-1"))
+
+    respond(page(botRange(12, 61), "cursor-1"))
+    respond(page(botRange(1, 11), "cursor-2"))
+    await store.getState().syncLatestMessages()
+
+    expect(kyGet).toHaveBeenCalledTimes(2)
+    expect(ids(store)).toHaveLength(61)
+    expect(store.getState().nextCursorMessage).toBe("cursor-2")
+  })
+
+  test("keeps paging when a message of the page arrives live during the read", async () => {
+    const store = await loadedStore(botMessage("bot-1"))
+    const latest = defer()
+    respond(page([botMessage("bot-2"), botMessage("bot-1")]))
+
+    const sync = store.getState().syncLatestMessages()
+    store.getState().handleNewMessage(botMessage("bot-3"))
+    latest.resolve(page([botMessage("bot-3")], "cursor-1"))
+    await sync
+
+    expect(ids(store)).toEqual(["bot-1", "bot-2", "bot-3"])
+  })
+
+  test("adds nothing when a later catch-up page fails", async () => {
+    const store = await loadedStore(botMessage("bot-1"))
+    respond(page([botMessage("bot-3")], "cursor-1"))
+    kyGet.mockReturnValueOnce({
+      json: () => Promise.reject(new Error("offline")),
+    })
+
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["bot-1"])
+  })
+
+  test("takes only one stored message as the copy of one send", async () => {
+    const store = await loadedStore(botMessage("welcome-1"))
+    store.getState().sendMessage("ok", "client-a")
+    const sentId = ids(store).at(-1)
+
+    respond(
+      page([
+        visitorMessage("copy-3", "ok"),
+        visitorMessage("other-2", "ok"),
+        botMessage("welcome-1"),
+      ]),
+    )
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["welcome-1", "other-2", sentId])
+  })
+
+  test("keeps an older message of the same text as a send in flight", async () => {
+    const store = createStartedStore()
+    respond(page([botMessage("welcome-3")], "cursor-1"))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+    store.getState().sendMessage("hi", "client-a")
+    const sentId = ids(store).at(-1)
+
+    respond(page([visitorMessage("old-1", "hi")]))
+    await store.getState().loadMoreMessages("workspace-1:guest-1", 50)
+
+    expect(ids(store)).toEqual(["old-1", "welcome-3", sentId])
+  })
+
+  test("does not take a bot message for the copy of a send", async () => {
+    const store = await loadedStore()
+    store.getState().sendMessage("message", "client-a")
+    const sentId = ids(store).at(-1)
+
+    respond(page([botMessage("echoed-1")]))
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["echoed-1", sentId])
+  })
+
+  test("stops treating a send as waiting once answered without a copy", async () => {
+    const store = await loadedStore()
+    store.getState().sendMessage("hi", "client-a")
+    const sentId = ids(store).at(-1)
+    store.getState().confirmSentMessage("client-a", null)
+
+    respond(page([visitorMessage("other-1", "hi")]))
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["other-1", sentId])
+  })
+
+  test("shows a button tap in flight once during a catch-up", async () => {
+    const store = await loadedStore()
+    kyPost.mockReturnValueOnce(new Promise<never>(() => undefined))
+    store.getState().sendPostback(
+      {
+        id: "1",
+        label: " More ",
+        buttonType: "postback",
+        postback: "more-payload",
+      },
+      "Unknown error",
+    )
+    await vi.waitFor(() => expect(kyPost).toHaveBeenCalled())
+
+    respond(page([visitorMessage("copy-1", "More")]))
+    await store.getState().syncLatestMessages()
+
+    expect(store.getState().messages).toHaveLength(1)
+  })
+
+  test("replaces a tap whose response was lost with its stored copy", async () => {
+    const store = await loadedStore()
+    kyPost.mockRejectedValueOnce(new Error("Failed to fetch"))
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined)
+    await store.getState().sendPostback(
+      {
+        id: "1",
+        label: "More",
+        buttonType: "postback",
+        postback: "more-payload",
+      },
+      "Unknown error",
+    )
+
+    respond(page([visitorMessage("copy-1", "More")]))
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["copy-1"])
+  })
+
+  test("does not take an older message of the same text for a lost send", async () => {
+    const store = await loadedStore(botMessage("welcome-5"))
+    store.getState().sendMessage("hi", "client-a")
+    const failedId = ids(store).at(-1)
+    store
+      .getState()
+      .markMessageFailed("client-a", "Failed to fetch", { responseLost: true })
+
+    respond(page([botMessage("welcome-5"), visitorMessage("old-1", "hi")]))
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["old-1", "welcome-5", failedId])
+  })
+
+  test("keeps a lost send when it was made before the history loaded", async () => {
+    const store = createStartedStore()
+    store.getState().sendMessage("hi", "client-a")
+    const failedId = ids(store).at(-1)
+    store
+      .getState()
+      .markMessageFailed("client-a", "Failed to fetch", { responseLost: true })
+
+    respond(page([visitorMessage("old-1", "hi")]))
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toContain(failedId)
+    expect(ids(store)).toContain("old-1")
+  })
+
+  test("keeps two failed sends above a later one in an empty chat", async () => {
+    const store = await loadedStore()
+    for (const clientId of ["client-a", "client-b"]) {
+      store.getState().sendMessage("no", clientId)
+      store.getState().markMessageFailed(clientId, "Too many requests")
+    }
+    const failedIds = ids(store)
+    store.getState().sendMessage("hi", "client-c")
+
+    store
+      .getState()
+      .confirmSentMessage("client-c", visitorMessage("copy-1", "hi"))
+
+    expect(ids(store)).toEqual([...failedIds, "copy-1"])
+  })
+
+  test("reads one page when only local bubbles are on screen", async () => {
+    const store = createStartedStore()
+    store.getState().sendMessage("hi", "client-a")
+    respond(page([botMessage("welcome-1")], "cursor-1"))
+
+    await store.getState().syncLatestMessages()
+
+    expect(kyGet).toHaveBeenCalledTimes(1)
+  })
+
+  test("replaces a tap the server answered with 400 with its stored copy", async () => {
+    const store = await loadedStore()
+    const { default: ky } = await vi.importActual<typeof import("ky")>("ky")
+    kyPost.mockImplementationOnce(() =>
+      ky
+        .post("https://app.example/api/guest/messages", {
+          fetch: async () => Response.json({ message: "x" }, { status: 400 }),
+        })
+        .json(),
+    )
+    vi.spyOn(console, "error").mockImplementationOnce(() => undefined)
+    await store.getState().sendPostback(
+      {
+        id: "1",
+        label: "More",
+        buttonType: "postback",
+        postback: "more-payload",
+      },
+      "Unknown error",
+    )
+
+    respond(page([visitorMessage("copy-1", "More")]))
+    await store.getState().syncLatestMessages()
+
+    expect(ids(store)).toEqual(["copy-1"])
   })
 })
 
@@ -920,6 +1341,28 @@ describe("webchat guest session postback", () => {
       const { messages } = await tapMore()
 
       expect(messages[0]?.sendError).toBe("Unknown error")
+    })
+
+    test("stamps a tap with the server's copy of it", async () => {
+      kyPost.mockResolvedValueOnce({
+        json: async () => ({
+          data: {
+            id: "message-9",
+            conversationId: "conversation-1",
+            createdAt: "2026-01-01T00:00:09.000Z",
+          },
+        }),
+      })
+
+      const { messages } = await tapMore()
+
+      expect(messages).toHaveLength(1)
+      expect(messages[0]).toMatchObject({
+        id: "message-9",
+        conversationId: "conversation-1",
+        createdAt: new Date("2026-01-01T00:00:09.000Z"),
+        text: "More",
+      })
     })
 
     test("leaves an accepted tap unmarked and shows typing", async () => {
