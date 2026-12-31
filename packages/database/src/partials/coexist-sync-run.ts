@@ -77,7 +77,7 @@ export const contactInfoDiscoveryStateSchema = z.object({
  * apart. Never projected to a client.
  *
  */
-export const contactScanCheckpointItemSchema = z.object({
+const contactScanCheckpointItemSchema = z.object({
   conversationId: z.string(),
   sourceId: z.string(),
   updatedAt: z.string(),
@@ -125,7 +125,7 @@ export const finishedContactScanCheckpointItem = (
   done: true,
 })
 
-export const contactScanCheckpointBatchSchema = z.object({
+const contactScanCheckpointBatchSchema = z.object({
   pageNumber: z.number().int(),
   nextCursor: z.string().nullable(),
   oldestUpdatedAt: z.string().nullable(),
