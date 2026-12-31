@@ -1,27 +1,23 @@
 // @vitest-environment jsdom
+import {
+  ChatbotXException,
+  notFoundException,
+} from "@chatbotx.io/business/errors"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { renderWithIntl } from "./admin-license-fixtures"
 
 const mocks = vi.hoisted(() => ({
   listByWorkspace: vi.fn(),
-  findWorkspaceIntegration: vi.fn(),
   rotateToken: vi.fn(),
-  generateApiChannelToken: vi.fn(),
-  auditRecord: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/database/repositories", () => ({
   integrationApiRepository: {
     listByWorkspace: mocks.listByWorkspace,
-    findWorkspaceIntegration: mocks.findWorkspaceIntegration,
-    rotateToken: mocks.rotateToken,
   },
 }))
-vi.mock("@chatbotx.io/business/audit", () => ({
-  auditService: { record: mocks.auditRecord },
-}))
-vi.mock("@chatbotx.io/business/workspace-api-token/credentials", () => ({
-  generateApiChannelToken: mocks.generateApiChannelToken,
+vi.mock("@chatbotx.io/business/integration-api/service", () => ({
+  integrationApiService: { rotateToken: mocks.rotateToken },
 }))
 vi.mock("@/lib/auth/utils", () => ({
   assertCurrentUserCanAccessChatbot: vi.fn(),
@@ -85,11 +81,6 @@ let unmount: (() => Promise<void>) | undefined
 
 beforeEach(() => {
   vi.clearAllMocks()
-  mocks.generateApiChannelToken.mockResolvedValue({
-    token: "new-token",
-    tokenHash: "hash",
-    tokenPrefix: "prefix",
-  })
 })
 
 afterEach(async () => {
@@ -146,42 +137,38 @@ describe("listIntegrationApis", () => {
 })
 
 describe("rotateApiTokenAction", () => {
-  test("refuses a disconnected channel without writing a token", async () => {
-    mocks.findWorkspaceIntegration.mockResolvedValue(row("disconnected"))
+  test("refuses a disconnected channel in the member's language", async () => {
+    mocks.rotateToken.mockRejectedValue(
+      new ChatbotXException("English refusal", "inboxDisconnected", 400),
+    )
 
     await expect(
       rotate({ bindArgsParsedInputs: ["10", "1"] }),
     ).rejects.toMatchObject({
       message: "composer.issues.inboxDisconnected",
+      code: "inboxDisconnected",
       httpStatusCode: 400,
     })
-    expect(mocks.generateApiChannelToken).not.toHaveBeenCalled()
-    expect(mocks.rotateToken).not.toHaveBeenCalled()
-    expect(mocks.auditRecord).not.toHaveBeenCalled()
   })
 
-  test("hands out no token when the channel disconnects before the write", async () => {
-    mocks.findWorkspaceIntegration.mockResolvedValue(row("connected"))
-    mocks.rotateToken.mockResolvedValue(null)
+  test("passes any other failure through unchanged", async () => {
+    const error = notFoundException("Integration API not found")
+    mocks.rotateToken.mockRejectedValue(error)
 
-    await expect(
-      rotate({ bindArgsParsedInputs: ["10", "1"] }),
-    ).rejects.toMatchObject({ message: "composer.issues.inboxDisconnected" })
-    expect(mocks.auditRecord).not.toHaveBeenCalled()
+    await expect(rotate({ bindArgsParsedInputs: ["10", "1"] })).rejects.toBe(
+      error,
+    )
   })
 
-  test("rotates the token of a connected channel", async () => {
-    mocks.findWorkspaceIntegration.mockResolvedValue(row("connected"))
-    mocks.rotateToken.mockResolvedValue(row("connected"))
+  test("returns the new token of the workspace's own channel", async () => {
+    mocks.rotateToken.mockResolvedValue({ token: "new-token" })
 
     await expect(
       rotate({ bindArgsParsedInputs: ["10", "1"] }),
     ).resolves.toEqual({ token: "new-token" })
-    expect(mocks.rotateToken).toHaveBeenCalledWith({
+    expect(mocks.rotateToken).toHaveBeenCalledExactlyOnceWith({
       id: "1",
       workspaceId: "10",
-      tokenHash: "hash",
-      tokenPrefix: "prefix",
     })
   })
 })

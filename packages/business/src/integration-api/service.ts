@@ -16,7 +16,7 @@ import {
   withQuotaCompensation,
 } from "../connection"
 import { connectionStateService } from "../connection/state-service"
-import { ChatbotXException } from "../errors"
+import { ChatbotXException, notFoundException } from "../errors"
 import { inboxService } from "../inbox/service"
 import { assertPublicUrl } from "../net/ssrf-guard"
 import { dispatchStagedInstalls } from "../template/installation-dispatch"
@@ -57,6 +57,13 @@ type DisconnectIntegrationApiInput = {
   workspaceId: string
   ownerId: string
 }
+
+const inboxDisconnectedException = () =>
+  new ChatbotXException(
+    "The inbox of this API channel is disconnected",
+    "inboxDisconnected",
+    400,
+  )
 
 class IntegrationApiService extends BaseService {
   async connect(input: ConnectIntegrationApiInput): Promise<{
@@ -220,6 +227,41 @@ class IntegrationApiService extends BaseService {
       token,
       connection: result.connection,
     }
+  }
+
+  /** Replaces the channel's token. Only a connected channel gets a new one. */
+  async rotateToken(input: {
+    id: string
+    workspaceId: string
+  }): Promise<{ token: string }> {
+    const { id, workspaceId } = input
+    const integration = await integrationApiRepository.findWorkspaceIntegration(
+      { id, workspaceId },
+    )
+    if (!integration) {
+      throw notFoundException("Integration API not found")
+    }
+    if (integration.inbox.status !== "connected") {
+      throw inboxDisconnectedException()
+    }
+
+    const { token, tokenHash, tokenPrefix } = await generateApiChannelToken()
+
+    // The write checks the status again: the channel may have been
+    // disconnected since the read above.
+    const rotated = await integrationApiRepository.rotateToken({
+      id,
+      workspaceId,
+      tokenHash,
+      tokenPrefix,
+    })
+    if (!rotated) {
+      throw inboxDisconnectedException()
+    }
+
+    await this.audit("update", `rotated the API key (#${id})`)
+
+    return { token }
   }
 
   async disconnect(input: DisconnectIntegrationApiInput): Promise<void> {
