@@ -11,6 +11,10 @@ import { z } from "zod"
  * - `workspaces:rename` / `workspaces:delete`: separately authorized changes.
  * - `workspace_data`: everything else inside an owned workspace (inbox,
  *   contacts, flows, ...), acting with the token's permission.
+ * - `ai_credit_usage`: read the account's own AI credit balance and usage.
+ * - `legal_pages`: read and change the legal pages of the account's white-label
+ *   tenant (`/v1/white-label/legal-pages`). Narrow on purpose: a broad
+ *   white-label grant would widen with every operation added later.
  */
 export const accountApiTokenScopes = z.enum([
   "workspaces:provision",
@@ -19,6 +23,7 @@ export const accountApiTokenScopes = z.enum([
   "workspaces:delete",
   "workspace_data",
   "ai_credit_usage",
+  "legal_pages",
 ])
 export type AccountApiTokenScope = z.infer<typeof accountApiTokenScopes>
 

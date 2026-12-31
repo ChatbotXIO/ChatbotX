@@ -26,6 +26,8 @@ type FormFieldWrapperProps<T extends FieldValues> = {
   descriptionType?: "inline" | "tooltip"
   /** When set, the tooltip info icon also links to this URL (opens in a new tab). */
   descriptionHref?: string
+  /** Where an inline description sits: under the control (default) or between the label and the control. */
+  descriptionPosition?: "above" | "below"
   /** Suppress the inline error message (e.g. when a sibling control bound to the same field already shows it). */
   hideMessage?: boolean
   formItemClassName?: string
@@ -46,12 +48,17 @@ export function FormFieldWrapper<T extends FieldValues>({
   description,
   descriptionType = "inline",
   descriptionHref,
+  descriptionPosition = "below",
   hideMessage = false,
   formItemClassName,
   children,
 }: FormFieldWrapperProps<T>) {
   const { control } = useFormContext()
   const optionalLabel = useFormOptionalLabel()
+  const inlineDescription =
+    description && descriptionType === "inline" ? (
+      <FormDescription>{description}</FormDescription>
+    ) : null
 
   return (
     <FormField
@@ -106,10 +113,9 @@ export function FormFieldWrapper<T extends FieldValues>({
               ) : null}
             </FormLabel>
           ) : null}
+          {descriptionPosition === "above" ? inlineDescription : null}
           <FormControl>{children(field)}</FormControl>
-          {description && descriptionType === "inline" ? (
-            <FormDescription>{description}</FormDescription>
-          ) : null}
+          {descriptionPosition === "below" ? inlineDescription : null}
           {hideMessage ? null : <FormMessage />}
         </FormItem>
       )}

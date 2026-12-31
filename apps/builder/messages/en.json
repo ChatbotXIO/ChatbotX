@@ -7317,6 +7317,84 @@
     "description": "The page you're looking for doesn't exist or may have been moved.",
     "backToHome": "Back to homepage"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Last updated: {date}",
+      "copyText": "Copy text",
+      "copied": "Copied",
+      "copyFailed": "Could not copy the text",
+      "print": "Print or save as PDF",
+      "navLabel": "Legal documents",
+      "notPublishedTitle": "Not published"
+    },
+    "settings": {
+      "title": "Legal pages",
+      "description": "Ready-made Terms of Service, Privacy Policy, Cookie Policy and a client Data Processing Agreement, filled with your details and hosted on your own domain.",
+      "previewAndDownload": "Preview and download",
+      "disclaimer": {
+        "title": "Templates, not legal advice",
+        "body": "These pages are generic templates. Review them with your own legal counsel and adapt them to your business, your pricing and the laws that apply to you before relying on them. You are the party named in them."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Legal entity",
+          "description": "The registered company name your clients contract with. Defaults to your brand name."
+        },
+        "registeredAddress": {
+          "label": "Registered address",
+          "description": "One line per element (street, city, country). Shown in the contact blocks."
+        },
+        "countryCode": {
+          "label": "Country",
+          "description": "Where the company is established. Used as the governing law and the courts in the Terms."
+        },
+        "registrationNumber": {
+          "label": "Registration number",
+          "description": "Chamber of commerce or company number, optional."
+        },
+        "contactEmail": {
+          "label": "Privacy contact email",
+          "description": "Where data-protection requests go."
+        }
+      },
+      "publish": {
+        "label": "Publish the pages on my domain",
+        "description": "Serves /legal/terms, /legal/privacy, /legal/cookie-policy and /legal/dpa on your custom domain.",
+        "needsDomain": "Publishing needs an active custom domain.",
+        "domainGone": "Your pages are not reachable until you have an active custom domain.",
+        "setUpDomain": "Set up a custom domain",
+        "review": "I will review these templates with my own legal counsel"
+      },
+      "hosted": {
+        "title": "Your hosted pages",
+        "linkButton": "Use these links on the signup page",
+        "linked": "Used on your signup page",
+        "undo": "Undo"
+      },
+      "unpublish": {
+        "title": "Unpublish the legal pages?",
+        "description": "The four pages will show “Not published” and the signup page links to them are removed.",
+        "confirm": "Unpublish"
+      },
+      "preview": {
+        "downloadWord": "Download for Word",
+        "loading": "Loading the document…",
+        "failed": "Could not load the document."
+      },
+      "documents": {
+        "terms": "Terms of Service",
+        "privacy": "Privacy Policy",
+        "cookiePolicy": "Cookie Policy",
+        "dpa": "Data Processing Agreement"
+      },
+      "errors": {
+        "contactEmailRequired": "Enter an email address for data-protection requests.",
+        "legalNameRequired": "Enter a legal entity, or a brand name in the form above.",
+        "domainRequired": "Add and activate a custom domain before you publish.",
+        "notPublished": "Publish the pages before you use them on the signup page."
+      }
+    }
+  },
   "messages": {
     "timeAgo": {
       "now": "now",
@@ -12026,7 +12104,8 @@
       "rename": "Rename workspaces",
       "delete": "Delete workspaces",
       "workspaceData": "Access workspace data (inbox, contacts, flows…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "Manage the legal pages of your white-label domain"
     }
   },
   "connectLinkDialog": {

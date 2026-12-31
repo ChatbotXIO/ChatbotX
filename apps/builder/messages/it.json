@@ -6331,6 +6331,84 @@
     "description": "La pagina che stai cercando non esiste o potrebbe essere stata spostata.",
     "backToHome": "Torna alla home"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Ultimo aggiornamento: {date}",
+      "copyText": "Copia testo",
+      "copied": "Copiato",
+      "copyFailed": "Impossibile copiare il testo",
+      "print": "Stampa o salva come PDF",
+      "navLabel": "Documenti legali",
+      "notPublishedTitle": "Non pubblicata"
+    },
+    "settings": {
+      "title": "Pagine legali",
+      "description": "Termini di servizio, Informativa sulla privacy, Cookie Policy e un Accordo sul trattamento dei dati per i tuoi clienti, già pronti all'uso e compilati con i tuoi dati e ospitati sul tuo dominio.",
+      "previewAndDownload": "Anteprima e download",
+      "disclaimer": {
+        "title": "Modelli, non consulenza legale",
+        "body": "Queste pagine sono modelli generici. Falle verificare dal tuo consulente legale e adattale alla tua attività, ai tuoi prezzi e alle leggi che si applicano a te prima di farvi affidamento. Sei la parte citata al loro interno."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Entità legale",
+          "description": "La ragione sociale registrata con cui i tuoi clienti stipulano il contratto. Per impostazione predefinita, il nome del tuo brand."
+        },
+        "registeredAddress": {
+          "label": "Indirizzo registrato",
+          "description": "Una riga per elemento (via, città, paese). Mostrato nei blocchi di contatto."
+        },
+        "countryCode": {
+          "label": "Paese",
+          "description": "Dove ha sede l'azienda. Usato come legge applicabile e foro nei Termini."
+        },
+        "registrationNumber": {
+          "label": "Numero di registrazione",
+          "description": "Numero della camera di commercio o dell'azienda, facoltativo."
+        },
+        "contactEmail": {
+          "label": "Email di contatto per la privacy",
+          "description": "Dove arrivano le richieste di protezione dei dati."
+        }
+      },
+      "publish": {
+        "label": "Pubblica le pagine sul mio dominio",
+        "description": "Serve /legal/terms, /legal/privacy, /legal/cookie-policy e /legal/dpa sul tuo dominio personalizzato.",
+        "needsDomain": "Per pubblicare serve un dominio personalizzato attivo.",
+        "domainGone": "Le tue pagine non sono raggiungibili finché non hai un dominio personalizzato attivo.",
+        "setUpDomain": "Configura un dominio personalizzato",
+        "review": "Farò verificare questi modelli dal mio consulente legale"
+      },
+      "hosted": {
+        "title": "Le tue pagine ospitate",
+        "linkButton": "Usa questi link nella pagina di registrazione",
+        "linked": "In uso nella tua pagina di registrazione",
+        "undo": "Annulla"
+      },
+      "unpublish": {
+        "title": "Annullare la pubblicazione delle pagine legali?",
+        "description": "Le quattro pagine mostreranno “Non pubblicata” e i link a esse nella pagina di registrazione verranno rimossi.",
+        "confirm": "Annulla pubblicazione"
+      },
+      "preview": {
+        "downloadWord": "Scarica per Word",
+        "loading": "Caricamento del documento…",
+        "failed": "Impossibile caricare il documento."
+      },
+      "documents": {
+        "terms": "Termini di servizio",
+        "privacy": "Informativa sulla privacy",
+        "cookiePolicy": "Cookie Policy",
+        "dpa": "Accordo sul trattamento dei dati"
+      },
+      "errors": {
+        "contactEmailRequired": "Inserisci un indirizzo email per le richieste di protezione dei dati.",
+        "legalNameRequired": "Inserisci un'entità legale o un nome del brand nel modulo qui sopra.",
+        "domainRequired": "Aggiungi e attiva un dominio personalizzato prima di pubblicare.",
+        "notPublished": "Pubblica le pagine prima di usarle nella pagina di registrazione."
+      }
+    }
+  },
   "channels": {
     "title": "Canali",
     "duplicated": {
@@ -11076,7 +11154,8 @@
       "rename": "Rinominare gli spazi",
       "delete": "Eliminare gli spazi",
       "workspaceData": "Accedere ai dati dello spazio (inbox, contatti, flussi…)",
-      "aiCreditUsage": "Leggere saldo e utilizzo personali dei crediti IA"
+      "aiCreditUsage": "Leggere saldo e utilizzo personali dei crediti IA",
+      "legalPages": "Gestire le pagine legali del tuo dominio white label"
     }
   },
   "connectLinkDialog": {

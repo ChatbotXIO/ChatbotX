@@ -6,6 +6,7 @@ import {
 import { ChatbotXException } from "@chatbotx.io/business/errors"
 import type { HTTPMethod } from "@orpc/server"
 import { ORPCError } from "@orpc/server"
+import { LEGAL_PAGES_PREVIEW_TOKEN_PATH } from "@/enterprise/features/legal-pages/lib/api-paths"
 import { ADS_CAMPAIGNS_INSIGHTS_PATH } from "@/features/ads-campaign/lib/api-paths"
 import { BROADCAST_AUDIENCE_PREVIEW_TOKEN_PATH } from "@/features/broadcasts/lib/api-paths"
 import {
@@ -133,6 +134,12 @@ const READ_ONLY_TOKEN_ALLOWED_METHODS = new Set<HTTPMethod>(["GET", "HEAD"])
  *   is refused (403 `trialExpired` / `macLimitReached`) on a trial-expired workspace, and NOT open to `read_only`
  *   tokens: like the audience preview it extracts a whole workspace's contact
  *   data in one call rather than page by page.
+ * - Legal pages preview (`/v1/white-label/legal-pages/preview`, account token
+ *   only): the unsaved details are a JSON body, so POST. It renders one
+ *   document from the saved details plus the values sent and stores nothing,
+ *   and reveals nothing `GET /v1/white-label/legal-pages` does not. Open to
+ *   `read_only` tokens; it is not a workspace route, so the trial gate never
+ *   applies.
  * - Starting a read-from-channel comment export (`/v1/channel-posts/management/exports`
  *   and its session twin): queues a background read that consumes a message of
  *   the quota, so it is refused on a trial-expired workspace and for `read_only`
@@ -153,6 +160,8 @@ const READ_ONLY_TOKEN_ALLOWED_POST_PATHS = new Set<string>([
   SOCIAL_POST_PREVIEW_TOKEN_PATH,
   CHANNEL_POST_MERGE_VIEW_TOKEN_PATH,
   AI_REVIEW_TOKEN_PATH,
+  // Renders a legal document from saved details plus values sent; stores nothing.
+  LEGAL_PAGES_PREVIEW_TOKEN_PATH,
 ])
 
 /**

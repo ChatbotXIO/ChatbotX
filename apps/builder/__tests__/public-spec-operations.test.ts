@@ -484,7 +484,8 @@ describe("public API spec — operation naming guard", () => {
       } else if (
         op.path === "/v1/workspaces" ||
         op.path.startsWith("/v1/workspaces/") ||
-        op.path.startsWith("/v1/account-ai-credit-usage/")
+        op.path.startsWith("/v1/account-ai-credit-usage/") ||
+        op.path.startsWith("/v1/white-label/")
       ) {
         // Account-level: only an account API token acts for an account.
         expect(op.security).toEqual([{ accountApiToken: [] }])

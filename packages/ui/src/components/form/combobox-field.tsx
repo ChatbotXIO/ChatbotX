@@ -64,6 +64,7 @@ export type ComboboxFieldProps<T extends FieldValues> = {
   emptyText?: string
   description?: string
   descriptionType?: "inline" | "tooltip"
+  descriptionPosition?: "above" | "below"
   hideMessage?: boolean
   formItemClassName?: string
   options: SelectOption[]
@@ -75,7 +76,7 @@ export type ComboboxFieldProps<T extends FieldValues> = {
   portal?: boolean
   allowClear?: boolean
   clearLabel?: string
-  emptyValue?: null | undefined
+  emptyValue?: null | undefined | ""
   disabled?: boolean
 }
 
@@ -90,6 +91,7 @@ export function ComboboxField<T extends FieldValues>({
   emptyText,
   description,
   descriptionType = "inline",
+  descriptionPosition,
   hideMessage,
   formItemClassName,
   options,
@@ -118,6 +120,7 @@ export function ComboboxField<T extends FieldValues>({
   return (
     <FormFieldWrapper<T>
       description={description}
+      descriptionPosition={descriptionPosition}
       descriptionType={descriptionType}
       formItemClassName={formItemClassName}
       hideMessage={hideMessage}

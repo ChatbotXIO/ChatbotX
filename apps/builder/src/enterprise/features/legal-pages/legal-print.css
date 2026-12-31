@@ -1,0 +1,38 @@
+/*
+ * Printing a hosted legal page (`window.print()`): the document only, on white,
+ * with no tabs, logo, buttons or page frame.
+ */
+@media print {
+  @page {
+    margin: 18mm;
+  }
+
+  body:has(.legal-print-page) {
+    visibility: hidden;
+    background: #fff;
+  }
+
+  .legal-print-page .legal-document {
+    position: absolute;
+    inset: 0 auto auto 0;
+    visibility: visible;
+    width: 100%;
+    color: #000;
+  }
+
+  .legal-print-hide {
+    display: none !important;
+  }
+
+  .legal-document h1,
+  .legal-document h2 {
+    break-after: avoid;
+  }
+}
+
+/* Copy and print need JavaScript; without it the document is still readable. */
+@media (scripting: none) {
+  .legal-needs-script {
+    display: none;
+  }
+}

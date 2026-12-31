@@ -7,6 +7,10 @@ import {
 } from "@chatbotx.io/auth/server"
 import { resolveTenantByDomain } from "@chatbotx.io/auth/tenant"
 import { hasLicenseFeature, tenantService } from "@chatbotx.io/business"
+import {
+  type LegalLinks,
+  tenantLegalPagesService,
+} from "@chatbotx.io/business/tenant-legal-pages"
 import { ROOT_TENANT_ID } from "@chatbotx.io/database/schema"
 import { env } from "@/env"
 import { resolveInvitationFromCookie } from "@/features/invitations/lib/invitation-cookie"
@@ -46,6 +50,7 @@ export const resolveAuthPageOptions = async (
 ): Promise<{
   enabledProviders: SocialProvider[]
   genericOAuth: GenericOAuthButton | null
+  hostedLegalLinks: LegalLinks | null
   signUpAllowed: boolean
 }> => {
   const domain = await getDomainFromHeader()
@@ -54,13 +59,19 @@ export const resolveAuthPageOptions = async (
   // that only knows the platform MCP resource, so on a reseller domain it is
   // hidden for the MCP OAuth flow (email/password and magic link still work).
   const hideSocial = Boolean(options.oauthResume) && tenantId !== ROOT_TENANT_ID
-  const [resolvedProviders, resolvedGenericOAuth, invitation, tenantDisabled] =
-    await Promise.all([
-      resolveEnabledProvidersForDomain(domain, SOCIAL_PROVIDERS),
-      resolveGenericOAuthButton(),
-      resolveInvitationFromCookie(tenantId),
-      tenantService.isSignUpDisabled(tenantId),
-    ])
+  const [
+    resolvedProviders,
+    resolvedGenericOAuth,
+    invitation,
+    tenantDisabled,
+    hostedLegalLinks,
+  ] = await Promise.all([
+    resolveEnabledProvidersForDomain(domain, SOCIAL_PROVIDERS),
+    resolveGenericOAuthButton(),
+    resolveInvitationFromCookie(tenantId),
+    tenantService.isSignUpDisabled(tenantId),
+    tenantLegalPagesService.resolveHostedLinks(domain),
+  ])
 
   const enabledProviders = hideSocial ? [] : resolvedProviders
   const genericOAuth = hideSocial ? null : resolvedGenericOAuth
@@ -68,6 +79,7 @@ export const resolveAuthPageOptions = async (
   return {
     enabledProviders,
     genericOAuth,
+    hostedLegalLinks,
     signUpAllowed:
       !tenantDisabled && (!isSignUpDisabled() || Boolean(invitation)),
   }

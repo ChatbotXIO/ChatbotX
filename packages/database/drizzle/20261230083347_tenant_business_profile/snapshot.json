@@ -1,0 +1,287 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "a11b3b76-3766-45f9-a0c5-744e26340e01",
+  "prevIds": [
+    "b3f3a1ef-3efb-4c9b-963c-6e07df94c9a1",
+    "f749fab1-204b-4cd4-8323-0334ee33403a",
+    "175e36c3-39fd-4367-88ea-0f5c8bda3767",
+    "a13c79ca-5c56-4b06-ada8-0da15b44e0c0",
+    "362639dc-dc63-4452-bf09-3d03f0943e83"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "TenantBusinessProfile"
+      ],
+      "writes": [
+        "s|tbl|public.TenantBusinessProfile",
+        "n|tbl|public.TenantBusinessProfile",
+        "e|tbl|public.TenantBusinessProfile",
+        "n|rel|public.TenantBusinessProfile",
+        "n|type|public.TenantBusinessProfile",
+        "n|rel|public.TenantBusinessProfile_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "TenantBusinessProfile"
+      ],
+      "writes": [
+        "s|fk|public.TenantBusinessProfile.TenantBusinessProfile_tenantId_Tenant_id_fkey",
+        "n|fk|public.TenantBusinessProfile.TenantBusinessProfile_tenantId_Tenant_id_fkey",
+        "e|fk|public.TenantBusinessProfile.TenantBusinessProfile_tenantId_Tenant_id_fkey",
+        "n|con|public.TenantBusinessProfile.TenantBusinessProfile_tenantId_Tenant_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.TenantBusinessProfile",
+        "n|sch|public",
+        "n|tbl|public.Tenant",
+        "n|sch|public",
+        "n|col|public.TenantBusinessProfile.tenantId",
+        "n|col|public.Tenant.id",
+        "e|uniqueness|public.Tenant.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "TenantBusinessProfile",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "tenantId",
+        "type": "bigint",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "legalName",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "registeredAddress",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "countryCode",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "registrationNumber",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "contactEmail",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "legalPagesPublishedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "legalPagesLinkedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "legalPagesUpdatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "createdAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "updatedAt",
+        "type": "timestamp(6) with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "TenantBusinessProfile_tenantId_Tenant_id_fkey",
+        "nameExplicit": false,
+        "columns": [
+          "tenantId"
+        ],
+        "schemaTo": "public",
+        "tableTo": "Tenant",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "CASCADE",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "TenantBusinessProfile_pkey",
+        "columns": [
+          "tenantId"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "TenantBusinessProfile",
+        "name": "TenantBusinessProfile_publishable_check",
+        "value": "(\"legalPagesPublishedAt\" IS NULL OR \"contactEmail\" IS NOT NULL) AND (\"legalPagesLinkedAt\" IS NULL OR \"legalPagesPublishedAt\" IS NOT NULL)",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

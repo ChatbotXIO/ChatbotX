@@ -6331,6 +6331,84 @@
     "description": "De pagina die je zoekt bestaat niet of is mogelijk verplaatst.",
     "backToHome": "Terug naar de startpagina"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Laatst bijgewerkt: {date}",
+      "copyText": "Tekst kopiëren",
+      "copied": "Gekopieerd",
+      "copyFailed": "De tekst kon niet worden gekopieerd",
+      "print": "Afdrukken of opslaan als pdf",
+      "navLabel": "Juridische documenten",
+      "notPublishedTitle": "Niet gepubliceerd"
+    },
+    "settings": {
+      "title": "Juridische pagina's",
+      "description": "Kant-en-klare gebruiksvoorwaarden, privacybeleid, cookiebeleid en een verwerkersovereenkomst voor je klanten, ingevuld met jouw gegevens en gehost op je eigen domein.",
+      "previewAndDownload": "Voorbeeld en download",
+      "disclaimer": {
+        "title": "Sjablonen, geen juridisch advies",
+        "body": "Deze pagina's zijn algemene sjablonen. Laat ze door je eigen juridisch adviseur nakijken en pas ze aan op je bedrijf, je prijzen en de wetten die op jou van toepassing zijn voordat je erop vertrouwt. Jij bent de partij die erin wordt genoemd."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Rechtspersoon",
+          "description": "De geregistreerde bedrijfsnaam waarmee je klanten contracteren. Standaard je merknaam."
+        },
+        "registeredAddress": {
+          "label": "Geregistreerd adres",
+          "description": "Eén regel per onderdeel (straat, plaats, land). Wordt getoond in de contactblokken."
+        },
+        "countryCode": {
+          "label": "Land",
+          "description": "Waar het bedrijf is gevestigd. Wordt gebruikt als toepasselijk recht en rechtbanken in de voorwaarden."
+        },
+        "registrationNumber": {
+          "label": "Registratienummer",
+          "description": "Kamer van Koophandel- of bedrijfsnummer, optioneel."
+        },
+        "contactEmail": {
+          "label": "Contact-e-mail voor privacy",
+          "description": "Waar verzoeken over gegevensbescherming naartoe gaan."
+        }
+      },
+      "publish": {
+        "label": "Publiceer de pagina's op mijn domein",
+        "description": "Toont /legal/terms, /legal/privacy, /legal/cookie-policy en /legal/dpa op je eigen domein.",
+        "needsDomain": "Publiceren vereist een actief eigen domein.",
+        "domainGone": "Je pagina’s zijn niet bereikbaar totdat je een actief eigen domein hebt.",
+        "setUpDomain": "Een eigen domein instellen",
+        "review": "Ik laat deze sjablonen nakijken door mijn eigen juridisch adviseur"
+      },
+      "hosted": {
+        "title": "Je gehoste pagina's",
+        "linkButton": "Gebruik deze links op de aanmeldpagina",
+        "linked": "In gebruik op je aanmeldpagina",
+        "undo": "Ongedaan maken"
+      },
+      "unpublish": {
+        "title": "Juridische pagina's niet meer publiceren?",
+        "description": "De vier pagina's tonen “Niet gepubliceerd” en de links ernaar op de aanmeldpagina worden verwijderd.",
+        "confirm": "Niet meer publiceren"
+      },
+      "preview": {
+        "downloadWord": "Downloaden voor Word",
+        "loading": "Document laden…",
+        "failed": "Het document kon niet worden geladen."
+      },
+      "documents": {
+        "terms": "Gebruiksvoorwaarden",
+        "privacy": "Privacybeleid",
+        "cookiePolicy": "Cookiebeleid",
+        "dpa": "Verwerkersovereenkomst"
+      },
+      "errors": {
+        "contactEmailRequired": "Vul een e-mailadres in voor verzoeken over gegevensbescherming.",
+        "legalNameRequired": "Vul hierboven een rechtspersoon of merknaam in.",
+        "domainRequired": "Voeg een eigen domein toe en activeer het voordat je publiceert.",
+        "notPublished": "Publiceer de pagina's voordat je ze op de aanmeldpagina gebruikt."
+      }
+    }
+  },
   "channels": {
     "title": "Kanalen",
     "duplicated": {
@@ -11076,7 +11154,8 @@
       "rename": "Werkruimtes hernoemen",
       "delete": "Werkruimtes verwijderen",
       "workspaceData": "Toegang tot werkruimtedata (inbox, contacten, flows…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "De juridische pagina's van je white-labeldomein beheren"
     }
   },
   "connectLinkDialog": {

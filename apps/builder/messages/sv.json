@@ -6871,6 +6871,84 @@
     "description": "Sidan du letar efter finns inte eller kan ha flyttats.",
     "backToHome": "Tillbaka till startsidan"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Senast uppdaterad: {date}",
+      "copyText": "Kopiera text",
+      "copied": "Kopierat",
+      "copyFailed": "Det gick inte att kopiera texten",
+      "print": "Skriv ut eller spara som PDF",
+      "navLabel": "Juridiska dokument",
+      "notPublishedTitle": "Inte publicerad"
+    },
+    "settings": {
+      "title": "Juridiska sidor",
+      "description": "Färdiga användarvillkor, integritetspolicy, cookiepolicy och ett personuppgiftsbiträdesavtal för dina kunder, ifyllda med dina uppgifter och hostade på din egen domän.",
+      "previewAndDownload": "Förhandsgranska och ladda ned",
+      "disclaimer": {
+        "title": "Mallar, inte juridisk rådgivning",
+        "body": "Dessa sidor är generella mallar. Låt din egen jurist granska dem och anpassa dem efter ditt företag, dina priser och de lagar som gäller för dig innan du förlitar dig på dem. Du är den part som nämns i dem."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Juridisk person",
+          "description": "Det registrerade företagsnamn som dina kunder ingår avtal med. Som standard ditt varumärkesnamn."
+        },
+        "registeredAddress": {
+          "label": "Registrerad adress",
+          "description": "En rad per del (gata, stad, land). Visas i kontaktblocken."
+        },
+        "countryCode": {
+          "label": "Land",
+          "description": "Var företaget är etablerat. Används som tillämplig lag och domstol i villkoren."
+        },
+        "registrationNumber": {
+          "label": "Registreringsnummer",
+          "description": "Handelskammar- eller företagsnummer, valfritt."
+        },
+        "contactEmail": {
+          "label": "Kontakt-e-post för integritet",
+          "description": "Dit begäranden om dataskydd skickas."
+        }
+      },
+      "publish": {
+        "label": "Publicera sidorna på min domän",
+        "description": "Visar /legal/terms, /legal/privacy, /legal/cookie-policy och /legal/dpa på din egen domän.",
+        "needsDomain": "Publicering kräver en aktiv egen domän.",
+        "domainGone": "Dina sidor är inte nåbara förrän du har en aktiv egen domän.",
+        "setUpDomain": "Ställ in en egen domän",
+        "review": "Jag låter min egen jurist granska dessa mallar"
+      },
+      "hosted": {
+        "title": "Dina hostade sidor",
+        "linkButton": "Använd dessa länkar på registreringssidan",
+        "linked": "Används på din registreringssida",
+        "undo": "Ångra"
+      },
+      "unpublish": {
+        "title": "Avpublicera de juridiska sidorna?",
+        "description": "De fyra sidorna visar ”Inte publicerad” och länkarna till dem på registreringssidan tas bort.",
+        "confirm": "Avpublicera"
+      },
+      "preview": {
+        "downloadWord": "Ladda ned för Word",
+        "loading": "Läser in dokumentet…",
+        "failed": "Dokumentet kunde inte läsas in."
+      },
+      "documents": {
+        "terms": "Användarvillkor",
+        "privacy": "Integritetspolicy",
+        "cookiePolicy": "Cookiepolicy",
+        "dpa": "Personuppgiftsbiträdesavtal"
+      },
+      "errors": {
+        "contactEmailRequired": "Ange en e-postadress för begäranden om dataskydd.",
+        "legalNameRequired": "Ange en juridisk person eller ett varumärkesnamn i formuläret ovan.",
+        "domainRequired": "Lägg till och aktivera en egen domän innan du publicerar.",
+        "notPublished": "Publicera sidorna innan du använder dem på registreringssidan."
+      }
+    }
+  },
   "inboxes": {
     "markReadOnOutbound": {
       "label": "Markera botmeddelanden som lästa",
@@ -11438,7 +11516,8 @@
       "rename": "Byta namn på arbetsytor",
       "delete": "Radera arbetsytor",
       "workspaceData": "Komma åt arbetsytans data (inkorg, kontakter, flöden…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "Hantera de juridiska sidorna på din white label-domän"
     }
   },
   "connectLinkDialog": {

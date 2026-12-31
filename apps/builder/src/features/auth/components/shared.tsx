@@ -1,5 +1,6 @@
 "use client"
 
+import type { LegalLinks } from "@chatbotx.io/business/tenant-legal-pages"
 import { CardTitle } from "@chatbotx.io/ui/components/ui/card"
 import Image from "next/image"
 import Link from "next/link"
@@ -45,14 +46,20 @@ export const AuthHeader = ({ title }: AuthHeaderProps) => {
   )
 }
 
+/** The agency's hosted pages win, then its own links when not blank, then the platform's. */
 export const AcceptTermsAndPolicy = ({
-  termsOfService,
-  privacyPolicy,
+  hostedLinks,
 }: {
-  termsOfService: string
-  privacyPolicy: string
+  hostedLinks: LegalLinks | null
 }) => {
   const t = useTranslations()
+  const { policyUrl, termsOfServiceUrl } = useTenantSettings()
+  const termsOfService =
+    hostedLinks?.termsOfServiceUrl ||
+    termsOfServiceUrl ||
+    "https://chatbotx.io/terms/"
+  const privacyPolicy =
+    hostedLinks?.policyUrl || policyUrl || "https://chatbotx.io/privacy/"
 
   return (
     <div className="text-balance text-center text-muted-foreground text-xs [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-primary">

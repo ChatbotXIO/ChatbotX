@@ -8,6 +8,7 @@ type InputFieldProps<T extends FieldValues> = ComponentProps<"input"> & {
   label?: string
   description?: string
   descriptionType?: "inline" | "tooltip"
+  descriptionPosition?: "above" | "below"
   formItemClassName?: string
   hideMessage?: boolean
 }
@@ -18,6 +19,7 @@ export function InputField<T extends FieldValues>({
   required,
   description,
   descriptionType = "inline",
+  descriptionPosition,
   formItemClassName,
   hideMessage,
   ...props
@@ -25,6 +27,7 @@ export function InputField<T extends FieldValues>({
   return (
     <FormFieldWrapper
       description={description}
+      descriptionPosition={descriptionPosition}
       descriptionType={descriptionType}
       formItemClassName={formItemClassName}
       hideMessage={hideMessage}

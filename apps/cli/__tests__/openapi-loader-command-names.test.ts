@@ -1522,3 +1522,18 @@ describe("pathAndMethodToCommandName — standing connect links", () => {
     ])
   })
 })
+
+describe("pathAndMethodToCommandName — white-label legal pages", () => {
+  // GET and PATCH on one path would both derive `white-label:legal-pages`.
+  test.each([
+    ["/v1/white-label/legal-pages", "GET", "white-label:legal-pages:get"],
+    ["/v1/white-label/legal-pages", "PATCH", "white-label:legal-pages:update"],
+    [
+      "/v1/white-label/legal-pages/preview",
+      "POST",
+      "white-label:legal-pages:preview",
+    ],
+  ])("%s %s is %s", (path, method, name) => {
+    expect(pathAndMethodToCommandName(path, method)).toBe(name)
+  })
+})

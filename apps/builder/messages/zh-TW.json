@@ -6935,6 +6935,84 @@
     "description": "您造訪的頁面不存在，或可能已被移動。",
     "backToHome": "返回首頁"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "最後更新：{date}",
+      "copyText": "複製文字",
+      "copied": "已複製",
+      "copyFailed": "無法複製文字",
+      "print": "列印或另存為 PDF",
+      "navLabel": "法律文件",
+      "notPublishedTitle": "尚未發佈"
+    },
+    "settings": {
+      "title": "法律頁面",
+      "description": "現成的服務條款、隱私權政策、Cookie 政策與面向客戶的資料處理協議,已填入您的資訊,並代管於您自己的網域。",
+      "previewAndDownload": "預覽與下載",
+      "disclaimer": {
+        "title": "僅為範本,不構成法律意見",
+        "body": "這些頁面是通用範本。在依賴它們之前,請讓您自己的法律顧問審閱,並依據您的業務、定價以及適用於您的法律進行調整。文中載明的當事人就是您。"
+      },
+      "fields": {
+        "legalName": {
+          "label": "法律實體",
+          "description": "您的客戶簽約時對應的登記公司名稱。預設為您的品牌名稱。"
+        },
+        "registeredAddress": {
+          "label": "登記地址",
+          "description": "每個項目一行(街道、城市、國家)。顯示在聯絡資訊區塊中。"
+        },
+        "countryCode": {
+          "label": "國家/地區",
+          "description": "公司設立地。用作條款中的準據法與管轄法院。"
+        },
+        "registrationNumber": {
+          "label": "登記號碼",
+          "description": "商會編號或公司編號,選填。"
+        },
+        "contactEmail": {
+          "label": "隱私權聯絡信箱",
+          "description": "資料保護請求的接收地址。"
+        }
+      },
+      "publish": {
+        "label": "在我的網域上發布這些頁面",
+        "description": "在您的自訂網域上提供 /legal/terms、/legal/privacy、/legal/cookie-policy 和 /legal/dpa。",
+        "needsDomain": "發布需要已啟用的自訂網域。",
+        "domainGone": "在你擁有已啟用的自訂網域之前，頁面無法存取。",
+        "setUpDomain": "設定自訂網域",
+        "review": "我會請自己的法律顧問審閱這些範本"
+      },
+      "hosted": {
+        "title": "您已發布的頁面",
+        "linkButton": "在註冊頁面使用這些連結",
+        "linked": "已用於您的註冊頁面",
+        "undo": "復原"
+      },
+      "unpublish": {
+        "title": "取消發布法律頁面?",
+        "description": "四個頁面將顯示「尚未發佈」,註冊頁面上指向它們的連結也會被移除。",
+        "confirm": "取消發布"
+      },
+      "preview": {
+        "downloadWord": "下載為 Word 檔",
+        "loading": "正在載入文件…",
+        "failed": "無法載入文件。"
+      },
+      "documents": {
+        "terms": "服務條款",
+        "privacy": "隱私權政策",
+        "cookiePolicy": "Cookie 政策",
+        "dpa": "資料處理協議"
+      },
+      "errors": {
+        "contactEmailRequired": "請輸入用於資料保護請求的電子郵件地址。",
+        "legalNameRequired": "請在上方表單中填寫法律實體或品牌名稱。",
+        "domainRequired": "發布前請先新增並啟用自訂網域。",
+        "notPublished": "請先發布這些頁面,再用於註冊頁面。"
+      }
+    }
+  },
   "instagram": {
     "description": "此整合可讓您建立Instagram 機器人。",
     "selectInstagramAccount": "選擇Instagram 帳戶",
@@ -11122,7 +11200,8 @@
       "rename": "重新命名工作區",
       "delete": "刪除工作區",
       "workspaceData": "存取工作區資料（收件匣、聯絡人、流程等）",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "管理白標網域的法律頁面"
     }
   },
   "connectLinkDialog": {

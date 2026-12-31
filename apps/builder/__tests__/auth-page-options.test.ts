@@ -24,6 +24,13 @@ vi.mock("@chatbotx.io/business", () => ({
   },
 }))
 
+const resolveHostedLinks = vi.fn()
+vi.mock("@chatbotx.io/business/tenant-legal-pages", () => ({
+  tenantLegalPagesService: {
+    resolveHostedLinks: (host: string) => resolveHostedLinks(host),
+  },
+}))
+
 vi.mock("@/env", () => ({
   env: {
     NEXT_PUBLIC_AUTH_OAUTH_DISPLAY_NAME: undefined,
@@ -64,6 +71,7 @@ beforeEach(() => {
   tenantSignUpDisabled.mockResolvedValue(false)
   resolveGenericOAuthConfig.mockReturnValue(null)
   hasLicenseFeature.mockResolvedValue(true)
+  resolveHostedLinks.mockResolvedValue(null)
 })
 
 describe("resolveGenericOAuthButton", () => {
@@ -174,5 +182,22 @@ describe("resolveAuthPageOptions — MCP OAuth resume", () => {
     const options = await resolveAuthPageOptions()
 
     expect(options.enabledProviders).toEqual(["google"])
+  })
+})
+
+describe("resolveAuthPageOptions — hosted legal links", () => {
+  test("passes the links resolved for the request host (not the cached tenant id), once", async () => {
+    const hosted = {
+      termsOfServiceUrl: "https://chat.acme.com/legal/terms",
+      policyUrl: "https://chat.acme.com/legal/privacy",
+    }
+    resolveHostedLinks.mockResolvedValue(hosted)
+    resolveTenantByDomain.mockResolvedValue("1")
+
+    const options = await resolveAuthPageOptions()
+
+    expect(options.hostedLegalLinks).toEqual(hosted)
+    expect(resolveHostedLinks).toHaveBeenCalledTimes(1)
+    expect(resolveHostedLinks).toHaveBeenCalledWith("chat.acme.com")
   })
 })

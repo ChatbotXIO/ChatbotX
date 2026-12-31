@@ -201,6 +201,22 @@ class TenantRepository {
   async deleteById(tenantId: string, client: DatabaseClient): Promise<void> {
     await client.delete(tenantModel).where(eq(tenantModel.id, tenantId))
   }
+
+  /**
+   * Locks the tenant row until the surrounding transaction ends, so writers of
+   * data hung off the tenant (e.g. its business profile) run one at a time.
+   * `false` when the tenant does not exist.
+   */
+  async lockById(tenantId: string, tx: DatabaseClient): Promise<boolean> {
+    const rows = await tx
+      .select({ id: tenantModel.id })
+      .from(tenantModel)
+      .where(eq(tenantModel.id, tenantId))
+      // NO KEY UPDATE still serialises lockers but, unlike UPDATE, does not
+      // block the FOR KEY SHARE every User/Workspace insert takes on the tenant.
+      .for("no key update")
+    return rows.length > 0
+  }
 }
 
 export const tenantRepository = new TenantRepository()

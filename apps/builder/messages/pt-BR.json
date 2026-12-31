@@ -10302,6 +10302,84 @@
     "description": "A página que você procura não existe ou pode ter sido movida.",
     "backToHome": "Voltar para a página inicial"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Última atualização: {date}",
+      "copyText": "Copiar texto",
+      "copied": "Copiado",
+      "copyFailed": "Não foi possível copiar o texto",
+      "print": "Imprimir ou salvar como PDF",
+      "navLabel": "Documentos legais",
+      "notPublishedTitle": "Não publicada"
+    },
+    "settings": {
+      "title": "Páginas legais",
+      "description": "Termos de Serviço, Política de Privacidade, Política de Cookies e um Acordo de Processamento de Dados para seus clientes, modelos prontos já preenchidos com seus dados e hospedados no seu próprio domínio.",
+      "previewAndDownload": "Visualizar e baixar",
+      "disclaimer": {
+        "title": "Modelos, não aconselhamento jurídico",
+        "body": "Estas páginas são modelos genéricos. Peça ao seu próprio advogado para revisá-las e adapte-as ao seu negócio, aos seus preços e às leis que se aplicam a você antes de confiar nelas. Você é a parte citada nelas."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Entidade legal",
+          "description": "O nome empresarial registrado com o qual seus clientes contratam. Por padrão, o nome da sua marca."
+        },
+        "registeredAddress": {
+          "label": "Endereço registrado",
+          "description": "Uma linha por item (rua, cidade, país). Exibido nos blocos de contato."
+        },
+        "countryCode": {
+          "label": "País",
+          "description": "Onde a empresa está estabelecida. Usado como lei aplicável e foro nos Termos."
+        },
+        "registrationNumber": {
+          "label": "Número de registro",
+          "description": "Número da câmara de comércio ou da empresa, opcional."
+        },
+        "contactEmail": {
+          "label": "E-mail de contato de privacidade",
+          "description": "Para onde vão as solicitações de proteção de dados."
+        }
+      },
+      "publish": {
+        "label": "Publicar as páginas no meu domínio",
+        "description": "Disponibiliza /legal/terms, /legal/privacy, /legal/cookie-policy e /legal/dpa no seu domínio personalizado.",
+        "needsDomain": "Para publicar é preciso um domínio personalizado ativo.",
+        "domainGone": "Suas páginas não ficam acessíveis até você ter um domínio personalizado ativo.",
+        "setUpDomain": "Configurar um domínio personalizado",
+        "review": "Vou revisar estes modelos com o meu próprio advogado"
+      },
+      "hosted": {
+        "title": "Suas páginas hospedadas",
+        "linkButton": "Usar estes links na página de cadastro",
+        "linked": "Em uso na sua página de cadastro",
+        "undo": "Desfazer"
+      },
+      "unpublish": {
+        "title": "Despublicar as páginas legais?",
+        "description": "As quatro páginas mostrarão “Não publicada” e os links para elas na página de cadastro serão removidos.",
+        "confirm": "Despublicar"
+      },
+      "preview": {
+        "downloadWord": "Baixar para Word",
+        "loading": "Carregando o documento…",
+        "failed": "Não foi possível carregar o documento."
+      },
+      "documents": {
+        "terms": "Termos de Serviço",
+        "privacy": "Política de Privacidade",
+        "cookiePolicy": "Política de Cookies",
+        "dpa": "Acordo de Processamento de Dados"
+      },
+      "errors": {
+        "contactEmailRequired": "Informe um e-mail para solicitações de proteção de dados.",
+        "legalNameRequired": "Informe uma entidade legal ou o nome da marca no formulário acima.",
+        "domainRequired": "Adicione e ative um domínio personalizado antes de publicar.",
+        "notPublished": "Publique as páginas antes de usá-las na página de cadastro."
+      }
+    }
+  },
   "ecommerce": {
     "title": "Comércio eletrônico",
     "description": "Crie e gerencie sua loja virtual."
@@ -11076,7 +11154,8 @@
       "rename": "Renomear espaços",
       "delete": "Excluir espaços",
       "workspaceData": "Acessar dados do espaço (caixa de entrada, contatos, fluxos…)",
-      "aiCreditUsage": "Read personal AI credit balance and usage"
+      "aiCreditUsage": "Read personal AI credit balance and usage",
+      "legalPages": "Gerenciar as páginas legais do seu domínio white label"
     }
   },
   "connectLinkDialog": {

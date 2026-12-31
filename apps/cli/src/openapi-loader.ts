@@ -146,6 +146,8 @@ const METHOD_VERBED_SINGLETON_PATHS = new Set([
   "ecommerce/ad-signals",
   // GET, POST (connect), PATCH and DELETE on one connection.
   "tiktok-events/connection",
+  // GET and PATCH would both derive `white-label:legal-pages`.
+  "white-label/legal-pages",
 ])
 // Collections under a resource that take both a list (GET) and a create (POST)
 // on the same path, which the generic naming would collapse into one command.
@@ -235,6 +237,9 @@ const COMMAND_NAME_OVERRIDES: Readonly<Record<string, string>> = {
     "ads:disconnect-reporting-connection",
   // A verb on the workspace's TikTok authorization, not a read of a sub-resource.
   "DELETE /v1/ads/tiktok-connection": "ads:disconnect-tiktok-ads",
+  // A dry run on the legal pages, named like its siblings (it would derive
+  // `white-label:legal-pages-preview`).
+  "POST /v1/white-label/legal-pages/preview": "white-label:legal-pages:preview",
   // A check of one ad account, named like its sibling `ads:sync-ad-account`
   // (it would derive `ads:ad-accounts-check`).
   "GET /v1/ads/ad-accounts/check": "ads:check-ad-account",

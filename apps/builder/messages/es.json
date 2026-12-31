@@ -6579,6 +6579,84 @@
     "description": "La página que buscas no existe o puede que se haya movido.",
     "backToHome": "Volver al inicio"
   },
+  "legalPages": {
+    "public": {
+      "lastUpdated": "Última actualización: {date}",
+      "copyText": "Copiar texto",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar el texto",
+      "print": "Imprimir o guardar como PDF",
+      "navLabel": "Documentos legales",
+      "notPublishedTitle": "No publicada"
+    },
+    "settings": {
+      "title": "Páginas legales",
+      "description": "Términos del servicio, Política de privacidad, Política de cookies y un Acuerdo de tratamiento de datos para tus clientes, plantillas listas para usar ya rellenadas con tus datos y alojadas en tu propio dominio.",
+      "previewAndDownload": "Vista previa y descarga",
+      "disclaimer": {
+        "title": "Plantillas, no asesoramiento legal",
+        "body": "Estas páginas son plantillas genéricas. Revísalas con tu propio asesor legal y adáptalas a tu negocio, tus precios y las leyes que se aplican a ti antes de confiar en ellas. Tú eres la parte nombrada en ellas."
+      },
+      "fields": {
+        "legalName": {
+          "label": "Entidad legal",
+          "description": "El nombre registrado de la empresa con la que contratan tus clientes. Por defecto, el nombre de tu marca."
+        },
+        "registeredAddress": {
+          "label": "Dirección registrada",
+          "description": "Una línea por elemento (calle, ciudad, país). Se muestra en los bloques de contacto."
+        },
+        "countryCode": {
+          "label": "País",
+          "description": "Dónde está constituida la empresa. Se usa como ley aplicable y tribunales en los Términos."
+        },
+        "registrationNumber": {
+          "label": "Número de registro",
+          "description": "Número de la cámara de comercio o de la empresa, opcional."
+        },
+        "contactEmail": {
+          "label": "Correo de contacto de privacidad",
+          "description": "Adónde llegan las solicitudes de protección de datos."
+        }
+      },
+      "publish": {
+        "label": "Publicar las páginas en mi dominio",
+        "description": "Sirve /legal/terms, /legal/privacy, /legal/cookie-policy y /legal/dpa en tu dominio personalizado.",
+        "needsDomain": "Para publicar hace falta un dominio personalizado activo.",
+        "domainGone": "Tus páginas no son accesibles hasta que tengas un dominio personalizado activo.",
+        "setUpDomain": "Configurar un dominio personalizado",
+        "review": "Revisaré estas plantillas con mi propio asesor legal"
+      },
+      "hosted": {
+        "title": "Tus páginas alojadas",
+        "linkButton": "Usar estos enlaces en la página de registro",
+        "linked": "Se usa en tu página de registro",
+        "undo": "Deshacer"
+      },
+      "unpublish": {
+        "title": "¿Dejar de publicar las páginas legales?",
+        "description": "Las cuatro páginas mostrarán «No publicada» y se quitarán los enlaces a ellas de la página de registro.",
+        "confirm": "Dejar de publicar"
+      },
+      "preview": {
+        "downloadWord": "Descargar para Word",
+        "loading": "Cargando el documento…",
+        "failed": "No se pudo cargar el documento."
+      },
+      "documents": {
+        "terms": "Términos del servicio",
+        "privacy": "Política de privacidad",
+        "cookiePolicy": "Política de cookies",
+        "dpa": "Acuerdo de tratamiento de datos"
+      },
+      "errors": {
+        "contactEmailRequired": "Introduce un correo para las solicitudes de protección de datos.",
+        "legalNameRequired": "Introduce una entidad legal o un nombre de marca en el formulario de arriba.",
+        "domainRequired": "Añade y activa un dominio personalizado antes de publicar.",
+        "notPublished": "Publica las páginas antes de usarlas en la página de registro."
+      }
+    }
+  },
   "messages": {
     "timeAgo": {
       "now": "ahora",
@@ -11076,7 +11154,8 @@
       "rename": "Renombrar espacios",
       "delete": "Eliminar espacios",
       "workspaceData": "Acceder a datos del espacio (bandeja, contactos, flujos…)",
-      "aiCreditUsage": "Leer el saldo y uso personales de créditos de IA"
+      "aiCreditUsage": "Leer el saldo y uso personales de créditos de IA",
+      "legalPages": "Gestionar las páginas legales de tu dominio de marca blanca"
     }
   },
   "connectLinkDialog": {

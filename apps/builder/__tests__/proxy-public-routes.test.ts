@@ -73,6 +73,13 @@ describe("isPublicRoute", () => {
     expect(isPublicRoute("/shopping")).toBe(false)
   })
 
+  test("/legal is public so a visitor can read an agency's hosted pages, and neighbours stay private", () => {
+    expect(isPublicRoute("/legal/terms")).toBe(true)
+    expect(isPublicRoute("/legal/cookie-policy")).toBe(true)
+    expect(isPublicRoute("/legalx/terms")).toBe(false)
+    expect(isPublicRoute("/manage/legal")).toBe(false)
+  })
+
   test("/store is public so visitors can browse the template store", () => {
     expect(isPublicRoute("/store")).toBe(true)
     expect(isPublicRoute("/store/")).toBe(true)

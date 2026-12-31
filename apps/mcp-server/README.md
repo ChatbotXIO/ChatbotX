@@ -608,3 +608,11 @@ change the default tool set. Dates and CSV use UTC; amounts are decimal
 strings. `account_ai_credit_usage_list_workspaces` searches retained payer
 workspaces independently of report filters, with 50 rows per page and a
 `nextCursor`; inaccessible names remain null. See [AI credit usage](../../docs/ai-credit-usage.md).
+
+White-label legal pages are discoverable through `search_tools`/`call_tool`:
+`white_label_legal_pages_get`, `white_label_legal_pages_update` and
+`white_label_legal_pages_preview` need an account token explicitly granted
+`legal_pages`; workspace tokens and OAuth access cannot call them. They do not
+change the default tool set. `update` keeps what is omitted and clears a company detail sent as
+`null` or blank (`published` and `linkedOnSignUp` take `true`/`false` only); `preview` returns one document as Markdown and stores nothing. See
+[White-label legal pages](../../docs/white-label-legal-pages.md).

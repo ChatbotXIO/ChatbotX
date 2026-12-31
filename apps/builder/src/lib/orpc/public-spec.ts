@@ -72,6 +72,7 @@ const ACCOUNT_API_TOKEN_SECURITY: Record<string, string[]>[] = [
 const ACCOUNT_API_TOKEN_PATH_PREFIXES = [
   "/v1/workspaces",
   "/v1/account-ai-credit-usage",
+  "/v1/white-label",
 ]
 
 // Paths under this prefix require a channel API token, never a workspace

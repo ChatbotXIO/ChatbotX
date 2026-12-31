@@ -8,6 +8,7 @@ type TextareaFieldProps<T extends FieldValues> = ComponentProps<"textarea"> & {
   label?: string
   description?: string
   descriptionType?: "inline" | "tooltip"
+  descriptionPosition?: "above" | "below"
   hideMessage?: boolean
 }
 
@@ -21,6 +22,7 @@ export function TextareaField<T extends FieldValues>(
     placeholder,
     description,
     descriptionType = "inline",
+    descriptionPosition,
     hideMessage,
     className,
     ...rest
@@ -29,6 +31,7 @@ export function TextareaField<T extends FieldValues>(
   return (
     <FormFieldWrapper
       description={description}
+      descriptionPosition={descriptionPosition}
       descriptionType={descriptionType}
       hideMessage={hideMessage}
       label={label}
