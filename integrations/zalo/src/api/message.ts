@@ -6,11 +6,17 @@ import {
 } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import {
+  downloadOutgoingFile,
+  readChannelMediaBytes,
+  requestProviderMedia,
+} from "@chatbotx.io/utils/net/channel-media"
+import {
   storeIncomingImage,
   toStoredMediaFields,
 } from "@chatbotx.io/utils/store-incoming-image"
 import imageSize from "image-size"
 import { ZALO_API_ENDPOINTS } from "../constants"
+import { failZaloDownload, ZALO_ATTACHMENT_DOMAINS } from "../lib/download"
 import { handleZaloError, ZaloException } from "../lib/exception"
 import { ZaloHttpClient } from "../lib/http-client"
 import { logger } from "../lib/logger"
@@ -39,6 +45,8 @@ export const sendMessageToZaloOA = (
     )
   })
 
+const ATTACHMENT_USER_AGENT = "Mozilla/5.0 (compatible; ChatbotX/1.0)"
+
 /**
  * Zalo's CDN can answer `200` with an empty body for a photo the webhook has
  * only just announced; the same URL serves the full image a moment later. So
@@ -52,61 +60,25 @@ type DownloadedAttachment = { bytes: ArrayBuffer; mimeType: string }
 const waitFor = (milliseconds: number) =>
   new Promise<void>((resolve) => setTimeout(resolve, milliseconds))
 
-/**
- * Domains Zalo serves attachments from. The URLs come from the webhook body,
- * so the OA access token is only sent to these hosts (or their subdomains)
- * over https; any other URL is still downloaded, but without the token.
- */
-const ZALO_ATTACHMENT_DOMAINS = [
-  "zdn.vn",
-  "zadn.vn",
-  "zalo.me",
-  "zaloapp.com",
-] as const
-
-export const isZaloAttachmentHost = (url: string): boolean => {
-  let parsed: URL
-  try {
-    parsed = new URL(url)
-  } catch {
-    return false
-  }
-  if (parsed.protocol !== "https:") {
-    return false
-  }
-  const hostname = parsed.hostname.toLowerCase()
-  return ZALO_ATTACHMENT_DOMAINS.some(
-    (domain) => hostname === domain || hostname.endsWith(`.${domain}`),
-  )
-}
-
-const buildAttachmentRequestHeaders = (
-  url: string,
-  accessToken: string,
-): Record<string, string> => {
-  const headers: Record<string, string> = {
-    "User-Agent": "Mozilla/5.0 (compatible; ChatbotX/1.0)",
-  }
-  if (isZaloAttachmentHost(url)) {
-    headers.Authorization = `Bearer ${accessToken}`
-  }
-  return headers
-}
-
 const fetchAttachmentBytes = async (
   url: string,
   accessToken: string,
 ): Promise<DownloadedAttachment> => {
-  const response = await fetch(url, {
-    headers: buildAttachmentRequestHeaders(url, accessToken),
+  const response = await requestProviderMedia({
+    accessToken,
+    fail: failZaloDownload,
+    hosts: ZALO_ATTACHMENT_DOMAINS,
+    url,
+    userAgent: ATTACHMENT_USER_AGENT,
   })
 
   if (!response.ok) {
+    response.body?.cancel().catch(() => undefined)
     throw new ZaloException(`Failed to fetch attachment: ${response.status}`)
   }
 
   return {
-    bytes: await response.arrayBuffer(),
+    bytes: await readChannelMediaBytes(response),
     mimeType: response.headers.get("content-type") ?? "image/png",
   }
 }
@@ -204,20 +176,18 @@ export const uploadAttachment = (
   fileName?: string,
 ): Promise<UploadAttachmentResponse> =>
   handleZaloError("Upload attachment", async () => {
-    const response = await fetch(url)
-
-    if (!response.ok) {
-      throw new ZaloException(`Failed to fetch file: ${response.status}`)
+    const file = await downloadOutgoingFile({ fail: failZaloDownload, url })
+    if (!file.ok) {
+      throw new ZaloException(`Failed to fetch file: ${file.status}`)
     }
 
-    const contentType = response.headers.get("content-type")
+    const { bytes: buffer, contentType } = file
     if (!contentType) {
       throw new ZaloException("No content-type header received")
     }
 
-    const buffer = await response.arrayBuffer()
     const imageProperties: { width?: number; height?: number } = {}
-    if (contentType?.startsWith("image/")) {
+    if (contentType.startsWith("image/")) {
       const dimensions = imageSize(new Uint8Array(buffer))
       imageProperties.width = dimensions.width
       imageProperties.height = dimensions.height

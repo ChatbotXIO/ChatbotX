@@ -4,7 +4,6 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 const CHANNEL_MEDIA_KEY = /^public\/threads\/ws-1\/integration-1\/2026\//
 
 const mockUploadFileFromUrl = vi.fn()
-const mockAssertPublicUrl = vi.fn()
 const mockRunThreadsAction = vi.fn()
 
 vi.mock("@chatbotx.io/filesystem", () => ({
@@ -18,7 +17,6 @@ vi.mock("@chatbotx.io/filesystem", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
-  assertPublicUrl: mockAssertPublicUrl,
   buildContext: vi.fn(async () => ({ ctx: "threads" })),
 }))
 
@@ -54,7 +52,7 @@ describe("downloadCommentMediaAttachment", () => {
     vi.clearAllMocks()
   })
 
-  test("re-hosts the media behind the SSRF guard and returns an attachment", async () => {
+  test("re-hosts the media through the checked download and returns an attachment", async () => {
     mockUploadFileFromUrl.mockResolvedValue(uploadedGif)
 
     const attachment = await downloadCommentMediaAttachment({
@@ -81,11 +79,8 @@ describe("downloadCommentMediaAttachment", () => {
     expect(path.startsWith("public/tiktok/ws-1/integration-1/2026/")).toBe(true)
     expect(acl).toBe("public-read")
     expect(maxBytes).toBeGreaterThan(0)
-    await validateUrl(GIF_URL)
-    expect(mockAssertPublicUrl).toHaveBeenCalledWith(
-      GIF_URL,
-      "Comment media URL",
-    )
+    // No check of its own: the download checks the address when it gets none.
+    expect(validateUrl).toBeUndefined()
   })
 
   test("returns undefined instead of throwing when the download fails", async () => {

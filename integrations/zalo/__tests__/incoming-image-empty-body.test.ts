@@ -11,11 +11,34 @@ vi.mock("@chatbotx.io/utils/store-incoming-image", async (importOriginal) => ({
   storeIncomingImage: mocks.storeIncomingImage,
 }))
 
-const {
-  getMessageAttachmentEntity,
-  EMPTY_ATTACHMENT_RETRY_DELAYS_MS,
-  isZaloAttachmentHost,
-} = await import("../src/api/message")
+// A host outside Zalo goes through the checked download: it is public here and
+// its pinned request is served by msw, which only sees the global `fetch`.
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", () => ({
+  checkSsrfSafety: async () => ({
+    unsafe: false,
+    resolvedIps: ["93.184.216.34"],
+  }),
+}))
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: (input: {
+    headers?: Record<string, string>
+    signal?: AbortSignal
+    url: string
+  }) =>
+    globalThis.fetch(input.url, {
+      headers: input.headers,
+      redirect: "manual",
+      signal: input.signal,
+    }),
+}))
+
+const { getMessageAttachmentEntity, EMPTY_ATTACHMENT_RETRY_DELAYS_MS } =
+  await import("../src/api/message")
+const { ZALO_ATTACHMENT_DOMAINS } = await import("../src/lib/download")
+const { isUrlOnHosts } = await import("@chatbotx.io/utils/live-media")
 
 const PHOTO_URL = "https://photo-stal-1.zdn.vn/photo.jpg"
 const THUMBNAIL_URL = "https://photo-stal-1.zdn.vn/thumb.jpg"
@@ -182,8 +205,8 @@ describe("zalo attachment — empty download body (#1903)", () => {
     ["https://evilzdn.vn/a.jpg", false],
     ["https://attacker.com/zdn.vn/a.jpg", false],
     ["not a url", false],
-  ])("isZaloAttachmentHost(%s) is %s", (url, expected) => {
-    expect(isZaloAttachmentHost(url)).toBe(expected)
+  ])("Zalo attachment host %s is %s", (url, expected) => {
+    expect(isUrlOnHosts(url, ZALO_ATTACHMENT_DOMAINS)).toBe(expected)
   })
 
   test("a video's thumbnail is never stored in place of the video", async () => {

@@ -47,10 +47,9 @@ describe("sendMessage", () => {
 
 describe("uploadAttachment", () => {
   test("throws when TikTok rejects the upload with a non-zero code", async () => {
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      blob: () => Promise.resolve(new Blob(["image"])),
-    }) as never
+    global.fetch = vi
+      .fn()
+      .mockImplementation(async () => new Response("image")) as never
     postFormData.mockResolvedValueOnce({
       code: 40_002,
       message: "Unsupported media type",
@@ -58,7 +57,11 @@ describe("uploadAttachment", () => {
     })
 
     await expect(
-      uploadAttachment("token", "biz-1", "https://example.com/image.png"),
+      uploadAttachment(
+        "token",
+        "biz-1",
+        "http://localhost:3123/storage/image.png",
+      ),
     ).rejects.toThrow("Unsupported media type")
   })
 })

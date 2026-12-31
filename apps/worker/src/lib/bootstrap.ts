@@ -1,6 +1,12 @@
+import { lookup } from "node:dns/promises"
 import { assertLicenseAtStartup } from "@chatbotx.io/business/license-startup"
+import { registerBackupResolver } from "@chatbotx.io/utils/net/guarded-get"
 
 async function bootstrapApp(): Promise<void> {
+  registerBackupResolver(async (hostname) => {
+    const records = await lookup(hostname, { all: true })
+    return records.map(({ address }) => address)
+  })
   await assertLicenseAtStartup()
 }
 

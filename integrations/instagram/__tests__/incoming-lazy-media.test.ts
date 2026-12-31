@@ -2,6 +2,30 @@ import { HttpResponse, http, server } from "@chatbotx.io/vitest-config/msw"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { receiveMessage } from "../src/handlers/message/incoming-message"
 
+// A host outside Meta goes through the checked download: it is public here and
+// its pinned request is served by msw, which only sees the global `fetch`.
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", () => ({
+  checkSsrfSafety: async () => ({
+    unsafe: false,
+    resolvedIps: ["93.184.216.34"],
+  }),
+}))
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: (input: {
+    headers?: Record<string, string>
+    signal?: AbortSignal
+    url: string
+  }) =>
+    globalThis.fetch(input.url, {
+      headers: input.headers,
+      redirect: "manual",
+      signal: input.signal,
+    }),
+}))
+
 // A webhook for a lazy channel keeps the provider's CDN URL and downloads
 // nothing: the bytes are stored the first time something needs them.
 const META_CDN_URL = "https://scontent.xx.fbcdn.net/v/t1/photo.jpg?sig=abc"

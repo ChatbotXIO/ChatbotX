@@ -133,7 +133,14 @@ import {
 import { createId, isEmailThreadSourceId } from "@chatbotx.io/utils"
 import { reviewConversationSourceId } from "@chatbotx.io/utils/conversation"
 import { hasGoogleClick } from "@chatbotx.io/utils/google-click"
-import { isLazyAvatarChannel } from "@chatbotx.io/utils/live-media"
+import {
+  isLazyAvatarChannel,
+  META_MEDIA_HOSTS,
+} from "@chatbotx.io/utils/live-media"
+import {
+  readChannelMediaBytes,
+  requestProviderMedia,
+} from "@chatbotx.io/utils/net/channel-media"
 import { PAID_AD_REFERRAL_SOURCE } from "@chatbotx.io/utils/referral"
 import { storeIncomingImage } from "@chatbotx.io/utils/store-incoming-image"
 import {
@@ -2218,6 +2225,10 @@ export const getMessageActivityTracking = (props: {
   return tracking
 }
 
+/** A profile picture is small, and this runs while the comment is handled. */
+const COMMENTER_AVATAR_TIMEOUT_MS = 15_000
+const COMMENTER_AVATAR_MAX_BYTES = 10 * 1024 * 1024
+
 /**
  * Threads pushes the commenter's profile picture directly on the reply
  * webhook payload (`fromAvatarUrl`) rather than exposing an on-demand
@@ -2231,20 +2242,26 @@ async function downloadCommenterAvatar(props: {
   url: string
   workspaceId: string
   accessToken?: string
+  /** The channel's own media hosts: trusted, and the only ones the token goes to. */
+  providerHosts?: readonly string[]
 }): Promise<string | undefined> {
-  const response = await fetch(props.url, {
-    headers: props.accessToken
-      ? { Authorization: `Bearer ${props.accessToken}` }
-      : undefined,
+  const response = await requestProviderMedia({
+    accessToken: props.accessToken,
+    fail: (failure, cause) =>
+      new Error(`Failed to download commenter avatar: ${failure}`, { cause }),
+    hosts: props.providerHosts ?? [],
+    timeoutMs: COMMENTER_AVATAR_TIMEOUT_MS,
+    url: props.url,
   })
   if (!(response.ok && response.body)) {
+    response.body?.cancel().catch(() => undefined)
     return
   }
 
   const stored = await storeIncomingImage({
     uploader,
     key: `public/space/${props.workspaceId}/avatars/${createId()}`,
-    bytes: await response.arrayBuffer(),
+    bytes: await readChannelMediaBytes(response, COMMENTER_AVATAR_MAX_BYTES),
     mimeType: response.headers.get("content-type") ?? "image/jpeg",
     profile: "avatar",
     acl: "public-read",
@@ -2561,10 +2578,11 @@ const rehostCommenterAvatar = async (props: {
       const avatar = await downloadCommenterAvatar({
         url,
         workspaceId: inbox.workspaceId,
-        accessToken:
-          integrationType === "threads"
-            ? (integrationRow.auth as ThreadsAuthValue).tokens.accessToken
-            : undefined,
+        ...(integrationType === "threads" && {
+          accessToken: (integrationRow.auth as ThreadsAuthValue).tokens
+            .accessToken,
+          providerHosts: META_MEDIA_HOSTS,
+        }),
       })
       if (avatar) {
         // Conditional write: a concurrent on-demand avatar job may have stored

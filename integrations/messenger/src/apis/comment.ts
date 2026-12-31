@@ -351,43 +351,32 @@ export function unwrapFacebookRedirectUrl(
  * a resized still preview, so the original GIF comes first — Facebook's own
  * resolved `unshimmed_url`, else the target unwrapped from the `l.php`
  * redirect; the video rendition and the preview are fallbacks. The original
- * lives on a third-party host (Giphy, Tenor…), so it is fetched without the
- * token.
+ * lives on a third-party host (Giphy, Tenor…): the page token goes only to
+ * Meta's own hosts, so it is never sent there.
  */
 function gifAttachmentCandidates(
   attachment: CommentAttachmentResponse,
-): { url: string; authorize: boolean }[] {
+): string[] {
   const originalGifUrl =
     toHttpsUrl(attachment.unshimmed_url) ??
     unwrapFacebookRedirectUrl(attachment.url) ??
     unwrapFacebookRedirectUrl(attachment.target?.url)
-  const candidates = [
-    originalGifUrl && { url: originalGifUrl, authorize: false },
-    attachment.media?.source && {
-      url: attachment.media.source,
-      authorize: true,
-    },
-    attachment.media?.image?.src && {
-      url: attachment.media.image.src,
-      authorize: true,
-    },
-  ]
-  return candidates.filter((candidate) => Boolean(candidate)) as {
-    url: string
-    authorize: boolean
-  }[]
+  return [
+    originalGifUrl,
+    attachment.media?.source,
+    attachment.media?.image?.src,
+  ].filter((url): url is string => Boolean(url))
 }
 
 async function downloadFirstGifCandidate(
   ctx: Context<MessengerAuthValue>,
   attachment: CommentAttachmentResponse,
 ): Promise<IncomingAttachment | undefined> {
-  for (const { url, authorize } of gifAttachmentCandidates(attachment)) {
+  for (const url of gifAttachmentCandidates(attachment)) {
     try {
       return await getMessageAttachmentEntity({
         ctx,
         attachment: { type: "image", payload: { url } },
-        authorize,
         requireMedia: true,
       })
     } catch (error) {

@@ -1,6 +1,9 @@
 import { type MessageHandlers, SdkException } from "@chatbotx.io/sdk"
 import { generateMessageId } from "@chatbotx.io/utils"
+import { downloadOutgoingFile } from "@chatbotx.io/utils/net/channel-media"
+import { baseContentType } from "@chatbotx.io/utils/net/guarded-get"
 import nodemailer from "nodemailer"
+import { detectExtension } from "nodemailer/lib/mime-funcs"
 import type { SmtpAuthValue } from "../../schema"
 import {
   buildReplySubject,
@@ -48,6 +51,38 @@ export type SmtpOutgoingMail = {
   references?: string[]
 }
 
+const PATH_SEPARATOR = /[/\\]/
+
+/**
+ * The file as mail content. Without a name it takes the last part of the URL,
+ * else a number, plus an extension from the content type when it has none. No
+ * `contentType` is passed: nodemailer reads it from the name, as before.
+ */
+const downloadAttachment = async (
+  { url, filename }: { url: string; filename?: string },
+  index: number,
+) => {
+  const file = await downloadOutgoingFile({
+    fail: (failure, cause) =>
+      new Error(`Failed to download attachment: ${failure}`, { cause }),
+    url,
+  })
+  if (!file.ok) {
+    throw new Error(`Failed to download attachment: status ${file.status}`)
+  }
+  const urlName =
+    url.split(PATH_SEPARATOR).pop()?.split("?").shift() ||
+    `attachment-${index + 1}`
+  return {
+    content: Buffer.from(file.bytes),
+    filename:
+      filename ||
+      (urlName.includes(".")
+        ? urlName
+        : `${urlName}.${detectExtension(baseContentType(file.contentType))}`),
+  }
+}
+
 export const deliverMail = async (props: {
   auth: SmtpAuthValue
   fromAddress: string
@@ -64,6 +99,11 @@ export const deliverMail = async (props: {
     auth: { user: auth.username, pass: auth.password },
   })
 
+  const attachments: Awaited<ReturnType<typeof downloadAttachment>>[] = []
+  for (const [index, attachment] of (mail.attachmentUrls ?? []).entries()) {
+    attachments.push(await downloadAttachment(attachment, index))
+  }
+
   await transporter.sendMail({
     from: fromAddress,
     to: mail.to,
@@ -73,10 +113,10 @@ export const deliverMail = async (props: {
     messageId,
     inReplyTo: mail.inReplyTo,
     references: mail.references,
-    attachments: mail.attachmentUrls?.map(({ url, filename }) => ({
-      path: url,
-      filename,
-    })),
+    attachments,
+    // The files are downloaded above, through the checked path.
+    disableUrlAccess: true,
+    disableFileAccess: true,
   })
 
   return messageId

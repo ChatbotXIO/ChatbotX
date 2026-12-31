@@ -11,6 +11,30 @@ vi.mock("@chatbotx.io/utils/store-incoming-image", async (importOriginal) => ({
   storeIncomingImage: mocks.storeIncomingImage,
 }))
 
+// A host outside Zalo goes through the checked download: it is public here and
+// its pinned request is served by msw, which only sees the global `fetch`.
+vi.mock("@chatbotx.io/utils/net/ssrf-guard", () => ({
+  checkSsrfSafety: async () => ({
+    unsafe: false,
+    resolvedIps: ["93.184.216.34"],
+  }),
+}))
+vi.mock("@chatbotx.io/utils/net/pinned-fetch", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@chatbotx.io/utils/net/pinned-fetch")
+  >()),
+  pinnedGet: (input: {
+    headers?: Record<string, string>
+    signal?: AbortSignal
+    url: string
+  }) =>
+    globalThis.fetch(input.url, {
+      headers: input.headers,
+      redirect: "manual",
+      signal: input.signal,
+    }),
+}))
+
 const { getMessageAttachmentEntity } = await import("../src/api/message")
 const { fetchAndReuploadImage } = await import("../src/lib/image")
 

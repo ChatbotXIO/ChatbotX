@@ -11,7 +11,6 @@ vi.mock("@chatbotx.io/utils/store-incoming-image", async (importOriginal) => ({
   >()),
   storeIncomingImage: mocks.storeIncomingImage,
 }))
-vi.mock("cross-fetch", () => ({ default: mocks.fetch }))
 
 const { receiveMessage } = await import(
   "../src/handlers/message/incoming-message"
@@ -84,10 +83,13 @@ describe("instagram eager media — inline compression", () => {
     vi.clearAllMocks()
     // Eager only when the channel is not on the lazy list.
     vi.stubEnv("LIVE_MEDIA_LAZY_CHANNELS", "")
+    // Meta's own CDN host is requested with the global `fetch`.
+    vi.stubGlobal("fetch", mocks.fetch)
   })
 
   afterEach(() => {
     vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
   })
 
   test("a photo goes through the inline encoder with the media profile", async () => {
