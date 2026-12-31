@@ -35,7 +35,7 @@ export const WebchatMessageInput = (props: WebchatMessageInputProps) => {
   const {
     sendMessage,
     guestConversationId,
-    appendMessage,
+    confirmSentMessage,
     markMessageFailed,
     showOptimisticTyping,
   } = useGuestSessionStore((state) => state)
@@ -162,16 +162,14 @@ export const WebchatMessageInput = (props: WebchatMessageInputProps) => {
         return
       }
 
-      if (result?.data?.attachments?.length) {
-        appendMessage(result.data)
-      }
+      confirmSentMessage(clientId, result?.data)
       if (form.getValues("files") === submittedFiles) {
         setValue("files", [])
       }
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : t("messages.unknownError")
-      markMessageFailed(clientId, errorMessage)
+      markMessageFailed(clientId, errorMessage, { responseLost: true })
       toast.error(errorMessage)
     }
   }

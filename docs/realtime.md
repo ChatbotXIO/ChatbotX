@@ -77,11 +77,23 @@ or oversized replay window.
 A guest socket's first connection carries no cursor, so the gateway replays
 nothing, and the worker may send the welcome flow before the socket is open.
 `WebchatRealtime` therefore calls `syncLatestMessages` on every socket open
-(first connection and reconnects). It reads the newest history page and adds
-only the missing `outgoing` messages by id; the visitor's own are already on
-screen. This relies on a message being stored before it is published. Typing
-events sent before the open are not recovered, and a socket that never opens
-gets no catch-up. A failed read is retried on the next open.
+(first connection and reconnects). It reads history newest first, 50 messages a
+page, until a page holds a message already on screen (at most 5 pages; a longer
+gap stays until reload), and relies on a message being stored before it is
+published. A history that never loaded is loaded instead. Typing events sent
+before the open are not recovered, and a socket that never opens gets no
+catch-up. A failed read is retried on the next open.
+
+History load and catch-up share one merge: by id, in server order (`createdAt`,
+then id). A send answers with the stored message, which gives the on-screen copy
+its server id, time and conversation. Until then the send stays at the bottom,
+and as the server keeps no `clientId`, an unseen visitor message of the same
+text is taken to be its copy and left out. A copy must be newer than what was on
+screen at send time. A send that failed with no answer (for a button tap,
+anything but a 403 or 429) is replaced by such a copy; other failed sends keep
+their bubble. A send made before the history loaded has nothing to compare with:
+while it waits, an older message of the same text can be left out until a later
+read, and if its response is lost, the failed bubble stays beside the copy.
 
 ## Subscribing to events
 

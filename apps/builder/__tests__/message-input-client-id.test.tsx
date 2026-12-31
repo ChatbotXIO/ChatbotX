@@ -302,6 +302,7 @@ const guestStore = {
   markMessagesDeleted: vi.fn(),
   guestConversationId: "1:00000000-0000-0000-0000-000000000000",
   markMessageFailed: vi.fn(),
+  confirmSentMessage: vi.fn(),
   sendMessage: vi.fn(),
   showOptimisticTyping: vi.fn(),
 }
@@ -435,6 +436,7 @@ describe("message composers", () => {
     guestStore.appendMessage.mockClear()
     guestStore.markMessageFailed.mockClear()
     guestStore.sendMessage.mockClear()
+    guestStore.confirmSentMessage.mockClear()
     guestStore.showOptimisticTyping.mockClear()
     inboxStore.appendMessage.mockClear()
     inboxStore.markMessagesDeleted.mockClear()
@@ -939,7 +941,41 @@ describe("message composers", () => {
     )
   })
 
-  test("appends a picture sent without text once and clears the file", async () => {
+  test("hands a typed send's response to the store under its client id", async () => {
+    const sentMessage = { id: "message-1", text: "hello" }
+    action.executeAsync.mockResolvedValueOnce({ data: sentMessage })
+    act(() =>
+      root.render(<WebchatMessageInput webchatId="1" workspaceId="1" />),
+    )
+
+    await submitMessages(["hello"])
+
+    await vi.waitFor(() => {
+      expect(guestStore.confirmSentMessage).toHaveBeenCalledWith(
+        guestStore.sendMessage.mock.calls[0]?.[1],
+        sentMessage,
+      )
+    })
+  })
+
+  test("marks a webchat send whose response was lost", async () => {
+    action.executeAsync.mockRejectedValueOnce(new Error("Network offline"))
+    act(() =>
+      root.render(<WebchatMessageInput webchatId="1" workspaceId="1" />),
+    )
+
+    await submitMessages(["hello"])
+
+    await vi.waitFor(() => {
+      expect(guestStore.markMessageFailed).toHaveBeenCalledWith(
+        guestStore.sendMessage.mock.calls[0]?.[1],
+        "Network offline",
+        { responseLost: true },
+      )
+    })
+  })
+
+  test("stores a picture sent without text once and clears the file", async () => {
     const sentMessage = {
       id: "message-1",
       attachments: [{ url: "https://storage.example.com/photo.jpg" }],
@@ -976,8 +1012,11 @@ describe("message composers", () => {
       files: [pickedFile],
     })
     expect(action.executeAsync.mock.calls[0]?.[0]).not.toHaveProperty("text")
-    expect(guestStore.appendMessage).toHaveBeenCalledTimes(1)
-    expect(guestStore.appendMessage).toHaveBeenCalledWith(sentMessage)
+    expect(guestStore.confirmSentMessage).toHaveBeenCalledTimes(1)
+    expect(guestStore.confirmSentMessage).toHaveBeenCalledWith(
+      expect.any(String),
+      sentMessage,
+    )
     expect(guestStore.sendMessage).not.toHaveBeenCalled()
   })
 })

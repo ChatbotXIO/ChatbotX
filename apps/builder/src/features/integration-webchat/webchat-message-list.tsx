@@ -22,8 +22,7 @@ import { MessageBubble } from "../messages/components/message-bubble"
 import { MessageItem } from "../messages/components/message-item"
 import type { MessageResourceWithRelations } from "../messages/schema/resource"
 import { useGuestSessionStore } from "./providers/store/guest-session-provider"
-
-const MESSAGE_LIST_PER_PAGE = 50
+import { MESSAGES_PER_PAGE } from "./providers/store/guest-sesssion-store"
 
 const TYPING_INDICATOR_ID = "__typing-indicator__" as const
 
@@ -64,7 +63,7 @@ export function WebchatMessageList() {
     // rate limit, a still-invalid guest id, …) — without this catch that
     // rejection is silently swallowed and the visitor sees an empty chat
     // with no indication anything went wrong.
-    loadMoreMessages(guestConversationId, MESSAGE_LIST_PER_PAGE).catch(() => {
+    loadMoreMessages(guestConversationId, MESSAGES_PER_PAGE).catch(() => {
       toast.error(t("loadMessagesError"))
     })
   }, [loadMoreMessages, guestConversationId, t])
