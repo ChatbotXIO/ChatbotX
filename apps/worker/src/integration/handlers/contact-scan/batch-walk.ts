@@ -21,6 +21,7 @@ import {
 import type { CoexistRunWriteGuard } from "@chatbotx.io/database/repositories"
 import type { InboxModel } from "@chatbotx.io/database/types"
 import { logger } from "../../../lib/logger"
+import { filterConversationWindow } from "../coexist/conversation-window"
 import { enqueueProfileSnapshotJobs } from "../profile-snapshot/queue"
 import type { ContactScanAdapter, ContactScanPage } from "./adapter"
 import { CONTACT_SCAN_PACING, resolveScanPacing } from "./pacing"
@@ -46,7 +47,10 @@ export type BatchWalkDeps = {
   defaultCountry: string | null
   /** Epoch ms after which no provider request is started. */
   deadline: number
-  signal: AbortSignal
+  /** Within-run watermark: conversations newer than this were walked by an earlier chunk. */
+  frontier: Date | null
+  /** Conversations at or older than this were imported by an earlier run. */
+  ceiling: Date | null
   /** How long the provider asked to wait; every response may raise it, only a wait resets it. */
   pacing: { waitMs: number }
   ownerId: string | undefined
@@ -118,16 +122,10 @@ export const buildBatch = (input: {
     updatedAt: (entry.updatedAt as Date).toISOString(),
     contact: {
       sourceId: entry.contact.sourceId,
-      ...(entry.contact.firstName
-        ? { firstName: entry.contact.firstName }
-        : {}),
-      ...(entry.contact.lastName ? { lastName: entry.contact.lastName } : {}),
-      ...(entry.contact.displayName
-        ? { displayName: entry.contact.displayName }
-        : {}),
-      ...(entry.contact.sourceUsername
-        ? { sourceUsername: entry.contact.sourceUsername }
-        : {}),
+      firstName: entry.contact.firstName,
+      lastName: entry.contact.lastName,
+      displayName: entry.contact.displayName,
+      sourceUsername: entry.contact.sourceUsername,
     },
     done: false,
   })),
@@ -174,14 +172,18 @@ const handBack = async (
  * Runs a durable write of the batch walk. A throw here is a database failure,
  * not a provider one: it goes back for a bounded retry and never reaches the
  * provider-error classifier (which would fail the run and clear the batch).
+ * A write that went through but says the run is no longer the caller's
+ * (`stillOurs` is false: a takeover or a cancel) is `abandoned`.
  */
 export const persist = async <Value>(
   deps: BatchWalkDeps,
   step: string,
   write: () => Promise<Value>,
+  stillOurs: (value: Value) => boolean = () => true,
 ): Promise<PersistOutcome<Value>> => {
   try {
-    return { kind: "written", value: await write() }
+    const value = await write()
+    return stillOurs(value) ? { kind: "written", value } : { kind: "abandoned" }
   } catch (error) {
     logger.error(
       { err: error, runId: deps.runId },
@@ -280,8 +282,11 @@ export const storeBatch = (
   checkpoint: ContactScanCheckpoint,
   batch: ContactScanCheckpointBatch,
 ): Promise<PersistOutcome<boolean>> =>
-  persist(deps, "storing the batch", () =>
-    saveCheckpoint(deps, { ...checkpoint, batch }),
+  persist(
+    deps,
+    "storing the batch",
+    () => saveCheckpoint(deps, { ...checkpoint, batch }),
+    (kept) => kept,
   )
 
 /**
@@ -316,39 +321,32 @@ const importBatch = async (
       imported: true,
       items: batch.items.map((item) => {
         const link = result.contactInboxIds.get(item.sourceId)
-        return link
-          ? {
-              ...item,
-              contactId: link.contactId,
-              contactInboxId: link.contactInboxId,
-            }
-          : item
+        return link ? { ...item, contactInboxId: link.contactInboxId } : item
       }),
     },
   }
-  const written = await persist(deps, "recording the import", () =>
-    contactScanService.incrementProgress({
-      runId: deps.runId,
-      increments: {
-        importedContactCount: result.importedContacts,
-        skippedCount: result.skippedContacts,
-      },
-      fields: {
-        progressCheckpoint: next,
-        currentStep: `page ${batch.pageNumber} imported`,
-        currentError: null,
-        attempts: 1,
-        lastHeartbeatAt: new Date(),
-      },
-      expect: deps.expect,
-    }),
+  const written = await persist(
+    deps,
+    "recording the import",
+    () =>
+      contactScanService.incrementProgress({
+        runId: deps.runId,
+        increments: {
+          importedContactCount: result.importedContacts,
+          skippedCount: result.skippedContacts,
+        },
+        fields: {
+          progressCheckpoint: next,
+          currentStep: `page ${batch.pageNumber} imported`,
+          currentError: null,
+          attempts: 1,
+          lastHeartbeatAt: new Date(),
+        },
+        expect: deps.expect,
+      }),
+    (rows) => rows > 0,
   )
-  if (written.kind !== "written") {
-    return written
-  }
-  return written.value === 0
-    ? { kind: "abandoned" }
-    : { kind: "ok", checkpoint: next }
+  return written.kind === "written" ? { kind: "ok", checkpoint: next } : written
 }
 
 const withItem = (
@@ -407,12 +405,9 @@ const readItem = async (
       break
     }
     if (deps.pacing.waitMs > 0 || Date.now() >= deps.deadline) {
-      const saved = await persist(deps, "saving the item", save)
+      const saved = await persist(deps, "saving the item", save, (kept) => kept)
       if (saved.kind !== "written") {
         return saved
-      }
-      if (!saved.value) {
-        return { kind: "abandoned" }
       }
       const delayMs =
         deps.pacing.waitMs > 0
@@ -428,7 +423,6 @@ const readItem = async (
         conversationId: item.conversationId,
         peerId: item.sourceId,
         cursor: item.messageCursor,
-        signal: deps.signal,
       })
     } catch (error) {
       if (adapter.isConversationUnavailable({ error, context })) {
@@ -487,24 +481,25 @@ const readItem = async (
 
   // One write finishes the conversation: the commit stores the contact info,
   // the counters, the item as done and the run-wide request count together.
-  const committed = await persist(deps, "committing the item", () =>
-    contactScanService.commitScanItem({
-      runId,
-      expect: deps.expect,
-      workspaceId: deps.workspaceId,
-      inboxId: context.inbox.id,
-      contactInboxId,
-      conversationId: item.conversationId,
-      found: item.discovery?.found ?? {},
-      coverageLimited: Boolean(item.coverageLimited),
-      discoveryRequests: checkpoint.discoveryRequests,
-    }),
+  const committed = await persist(
+    deps,
+    "committing the item",
+    () =>
+      contactScanService.commitScanItem({
+        runId,
+        expect: deps.expect,
+        workspaceId: deps.workspaceId,
+        inboxId: context.inbox.id,
+        contactInboxId,
+        conversationId: item.conversationId,
+        found: item.discovery?.found ?? {},
+        coverageLimited: Boolean(item.coverageLimited),
+        discoveryRequests: checkpoint.discoveryRequests,
+      }),
+    (ours) => ours,
   )
   if (committed.kind !== "written") {
     return committed
-  }
-  if (!committed.value) {
-    return { kind: "abandoned" }
   }
   return {
     kind: "done",
@@ -522,19 +517,20 @@ const markDone = async (
   if (items.length === 0) {
     return { kind: "ok", checkpoint }
   }
-  const marked = await persist(deps, "marking items done", () =>
-    contactScanService.markScanItemsDone({
-      runId: deps.runId,
-      expect: deps.expect,
-      conversationIds: items.map((item) => item.conversationId),
-      ...options,
-    }),
+  const marked = await persist(
+    deps,
+    "marking items done",
+    () =>
+      contactScanService.markScanItemsDone({
+        runId: deps.runId,
+        expect: deps.expect,
+        conversationIds: items.map((item) => item.conversationId),
+        ...options,
+      }),
+    (ours) => ours,
   )
   if (marked.kind !== "written") {
     return marked
-  }
-  if (!marked.value) {
-    return { kind: "abandoned" }
   }
   return {
     kind: "ok",
@@ -566,14 +562,16 @@ export const runBatch = async (
   let checkpoint = imported.checkpoint
 
   const open = (checkpoint.batch?.items ?? []).filter((item) => !item.done)
-  const withInbox = open.filter((item) => item.contactInboxId)
+  const withInbox = open.flatMap((item) =>
+    item.contactInboxId ? [{ item, contactInboxId: item.contactInboxId }] : [],
+  )
   let gaps = new Map<string, ContactInfoGaps>()
   if (withInbox.length > 0) {
     const found = await persist(deps, "looking up the contact gaps", () =>
       contactService.findEnrichableContactInfo({
         workspaceId: deps.workspaceId,
         inboxId: deps.context.inbox.id,
-        contactInboxIds: withInbox.map((item) => item.contactInboxId as string),
+        contactInboxIds: withInbox.map((entry) => entry.contactInboxId),
       }),
     )
     if (found.kind !== "written") {
@@ -582,39 +580,53 @@ export const runBatch = async (
     gaps = found.value
   }
 
-  const nothingToFill = open.filter(
-    (item) => !(item.contactInboxId && gaps.has(item.contactInboxId)),
-  )
+  // One pass splits the open items: the ones with nothing to fill, and the ones
+  // to read (each with its contact inbox and what it lacks).
+  const nothingToFill: ContactScanCheckpointItem[] = []
+  const toRead: Array<{
+    item: ContactScanCheckpointItem
+    contactInboxId: string
+    itemGaps: ContactInfoGaps
+  }> = []
+  for (const item of open) {
+    const itemGaps = item.contactInboxId
+      ? gaps.get(item.contactInboxId)
+      : undefined
+    if (item.contactInboxId && itemGaps) {
+      toRead.push({ item, contactInboxId: item.contactInboxId, itemGaps })
+    } else {
+      nothingToFill.push(item)
+    }
+  }
   const finishedMarked = await markDone(deps, checkpoint, nothingToFill)
   if (finishedMarked.kind !== "ok") {
     return finishedMarked
   }
   checkpoint = finishedMarked.checkpoint
 
-  const toRead = open.filter(
-    (item) => item.contactInboxId && gaps.has(item.contactInboxId),
-  )
-  for (const [index, item] of toRead.entries()) {
+  for (const [index, entry] of toRead.entries()) {
     if (
       checkpoint.discoveryRequests >=
       CONTACT_SCAN_PACING.maxDiscoveryRequestsPerRun
     ) {
       // The run's request budget is used: discovery stops for the rest of the
       // run, so every conversation left is marked done, not read, in ONE write.
-      const skipped = await markDone(deps, checkpoint, toRead.slice(index), {
-        coverageLimited: true,
-      })
+      const skipped = await markDone(
+        deps,
+        checkpoint,
+        toRead.slice(index).map((left) => left.item),
+        { coverageLimited: true },
+      )
       return skipped.kind === "ok"
         ? { kind: "done", checkpoint: skipped.checkpoint }
         : skipped
     }
-    const contactInboxId = item.contactInboxId as string
     const outcome = await readItem(
       deps,
       checkpoint,
-      item,
-      gaps.get(contactInboxId) as ContactInfoGaps,
-      contactInboxId,
+      entry.item,
+      entry.itemGaps,
+      entry.contactInboxId,
     )
     if (outcome.kind !== "done") {
       return outcome
@@ -622,4 +634,184 @@ export const runBatch = async (
     checkpoint = outcome.checkpoint
   }
   return { kind: "done", checkpoint }
+}
+
+const sleep = (ms: number): Promise<void> =>
+  new Promise((resolve) => setTimeout(resolve, ms))
+
+/** Where the page walk of this job stands; the plain and the discovery walk share it. */
+export type WalkState = {
+  cursor: string | undefined
+  pageNumber: number
+  /** The oldest conversation time walked so far: the next watermark. */
+  oldestProcessed: Date | null
+  /** Pages listed in THIS job. */
+  pagesInChunk: number
+  /** Only the FIRST page fetch of a job may recover from a rejected resume cursor. */
+  cursorRecoveryAvailable: boolean
+  /** The walk restarted from page 1, so a later page number may repeat one used earlier. */
+  walkRestarted: boolean
+  /** The stored batch of a discovery run (empty for the plain walk). */
+  checkpoint: ContactScanCheckpoint
+}
+
+/** A page of conversations was listed. */
+type PageListed = { kind: "listed"; page: ContactScanPage }
+
+/** The provider rejected the resume cursor: the walk starts again from page 1. */
+type WalkRestarted = { kind: "restarted" }
+
+/**
+ * Lists the next page of conversations (after the pause between pages). A
+ * resume cursor the provider REJECTS is cleared once and the walk restarts from
+ * page 1; a rate limit or a transient failure says nothing about the cursor, so
+ * it is rethrown for the provider-error classification.
+ */
+export const listNextPage = async (
+  deps: BatchWalkDeps,
+  walk: WalkState,
+  limit?: number,
+): Promise<PageListed | WalkRestarted | BatchAbandoned> => {
+  const { adapter, context, runId } = deps
+  if (walk.pagesInChunk > 0) {
+    await sleep(CONTACT_SCAN_PACING.pageGapMs)
+  }
+  walk.pageNumber += 1
+  let page: ContactScanPage
+  try {
+    page = await adapter.listPage({
+      context,
+      cursor: walk.cursor,
+      ...(limit === undefined ? {} : { limit }),
+    })
+  } catch (error) {
+    const failure = adapter.classifyError({ error, context })
+    if (
+      walk.cursorRecoveryAvailable &&
+      failure !== "retryable" &&
+      failure !== "rateLimited"
+    ) {
+      walk.cursorRecoveryAvailable = false
+      const clearedRows = await contactScanService.updateProgress({
+        runId,
+        fields: { resumeCursor: null },
+        expect: deps.expect,
+      })
+      if (clearedRows === 0) {
+        return { kind: "abandoned" }
+      }
+      logger.warn(
+        { runId, error },
+        "[contact-scan] persisted resumeCursor rejected — restarting from page 1",
+      )
+      walk.cursor = undefined
+      walk.pageNumber = 0
+      walk.walkRestarted = true
+      return { kind: "restarted" }
+    }
+    throw error
+  }
+  walk.cursorRecoveryAvailable = false
+  walk.pagesInChunk += 1
+  return { kind: "listed", page }
+}
+
+/** Continue this page or the next one in a later job, after `delayMs`. */
+type DiscoveryLater = { kind: "later"; delayMs: number; samePage: boolean }
+
+/** The page was walked to its end; the walk goes on with the next one. */
+type DiscoveryNext = { kind: "next" }
+
+/**
+ * One page of a discovery run: continue the stored batch or list and store a
+ * new one, drive it to its end (`runBatch`), and end the page in one guarded
+ * write (which ends the run on the last page).
+ */
+export const walkDiscoveryPage = async (
+  deps: BatchWalkDeps,
+  walk: WalkState,
+): Promise<DiscoveryNext | DiscoveryLater | BatchStopped | BatchAbandoned> => {
+  const { runId } = deps
+  const stored = walk.checkpoint.batch
+  if (stored) {
+    // A batch stored by an earlier job (or a yielded one) is continued, not listed again.
+    walk.pageNumber = stored.pageNumber
+    walk.cursorRecoveryAvailable = false
+  } else {
+    const listed = await listNextPage(
+      deps,
+      walk,
+      CONTACT_SCAN_PACING.conversationsPerPage,
+    )
+    if (listed.kind === "restarted") {
+      return { kind: "next" }
+    }
+    if (listed.kind === "abandoned") {
+      return listed
+    }
+    const window = filterConversationWindow({
+      items: listed.page.entries,
+      getUpdatedAt: (entry) => entry.updatedAt,
+      frontier: deps.frontier,
+      ceiling: deps.ceiling,
+      currentOldest: walk.oldestProcessed,
+    })
+    deps.pacing.waitMs = resolveScanPacing({ signal: listed.page.usageSignal })
+    const batch = buildBatch({
+      pageNumber: walk.pageNumber,
+      page: listed.page,
+      items: window.itemsToProcess,
+      oldestProcessed: window.oldestProcessed,
+      stopAll: window.stopAll,
+    })
+    const saved = await storeBatch(deps, walk.checkpoint, batch)
+    if (saved.kind !== "written") {
+      return saved
+    }
+    walk.checkpoint = { ...walk.checkpoint, batch }
+  }
+
+  const step = await runBatch(deps, walk.checkpoint)
+  if (step.kind === "yield") {
+    return { kind: "later", delayMs: step.delayMs, samePage: true }
+  }
+  if (step.kind !== "done") {
+    return step
+  }
+  const finished = step.checkpoint.batch
+  if (!finished) {
+    throw new Error("Contact scan batch finished without a batch")
+  }
+  const terminal = finished.stopAll || !finished.nextCursor
+  const ended = await persist(
+    deps,
+    "ending the page",
+    () =>
+      contactScanService.completePage({
+        runId,
+        expect: deps.expect,
+        resumeCursor: finished.nextCursor,
+        lastSyncedAt: finished.oldestUpdatedAt
+          ? new Date(finished.oldestUpdatedAt)
+          : undefined,
+        currentPageNumber: finished.pageNumber,
+        terminal,
+      }),
+    (status) => status !== null,
+  )
+  if (ended.kind !== "written") {
+    return ended
+  }
+  if (terminal) {
+    logger.info({ runId, status: ended.value }, "[contact-scan] run complete")
+    return { kind: "stopped" }
+  }
+  walk.checkpoint = { ...step.checkpoint, batch: null }
+  if (finished.oldestUpdatedAt) {
+    walk.oldestProcessed = new Date(finished.oldestUpdatedAt)
+  }
+  walk.cursor = finished.nextCursor ?? undefined
+  return deps.pacing.waitMs > 0
+    ? { kind: "later", delayMs: deps.pacing.waitMs, samePage: false }
+    : { kind: "next" }
 }

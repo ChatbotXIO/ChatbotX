@@ -563,15 +563,15 @@ describe("runZaloPersonalHistorySync", () => {
     })
 
     it("reads a local number with the workspace country", async () => {
-      mocks.workspaceFind.mockResolvedValue({ targetCountry: "US" })
+      mocks.workspaceFind.mockResolvedValue({ targetCountry: "GB" })
 
       await drive(
         fakePhone({
-          u1: [text("m1", "u1", NOW - DAY, "my number is (415) 555-2671")],
+          u1: [text("m1", "u1", NOW - DAY, "my number is 07911 123456")],
         }),
       )
 
-      expect(enrichments()).toEqual([{ phoneNumber: "+14155552671" }])
+      expect(enrichments()).toEqual([{ phoneNumber: "+447911123456" }])
     })
 
     it("does not move the state when the write failed", async () => {

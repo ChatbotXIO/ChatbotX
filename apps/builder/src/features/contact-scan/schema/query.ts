@@ -1,3 +1,4 @@
+import type { ContactScanHistoryItem } from "@chatbotx.io/business"
 import {
   contactScanRunStatuses,
   contactScanViewStatuses,
@@ -93,23 +94,11 @@ export type ListContactScanHistoryRequest = z.infer<
   typeof listContactScanHistoryRequest
 >
 
-export type ListContactScanHistoryItem = {
-  id: string
-  workspaceId: string
-  channel: ContactScanChannel
-  status: ContactScanRunStatus
-  scanFromAt: Date | null
-  importedContactCount: number
-  currentScan: number
-  startedAt: Date | null
-  finishedAt: Date | null
-  createdAt: Date
-  requestedByUserId: string | null
-  currentError: string | null
-  phoneFilledCount: number | null
-  emailFilledCount: number | null
-  limitedCoverageCount: number | null
-}
+/** A scan row can only carry a scan channel, so the wire narrows `channel`. */
+export type ListContactScanHistoryItem = Omit<
+  ContactScanHistoryItem,
+  "channel"
+> & { channel: ContactScanChannel }
 
 export const listContactScanHistorySearchParamsCache = createSearchParamsCache({
   page: parseAsInteger.withDefault(1),

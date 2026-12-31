@@ -509,7 +509,6 @@ describe("instagramContactScanAdapter", () => {
 })
 
 describe("instagramContactScanAdapter — page size and message reads", () => {
-  const signal = () => new AbortController().signal
   const customerMessage = {
     id: "m1",
     message: "call me 0912 345 678",
@@ -580,7 +579,6 @@ describe("instagramContactScanAdapter — page size and message reads", () => {
       conversationId: "conv-1",
       peerId: "user-1",
       cursor: "cur",
-      signal: signal(),
     })
 
     expect(fetchMessages).toHaveBeenCalledWith(
@@ -614,7 +612,6 @@ describe("instagramContactScanAdapter — page size and message reads", () => {
       context: nativeContext,
       conversationId: "conv-1",
       peerId: "user-1",
-      signal: signal(),
     })
 
     expect(page.complete).toBe(false)
@@ -634,7 +631,6 @@ describe("instagramContactScanAdapter — page size and message reads", () => {
       context: nativeContext,
       conversationId: "conv-1",
       peerId: "user-1",
-      signal: signal(),
     })
 
     expect(page.rows.map((row) => row.fromCustomer)).toEqual([
@@ -683,7 +679,7 @@ describe("instagramContactScanAdapter — page size and message reads", () => {
     })
   })
 
-  it("a failed read reaches the engine unchanged, and an aborted walk reads nothing", async () => {
+  it("a failed read reaches the engine unchanged", async () => {
     const failure = new Error("graph down")
     mockFetchInstagramMessages.mockRejectedValue(failure)
     await expect(
@@ -691,21 +687,7 @@ describe("instagramContactScanAdapter — page size and message reads", () => {
         context: nativeContext,
         conversationId: "conv-1",
         peerId: "user-1",
-        signal: signal(),
       }),
     ).rejects.toBe(failure)
-
-    const controller = new AbortController()
-    controller.abort()
-    mockFetchInstagramMessages.mockClear()
-    await expect(
-      instagramContactScanAdapter.readMessagePage({
-        context: nativeContext,
-        conversationId: "conv-1",
-        peerId: "user-1",
-        signal: controller.signal,
-      }),
-    ).rejects.toThrow()
-    expect(mockFetchInstagramMessages).not.toHaveBeenCalled()
   })
 })

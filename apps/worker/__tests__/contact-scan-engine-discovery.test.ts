@@ -255,7 +255,6 @@ beforeEach(() => {
             contact.sourceId,
             {
               contactInboxId: `ci-${contact.sourceId}`,
-              contactId: `c-${contact.sourceId}`,
             },
           ]),
         ),
@@ -410,9 +409,6 @@ describe("runContactScan — phone and email discovery", () => {
         peerId: "u1",
         cursor: undefined,
       })
-      expect(mocks.readMessagePage.mock.calls[0][0].signal).toBeInstanceOf(
-        AbortSignal,
-      )
     })
 
     it("a conversation with no gap is never read: all of them are marked done in ONE write", async () => {
@@ -619,7 +615,6 @@ describe("runContactScan — phone and email discovery", () => {
             updatedAt: UPDATED.toISOString(),
             contact: { sourceId: id },
             contactInboxId: `ci-${id}`,
-            contactId: `c-${id}`,
             done: id === "u1",
           })),
         },
@@ -860,38 +855,6 @@ describe("runContactScan — phone and email discovery", () => {
       expect(db.checkpoint?.discoveryRequests).toBe(2)
     })
 
-    it("a finished item drops its reading state in the stored checkpoint", async () => {
-      mocks.listPage.mockResolvedValue({
-        entries: [conversation("u1"), conversation("u2")],
-      })
-      mocks.readMessagePage.mockResolvedValueOnce(
-        messagePage([{ text: PHONE_TEXT }], { after: "m2", usagePercent: 90 }),
-      )
-
-      await go()
-
-      // u1 is mid-thread (yielded): it keeps its cursor and state; u2 is untouched.
-      expect(storedItems()[0]).toMatchObject({
-        messageCursor: "m2",
-        seenCursors: ["m2"],
-      })
-      mocks.readMessagePage.mockResolvedValue(
-        messagePage([{ text: "bye now" }]),
-      )
-      await go()
-      // Both finished in the next job: only identity is left on them.
-      expect(storedItems()).toEqual(
-        ["u1", "u2"].map((id) => ({
-          conversationId: `conv-${id}`,
-          sourceId: id,
-          updatedAt: UPDATED.toISOString(),
-          done: true,
-        })),
-      )
-    })
-  })
-
-  describe("errors", () => {
     it("a deleted thread (the Phase 0 answer) is limited coverage and the scan goes on to the next thread", async () => {
       const gone = new Error("This Message has been deleted")
       mocks.listPage.mockResolvedValue({

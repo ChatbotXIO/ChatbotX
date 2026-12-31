@@ -170,9 +170,7 @@ export const instagramFacebookCoexistAdapter = {
       totalMessagesSeen,
     })
   },
-  toDiscoveryRow({ message, peerId }) {
-    return toDiscoveryRow({ message, peerId })
-  },
+  toDiscoveryRow,
   getConversationUpdatedAt({ conversation }) {
     return parseInstagramApiDate(conversation.updated_time)
   },

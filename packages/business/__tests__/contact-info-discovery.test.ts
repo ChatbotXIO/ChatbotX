@@ -321,13 +321,13 @@ describe("readDiscoveryPage — extraction", () => {
   test("a local number is read with the workspace country, not a fixed one", () => {
     const result = readDiscoveryPage({
       state: initialDiscoveryState(),
-      rows: [row({ text: "my number is (415) 555-2671" })],
+      rows: [row({ text: "my number is 07911 123456" })],
       cutoff: CUTOFF,
       gaps: BOTH_GAPS,
-      defaultCountry: "US",
+      defaultCountry: "GB",
     })
 
-    expect(result.newlyFound.phoneNumber).toBe("+14155552671")
+    expect(result.newlyFound.phoneNumber).toBe("+447911123456")
   })
 
   test("does not mutate the state it was given", () => {

@@ -331,9 +331,7 @@ export const instagramContactScanAdapter: ContactScanAdapter<InstagramContactSca
       conversationId,
       peerId,
       cursor,
-      signal,
     }): Promise<ContactScanMessagePage> {
-      signal.throwIfAborted()
       const page = await readMessagesByProviderType[context.providerType]({
         conversationId,
         accessToken: context.accessToken,

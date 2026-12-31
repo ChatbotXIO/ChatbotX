@@ -350,10 +350,10 @@ const syncConversation = async (
         }
       },
       continuePastCutoff: () => {
-        if (!(gaps && wantsMore)) {
-          return false
-        }
-        if (state.discoveryCalls >= TIKTOK_HISTORY_MAX_DISCOVERY_CALLS) {
+        if (
+          !wantsMore ||
+          state.discoveryCalls >= TIKTOK_HISTORY_MAX_DISCOVERY_CALLS
+        ) {
           return false
         }
         state.discoveryCalls += 1

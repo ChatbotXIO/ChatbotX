@@ -443,7 +443,6 @@ describe("messengerContactScanAdapter — page size and message reads", () => {
       conversationId: "t_1",
       peerId: "user-1",
       cursor: "cur",
-      signal: new AbortController().signal,
     })
 
     expect(mockListMessages).toHaveBeenCalledWith({
@@ -486,7 +485,6 @@ describe("messengerContactScanAdapter — page size and message reads", () => {
       context,
       conversationId: "t_1",
       peerId: "user-1",
-      signal: new AbortController().signal,
     })
 
     expect(page.rows.map((row) => row.fromCustomer)).toEqual([
@@ -494,21 +492,6 @@ describe("messengerContactScanAdapter — page size and message reads", () => {
       false,
       false,
     ])
-  })
-
-  it("does not read once the walk was aborted", async () => {
-    const controller = new AbortController()
-    controller.abort()
-
-    await expect(
-      messengerContactScanAdapter.readMessagePage({
-        context,
-        conversationId: "t_1",
-        peerId: "user-1",
-        signal: controller.signal,
-      }),
-    ).rejects.toThrow()
-    expect(mockListMessages).not.toHaveBeenCalled()
   })
 
   it("lets a failed read reach the engine unchanged", async () => {
@@ -520,7 +503,6 @@ describe("messengerContactScanAdapter — page size and message reads", () => {
         context,
         conversationId: "t_1",
         peerId: "user-1",
-        signal: new AbortController().signal,
       }),
     ).rejects.toBe(failure)
   })

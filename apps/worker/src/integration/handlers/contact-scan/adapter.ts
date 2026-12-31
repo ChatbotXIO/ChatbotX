@@ -95,7 +95,6 @@ export type ContactScanAdapter<Ctx extends { inbox: InboxModel }> = {
     conversationId: string
     peerId: string
     cursor?: string
-    signal: AbortSignal
   }): Promise<ContactScanMessagePage>
   /**
    * Whether a failed MESSAGE read means this conversation is gone, as opposed to

@@ -107,9 +107,7 @@ export const messengerContactScanAdapter: ContactScanAdapter<MessengerContactSca
       conversationId,
       peerId,
       cursor,
-      signal,
     }): Promise<ContactScanMessagePage> {
-      signal.throwIfAborted()
       const page = await listMessages({
         conversationId,
         accessToken: context.accessToken,

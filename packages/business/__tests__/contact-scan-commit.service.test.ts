@@ -47,7 +47,6 @@ const checkpoint = (doneIds: string[] = []): ContactScanCheckpoint => ({
       sourceId: `src-${conversationId}`,
       updatedAt: "2026-12-01T00:00:00.000Z",
       contact: { sourceId: `src-${conversationId}`, firstName: "Name" },
-      contactId: `c-${conversationId}`,
       contactInboxId: `ci-${conversationId}`,
       messageCursor: "m2",
       pagesRead: 1,

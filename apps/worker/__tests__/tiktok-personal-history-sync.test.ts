@@ -522,13 +522,13 @@ describe("runTiktokPersonalHistorySync — phone and email past the window", () 
   })
 
   it("passes the workspace country: a local number outside Vietnam is read", async () => {
-    mocks.workspaceFind.mockResolvedValue({ targetCountry: "US" })
+    mocks.workspaceFind.mockResolvedValue({ targetCountry: "GB" })
     mocks.findEnrichable.mockResolvedValue(gapsFor("1"))
     const tiktok = pagedTiktok({
       "1": [
         [
           recent("1"),
-          withText("1", 30, CUTOFF - 1, "my number is (415) 555-2671"),
+          withText("1", 30, CUTOFF - 1, "my number is 07911 123456"),
         ],
       ],
     })
@@ -536,7 +536,7 @@ describe("runTiktokPersonalHistorySync — phone and email past the window", () 
     await drive(async () => tiktok)
 
     expect(writesOf().at(-1)?.contactEnrichment).toEqual({
-      phoneNumber: "+14155552671",
+      phoneNumber: "+447911123456",
     })
   })
 

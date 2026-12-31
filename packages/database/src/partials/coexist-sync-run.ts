@@ -95,8 +95,7 @@ const contactScanCheckpointItemSchema = z.object({
       sourceUsername: z.string().optional(),
     })
     .optional(),
-  /** Set by the batch's import: the contact and its contact inbox. */
-  contactId: z.string().optional(),
+  /** Set by the batch's import: the item's contact inbox. */
   contactInboxId: z.string().optional(),
   done: z.boolean(),
   messageCursor: z.string().optional(),
