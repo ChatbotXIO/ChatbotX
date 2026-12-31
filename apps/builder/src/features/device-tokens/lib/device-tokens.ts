@@ -37,6 +37,7 @@ export const registerDeviceToken = async (
     workspaceId: input.workspaceId,
     platform: input.platform,
     token: input.token,
+    expoProjectId: input.expoProjectId,
   })
   return { success: true as const }
 }

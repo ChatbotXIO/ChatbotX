@@ -1,5 +1,6 @@
 import { devicePlatformTypes } from "@chatbotx.io/database/partials"
 import { z } from "zod"
+import { expoProjectIdSchema } from "@/features/device-tokens/schema/action"
 
 export const meResource = z.object({
   id: z.string().describe("The signed-in user's id."),
@@ -58,6 +59,9 @@ export const mobileTokenResponse = z.object({
 export const registerMyDeviceTokenRequest = z.object({
   platform: devicePlatformTypes.describe("Platform of the device."),
   token: z.string().min(1).describe("Expo push token of the device."),
+  expoProjectId: expoProjectIdSchema.describe(
+    "Expo project id (EAS `projectId`) of the app that issued the token. Pushes are sent separately per project. When omitted, the value already stored for the token is kept.",
+  ),
 })
 
 export const unregisterMyDeviceTokenRequest = z.object({

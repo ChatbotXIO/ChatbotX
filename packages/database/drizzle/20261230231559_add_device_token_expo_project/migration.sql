@@ -1,0 +1,1 @@
+ALTER TABLE "UserDeviceToken" ADD COLUMN "expoProjectId" text;

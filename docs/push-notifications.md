@@ -13,6 +13,7 @@ receiveMessage (integration worker)
     → resolveRecipientUserIds
     → deviceTokenService.findByUserIds
     → buildNotificationContent (localized title/body)
+    → group tokens by expoProjectId, then chunk
     → expo.sendPushNotificationsAsync
     → prune stale/invalid tokens
 ```
@@ -35,6 +36,36 @@ See `docs/request-workflow.md` for the sequence diagram.
   `details.error === "DeviceNotRegistered"`, or a token fails
   `Expo.isExpoPushToken` format validation, it is deleted via
   `deviceTokenService.deleteByTokens`.
+
+## Several apps on one server
+
+One server can serve several mobile apps, each its own Expo project, and one
+recipient may use more than one of them. Expo rejects a request that mixes
+projects (`PUSH_TOO_MANY_EXPERIENCE_IDS`), and the SDK's
+`chunkPushNotifications` splits by count only.
+
+- The app sends its Expo project id as `expoProjectId` (optional) when it
+  registers a token: `PUT /v1/me/device-tokens` on the public API, or the
+  session RPC procedure `deviceTokensAPI.registerDeviceTokenAPI`, which is
+  served under `/rpc` only and has no REST route. It is stored in `UserDeviceToken.expoProjectId`.
+- `deliverPushToUsers` (`apps/worker/src/notification/lib/deliver-push.ts`)
+  groups tokens by `expoProjectId` and chunks each group separately. Tokens
+  without one (old app builds) form their own group.
+- **A second app must send `expoProjectId` from its first release.** A token
+  registered without it joins the old-build group, next to tokens of the first
+  app, and Expo then rejects that whole request.
+- A failed chunk does not stop the others. When only some chunks fail, the
+  failed ones are sent once more after about 2 seconds; a chunk that fails again
+  is logged as an error with its `expoProjectId` and its notifications are
+  dropped. The job is not retried, since that would send the delivered chunks
+  twice. When every chunk fails, the job fails and BullMQ retries it.
+- Registering a token again updates `expoProjectId`. A registration without the
+  field keeps the stored value.
+- **Deploy order:** migrate the database, then deploy the builder and the
+  notification worker, before releasing a second app that shares the server.
+
+`EXPO_ACCESS_TOKEN` is one value for all projects. With enhanced push security
+on, that token needs access to every app's Expo project.
 
 ## Recipient resolution
 
@@ -117,7 +148,9 @@ always goes to the owner.
   other workers. An old notification worker words a `keyRejected` job as "AI
   credits have run out".
 - **Retries:** 8 attempts with exponential backoff from 30 seconds, about an
-  hour in all, so a short SMTP or Expo outage does not lose the alert.
+  hour in all, so a short SMTP outage, or an Expo outage that fails every chunk,
+  does not lose the alert. When only some push chunks fail, those get one
+  in-place retry instead of the 8 job attempts.
 - **Email sender:** `resolveTenantSmtp` picks the SMTP by the recipient's
   `User.tenantId`. The root tenant uses the platform SMTP. A reseller's customer
   is emailed only through the SMTP credential the reseller entered, under the
