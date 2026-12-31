@@ -1,6 +1,6 @@
 import {
   integrationWebchatService,
-  isWorkspaceScheduledForDeletion,
+  resolveWorkspaceFreezeReasonById,
   workspaceService,
 } from "@chatbotx.io/business"
 import { ensureBrandingMenuEntry } from "@chatbotx.io/business/branding"
@@ -63,10 +63,10 @@ export default async function WebchatPage(props: WebchatPageProps) {
     return notFound()
   }
 
-  const workspace = await workspaceService.find({
-    where: { id: data.workspaceId },
-  })
-  if (workspace && isWorkspaceScheduledForDeletion(workspace)) {
+  const { freezeReason } = await resolveWorkspaceFreezeReasonById(
+    data.workspaceId,
+  )
+  if (freezeReason) {
     const t = await getTranslations("webchat")
 
     return (
@@ -138,6 +138,9 @@ export default async function WebchatPage(props: WebchatPageProps) {
   // Gated server-side so a showLogo=false widget never even receives a URL,
   // rather than shipping one and relying on the client to hide it.
   const { storageUrl, appUrl } = await getTenantSettings()
+  const workspace = await workspaceService.find({
+    where: { id: data.workspaceId },
+  })
   const workspaceLogoUrl = targetWebchat.showLogo
     ? getWorkspaceLogoUrl(workspace, storageUrl)
     : undefined

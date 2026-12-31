@@ -538,6 +538,19 @@ const workspaceBlockedError = {
   },
 } satisfies ErrorMap
 
+/** Neutral: a workspace is also frozen by its reseller or by its contact limit. */
+export const API_CHANNEL_BLOCKED_MESSAGE =
+  "This workspace cannot process messages right now"
+
+/** The API channel refuses a write its worker would drop. */
+export const possibleErrorsOnWritingToApiChannel = {
+  ...possibleErrorsOnCreatingResource,
+  workspaceBlocked: {
+    ...workspaceBlockedError.workspaceBlocked,
+    message: API_CHANNEL_BLOCKED_MESSAGE,
+  },
+} satisfies ErrorMap
+
 /** What every paid Posts AI call can answer; the guard and the provider map onto these codes. */
 const postAiCallErrors = {
   businessError,

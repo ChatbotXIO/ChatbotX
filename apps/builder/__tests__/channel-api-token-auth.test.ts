@@ -7,12 +7,14 @@ const mocks = vi.hoisted(() => ({
   findWorkspace: vi.fn(),
   isScheduledForDeletion: vi.fn(),
   findInbox: vi.fn(),
+  resolveFreezeReason: vi.fn(),
 }))
 
 vi.mock("server-only", () => ({}))
 vi.mock("@chatbotx.io/business", () => ({
   inboxService: { find: mocks.findInbox },
   isWorkspaceScheduledForDeletion: mocks.isScheduledForDeletion,
+  resolveWorkspaceFreezeReasonById: mocks.resolveFreezeReason,
   workspaceService: { findById: mocks.findWorkspace },
 }))
 vi.mock("@chatbotx.io/business/workspace-api-token/credentials", () => ({
@@ -31,11 +33,15 @@ const next = vi.fn(async (opts?: { context: Record<string, unknown> }) => ({
   context: opts?.context,
 }))
 
-const call = (authorization: string | null = "Bearer good") =>
+const call = (
+  authorization: string | null = "Bearer good",
+  method: "GET" | "POST" = "POST",
+) =>
   (
     channelApiTokenAuthMidddleware as unknown as (opts: {
       context: { headers: Headers }
       next: typeof next
+      procedure: { "~orpc": { route: { method: string } } }
     }) => Promise<unknown>
   )({
     context: {
@@ -44,6 +50,7 @@ const call = (authorization: string | null = "Bearer good") =>
       ),
     },
     next,
+    procedure: { "~orpc": { route: { method } } },
   })
 
 const integrationApi = {
@@ -66,6 +73,7 @@ beforeEach(() => {
   mocks.findWorkspace.mockResolvedValue(workspace)
   mocks.isScheduledForDeletion.mockReturnValue(false)
   mocks.findInbox.mockResolvedValue(inbox("connected"))
+  mocks.resolveFreezeReason.mockResolvedValue({ freezeReason: null })
 })
 
 describe("channelApiTokenAuthMidddleware", () => {
@@ -137,5 +145,37 @@ describe("channelApiTokenAuthMidddleware", () => {
 
     await expect(call()).rejects.toMatchObject({ code: "FORBIDDEN" })
     expect(next).not.toHaveBeenCalled()
+  })
+
+  test("refuses a write with 402 while the workspace is frozen", async () => {
+    mocks.resolveFreezeReason.mockResolvedValue({
+      freezeReason: "ownerBlocked",
+    })
+
+    await expect(call("Bearer good", "POST")).rejects.toMatchObject({
+      code: "workspaceBlocked",
+      status: 402,
+    })
+    expect(mocks.resolveFreezeReason).toHaveBeenCalledExactlyOnceWith("ws-1")
+    expect(next).not.toHaveBeenCalled()
+  })
+
+  test("still serves a read while the workspace is frozen", async () => {
+    mocks.resolveFreezeReason.mockResolvedValue({
+      freezeReason: "ownerBlocked",
+    })
+
+    await call("Bearer good", "GET")
+
+    expect(next).toHaveBeenCalledOnce()
+  })
+
+  test("reports a disconnected inbox before the frozen workspace", async () => {
+    mocks.findInbox.mockResolvedValue(inbox("disconnected"))
+    mocks.resolveFreezeReason.mockResolvedValue({
+      freezeReason: "ownerBlocked",
+    })
+
+    await expect(call()).rejects.toMatchObject({ code: "UNAUTHORIZED" })
   })
 })

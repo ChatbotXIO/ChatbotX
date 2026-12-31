@@ -1,7 +1,7 @@
 import type { WebchatPersistentMenu } from "@chatbotx.io/database/partials"
 import type { MessageButtonTemplate } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
-import ky from "ky"
+import ky, { HTTPError } from "ky"
 import { createStore } from "zustand/vanilla"
 import type { CreateWebchatMessageRequest } from "@/features/messages/schema/mutation"
 import type { ListMessagesResponse } from "@/features/messages/schema/query"
@@ -48,7 +48,7 @@ export type GuestSessionActions = {
   setGuestUser: (user: UserResource) => void
   initGuestSession: (serverGuestConversationId: string) => void
   // messages
-  appendMessage: (message: Partial<MessageResource>) => MessageResource
+  appendMessage: (message: Partial<MessageResource>) => void
   loadMoreMessages: (
     guestConversationId: string,
     perPage: number,
@@ -56,7 +56,11 @@ export type GuestSessionActions = {
   handleNewMessage: (message: MessageResource) => void
   markMessageFailed: (clientId: string, error: string) => void
   sendMessage: (content: string, clientId: string) => void
-  sendPostback: (button: MessageButtonTemplate) => Promise<void>
+  /** `fallbackError` is the translated text shown when the send fails for a reason other than a refusal. */
+  sendPostback: (
+    button: MessageButtonTemplate,
+    fallbackError: string,
+  ) => Promise<void>
   /**
    * `seconds` makes a typing-on event hide itself after that long (a flow
    * Typing step); each event restarts the timer. Without a positive finite
@@ -79,6 +83,20 @@ export type GuestSessionStore = GuestSessionState & GuestSessionActions
 
 export const OPTIMISTIC_TYPING_DELAY_MS = 1000
 export const OPTIMISTIC_TYPING_TIMEOUT_MS = 15_000
+
+/** Statuses the server answers with a translated message meant for the visitor. */
+const REFUSAL_STATUSES = new Set([403, 429])
+
+/** The server's message for a refusal; any other failure can carry technical text. */
+const refusalMessage = (error: unknown): string | undefined => {
+  if (
+    !(error instanceof HTTPError && REFUSAL_STATUSES.has(error.response.status))
+  ) {
+    return
+  }
+  const { data } = error as HTTPError<{ message?: string } | null>
+  return typeof data === "object" ? data?.message : undefined
+}
 
 export const createGuestSessionStore = (
   props: WebchatClientConfig,
@@ -271,12 +289,14 @@ export const createGuestSessionStore = (
       appendMessage({ clientId, text })
     },
 
-    sendPostback: async (button: MessageButtonTemplate) => {
+    sendPostback: async (
+      button: MessageButtonTemplate,
+      fallbackError: string,
+    ) => {
       const { appendMessage, config, guestConversationId, accessToken } = get()
 
-      const newMessage = appendMessage({
-        text: button.label,
-      })
+      const clientId = createId()
+      appendMessage({ clientId, text: button.label })
 
       await Promise.resolve()
 
@@ -293,7 +313,7 @@ export const createGuestSessionStore = (
               postback,
               workspaceId: config.workspaceId,
               guestConversationId,
-              clientId: newMessage.clientId,
+              clientId,
               webchatId: config.id,
               ...getWebchatProfileFields(),
               accessToken: accessToken ?? undefined,
@@ -305,9 +325,11 @@ export const createGuestSessionStore = (
           })
         }
       } catch (error) {
-        get().setIsTyping(false)
         console.error("Failed to send postback:", error)
-        throw error
+        get().markMessageFailed(
+          clientId,
+          refusalMessage(error) || fallbackError,
+        )
       }
     },
 
@@ -339,8 +361,6 @@ export const createGuestSessionStore = (
       set((state) => ({
         messages: [...state.messages, newMessage],
       }))
-
-      return newMessage
     },
 
     getMenus: () => {

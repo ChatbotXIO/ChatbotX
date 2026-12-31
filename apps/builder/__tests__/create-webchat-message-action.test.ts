@@ -27,6 +27,7 @@ const {
   mockQuotaIncrement,
   mockRecordGuestMessage,
   mockRepositoryCreate,
+  mockResolveFreezeReason,
   mockVerifyWebchatAccessToken,
   mockWorkspaceFind,
   tx,
@@ -94,6 +95,7 @@ const {
     mockQuotaIncrement: vi.fn().mockResolvedValue(undefined),
     mockRecordGuestMessage: vi.fn().mockResolvedValue(undefined),
     mockRepositoryCreate,
+    mockResolveFreezeReason: vi.fn(),
     mockVerifyWebchatAccessToken: vi.fn().mockResolvedValue({
       authorized: true,
       guestConversationId: "workspace-1:guest-1",
@@ -159,6 +161,7 @@ vi.mock("@chatbotx.io/business", async () => ({
       | null
       | undefined,
   ) => Boolean(workspace?.scheduledDeletionAt),
+  resolveWorkspaceFreezeReasonById: mockResolveFreezeReason,
   contactInboxService: {
     findLatestBySource: mockContactInboxFindLatest,
     updateTracking: mockContactInboxUpdateTracking,
@@ -222,6 +225,7 @@ vi.mock("@/features/integration-webchat/lib/authorized-domain", async () => {
 vi.mock("next-intl/server", () => ({
   getTranslations: vi.fn((namespace?: string) => {
     const messages: Record<string, string> = {
+      "webchat.chatUnavailable": "This chat is currently unavailable.",
       "webchat.rateLimitExceeded":
         "Too many requests. Please try again in a moment.",
       "webchat.unauthorizedDomain.description":
@@ -390,6 +394,7 @@ const resetCommonMocks = () => {
   mockVerifyWebchatAccessToken.mockResolvedValue({
     authorized: true,
   })
+  mockResolveFreezeReason.mockResolvedValue({ freezeReason: null })
   mockWorkspaceFind.mockResolvedValue({ ownerId: "owner-1" })
   mockFindOrFail.mockResolvedValue({
     inboxId: "inbox-1",
@@ -1439,5 +1444,92 @@ describe("handleCreateWebchatMessage — files without text", () => {
         }),
       }),
     )
+  })
+})
+
+describe("handleCreateWebchatMessage — blocked owner", () => {
+  const guest = {
+    workspaceId: "ws-1",
+    webchatId: "webchat-1",
+    guestConversationId: "guest-1",
+  }
+
+  beforeEach(() => {
+    resetCommonMocks()
+    // A new visitor of a webchat with a menu flow and a welcome flow, so every
+    // kind of input below would create a contact, a message, an upload or a job.
+    mockContactInboxFindLatest.mockResolvedValue(undefined)
+    mockFindOrFail.mockResolvedValue({
+      inboxId: "inbox-1",
+      authorizedDomains: [],
+      persistentMenus: [{ label: "Sales", type: "flow", flowId: "flow-1" }],
+      welcomeFlowId: "flow-welcome",
+    })
+    mockResolveFreezeReason.mockResolvedValue({ freezeReason: "ownerBlocked" })
+  })
+
+  test.each([
+    ["a text", { text: "hello" }],
+    ["a button tap", { text: "More", postback: "payload" }],
+    ["a file", { files: [new File(["x"], "a.jpg", { type: "image/jpeg" })] }],
+    ["a menu flow", { flowId: "flow-1" }],
+    ["a session start", { init: true as const }],
+    ["a ref", { initRef: "ref-1" }],
+  ])("refuses %s with 403 and stores nothing", async (_name, content) => {
+    await expect(
+      handleCreateWebchatMessage({ parsedInput: { ...guest, ...content } }),
+    ).rejects.toMatchObject({
+      code: "workspaceBlocked",
+      httpStatusCode: 403,
+      message: "This chat is currently unavailable.",
+    })
+
+    expect(mockResolveFreezeReason).toHaveBeenCalledExactlyOnceWith("ws-1")
+    for (const write of [
+      mockFindOrCreateGuestConversation,
+      mockConversationFindOrCreate,
+      mockRepositoryCreate,
+      mockCreateWithAttachments,
+      mockRecordGuestMessage,
+      mockUploadMultipleFiles,
+      mockIntegrationQueueAdd,
+      mockChatQueueAdd,
+      mockAutomatedResponseEnqueue,
+      mockAutomatedResponseEnqueueFlowAction,
+      mockEmit,
+    ]) {
+      expect(write).not.toHaveBeenCalled()
+    }
+  })
+
+  test("answers an unauthorized visitor without consulting the freeze rule", async () => {
+    mockVerifyWebchatAccessToken.mockResolvedValue({ authorized: false })
+
+    await expect(
+      handleCreateWebchatMessage({ parsedInput: { ...guest, text: "hello" } }),
+    ).rejects.toMatchObject({ code: "forbidden", httpStatusCode: 403 })
+
+    expect(mockResolveFreezeReason).not.toHaveBeenCalled()
+  })
+
+  test("answers a rate-limited visitor without consulting the freeze rule", async () => {
+    mockCheckGuestRateLimit.mockResolvedValue({ limited: true, retryAfter: 10 })
+
+    await expect(
+      handleCreateWebchatMessage({ parsedInput: { ...guest, text: "hello" } }),
+    ).rejects.toMatchObject({ code: "rateLimitExceeded" })
+
+    expect(mockResolveFreezeReason).not.toHaveBeenCalled()
+  })
+
+  test("keeps the deletion refusal for a workspace scheduled for deletion", async () => {
+    mockWorkspaceFind.mockResolvedValue({
+      ownerId: "owner-1",
+      scheduledDeletionAt: new Date(),
+    })
+
+    await expect(
+      handleCreateWebchatMessage({ parsedInput: { ...guest, text: "hello" } }),
+    ).rejects.toMatchObject({ code: "workspaceScheduledDeletion" })
   })
 })

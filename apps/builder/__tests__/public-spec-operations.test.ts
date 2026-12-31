@@ -1328,6 +1328,42 @@ describe("public API spec — declared codes match what the mapper throws", () =
     expect(wrong).toEqual([])
   })
 
+  test("the API channel writes, and only they, are gated and declare a blocked workspace", async () => {
+    const [
+      { channelsPublicRouter },
+      { API_CHANNEL_BLOCKED_MESSAGE },
+      { isWorkspaceMutationMethod },
+    ] = await Promise.all([
+      import("@/features/integration-api/api/public"),
+      import("@/lib/orpc/orpc-error-helper"),
+      import("@/lib/workspace/authorize-workspace-access"),
+    ])
+    const declared = Object.fromEntries(
+      Object.entries(channelsPublicRouter).map(([name, procedure]) => {
+        const { errorMap, route } = procedure["~orpc"]
+        return [
+          name,
+          {
+            gated: isWorkspaceMutationMethod(route.method),
+            error: (errorMap as Record<string, unknown>).workspaceBlocked,
+          },
+        ]
+      }),
+    )
+    const write = {
+      gated: true,
+      error: { status: 402, message: API_CHANNEL_BLOCKED_MESSAGE },
+    }
+
+    expect(declared).toEqual({
+      sendMessage: write,
+      typing: write,
+      markRead: write,
+      deliveryStatus: write,
+      me: { gated: false, error: undefined },
+    })
+  })
+
   test("sending a message documents why a product message was refused", () => {
     const byPath = new Map(procedures.map((proc) => [proc.path, proc]))
     const withoutReason = ["contacts.sendMessage", "messages.create"].filter(

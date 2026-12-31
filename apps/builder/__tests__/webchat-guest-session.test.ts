@@ -33,7 +33,14 @@ vi.mock("@/features/messages/actions/create-webchat-message.action", () => ({
 
 vi.mock("@chatbotx.io/utils", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@chatbotx.io/utils")>()
-  return { ...actual, createId: vi.fn(() => "generated-id") }
+  let count = 0
+  return {
+    ...actual,
+    createId: vi.fn(() => {
+      count += 1
+      return `generated-id-${count}`
+    }),
+  }
 })
 
 const { kyGet, kyPost } = vi.hoisted(() => ({
@@ -42,7 +49,10 @@ const { kyGet, kyPost } = vi.hoisted(() => ({
     async (_url: string, _options: { json: { postback?: string } }) => ({}),
   ),
 }))
-vi.mock("ky", () => ({ default: { get: kyGet, post: kyPost } }))
+vi.mock("ky", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("ky")>()),
+  default: { get: kyGet, post: kyPost },
+}))
 
 const createLocalStorageMock = (initial: Record<string, string> = {}) => {
   const items = new Map(Object.entries(initial))
@@ -485,12 +495,15 @@ describe("webchat guest session postback", () => {
   test("replays a reply button's postback", async () => {
     const store = createGuestSessionStore(createWebchatConfig())
 
-    await store.getState().sendPostback({
-      id: "1",
-      label: "More",
-      buttonType: "postback",
-      postback: "more-payload",
-    })
+    await store.getState().sendPostback(
+      {
+        id: "1",
+        label: "More",
+        buttonType: "postback",
+        postback: "more-payload",
+      },
+      "Unknown error",
+    )
 
     expect(postedPostbacks()).toEqual(["more-payload"])
   })
@@ -498,13 +511,16 @@ describe("webchat guest session postback", () => {
   test("replays a call button's postback when it is shown as a reply", async () => {
     const store = createGuestSessionStore(createWebchatConfig())
 
-    await store.getState().sendPostback({
-      id: "1",
-      label: "Call us",
-      buttonType: "phoneNumber",
-      phoneNumber: "+14155552671",
-      postback: "call-payload",
-    })
+    await store.getState().sendPostback(
+      {
+        id: "1",
+        label: "Call us",
+        buttonType: "phoneNumber",
+        phoneNumber: "+14155552671",
+        postback: "call-payload",
+      },
+      "Unknown error",
+    )
 
     expect(postedPostbacks()).toEqual(["call-payload"])
   })
@@ -512,14 +528,96 @@ describe("webchat guest session postback", () => {
   test("sends nothing for a link button", async () => {
     const store = createGuestSessionStore(createWebchatConfig())
 
-    await store.getState().sendPostback({
-      id: "1",
-      label: "Open",
-      buttonType: "url",
-      url: "https://example.com",
-    })
+    await store.getState().sendPostback(
+      {
+        id: "1",
+        label: "Open",
+        buttonType: "url",
+        url: "https://example.com",
+      },
+      "Unknown error",
+    )
 
     expect(kyPost).not.toHaveBeenCalled()
+  })
+
+  describe("outcome of a tap", () => {
+    beforeEach(() => {
+      vi.useFakeTimers()
+    })
+    afterEach(() => {
+      vi.useRealTimers()
+    })
+
+    const tapMore = async () => {
+      const store = createGuestSessionStore(createWebchatConfig())
+      await store.getState().sendPostback(
+        {
+          id: "1",
+          label: "More",
+          buttonType: "postback",
+          postback: "more-payload",
+        },
+        "Unknown error",
+      )
+      // Past the delay after which the typing bubble would show.
+      vi.advanceTimersByTime(OPTIMISTIC_TYPING_DELAY_MS + 1)
+      return store.getState()
+    }
+
+    // The real client turns the server's answer into its own error.
+    const answerWith = async (status: number, body: unknown) => {
+      const { default: ky } = await vi.importActual<typeof import("ky")>("ky")
+      kyPost.mockImplementationOnce(() =>
+        ky
+          .post("https://app.example/api/guest/messages", {
+            fetch: async () => Response.json(body, { status }),
+          })
+          .json(),
+      )
+    }
+
+    test.each([
+      [403, "This chat is currently unavailable."],
+      [429, "Too many requests. Please try again in a moment."],
+    ])("marks a tap refused with %i as failed with the server's message", async (status, message) => {
+      await answerWith(status, { message, errors: [] })
+
+      const { isTyping, messages } = await tapMore()
+
+      expect(messages).toHaveLength(1)
+      expect(messages[0]).toMatchObject({ text: "More", sendError: message })
+      expect(isTyping).toBe(false)
+    })
+
+    test.each([
+      ["a server error", 400, { message: "Failed query: select 1" }],
+      ["a gateway error", 502, "Bad gateway"],
+      ["a refusal with a null body", 403, null],
+      ["a refusal without a message", 403, {}],
+    ])("marks a tap failed with the fallback text after %s", async (_name, status, body) => {
+      await answerWith(status, body)
+
+      const { isTyping, messages } = await tapMore()
+
+      expect(messages[0]?.sendError).toBe("Unknown error")
+      expect(isTyping).toBe(false)
+    })
+
+    test("marks a tap that never reached the server with the fallback text", async () => {
+      kyPost.mockRejectedValueOnce(new Error("connect ECONNREFUSED"))
+
+      const { messages } = await tapMore()
+
+      expect(messages[0]?.sendError).toBe("Unknown error")
+    })
+
+    test("leaves an accepted tap unmarked and shows typing", async () => {
+      const { isTyping, messages } = await tapMore()
+
+      expect(messages[0]?.sendError).toBeNull()
+      expect(isTyping).toBe(true)
+    })
   })
 })
 
