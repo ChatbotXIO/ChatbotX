@@ -5,7 +5,6 @@ import {
   type WhatsappCredentialUpdate,
   whatsappCredentialUpdateSchema,
 } from "@chatbotx.io/database/partials"
-import { FormFieldWrapper } from "@chatbotx.io/ui/components/form/field-wrapper"
 import { InputField } from "@chatbotx.io/ui/components/form/input-field"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import {
@@ -22,7 +21,6 @@ import {
   DialogTrigger,
 } from "@chatbotx.io/ui/components/ui/dialog"
 import { Form } from "@chatbotx.io/ui/components/ui/form"
-import { Input } from "@chatbotx.io/ui/components/ui/input"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { SiWhatsapp, SiWhatsappHex } from "@icons-pack/react-simple-icons"
 import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks"
@@ -36,6 +34,7 @@ import { useClipboard } from "@/hooks/use-clipboard"
 import { CredentialFallbackNote } from "../credential-fallback-note"
 import { DeleteCredentialDialog } from "../delete-credential-dialog"
 import { useCredentialScope } from "../provider/credential-scope-context"
+import { SecretField } from "../secret-field"
 import { deleteWhatsappSettingsAction } from "./delete-whatsapp-settings.action"
 import { updateWhatsappSettingsAction } from "./update-whatsapp-settings.action"
 
@@ -206,8 +205,6 @@ export function EditWhatsappSettingsDialog({
   )
 }
 
-const SECRET_MASK = "••••••••••••"
-
 export function EditWhatsappSettingsForm({
   publicConfig,
   onClose,
@@ -374,44 +371,5 @@ export function EditWhatsappSettingsForm({
         </div>
       </form>
     </Form>
-  )
-}
-
-/**
- * A write-only secret input. The stored value never reaches the client, so the
- * mask is display-only: the form value stays empty (a blank submit keeps the
- * stored secret) and the mask disappears the moment the admin focuses the field
- * to type a new one, so asterisks can never be saved as the secret.
- */
-function SecretField({
-  name,
-  label,
-  isSet,
-}: {
-  name: "clientSecret" | "systemUserToken"
-  label: string
-  isSet: boolean
-}) {
-  const [isEditing, setIsEditing] = useState(false)
-
-  return (
-    <FormFieldWrapper label={label} name={name} required>
-      {(field) => {
-        const typed = typeof field.value === "string" ? field.value : ""
-        return (
-          <Input
-            autoComplete="new-password"
-            onBlur={() => {
-              field.onBlur()
-              setIsEditing(typed.length > 0)
-            }}
-            onChange={(event) => field.onChange(event.target.value)}
-            onFocus={() => setIsEditing(true)}
-            type="password"
-            value={isSet && !isEditing && typed === "" ? SECRET_MASK : typed}
-          />
-        )
-      }}
-    </FormFieldWrapper>
   )
 }

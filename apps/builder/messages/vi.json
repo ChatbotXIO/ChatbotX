@@ -3047,6 +3047,15 @@
     "appSecret": {
       "label": "App Secret"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > ứng dụng > Webhook, sau khi lưu Webhook URL.",
+      "missing": "Chưa nhập. Webhook chưa được xác thực.",
+      "reenter": "Cần nhập lại.",
+      "pending": "Chờ xác thực. Nhắn một tin vào OA rồi tải lại trang.",
+      "verified": "Đã xác thực.",
+      "appSecretRequired": "Nhập App Secret của ứng dụng này."
+    },
     "version": {
       "label": "Phiên bản"
     },
@@ -11160,6 +11169,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: nhập lại {field} để xác thực webhook."
+    },
     "title": "Thông tin nền tảng",
     "usingPlatformDefault": "Đang dùng mặc định của nền tảng",
     "usingPlatformDefaultHint": "Kênh này hoạt động ngay với ứng dụng dùng chung của nền tảng. Bạn có thể thêm cấu hình riêng bất cứ lúc nào để ghi đè.",

@@ -50,6 +50,7 @@ vi.mock("@chatbotx.io/database/client", () => {
 vi.mock("@chatbotx.io/database/partials", () => ({
   credentialEncryptedSchema: { parse: vi.fn((value) => value) },
   credentialPublicSchemas: {},
+  credentialStoredPublicConfigSchemas: {},
   credentialSchemas: { metaOwnApp: {} },
   credentialAadFor: () => "aad",
 }))

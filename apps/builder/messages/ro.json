@@ -5882,6 +5882,15 @@
     "appSecret": {
       "label": "Secretul aplicației"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > aplicația dvs. > Webhook, după salvarea URL-ului webhook.",
+      "missing": "Neintrodusă. Webhookurile nu sunt verificate.",
+      "reenter": "Trebuie introdusă din nou.",
+      "pending": "În așteptare. Trimiteți un mesaj către OA, apoi reîncărcați pagina.",
+      "verified": "Verificată.",
+      "appSecretRequired": "Introduceți App Secret pentru această aplicație."
+    },
     "version": {
       "label": "Versiune"
     },
@@ -11121,6 +11130,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: introduceți din nou {field} pentru a verifica webhookurile."
+    },
     "notConfigured": "Nu este configurat încă",
     "notConfiguredHint": "Adaugă setările tale pentru a începe să folosești această integrare.",
     "title": "Credențiale platformă",

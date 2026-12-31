@@ -3002,6 +3002,15 @@
     "appSecret": {
       "label": "Secreto de aplicación"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > tu app > Webhook, tras guardar la URL del webhook.",
+      "missing": "Sin introducir. Los webhooks no están verificados.",
+      "reenter": "Hay que volver a introducirla.",
+      "pending": "Pendiente. Envía un mensaje a tu OA y recarga la página.",
+      "verified": "Verificada.",
+      "appSecretRequired": "Introduce el App Secret de esta app."
+    },
     "version": {
       "label": "Versión"
     },
@@ -10922,6 +10931,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: vuelve a introducir {field} para verificar los webhooks."
+    },
     "title": "Credenciales de la plataforma",
     "usingPlatformDefault": "Using plataforma predeterminado",
     "usingPlatformDefaultHint": "This canal works out de el box con el plataforma's shared app. Añadir tu own ajustes cualquiertiempo un override it.",

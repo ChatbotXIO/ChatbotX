@@ -2754,6 +2754,15 @@
     "appSecret": {
       "label": "アプリシークレット"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > 対象のアプリ > Webhook（Webhook URL の保存後）。",
+      "missing": "未入力です。Webhook は検証されていません。",
+      "reenter": "再入力が必要です。",
+      "pending": "確認待ちです。OA にメッセージを送り、ページを再読み込みしてください。",
+      "verified": "検証済みです。",
+      "appSecretRequired": "このアプリの App Secret を入力してください。"
+    },
     "version": {
       "label": "バージョン"
     },
@@ -10922,6 +10931,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}：Webhook を検証するため、{field} を再入力してください。"
+    },
     "title": "プラットフォーム認証情報",
     "usingPlatformDefault": "プラットフォームの既定設定を使用中",
     "usingPlatformDefaultHint": "このチャネルは、プラットフォームの共有アプリですぐに利用できます。独自の設定を追加すると、いつでも上書きできます。",

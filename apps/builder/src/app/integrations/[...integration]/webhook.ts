@@ -435,6 +435,7 @@ export const handleWebhook = async (
         // `resolveSignaturePolicy`). Set after the spread, so nothing in the
         // stored settings can switch signature checks off for another type.
         manualIntegration: isOwnApp,
+        webhookSecretProof: credential.webhookSecretProof,
         redirectUrl,
         stateParams: {
           workspaceId: req.nextUrl.searchParams.get("workspaceId") ?? "",

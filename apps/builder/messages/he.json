@@ -8302,6 +8302,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: הזינו שוב את {field} כדי לאמת את ה-webhook."
+    },
     "title": "פרטי כניסה לפלטפורמה",
     "usingPlatformDefault": "משתמש בברירת המחדל של הפלטפורמה",
     "usingPlatformDefaultHint": "ערוץ זה פועל מיד עם האפליקציה המשותפת של הפלטפורמה. ניתן להוסיף הגדרות משלכם בכל עת כדי לעקוף אותה.",
@@ -11477,6 +11480,15 @@
     },
     "appSecret": {
       "label": "סוד אפליקציה"
+    },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > האפליקציה שלך > Webhook, אחרי שמירת כתובת ה-webhook.",
+      "missing": "לא הוזן. ה-webhook לא אומת.",
+      "reenter": "נדרשת הזנה מחדש.",
+      "pending": "ממתין. שלחו הודעה ל-OA וטענו מחדש את הדף.",
+      "verified": "אומת.",
+      "appSecretRequired": "הזינו את ה-App Secret של האפליקציה הזו."
     },
     "version": {
       "label": "גרסה"

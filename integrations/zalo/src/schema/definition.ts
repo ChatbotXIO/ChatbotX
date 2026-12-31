@@ -1,10 +1,17 @@
-import type { Context, Oauth2AuthValue, Oauth2Config } from "@chatbotx.io/sdk"
+import type {
+  Context,
+  Oauth2AuthValue,
+  Oauth2Config,
+  WebhookSecretProof,
+} from "@chatbotx.io/sdk"
 
 export const DEFAULT_VERSION = "v4"
 
 export const ZALO_MESSAGE_METADATA = "SENT_FROM_CHATBOTX"
 
-export type ZaloConfig = Oauth2Config
+export type ZaloConfig = Oauth2Config & {
+  webhookSecretProof?: WebhookSecretProof
+}
 
 export type ZaloAuthValue = Oauth2AuthValue & {
   oaId: string

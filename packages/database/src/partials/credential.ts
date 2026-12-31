@@ -231,17 +231,36 @@ export type GoogleAdsCredentialPublic = z.infer<
 export const zaloCredentialSchema = z.object({
   clientId: z.string(),
   version: z.string(),
+  // Zalo's "OA Secret Key", which signs every webhook event; empty until the
+  // admin has it (Zalo shows it only after the webhook URL is saved).
   verifyToken: z.string(),
   clientSecret: z.string(),
 })
 export type ZaloCredential = z.infer<typeof zaloCredentialSchema>
 
-export const zaloCredentialPublicSchema = zaloCredentialSchema.pick({
-  clientId: true,
-  version: true,
-  verifyToken: true,
-})
+export const zaloCredentialPublicSchema = zaloCredentialSchema
+  .pick({
+    clientId: true,
+    version: true,
+    verifyToken: true,
+  })
+  .transform(({ verifyToken, ...rest }) => ({
+    ...rest,
+    hasVerifyToken: Boolean(verifyToken),
+  }))
 export type ZaloCredentialPublic = z.infer<typeof zaloCredentialPublicSchema>
+
+/**
+ * Reads a stored Zalo `publicConfig`. Rows saved before `hasVerifyToken` hold
+ * the token itself, often a made-up value from when the form did not say it is
+ * the OA Secret Key: the token is dropped and counts as not entered. The admin
+ * is told separately, see `resolveCredentialNotice`.
+ */
+const zaloStoredPublicConfigSchema = z.object({
+  clientId: z.string(),
+  version: z.string(),
+  hasVerifyToken: z.boolean().default(false),
+})
 
 export const giphyCredentialSchema = z.object({
   apiKey: z.string(),
@@ -568,6 +587,63 @@ export const credentialPublicSchemas = {
   reseller_api: resellerApiCredentialPublicSchema,
 } as const
 
+/** Types whose stored `publicConfig` may hold fields that are no longer public. */
+export const credentialStoredPublicConfigSchemas: {
+  [T in CredentialType]?: z.ZodType<CredentialPublicByType[T]>
+} = {
+  zalo: zaloStoredPublicConfigSchema,
+}
+
+/** Something an admin has to do about a credential, told on the credentials page. */
+export const credentialNotices = ["reenterWebhookSecret"] as const
+export type CredentialNotice = (typeof credentialNotices)[number]
+
+/** A rule gets the stored `publicConfig` as legacy JSON and validates the fields it needs. */
+type CredentialNoticeRule = (
+  storedPublicConfig: unknown,
+) => CredentialNotice | null
+
+const zaloLegacyTokenSchema = z.object({
+  verifyToken: z.string().optional(),
+  hasVerifyToken: z.boolean().optional(),
+})
+
+/** One rule per type; a type without one never has a notice. */
+const credentialNoticeRules = {
+  // Saved by the old form: a token is stored but was never entered as the OA Secret Key.
+  zalo: (storedPublicConfig) => {
+    const stored = zaloLegacyTokenSchema.safeParse(storedPublicConfig)
+    if (
+      stored.success &&
+      stored.data.verifyToken &&
+      !stored.data.hasVerifyToken
+    ) {
+      return "reenterWebhookSecret"
+    }
+    return null
+  },
+} satisfies Partial<Record<CredentialType, CredentialNoticeRule>>
+
+/** The credential types that have a notice rule. */
+export type CredentialTypeWithNotice = keyof typeof credentialNoticeRules
+
+const hasNoticeRule = (
+  type: CredentialType,
+): type is CredentialTypeWithNotice => type in credentialNoticeRules
+
+/**
+ * The notice for a stored `publicConfig`. Each rule validates its own fields;
+ * malformed values give no notice.
+ */
+export function resolveCredentialNotice(
+  type: CredentialType,
+  storedPublicConfig: unknown,
+): CredentialNotice | null {
+  return hasNoticeRule(type)
+    ? credentialNoticeRules[type](storedPublicConfig)
+    : null
+}
+
 export type CredentialByType = {
   whatsapp: WhatsappCredential
   messenger: MessengerCredential
@@ -722,11 +798,12 @@ export type TiktokAdsCredentialUpdate = z.infer<
   typeof tiktokAdsCredentialUpdateSchema
 >
 
+// A blank secret keeps the stored one (see `updateZaloSettingsAction`).
 export const zaloCredentialUpdateSchema = z.object({
   clientId: z.string().trim().min(1),
   version: z.string().trim().min(1),
-  verifyToken: z.string().trim().min(1),
-  clientSecret: z.string().trim().min(1),
+  verifyToken: z.string().trim().optional(),
+  clientSecret: z.string().trim().optional(),
 })
 export type ZaloCredentialUpdate = z.infer<typeof zaloCredentialUpdateSchema>
 

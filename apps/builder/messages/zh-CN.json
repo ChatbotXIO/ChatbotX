@@ -4433,6 +4433,15 @@
     "appSecret": {
       "label": "应用程序秘密"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > 您的应用 > Webhook，保存 Webhook URL 之后。",
+      "missing": "未填写。Webhook 未验证。",
+      "reenter": "需要重新输入。",
+      "pending": "等待验证。请向您的 OA 发送一条消息，然后刷新页面。",
+      "verified": "已验证。",
+      "appSecretRequired": "请输入此应用的 App Secret。"
+    },
     "version": {
       "label": "版本"
     },
@@ -9362,6 +9371,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}：请重新输入 {field} 以验证 Webhook。"
+    },
     "notConfigured": "尚未设置",
     "notConfiguredHint": "添加您的设置以开始使用此集成。",
     "title": "平台凭证",

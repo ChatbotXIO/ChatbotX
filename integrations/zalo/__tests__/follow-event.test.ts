@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { describe, expect, test, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { parseZaloFollowEvent, webhookHandler } from "../src/handlers/webhook"
 import { zaloWebhookEventSchema } from "../src/schema/webhook"
 
@@ -60,6 +60,14 @@ describe("parseZaloFollowEvent", () => {
 })
 
 describe("zalo webhookHandler follow events", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ now: 1_760_000_000_000, toFake: ["Date"] })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   const SECRET = "oa-secret"
   const sign = (raw: string, payload: { app_id: string; timestamp: string }) =>
     `mac=${createHash("sha256")

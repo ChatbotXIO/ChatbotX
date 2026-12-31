@@ -2754,6 +2754,15 @@
     "appSecret": {
       "label": "Sovellussalaisuus"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > sovelluksesi > Webhook, kun olet tallentanut webhook-URL:n.",
+      "missing": "Ei annettu. Webhookeja ei ole vahvistettu.",
+      "reenter": "Annettava uudelleen.",
+      "pending": "Odottaa. Lähetä viesti OA-tilillesi ja lataa sivu uudelleen.",
+      "verified": "Vahvistettu.",
+      "appSecretRequired": "Anna tämän sovelluksen App Secret."
+    },
     "version": {
       "label": "Versio"
     },
@@ -10922,6 +10931,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: anna {field} uudelleen webhookien vahvistamiseksi."
+    },
     "title": "Alustan tunnistetiedot",
     "usingPlatformDefault": "Käytetään alustan oletusta",
     "usingPlatformDefaultHint": "Tämä kanava toimii heti alustan jaetulla sovelluksella. Voit ohittaa sen lisäämällä omat asetuksesi milloin tahansa.",

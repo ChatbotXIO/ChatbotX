@@ -4433,6 +4433,15 @@
     "appSecret": {
       "label": "Apphemlighet"
     },
+    "oaSecretKey": {
+      "label": "OA Secret Key",
+      "hint": "Zalo Developers > din app > Webhook, efter att du sparat webhook-URL:en.",
+      "missing": "Inte angiven. Webhooks är inte verifierade.",
+      "reenter": "Måste anges igen.",
+      "pending": "Väntar. Skicka ett meddelande till din OA och ladda om sidan.",
+      "verified": "Verifierad.",
+      "appSecretRequired": "Ange App Secret för den här appen."
+    },
     "version": {
       "label": "Version"
     },
@@ -9362,6 +9371,9 @@
     }
   },
   "platformCredentials": {
+    "notices": {
+      "reenterWebhookSecret": "{name}: ange {field} igen för att verifiera webhooks."
+    },
     "notConfigured": "Inte konfigurerad ännu",
     "notConfiguredHint": "Lägg till dina inställningar för att börja använda integreringen.",
     "title": "Plattformsuppgifter",
