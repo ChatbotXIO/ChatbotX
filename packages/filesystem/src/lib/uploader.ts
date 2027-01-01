@@ -13,7 +13,7 @@ import {
 import { AwsClient } from "aws4fetch"
 import { keys } from "../keys"
 import { buildCopySource } from "./copy-source"
-import { normalizeMimeType } from "./mime-type"
+import { toStoredContentHeaders } from "./mime-type"
 import { encodeStorageKey } from "./storage-key"
 
 const env = keys()
@@ -84,10 +84,9 @@ export class Uploader {
       Key: path,
       Body: body,
       ...options,
-      // Every server-side write funnels through here, so a caller passing a
-      // non-standard type (`image/jpg`) cannot store an object Meta rejects.
-      ...(options?.ContentType !== undefined && {
-        ContentType: normalizeMimeType(options.ContentType),
+      ...toStoredContentHeaders({
+        contentType: options?.ContentType,
+        contentDisposition: options?.ContentDisposition,
       }),
     })
 

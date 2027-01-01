@@ -477,6 +477,7 @@ export type AttachmentLookupRow = Pick<
 export interface UpdateAttachmentParams {
   createdAt: Date
   fields: {
+    fileType?: AttachmentModel["fileType"]
     height?: number
     mimeType: string
     originPath: string

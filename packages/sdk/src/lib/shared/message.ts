@@ -1242,8 +1242,10 @@ export type OutgoingAttachment = {
 export type ExternalMediaResult = {
   originPath: string
   size: number
-  /** Only set when the stored bytes were re-encoded here. */
+  /** Only set when the stored bytes were re-encoded here, or for an SVG. */
   mimeType?: string
+  /** Only set for an SVG. */
+  fileType?: "file"
   optimized?: boolean
   width?: number
   height?: number

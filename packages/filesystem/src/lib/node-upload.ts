@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream"
 import { Upload } from "@aws-sdk/lib-storage"
-import { normalizeMimeType } from "./mime-type"
+import { toStoredContentHeaders } from "./mime-type"
 import { uploader } from "./uploader"
 
 export function createUpload(
@@ -14,10 +14,7 @@ export function createUpload(
       Bucket: uploader.bucketName,
       Key: path,
       Body: stream,
-      ContentType:
-        options?.contentType === undefined
-          ? undefined
-          : normalizeMimeType(options.contentType),
+      ...toStoredContentHeaders({ contentType: options?.contentType }),
     },
   })
   const done = upload.done().then(() => undefined)

@@ -79,3 +79,4 @@ When you add a feature doc, add its line here (not in `AGENTS.md`).
 - SMS channel (Twilio: one Messaging Service per workspace and Twilio account, connect/disconnect and reason codes, per-contact `smsOptIn` consent with its three writers and STOP/START/21610 handling, the early `SMS_OPT_IN_REQUIRED` gate and the worker last-line gate (broadcast "skipped" vs Error Log), signature check and `webhookBaseUrl`, frozen-workspace behaviour, MMS limits, Virtual Phone test recipe, `smsChannels.*` public API): `docs/sms.md`
 
 - AI credit usage (personal account reports, payer privacy, UTC retention, API/CLI/MCP and status contract): `docs/ai-credit-usage.md`
+- File storage (how the server stores files: pages such as HTML, SVG, XML, scripts and unknown types are stored as plain downloads, what keeps its type, and the recommended self-hosting setup for serving storage with `Content-Security-Policy: sandbox` and `X-Content-Type-Options: nosniff`): `docs/file-storage.md`

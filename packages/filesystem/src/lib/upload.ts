@@ -7,6 +7,11 @@ import {
   guardedGet,
 } from "@chatbotx.io/utils/net/guarded-get"
 import { isTrustedFileUrl } from "@chatbotx.io/utils/net/own-storage-url"
+import {
+  isSvgContentType,
+  PLAIN_FILE_FIELDS,
+  withPageExtension,
+} from "@chatbotx.io/utils/safe-content-type"
 import { fetchFollowingSafeRedirects, readBodyWithLimit } from "./bounded-fetch"
 import { getImageDimensions, pathJoin } from "./helper"
 import { normalizeMimeType } from "./mime-type"
@@ -52,6 +57,11 @@ export type UploadResponseValidator = (input: {
   | Promise<{ mimeType?: string; name?: string }>
   | { mimeType?: string; name?: string }
 
+const describeStoredFile = async (mimeType: string, buffer: Buffer) =>
+  isSvgContentType(mimeType)
+    ? PLAIN_FILE_FIELDS
+    : await getImageDimensions(mimeType, buffer)
+
 export async function uploadFile(
   file: File,
   path: string,
@@ -65,7 +75,7 @@ export async function uploadFile(
     ContentType: mimeType,
   })
 
-  const imageDimensions = await getImageDimensions(mimeType, buffer)
+  const imageDimensions = await describeStoredFile(mimeType, buffer)
 
   return {
     name: file.name,
@@ -81,7 +91,13 @@ export async function uploadMultipleFiles(
   acl = "public-read",
 ): Promise<UploadedFile[]> {
   return await Promise.all(
-    files.map((file) => uploadFile(file, pathJoin(prefix, createId()), acl)),
+    files.map((file) =>
+      uploadFile(
+        file,
+        withPageExtension(pathJoin(prefix, createId()), file.type),
+        acl,
+      ),
+    ),
   )
 }
 
@@ -255,7 +271,7 @@ export async function uploadFileFromUrl(
     signal,
   )
 
-  const imageDimensions = await getImageDimensions(mimeType, buffer)
+  const imageDimensions = await describeStoredFile(mimeType, buffer)
 
   return {
     name: overrides.name ?? name,
