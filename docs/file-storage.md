@@ -23,10 +23,24 @@ mirrored copies and exports go through `Uploader.putObject` or `createUpload` in
 
 The rule is in `packages/utils/src/safe-content-type.ts`.
 
+Upload links that the builder's own pages use (`/api/presigned-upload`) and
+copies (`Uploader.copyObject`) follow the same rule:
+
+- The link is signed for the type the file is stored with, and the response
+  returns it as `headers`. The page sends those headers with the `PUT`; a `PUT`
+  with another `Content-Type` is refused by storage. The `File` row keeps the
+  declared type.
+- A copy is stored with the type the rule gives for its source, and keeps the
+  source's other headers.
+- An SVG chosen for a logo, an avatar or another image field is converted to a
+  PNG in the browser (longest side 1024 pixels, transparent background) before it
+  is uploaded, so it is stored and shown as an image. If it cannot be converted,
+  the upload is refused with a message.
+
 ## What is not changed
 
-- Direct uploads through a presigned URL keep the type the browser sends.
-- Copies (`copyObject`) keep the type of the source.
+- Files uploaded through the links the public API returns keep the type the
+  client sends. A later copy of such a file follows the copy rule above.
 - Files stored before this change keep the type they have.
 
 For these, serve storage as described below.
@@ -86,3 +100,7 @@ need in that block.
 The app no longer serves `/assets/*`. If the storage address
 (`NEXT_PUBLIC_STORAGE_URL` or a tenant's storage address) is an `/assets` path of
 the app, change it to the storage domain or to the `/storage` route first.
+
+A page that was open before the upgrade does not send the upload headers yet. A
+file with a type on the list above still uploads from it; any other file, or one
+the browser gives no type, needs a reload first.

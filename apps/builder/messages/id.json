@@ -176,7 +176,8 @@
   },
   "errors": {
     "superAdminRequired": "Anda harus menjadi super admin workspace untuk melakukan ini.",
-    "permissionRequired": "Anda tidak memiliki izin untuk melakukan ini."
+    "permissionRequired": "Anda tidak memiliki izin untuk melakukan ini.",
+    "svgConversionFailed": "Gambar SVG ini tidak dapat dikonversi ke PNG. Coba gambar lain."
   },
   "inboxTranslation": {
     "settings": {

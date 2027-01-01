@@ -296,6 +296,7 @@ describe("createOutgoing review guard", () => {
     test.each([
       ["a pdf", [mediaFile("42", "application/pdf")]],
       ["audio", [mediaFile("42", "audio/mpeg")]],
+      ["an svg, which is sent as a file", [mediaFile("42", "image/svg+xml")]],
       [
         "two images",
         [mediaFile("42", "image/png"), mediaFile("43", "image/png")],

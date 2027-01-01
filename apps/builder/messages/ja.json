@@ -176,7 +176,8 @@
   },
   "errors": {
     "superAdminRequired": "この操作を行うには、ワークスペースのスーパー管理者である必要があります。",
-    "permissionRequired": "この操作を行う権限がありません。"
+    "permissionRequired": "この操作を行う権限がありません。",
+    "svgConversionFailed": "このSVG画像をPNGに変換できませんでした。別の画像をお試しください。"
   },
   "inboxTranslation": {
     "settings": {

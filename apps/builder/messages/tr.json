@@ -176,7 +176,8 @@
   },
   "errors": {
     "superAdminRequired": "Bunu yapmak için çalışma alanı süper yöneticisi olmanız gerekir.",
-    "permissionRequired": "Bunu yapmak için izniniz yok."
+    "permissionRequired": "Bunu yapmak için izniniz yok.",
+    "svgConversionFailed": "Bu SVG görseli PNG'ye dönüştürülemedi. Başka bir görsel deneyin."
   },
   "inboxTranslation": {
     "settings": {

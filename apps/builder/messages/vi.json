@@ -176,7 +176,8 @@
   },
   "errors": {
     "superAdminRequired": "Bạn cần là super admin của workspace để thực hiện thao tác này.",
-    "permissionRequired": "Bạn không có quyền thực hiện thao tác này."
+    "permissionRequired": "Bạn không có quyền thực hiện thao tác này.",
+    "svgConversionFailed": "Không thể chuyển ảnh SVG này sang PNG. Hãy thử một ảnh khác."
   },
   "inboxTranslation": {
     "settings": {

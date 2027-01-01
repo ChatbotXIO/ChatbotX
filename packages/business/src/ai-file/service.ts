@@ -772,8 +772,8 @@ class AiFileService extends BaseService {
   }
 
   /**
-   * The UI uploads through a presigned PUT, which binds neither size nor type:
-   * read both from storage instead of trusting the client, and delete the
+   * The UI uploads through a presigned PUT, which does not bind the size, and
+   * the type it binds is the stored one: read both from storage, and delete the
    * object when it is refused.
    */
   private async resolveUploadedObject(

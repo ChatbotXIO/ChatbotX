@@ -176,7 +176,8 @@
   },
   "errors": {
     "superAdminRequired": "Sie müssen Super-Administrator des Arbeitsbereichs sein, um dies zu tun.",
-    "permissionRequired": "Sie haben dafür keine Berechtigung."
+    "permissionRequired": "Sie haben dafür keine Berechtigung.",
+    "svgConversionFailed": "Dieses SVG-Bild konnte nicht in PNG umgewandelt werden. Versuche es mit einem anderen Bild."
   },
   "inboxTranslation": {
     "settings": {

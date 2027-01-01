@@ -409,6 +409,29 @@ describe("resolveAttachmentUploads", () => {
     })
   })
 
+  test("an SVG goes out as a file, as it is stored", async () => {
+    const svg = Buffer.from(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+    )
+    mocks.listUploads.mockResolvedValue([
+      row({ mimeType: "image/svg+xml", fileName: "logo.svg" }),
+    ])
+    mocks.headObject.mockResolvedValue({
+      ContentLength: svg.length,
+      ContentType: "image/svg+xml",
+      ETag: '"e"',
+    })
+    mocks.getObjectHead.mockResolvedValue(svg)
+
+    const [upload] = await resolve()
+
+    expect(upload).toMatchObject({
+      name: "logo.svg",
+      fileType: "file",
+      mimeType: "application/octet-stream",
+    })
+  })
+
   test("the signature read requires the ETag that was checked", async () => {
     mocks.listUploads.mockResolvedValue([row()])
 

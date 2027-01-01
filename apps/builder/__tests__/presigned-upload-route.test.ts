@@ -26,7 +26,11 @@ vi.mock("@chatbotx.io/database/partials", async (importActual) => ({
 
 vi.mock("@chatbotx.io/database/schema", () => ({ fileModel: {} }))
 
-vi.mock("@chatbotx.io/filesystem", () => ({
+// The real storage-type rule runs; only the uploader is replaced.
+vi.mock("@chatbotx.io/filesystem", async (importActual) => ({
+  toStoredContentHeaders: (
+    await importActual<typeof import("@chatbotx.io/filesystem")>()
+  ).toStoredContentHeaders,
   uploader: { getPresignedUpload },
 }))
 
@@ -106,7 +110,27 @@ describe("POST /api/presigned-upload", () => {
       presignedPostUrl: "https://upload.example.com/signed",
       publicUrl: "https://cdn.example.com/workspaces/1/logo.png",
       path: "workspaces/1/logo.png",
+      headers: { "Content-Type": "image/png" },
     })
+  })
+
+  test.each([
+    ["html", "text/html", "application/octet-stream"],
+    ["svg", "image/svg+xml", "application/octet-stream"],
+    ["png", "image/png", "image/png"],
+    ["image/jpg", "image/jpg", "image/jpeg"],
+  ])("signs and returns the stored type for %s, and the row keeps what was sent", async (_name, mimeType, storedType) => {
+    const response = await POST(asNextRequest({ ...validBody, mimeType }))
+
+    expect(getPresignedUpload).toHaveBeenCalledWith("workspaces/1/logo.png", {
+      contentType: storedType,
+    })
+    await expect(response.json()).resolves.toMatchObject({
+      headers: { "Content-Type": storedType },
+    })
+    expect(createFile).toHaveBeenCalledWith(
+      expect.objectContaining({ mimeType }),
+    )
   })
 
   test.each([

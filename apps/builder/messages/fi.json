@@ -176,7 +176,8 @@
   },
   "errors": {
     "superAdminRequired": "Sinun täytyy olla työtilan pääylläpitäjä tehdäksesi tämän.",
-    "permissionRequired": "Sinulla ei ole lupaa tähän."
+    "permissionRequired": "Sinulla ei ole lupaa tähän.",
+    "svgConversionFailed": "Tätä SVG-kuvaa ei voitu muuntaa PNG-muotoon. Kokeile toista kuvaa."
   },
   "inboxTranslation": {
     "settings": {

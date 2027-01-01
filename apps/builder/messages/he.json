@@ -176,7 +176,8 @@
   },
   "errors": {
     "superAdminRequired": "עליכם להיות מנהל-על של סביבת העבודה כדי לבצע פעולה זו.",
-    "permissionRequired": "אין לכם הרשאה לבצע פעולה זו."
+    "permissionRequired": "אין לכם הרשאה לבצע פעולה זו.",
+    "svgConversionFailed": "לא ניתן היה להמיר את תמונת ה-SVG הזו ל-PNG. נסו תמונה אחרת."
   },
   "inboxTranslation": {
     "settings": {

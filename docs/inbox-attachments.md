@@ -49,7 +49,7 @@ Notes:
 
 - **Telegram documents** are sent by URL, and the Bot API says that "in sendDocument, sending by URL will currently only work for .PDF and .ZIP files". Any other document is refused up front.
 - **Instagram** takes PDF as its only document.
-- A file is "image", "video" or "audio" by its MIME type prefix, otherwise "file". `image/jpg` counts as JPEG.
+- A file is "image", "video" or "audio" by its MIME type prefix, otherwise "file". An SVG is a "file": it is stored and sent as one. `image/jpg` counts as JPEG.
 - A public comment reply carries a picture or nothing, within the channel's own comment limit.
 - A message the channel cannot take as composed is refused **before** anything is copied or claimed. The composer words the refusal in the agent's language. The API answers `validation` (422) with a sentence naming the file and the limit.
 

@@ -251,6 +251,21 @@ describe("messageService.createOutgoing with attachments", () => {
     )
   })
 
+  test("an SVG from the File Manager goes out as a file, as its copy is stored", async () => {
+    mockFindMediaFilesByIds.mockResolvedValue([
+      { ...libraryFile("f1"), mimeType: "image/svg+xml", name: "logo.svg" },
+    ])
+
+    await send("messenger", { attachments: [{ mediaFileId: "f1" }] })
+
+    const [, attachments] = createWithAttachments.mock.calls[0] ?? []
+    expect(attachments[0]).toMatchObject({
+      name: "logo.svg",
+      fileType: "file",
+      mimeType: "application/octet-stream",
+    })
+  })
+
   test("looks the uploads up for the sending member, or with no owner for a token", async () => {
     await send("messenger", { attachments: [{ uploadId: "u1" }] })
     await send("messenger", { attachments: [{ uploadId: "u1" }] }, null)

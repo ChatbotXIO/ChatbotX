@@ -34,6 +34,8 @@ export const presignImportUploadResponse = z.object({
   presignedPostUrl: z.string().url(),
   publicUrl: z.string().url(),
   path: z.string(),
+  // Sent with the PUT: the upload link accepts only this `Content-Type`.
+  headers: z.object({ "Content-Type": z.string() }),
 })
 export type PresignImportUploadResponse = z.infer<
   typeof presignImportUploadResponse

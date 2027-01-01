@@ -1,6 +1,7 @@
 import type { ChannelType } from "./channel"
 import { MAX_UPLOAD_FILE_BYTES } from "./file-upload-limit"
 import { INBOX_IMAGE_SUPPORT, type InboxReplyKind } from "./inbox-image-support"
+import { isSvgContentType } from "./safe-content-type"
 
 /**
  * What each channel takes as an Inbox attachment: which kinds, how large, in
@@ -188,6 +189,10 @@ const CHANNEL_RULES: Record<ChannelType, ChannelAttachmentRule> = {
 }
 
 export function inboxAttachmentKind(mimeType: string): InboxAttachmentKind {
+  // Stored, and so sent, as a plain file.
+  if (isSvgContentType(mimeType)) {
+    return "file"
+  }
   const prefix = mimeType.split("/")[0]
   return prefix === "image" || prefix === "video" || prefix === "audio"
     ? prefix
