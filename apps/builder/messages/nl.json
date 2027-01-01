@@ -176,7 +176,8 @@
   },
   "errors": {
     "superAdminRequired": "Je moet superbeheerder van de werkruimte zijn om dit te doen.",
-    "permissionRequired": "Je hebt hier geen toestemming voor."
+    "permissionRequired": "Je hebt hier geen toestemming voor.",
+    "svgConversionFailed": "Deze SVG-afbeelding kon niet naar PNG worden omgezet. Probeer een andere afbeelding."
   },
   "inboxTranslation": {
     "settings": {

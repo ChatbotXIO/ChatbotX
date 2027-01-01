@@ -38,8 +38,15 @@ export type DirectUploadButtonProps = FileUploadProps & {
     publicUrl: string,
     meta: DirectUploadSuccessMeta,
   ) => void
-  /** Callback when upload fails, receives the error and file object */
+  /** Callback when upload fails, receives the error and the file the user chose (not the prepared one) */
   onUploadError?: (error: Error, file: File) => void
+  /**
+   * Turns a chosen file into the one that is uploaded (for example an SVG into
+   * a PNG), before the upload link is requested. The upload and
+   * `onUploadSuccess` use the prepared file; the file list and `onUploadError`
+   * keep the chosen one. A rejection fails the upload.
+   */
+  prepareFile?: (file: File) => Promise<File>
   /** Reference to the trigger button */
   triggerRef?: React.RefObject<HTMLButtonElement | null>
 }
@@ -68,6 +75,7 @@ export function DirectUploadButton({
   uploadSubType = "generic",
   onUploadSuccess,
   onUploadError,
+  prepareFile,
   triggerRef,
   label = "Upload File",
   ...props
@@ -81,8 +89,12 @@ export function DirectUploadButton({
         setIsUploading(true)
 
         // Process each file individually
-        const uploadPromises = choosenFiles.map(async (file) => {
+        const uploadPromises = choosenFiles.map(async (choosenFile) => {
           try {
+            const file = prepareFile
+              ? await prepareFile(choosenFile)
+              : choosenFile
+
             const filePath = `${uploadPath}/${randomString(20)}${Date.now()}`
 
             const mimeType = getMimeTypeFromFile(file)
@@ -119,13 +131,13 @@ export function DirectUploadButton({
               xhr.upload.addEventListener("progress", (event) => {
                 if (event.lengthComputable) {
                   const progress = (event.loaded / event.total) * 100
-                  onProgress(file, progress)
+                  onProgress(choosenFile, progress)
                 }
               })
 
               xhr.addEventListener("load", () => {
                 if (xhr.status >= 200 && xhr.status < 300) {
-                  onSuccess(file)
+                  onSuccess(choosenFile)
                   onUploadSuccess?.(
                     presignedPost.path,
                     file,
@@ -137,34 +149,40 @@ export function DirectUploadButton({
                   const error = new Error(
                     `Upload failed with status: ${xhr.status}`,
                   )
-                  onError(file, error)
-                  onUploadError?.(error, file)
+                  onError(choosenFile, error)
+                  onUploadError?.(error, choosenFile)
                   reject(error)
                 }
               })
 
               xhr.addEventListener("error", () => {
                 const error = new Error("Upload failed due to network error")
-                onError(file, error)
-                onUploadError?.(error, file)
+                onError(choosenFile, error)
+                onUploadError?.(error, choosenFile)
                 reject(error)
               })
 
               xhr.addEventListener("abort", () => {
                 const error = new Error("Upload was aborted")
-                onError(file, error)
-                onUploadError?.(error, file)
+                onError(choosenFile, error)
+                onUploadError?.(error, choosenFile)
                 reject(error)
               })
 
               xhr.open("PUT", presignedPost.presignedPostUrl)
+              // The link is signed for these headers (the type the file is stored with).
+              for (const [name, value] of Object.entries<string>(
+                presignedPost.headers ?? {},
+              )) {
+                xhr.setRequestHeader(name, value)
+              }
               xhr.send(file)
             })
           } catch (error) {
             const uploadError =
               error instanceof Error ? error : new Error("Upload failed")
-            onError(file, uploadError)
-            onUploadError?.(uploadError, file)
+            onError(choosenFile, uploadError)
+            onUploadError?.(uploadError, choosenFile)
           }
         })
 
@@ -188,6 +206,7 @@ export function DirectUploadButton({
       uploadSubType,
       onUploadSuccess,
       onUploadError,
+      prepareFile,
     ],
   )
 

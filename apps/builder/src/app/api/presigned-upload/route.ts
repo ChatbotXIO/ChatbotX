@@ -5,7 +5,7 @@ import {
   resolveTenantSettingsByDomain,
 } from "@chatbotx.io/business"
 import { fileContextTypes, uploadTypes } from "@chatbotx.io/database/partials"
-import { uploader } from "@chatbotx.io/filesystem"
+import { toStoredContentHeaders, uploader } from "@chatbotx.io/filesystem"
 import { encodeStorageKey } from "@chatbotx.io/filesystem/storage-key"
 import { type NextRequest, NextResponse } from "next/server"
 import { presignImportUploadRequest } from "@/features/import/schema/presign"
@@ -107,7 +107,14 @@ export async function POST(req: NextRequest) {
 
     const { path } = result
 
-    const presignedPostUrl = await uploader.getPresignedUpload(path)
+    // The link accepts only the type the file is stored with; the client must
+    // send it back as `headers`. The `File` row keeps the type that was declared.
+    const { ContentType: contentType } = toStoredContentHeaders({
+      contentType: input.mimeType,
+    })
+    const presignedPostUrl = await uploader.getPresignedUpload(path, {
+      contentType,
+    })
     const publicUrl = new URL(encodeStorageKey(path), storageUrl).toString()
 
     const file = await fileService.createPending({
@@ -128,6 +135,7 @@ export async function POST(req: NextRequest) {
       presignedPostUrl,
       publicUrl,
       path,
+      headers: { "Content-Type": contentType },
     })
   } catch (error) {
     return serverErrorHandler(error)

@@ -32,12 +32,17 @@ import type { MessageButtonTemplate } from "@chatbotx.io/sdk"
 import { createId } from "@chatbotx.io/utils"
 import { channelTypes } from "@chatbotx.io/utils/channel"
 import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
+import { inboxAttachmentKind } from "@chatbotx.io/utils/inbox-attachment-rules"
 import {
   checkInboxImages,
   type InboxReplyKind,
   isImageMimeType,
   resolveInboxReplyKind,
 } from "@chatbotx.io/utils/inbox-image-support"
+import {
+  isSvgContentType,
+  PLAIN_FILE_FIELDS,
+} from "@chatbotx.io/utils/safe-content-type"
 import { isManualSend, type SendFrom } from "@chatbotx.io/utils/send-from"
 import {
   ChatJobAction,
@@ -173,10 +178,14 @@ const copyMediaLibraryFileToConversationAttachment = async (props: {
 
   return {
     name: mediaLibraryFile.name,
-    mimeType: mediaLibraryFile.mimeType,
     originPath: attachmentPath,
     size: mediaLibraryFile.size,
-    fileType: guessFileTypeFromMimeType(mediaLibraryFile.mimeType),
+    ...(isSvgContentType(mediaLibraryFile.mimeType)
+      ? PLAIN_FILE_FIELDS
+      : {
+          mimeType: mediaLibraryFile.mimeType,
+          fileType: guessFileTypeFromMimeType(mediaLibraryFile.mimeType),
+        }),
   }
 }
 
@@ -270,7 +279,7 @@ const assertReviewReplyAttachments = (
   const mimeTypes = sentMimeTypes(input, mediaLibraryFiles, attachments)
   if (
     mimeTypes.length > 1 ||
-    !mimeTypes.every((mimeType) => isImageMimeType(mimeType))
+    !mimeTypes.every((mimeType) => inboxAttachmentKind(mimeType) === "image")
   ) {
     throw validationException(
       "attachments",

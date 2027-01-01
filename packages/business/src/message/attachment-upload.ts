@@ -13,6 +13,10 @@ import {
 } from "@chatbotx.io/filesystem"
 import { createId } from "@chatbotx.io/utils"
 import { MAX_UPLOAD_FILE_BYTES } from "@chatbotx.io/utils/file-upload-limit"
+import {
+  isSvgContentType,
+  PLAIN_FILE_FIELDS,
+} from "@chatbotx.io/utils/safe-content-type"
 import { AttachmentUploadInvalidError, validationException } from "../errors"
 import { fileService } from "../file/service"
 import { logger } from "../logger"
@@ -135,6 +139,9 @@ async function describeUpload(props: {
   head: Buffer | null
 }): Promise<Pick<UploadedFile, "fileType" | "mimeType" | "width" | "height">> {
   const { row, head } = props
+  if (isSvgContentType(row.mimeType)) {
+    return PLAIN_FILE_FIELDS
+  }
   const fileType = guessFileTypeFromMimeType(row.mimeType)
   if (fileType !== "image" || !head) {
     return { fileType, mimeType: row.mimeType }

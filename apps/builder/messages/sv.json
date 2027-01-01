@@ -180,7 +180,8 @@
   },
   "errors": {
     "superAdminRequired": "Du måste vara superadministratör för arbetsytan för att göra detta.",
-    "permissionRequired": "Du har inte behörighet att göra detta."
+    "permissionRequired": "Du har inte behörighet att göra detta.",
+    "svgConversionFailed": "Den här SVG-bilden kunde inte konverteras till PNG. Prova en annan bild."
   },
   "activeCampaign": {
     "automations": {

@@ -2416,7 +2416,8 @@
   },
   "errors": {
     "superAdminRequired": "您需要是工作區的超級管理員才能執行此操作。",
-    "permissionRequired": "您沒有執行此操作的權限。"
+    "permissionRequired": "您沒有執行此操作的權限。",
+    "svgConversionFailed": "無法將此 SVG 圖片轉換為 PNG。請嘗試其他圖片。"
   },
   "states": {
     "success": "成功",

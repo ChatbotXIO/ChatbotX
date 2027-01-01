@@ -28,6 +28,7 @@ import { toast } from "sonner"
 import { usePromptVariableOptions } from "@/components/tiptap/use-prompt-variable-options"
 import { MediaLibraryTrigger } from "@/features/media-library/components/media-library-trigger"
 import { useWorkspaceId } from "@/hooks/routing"
+import { SvgConversionError, svgToPng } from "@/lib/upload/svg-to-png"
 
 // next/image's built-in optimizer rejects SVGs unless `dangerouslyAllowSVG`
 // is enabled (a global CSP trade-off we don't want just for this preview),
@@ -176,7 +177,8 @@ export function DirectUploadOrInsertLink({
       case "image":
         return {
           icon: ImageIcon,
-          mimeType: "image/*",
+          // `.svg` also offers an SVG that has no type; it is converted to PNG.
+          mimeType: "image/*,.svg",
         }
       case "gif":
         return {
@@ -200,6 +202,18 @@ export function DirectUploadOrInsertLink({
         }
     }
   }, [fileType])
+
+  const prepareFile = fileType === "image" ? svgToPng : undefined
+
+  const handleUploadError = (error: Error, file: File) => {
+    if (error instanceof SvgConversionError) {
+      toast.error(t("errors.svgConversionFailed"))
+      return
+    }
+    toast.error(`Failed to upload ${file.name}`, {
+      description: error.message,
+    })
+  }
 
   const insertUrlVariable = (variableName: string) => {
     const currentUrl = getValues(`${parentName}.url`) || ""
@@ -233,11 +247,7 @@ export function DirectUploadOrInsertLink({
           label={t("actions.uploadFile")}
           maxSize={10_485_760} // 10MB
           multiple={false}
-          onUploadError={(error, file) => {
-            toast.error(`Failed to upload ${file.name}`, {
-              description: error.message,
-            })
-          }}
+          onUploadError={handleUploadError}
           onUploadSuccess={(_filePath, _file, finalUrl) => {
             setValue(`${parentName}.url`, finalUrl, {
               shouldValidate: true,
@@ -248,6 +258,7 @@ export function DirectUploadOrInsertLink({
               shouldDirty: true,
             })
           }}
+          prepareFile={prepareFile}
           triggerRef={triggerRef}
           uploadPath={uploadPath}
           workspaceId={workspaceId}
@@ -267,11 +278,7 @@ export function DirectUploadOrInsertLink({
               label={t("actions.uploadFile")}
               maxSize={10_485_760} // 10MB
               multiple={multiple}
-              onUploadError={(error, file) => {
-                toast.error(`Failed to upload ${file.name}`, {
-                  description: error.message,
-                })
-              }}
+              onUploadError={handleUploadError}
               onUploadSuccess={(_filePath, _file, finalUrl) => {
                 if (onSuccessMany) {
                   onSuccessMany([finalUrl])
@@ -284,6 +291,7 @@ export function DirectUploadOrInsertLink({
                   })
                 }
               }}
+              prepareFile={prepareFile}
               triggerRef={triggerRef}
               uploadPath={uploadPath}
               workspaceId={workspaceId}

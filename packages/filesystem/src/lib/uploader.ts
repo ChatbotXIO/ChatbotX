@@ -96,13 +96,21 @@ export class Uploader {
     )
   }
 
-  async getPresignedUpload(filePath: string): Promise<string> {
+  /**
+   * With `contentType` the link accepts only a PUT that sends that exact
+   * `Content-Type`; without one it signs no headers besides the host.
+   */
+  async getPresignedUpload(
+    filePath: string,
+    options: { contentType?: string } = {},
+  ): Promise<string> {
     const client = new AwsClient({
       service: "s3",
       region: env.S3_REGION,
       accessKeyId: env.S3_ACCESS_KEY_ID ?? "",
       secretAccessKey: env.S3_SECRET_ACCESS_KEY ?? "",
     })
+    const { contentType } = options
 
     return (
       await client.sign(
@@ -110,10 +118,14 @@ export class Uploader {
           `${env.S3_ENDPOINT}/${env.S3_BUCKET}/${encodeStorageKey(filePath)}?X-Amz-Expires=${PRESIGNED_UPLOAD_TTL_SECONDS}`,
           {
             method: "PUT",
+            ...(contentType === undefined
+              ? {}
+              : { headers: { "Content-Type": contentType } }),
           },
         ),
         {
-          aws: { signQuery: true },
+          // aws4fetch leaves `content-type` unsigned unless asked to sign all headers.
+          aws: { signQuery: true, allHeaders: true },
         },
       )
     ).url.toString()
@@ -229,17 +241,32 @@ export class Uploader {
    * `ifMatch` copies only while the source's ETag is still that value
    * (`x-amz-copy-source-if-match`); a source replaced after it was checked
    * fails with `PreconditionFailed` (412) and nothing is written.
+   *
+   * The copy is stored with the type `putObject` would use, always written
+   * explicitly: the ETag covers the bytes only, so the source's headers can
+   * change after they were read.
    */
   async copyObject(
     sourcePath: string,
     destinationPath: string,
     options: { ifMatch?: string } = {},
   ) {
+    const head = await this.headObject(sourcePath)
     const command = new CopyObjectCommand({
       Bucket: env.S3_BUCKET,
       Key: destinationPath,
       CopySource: buildCopySource(sourcePath, env.S3_BUCKET, env.S3_ENDPOINT),
-      CopySourceIfMatch: options.ifMatch,
+      CopySourceIfMatch: options.ifMatch ?? head.ETag,
+      MetadataDirective: "REPLACE",
+      ...toStoredContentHeaders({
+        contentType: head.ContentType,
+        contentDisposition: head.ContentDisposition,
+      }),
+      CacheControl: head.CacheControl,
+      ContentEncoding: head.ContentEncoding,
+      ContentLanguage: head.ContentLanguage,
+      Expires: head.Expires,
+      Metadata: head.Metadata,
     })
 
     return await this.#client.send(command)

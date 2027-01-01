@@ -8,8 +8,10 @@ import {
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { DirectUploadButton } from "@chatbotx.io/ui/components/uploader/direct-upload-button"
 import { cn } from "@chatbotx.io/ui/lib/utils"
+import { useTranslations } from "next-intl"
 import { useRef } from "react"
 import { toast } from "sonner"
+import { SvgConversionError, svgToPng } from "@/lib/upload/svg-to-png"
 
 type AvatarUploadFieldProps = {
   previewUrl: string | undefined
@@ -32,22 +34,28 @@ export function AvatarUploadField({
   onUploaded,
   shape,
 }: AvatarUploadFieldProps) {
+  const t = useTranslations()
   const triggerRef = useRef<HTMLButtonElement | null>(null)
 
   return (
     <>
       <DirectUploadButton
-        accept="image/*"
+        accept="image/*,.svg"
         className="hidden"
         label={uploadLabel}
         maxSize={10_485_760}
         multiple={false}
         onUploadError={(error) => {
-          toast.error(error.message)
+          toast.error(
+            error instanceof SvgConversionError
+              ? t("errors.svgConversionFailed")
+              : error.message,
+          )
         }}
         onUploadSuccess={(filePath) => {
           onUploaded(filePath)
         }}
+        prepareFile={svgToPng}
         triggerRef={triggerRef}
         uploadPath={uploadPath}
         workspaceId={workspaceId}

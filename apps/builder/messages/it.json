@@ -1971,7 +1971,8 @@
   },
   "errors": {
     "superAdminRequired": "Devi essere super admin dello spazio di lavoro per farlo.",
-    "permissionRequired": "Non hai l’autorizzazione per farlo."
+    "permissionRequired": "Non hai l’autorizzazione per farlo.",
+    "svgConversionFailed": "Impossibile convertire questa immagine SVG in PNG. Prova con un'altra immagine."
   },
   "inboxTranslation": {
     "settings": {

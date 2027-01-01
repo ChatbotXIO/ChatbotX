@@ -3948,7 +3948,8 @@
   },
   "errors": {
     "superAdminRequired": "您必须是工作区超级管理员才能执行此操作。",
-    "permissionRequired": "您没有执行此操作的权限。"
+    "permissionRequired": "您没有执行此操作的权限。",
+    "svgConversionFailed": "无法将此 SVG 图片转换为 PNG。请尝试其他图片。"
   },
   "extensionsMe": {
     "actions": {

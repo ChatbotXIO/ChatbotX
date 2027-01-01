@@ -176,7 +176,8 @@
   },
   "errors": {
     "superAdminRequired": "You need to be a workspace super admin to do this.",
-    "permissionRequired": "You don't have permission to do this."
+    "permissionRequired": "You don't have permission to do this.",
+    "svgConversionFailed": "This SVG image couldn't be converted to PNG. Try a different image."
   },
   "inboxTranslation": {
     "settings": {

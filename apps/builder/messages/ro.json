@@ -3393,7 +3393,8 @@
   },
   "errors": {
     "superAdminRequired": "Trebuie să fii superadministrator al spațiului de lucru pentru a face acest lucru.",
-    "permissionRequired": "Nu ai permisiunea de a face acest lucru."
+    "permissionRequired": "Nu ai permisiunea de a face acest lucru.",
+    "svgConversionFailed": "Această imagine SVG nu a putut fi convertită în PNG. Încearcă o altă imagine."
   },
   "states": {
     "success": "Succes",

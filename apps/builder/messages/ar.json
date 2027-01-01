@@ -176,7 +176,8 @@
   },
   "errors": {
     "superAdminRequired": "يجب أن تكون مسؤولًا فائقًا لمساحة العمل للقيام بذلك.",
-    "permissionRequired": "ليست لديك صلاحية للقيام بذلك."
+    "permissionRequired": "ليست لديك صلاحية للقيام بذلك.",
+    "svgConversionFailed": "تعذّر تحويل صورة SVG هذه إلى PNG. جرّب صورة أخرى."
   },
   "inboxTranslation": {
     "settings": {

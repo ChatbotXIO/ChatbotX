@@ -2,6 +2,7 @@
 
 import type { ImportType, UploadTypes } from "@chatbotx.io/database/partials"
 import { useCallback } from "react"
+import type { PresignImportUploadResponse } from "../schema/presign"
 
 export type UploadResult = {
   fileId: string
@@ -33,14 +34,13 @@ export function usePresignedUpload(
       if (!presignResponse.ok) {
         throw new Error("Presign failed")
       }
-      const { fileId, presignedPostUrl } = (await presignResponse.json()) as {
-        fileId: string
-        presignedPostUrl: string
-      }
+      const { fileId, presignedPostUrl, headers } =
+        (await presignResponse.json()) as PresignImportUploadResponse
 
       const uploadResponse = await fetch(presignedPostUrl, {
         method: "PUT",
         body: file,
+        headers,
       })
       if (!uploadResponse.ok) {
         throw new Error("Upload failed")

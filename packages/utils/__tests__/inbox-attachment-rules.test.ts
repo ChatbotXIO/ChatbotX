@@ -88,6 +88,19 @@ describe("checkInboxAttachment", () => {
     expect(checkInboxAttachment(target, { ...pdf, size: 5_000_000 })).toBeNull()
   })
 
+  test("judges an SVG as a file, not as an image", () => {
+    const svg = file("logo.svg", "image/svg+xml")
+
+    expect(
+      checkInboxAttachment({ channel: "whatsapp", kind: "message" }, svg),
+    ).toBeNull()
+    expect(checkInboxAttachment(target, svg)).toMatchObject({
+      reason: "formatNotSupported",
+      fileName: "logo.svg",
+      formats: ["pdf", "doc", "docx", "csv"],
+    })
+  })
+
   test("refuses a document format the channel does not take", () => {
     expect(
       checkInboxAttachment(target, file("prices.xlsx", "application/zip")),
