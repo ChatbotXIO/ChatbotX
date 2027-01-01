@@ -8637,6 +8637,9 @@
   },
   "webhooks": {
     "title": "Webhookit",
+    "tabs": {
+      "outbound": "Lähtevät webhookit"
+    },
     "list": {
       "inboxes": "Saapuneet-kansiot",
       "allInboxes": "Kaikki saapuneet-kansiot (automaattinen)",

@@ -9375,6 +9375,9 @@
   },
   "webhooks": {
     "title": "Webhook-lar",
+    "tabs": {
+      "outbound": "Çıxan Webhook-lar"
+    },
     "list": {
       "inboxes": "Gələn qutuları",
       "allInboxes": "Bütün gələn qutuları (avtomatik)",

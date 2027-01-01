@@ -226,6 +226,8 @@ export function AppSidebar({
         url: `/space/${workspaceId}/webhooks`,
         icon: WebhookIcon,
         permission: PERMISSION_NAV.webhooks,
+        // Inbound Webhooks is a tab of this section.
+        isActive: pathname.startsWith(`/space/${workspaceId}/inbound-webhooks`),
       },
       {
         title: t("posts.title"),

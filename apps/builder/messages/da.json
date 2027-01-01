@@ -8637,6 +8637,9 @@
   },
   "webhooks": {
     "title": "Webhooks",
+    "tabs": {
+      "outbound": "Udgående webhooks"
+    },
     "list": {
       "inboxes": "Indbakker",
       "allInboxes": "Alle indbakker (automatisk)",

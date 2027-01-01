@@ -265,6 +265,29 @@ describe("ContactTouchpointsList", () => {
     ])
   })
 
+  test("an inbound webhook row links to Inbound Webhooks, which has no tool card", async () => {
+    listTouchpoints.mockResolvedValue({
+      data: [
+        touchpoint({
+          kind: "inboundWebhook",
+          resourceKey: "50",
+          resourceName: "Orders",
+          details: { requests: 2 },
+        }),
+      ],
+      nextCursor: null,
+    })
+
+    await renderList()
+
+    await vi.waitFor(() => expect(container.textContent).toContain("Orders"))
+    expect(container.textContent).toContain("inboundWebhooks.title")
+    expect(container.querySelector("svg.lucide-webhook")).not.toBeNull()
+    expect(container.querySelector("a")?.getAttribute("href")).toBe(
+      "/space/ws-1/inbound-webhooks",
+    )
+  })
+
   test("links a post comment to its permalink only when it is http(s)", async () => {
     listTouchpoints.mockResolvedValue({
       data: [

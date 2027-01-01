@@ -6008,6 +6008,9 @@
   },
   "webhooks": {
     "title": "Webhooks",
+    "tabs": {
+      "outbound": "Webhooks יוצאים"
+    },
     "list": {
       "inboxes": "תיבות דואר נכנס",
       "allInboxes": "כל תיבות הדואר הנכנס (אוטומטי)",

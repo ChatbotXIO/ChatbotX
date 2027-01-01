@@ -11,6 +11,8 @@ describe("resolveWorkspaceSkeletonKind", () => {
     ["/space/1/dashboard/ads/conversion-events", "dashboardPage"],
     ["/space/1/flows", "tabbed"],
     ["/space/1/tags", "tabbed"],
+    ["/space/1/inbound-webhooks", "tabbed"],
+    ["/space/1/webhooks", "tabbed"],
     ["/space/1/flows/12", "flowEditor"],
     ["/space/1/flows/import", "page"],
     ["/space/1/settings", "tabbed"],

@@ -1,5 +1,6 @@
 // @vitest-environment node
 
+import type { ReactElement } from "react"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
@@ -74,6 +75,19 @@ describe("inbound webhook analytics page", () => {
       page: 2,
       perPage: 10,
     })
+  })
+
+  test("the breadcrumb starts at Webhooks and keeps the list and editor", async () => {
+    const page = (await render({ workspaceId: "1", id: "5" })) as ReactElement<{
+      children: ReactElement<{ items: unknown }>[]
+    }>
+
+    expect(page.props.children[0].props.items).toEqual([
+      { label: "webhooks.title", href: "/space/1/webhooks" },
+      { label: "inboundWebhooks.title", href: "/space/1/inbound-webhooks" },
+      { label: "Orders", href: "/space/1/inbound-webhooks/5" },
+      { label: "inboundWebhooks.analytics.title", href: "" },
+    ])
   })
 
   test("a missing or foreign webhook is a 404", async () => {

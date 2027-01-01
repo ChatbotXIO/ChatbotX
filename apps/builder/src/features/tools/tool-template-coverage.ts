@@ -59,7 +59,6 @@ export const TOOL_TEMPLATE_COVERAGE = {
     excluded:
       "A profile needs an AI Router connection, which holds an encrypted credential.",
   },
-  "inbound-webhooks": { categories: ["inboundWebhooks"] },
   "places-near-me": { categories: ["placeLocations"] },
   "poll-manager": { categories: ["polls"] },
 } as const satisfies Record<ToolId, ToolTemplateCoverage>

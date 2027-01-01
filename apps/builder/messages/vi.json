@@ -9015,6 +9015,9 @@
   },
   "webhooks": {
     "title": "Webhooks",
+    "tabs": {
+      "outbound": "Webhook đi"
+    },
     "list": {
       "inboxes": "Hộp thư",
       "allInboxes": "Tất cả hộp thư (tự động)",

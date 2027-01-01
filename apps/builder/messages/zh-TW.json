@@ -8683,6 +8683,9 @@
   },
   "webhooks": {
     "title": "Webhook",
+    "tabs": {
+      "outbound": "出站 Webhook"
+    },
     "list": {
       "inboxes": "收件匣",
       "allInboxes": "所有收件匣（自動）",

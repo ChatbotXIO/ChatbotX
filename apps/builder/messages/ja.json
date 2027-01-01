@@ -8614,6 +8614,9 @@
   },
   "webhooks": {
     "title": "Webhook",
+    "tabs": {
+      "outbound": "送信Webhook"
+    },
     "list": {
       "inboxes": "受信箱",
       "allInboxes": "すべての受信箱（自動）",

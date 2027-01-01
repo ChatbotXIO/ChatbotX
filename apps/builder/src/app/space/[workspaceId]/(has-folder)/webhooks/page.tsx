@@ -14,6 +14,7 @@ import SharedFolderSlot from "@/features/folders/shared-folder-slot"
 import { getWebhooks } from "@/features/webhooks/queries"
 import { getWebhooksSearchParamsCache } from "@/features/webhooks/schema/get-webhook-schema"
 import { WebhooksTable } from "@/features/webhooks/webhooks-table"
+import { WebhooksTabs } from "@/features/webhooks/webhooks-tabs"
 
 export default async function WebhooksPage(props: {
   params: Promise<{ workspaceId: string }>
@@ -36,26 +37,29 @@ export default async function WebhooksPage(props: {
   ])
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="font-bold text-xl">
-          {t("webhooks.title")}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <SharedFolderSlot
-          folderType={folderTypes.enum.webhook}
-          searchParams={props.searchParams}
-          workspaceId={workspaceId}
-        />
-        <Suspense>
-          <WebhooksTable
-            folderId={search.folderId}
-            promises={promises}
+    <div className="space-y-6">
+      <WebhooksTabs active="outbound" />
+      <Card>
+        <CardHeader>
+          <CardTitle className="font-bold text-xl">
+            {t("webhooks.title")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <SharedFolderSlot
+            folderType={folderTypes.enum.webhook}
+            searchParams={props.searchParams}
             workspaceId={workspaceId}
           />
-        </Suspense>
-      </CardContent>
-    </Card>
+          <Suspense>
+            <WebhooksTable
+              folderId={search.folderId}
+              promises={promises}
+              workspaceId={workspaceId}
+            />
+          </Suspense>
+        </CardContent>
+      </Card>
+    </div>
   )
 }

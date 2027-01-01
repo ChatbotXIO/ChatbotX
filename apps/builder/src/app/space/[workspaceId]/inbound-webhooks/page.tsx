@@ -1,10 +1,9 @@
-import { getTranslations } from "next-intl/server"
 import type { SearchParams } from "nuqs/server"
 import { Suspense } from "react"
-import { AppBreadcrumb } from "@/components/app-breadcrumb"
 import { InboundWebhooksTable } from "@/features/inbound-webhooks/components/inbound-webhooks-table"
 import { listInboundWebhooks } from "@/features/inbound-webhooks/queries"
 import { listInboundWebhooksSearchParamsCache } from "@/features/inbound-webhooks/schema/query"
+import { WebhooksTabs } from "@/features/webhooks/webhooks-tabs"
 import { resolveGuardedWorkspaceId } from "@/lib/auth/require-workspace-permission"
 
 export default async function InboundWebhooksPage({
@@ -15,7 +14,6 @@ export default async function InboundWebhooksPage({
   searchParams: Promise<SearchParams>
 }) {
   const workspaceId = await resolveGuardedWorkspaceId(params, "superAdmin")
-  const t = await getTranslations()
   const search = listInboundWebhooksSearchParamsCache.parse(await searchParams)
 
   const promises = Promise.all([
@@ -23,13 +21,8 @@ export default async function InboundWebhooksPage({
   ])
 
   return (
-    <div className="flex flex-col gap-4">
-      <AppBreadcrumb
-        items={[
-          { label: t("tools.title"), href: `/space/${workspaceId}/tools` },
-          { label: t("inboundWebhooks.title"), href: "" },
-        ]}
-      />
+    <div className="flex flex-col gap-6">
+      <WebhooksTabs active="inbound" />
       <Suspense>
         <InboundWebhooksTable promises={promises} workspaceId={workspaceId} />
       </Suspense>

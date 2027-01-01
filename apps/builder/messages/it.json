@@ -8637,6 +8637,9 @@
   },
   "webhooks": {
     "title": "Webhook",
+    "tabs": {
+      "outbound": "Webhook in uscita"
+    },
     "list": {
       "inboxes": "Inbox",
       "allInboxes": "Tutte le inbox (auto)",

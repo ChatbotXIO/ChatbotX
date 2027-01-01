@@ -66,7 +66,10 @@ export default async function InboundWebhookAnalyticsPage({
     <div className="flex flex-col gap-4">
       <AppBreadcrumb
         items={[
-          { label: t("tools.title"), href: `/space/${workspaceId}/tools` },
+          {
+            label: t("webhooks.title"),
+            href: `/space/${workspaceId}/webhooks`,
+          },
           {
             label: t("inboundWebhooks.title"),
             href: `/space/${workspaceId}/inbound-webhooks`,
