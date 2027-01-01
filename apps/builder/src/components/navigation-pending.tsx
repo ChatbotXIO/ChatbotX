@@ -206,6 +206,11 @@ export function LinkPendingSpinner() {
   ) : null
 }
 
+/** The destination pathname of the navigation in progress, or `null` when idle. */
+export function usePendingPathname() {
+  return useContext(NavigationPendingContext)
+}
+
 /**
  * Swaps the page for the destination's skeleton while a navigation is
  * pending. The page stays mounted (only hidden) so an abandoned navigation
@@ -216,7 +221,7 @@ export function NavigationPendingBoundary({
 }: {
   children: ReactNode
 }) {
-  const pendingHref = useContext(NavigationPendingContext)
+  const pendingHref = usePendingPathname()
 
   return (
     <>

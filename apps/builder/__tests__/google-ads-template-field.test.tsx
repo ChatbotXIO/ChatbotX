@@ -12,7 +12,7 @@ import {
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { GoogleAdsTemplateField } from "@/features/integration-google-ads/components/google-ads-template-field"
 import { type Mounted, mount } from "./helpers/google-ads-ui"
-import { settle, typeInto } from "./helpers/tiptap-jsdom"
+import { settle, typeInto, unmountEditors } from "./helpers/tiptap-jsdom"
 
 vi.mock("next-intl", () => ({
   useTranslations: () => {
@@ -106,7 +106,7 @@ beforeEach(() => {
   host = mount()
 })
 
-afterEach(() => host.unmount())
+afterEach(() => unmountEditors(host.unmount))
 
 describe("GoogleAdsTemplateField blur and validation", () => {
   test("validates on a real blur and shows the translated error as an alert", async () => {

@@ -102,15 +102,13 @@ const GenerateCodeDialog = ({ parentName }: { parentName: string }) => {
 
   return (
     <Dialog onOpenChange={setOpen} open={open}>
-      <DialogTrigger
-        render={
-          <div className="flex justify-center">
-            <Button size="sm" type="button" variant="outline">
-              {t("actions.edit")}
-            </Button>
-          </div>
-        }
-      />
+      <div className="flex justify-center">
+        <DialogTrigger
+          render={<Button size="sm" type="button" variant="outline" />}
+        >
+          {t("actions.edit")}
+        </DialogTrigger>
+      </div>
       <DialogContent className="max-h-screen overflow-y-scroll lg:max-w-5xl">
         <DialogHeader>
           <DialogTitle>{t("flows.actions.generateCode")}</DialogTitle>

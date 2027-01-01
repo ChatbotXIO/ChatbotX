@@ -17,6 +17,7 @@ type NavItem = {
   title: string
   url: string
   icon?: LucideIcon
+  /** When set, decides the highlight instead of the `url` prefix rule. */
   isActive?: boolean
   items?: { title: string; url: string }[]
   crossZone?: boolean
@@ -114,7 +115,7 @@ export function NavMain({
       {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
       <SidebarMenu>
         {items.map((item) => {
-          const isActive = pathname.startsWith(item.url) || item.isActive
+          const isActive = item.isActive ?? pathname.startsWith(item.url)
           const linkClass = `flex w-full items-center gap-2 p-2 ${isActive ? "dark:text-gray-50" : "dark:text-gray-400"}`
           const isDisabled = Boolean(item.disabled)
           return (
@@ -127,7 +128,7 @@ export function NavMain({
               >
                 <NavItemContent
                   className={linkClass}
-                  isActive={Boolean(isActive)}
+                  isActive={isActive}
                   isCrossZone={crossZone || Boolean(item.crossZone)}
                   isDisabled={isDisabled}
                   item={item}

@@ -232,6 +232,7 @@ export function AdminWorkspacesTable({
             <div className="flex items-center justify-end gap-2">
               {canOpenAsSupport && (
                 <Button
+                  nativeButton={false}
                   render={<Link href={`/space/${row.original.id}`} />}
                   size="sm"
                   variant="outline"

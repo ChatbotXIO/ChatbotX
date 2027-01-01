@@ -21,6 +21,7 @@ import { cookies } from "next/headers"
 import { notFound } from "next/navigation"
 import { AppSidebar } from "@/components/app-sidebar"
 import { ExpiredBanner } from "@/components/expired-banner"
+import { SHELL_CONTENT_CLASS } from "@/components/full-bleed"
 import type { QuotaSummary } from "@/components/nav-usage"
 import {
   NavigationPendingBoundary,
@@ -34,6 +35,8 @@ import { WorkspaceDeletionTabSync } from "@/components/workspace-deletion-tab-sy
 import { WorkspaceRealtimeShell } from "@/components/workspace-realtime-shell"
 import { isCloud } from "@/env"
 import { AnalyticsApiProvider } from "@/features/analytics/components/analytics-api-provider"
+import { AutomationShell } from "@/features/automation/components/automation-shell"
+import { AUTOMATION_PANEL_COOKIE } from "@/features/automation/lib/automation-menu"
 import { CouponTopicStoreProvider } from "@/features/coupons/provider/coupon-topic-store-context"
 import { getTenantSettings } from "@/features/tenant/utils"
 import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
@@ -160,6 +163,9 @@ export default async function WorkspaceLayout({
   const cookieStore = await cookies()
   const defaultOpen = cookieStore.get("sidebar_state")?.value === "true"
 
+  const automationPanelOpen =
+    cookieStore.get(AUTOMATION_PANEL_COOKIE)?.value !== "false"
+
   const scheduledForDeletion = isWorkspaceScheduledForDeletion(targetWorkspace)
 
   const realtimeGates = resolveWorkspaceRealtimeGates({
@@ -201,22 +207,30 @@ export default async function WorkspaceLayout({
           being floored at its content height — without it the cap is inert and
           a full-bleed page still overflows.
         */}
-          <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-4 md:p-6">
+          <main
+            className={`flex min-h-0 min-w-0 flex-1 flex-col ${SHELL_CONTENT_CLASS}`}
+          >
             <WorkspaceDeletionTabSync
               scheduledForDeletion={scheduledForDeletion}
               workspaceId={workspaceId}
             />
-            <ScheduledDeletionBanner scheduled={scheduledForDeletion} />
-            {isSupportSession && (
-              <SupportAccessBanner
-                consentRequired={consentRequired}
-                supportAccessUntil={targetWorkspace.supportAccessUntil}
-              />
-            )}
             {!scheduledForDeletion && (
               <RefreshOnNavigation workspaceId={workspaceId} />
             )}
-            <ExpiredBanner blocked={blocked} reason={blockReason} />
+            {/*
+            No box of its own. The attribute lets a page that bleeds to the top
+            of `<main>` (`SHELL_BLEED_CLASS`) tell that a banner is above it.
+          */}
+            <div className="contents" data-workspace-banners="">
+              <ScheduledDeletionBanner scheduled={scheduledForDeletion} />
+              {isSupportSession && (
+                <SupportAccessBanner
+                  consentRequired={consentRequired}
+                  supportAccessUntil={targetWorkspace.supportAccessUntil}
+                />
+              )}
+              <ExpiredBanner blocked={blocked} reason={blockReason} />
+            </div>
             <TokenRefreshErrorDialog
               errors={tokenRefreshErrors}
               workspaceId={workspaceId}
@@ -238,9 +252,15 @@ export default async function WorkspaceLayout({
                     <WorkspaceSettingsAccessProvider
                       canManageSettings={canManageSettings}
                     >
-                      <NavigationPendingBoundary>
-                        {children}
-                      </NavigationPendingBoundary>
+                      <AutomationShell
+                        defaultPanelOpen={automationPanelOpen}
+                        permissions={targetWorkspaceMember.permissions}
+                        workspaceId={workspaceId}
+                      >
+                        <NavigationPendingBoundary>
+                          {children}
+                        </NavigationPendingBoundary>
+                      </AutomationShell>
                     </WorkspaceSettingsAccessProvider>
                   </WorkspaceDisplaySettingsProvider>
                 </WorkspaceRealtimeShell>

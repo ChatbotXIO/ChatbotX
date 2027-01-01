@@ -42,13 +42,16 @@ import {
   type WorkspacePermissionKey,
 } from "@/lib/auth/permission-routes"
 
-// Exported for tests (`__tests__/tools-list-config.test.ts`) only.
+// The one catalogue behind the Tools page, the Comments channel tabs
+// (`channelLabelKey` entries are tabs there, not Tools cards) and the contact
+// panel's touchpoint labels and links.
 export const TOOLS_CONFIG = [
   {
     id: "facebook-comment",
     labelKey: "facebookCommentAutomation.title",
     descriptionKey: "facebookCommentAutomation.description",
     icon: SiFacebook,
+    channelLabelKey: "fields.facebook.label",
     getLink: (id: string) => `/space/${id}/fb-comments`,
   },
   {
@@ -80,6 +83,7 @@ export const TOOLS_CONFIG = [
     labelKey: "instagramCommentAutomation.title",
     descriptionKey: "instagramCommentAutomation.description",
     icon: SiInstagram,
+    channelLabelKey: "fields.instagram.label",
     getLink: (id: string) => `/space/${id}/ig-comments`,
   },
   {
@@ -94,6 +98,7 @@ export const TOOLS_CONFIG = [
     labelKey: "threadsCommentAutomation.title",
     descriptionKey: "threadsCommentAutomation.description",
     icon: SiThreads,
+    channelLabelKey: "fields.threads.label",
     getLink: (id: string) => `/space/${id}/threads-comments`,
   },
   {
@@ -101,6 +106,7 @@ export const TOOLS_CONFIG = [
     labelKey: "tiktokCommentAutomation.title",
     descriptionKey: "tiktokCommentAutomation.description",
     icon: SiTiktok,
+    channelLabelKey: "fields.tiktok.label",
     getLink: (id: string) => `/space/${id}/tiktok-comments`,
   },
   {
@@ -289,6 +295,7 @@ export const ToolsList = ({
           "previewOnly" in config ? Boolean(config.previewOnly) : false
         const hiddenBy = "hiddenBy" in config ? config.hiddenBy : undefined
         return (
+          !("channelLabelKey" in config) &&
           canShowTool(permission, permissions) &&
           canShowPreviewTool(previewOnly, canSeePreviewTools) &&
           !(hiddenBy && isAdsFeatureHidden(hiddenFeatures, hiddenBy))

@@ -155,6 +155,7 @@ export function PlatformAdminsTable({
         <div className="flex justify-end gap-2">
           <Button
             disabled={page <= 1}
+            nativeButton={false}
             render={<Link href={`?page=${page - 1}`} />}
             size="sm"
             variant="outline"
@@ -163,6 +164,7 @@ export function PlatformAdminsTable({
           </Button>
           <Button
             disabled={page >= pageCount}
+            nativeButton={false}
             render={<Link href={`?page=${page + 1}`} />}
             size="sm"
             variant="outline"

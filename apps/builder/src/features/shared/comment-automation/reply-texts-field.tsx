@@ -1,13 +1,21 @@
 "use client"
 
 import type { ChannelType } from "@chatbotx.io/database/partials"
-import { COMMENT_REPLY_MAX_TEXTS } from "@chatbotx.io/database/partials"
+import {
+  COMMENT_REPLY_MAX_TEXTS,
+  resolveReplyTexts,
+} from "@chatbotx.io/database/partials"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { FormLabel } from "@chatbotx.io/ui/components/ui/form"
 import { PlusIcon, TrashIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useCallback, useEffect } from "react"
-import { useFieldArray, useFormContext } from "react-hook-form"
+import {
+  useFieldArray,
+  useFormContext,
+  useFormState,
+  useWatch,
+} from "react-hook-form"
 import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 
 type Props = {
@@ -90,6 +98,37 @@ export function ReplyTextsField({ name, label, placeholder, channel }: Props) {
           {t("actions.addTextReply")}
         </Button>
       )}
+
+      <ReplyTextsListError name={name} />
     </div>
+  )
+}
+
+/**
+ * "At least one message" belongs to the list, which React Hook Form files
+ * under the field array's `root`, so no editor's own `FormMessage` shows it.
+ * Typing does not revalidate a `root` error, so it is hidden as soon as there
+ * is a message. Its own component, so a keystroke re-renders only this line.
+ */
+function ReplyTextsListError({ name }: { name: string }) {
+  const { control, getFieldState } = useFormContext()
+  const formState = useFormState({ control, name: `${name}.values` })
+  const values = useWatch({ control, name: `${name}.values` })
+  if (resolveReplyTexts({ type: "text", value: null, values }).length > 0) {
+    return null
+  }
+  const error = getFieldState(`${name}.values`, formState).error
+  const message = error?.root?.message ?? error?.message
+  if (!message) {
+    return null
+  }
+  return (
+    <p
+      className="text-destructive text-sm"
+      data-slot="form-message"
+      role="alert"
+    >
+      {message}
+    </p>
   )
 }

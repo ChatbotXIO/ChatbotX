@@ -2476,6 +2476,12 @@
       "generic": "登录失败。请重试。"
     }
   },
+  "automation": {
+    "title": "自动化",
+    "comments": {
+      "title": "评论"
+    }
+  },
   "autoAssignConversation": {
     "rule": {
       "allTime": "平等的对话分配（所有时间）",
@@ -5011,6 +5017,9 @@
     "insertLink": {
       "label": "插入链接"
     },
+    "facebook": {
+      "label": "Facebook"
+    },
     "instagram": {
       "cloneFromMessenger": "从 Messenger 拷贝",
       "clonedFromMessenger": "已从 Messenger 拷贝",
@@ -7471,9 +7480,7 @@
     },
     "descriptions": {
       "contact": "当联系人发送包含关键字的消息给您的工作区时自动回复。",
-      "contactTitle": "联系人关键字",
-      "page": "当您发送包含关键字的消息给联系人时自动回复。",
-      "pageTitle": "页面关键字"
+      "page": "当您发送包含关键字的消息给联系人时自动回复。"
     },
     "pageWarning": "消息包含 Page 关键字的内容可能会导致消息无限循环地发送给客户。遇到这种情况请立即停用Page关键字！",
     "tabs": {

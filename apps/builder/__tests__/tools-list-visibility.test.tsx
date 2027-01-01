@@ -4,7 +4,8 @@ import type { WorkspaceMemberPermissions } from "@chatbotx.io/database/partials"
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
-import { ToolsList } from "@/features/tools/tools-list"
+import { buildAutomationMenu } from "@/features/automation/lib/automation-menu"
+import { TOOLS_CONFIG, ToolsList } from "@/features/tools/tools-list"
 
 const navigation = vi.hoisted(() => ({
   push: vi.fn(),
@@ -84,7 +85,7 @@ describe("ToolsList — permission gating for the click-to-message-ads card", ()
     })
 
     expect(container.textContent).not.toContain("clickToMessageAds.title")
-    expect(container.textContent).toContain("facebookCommentAutomation.title")
+    expect(container.textContent).toContain("instagramStoryAutomation.title")
   })
 
   test("shows the click-to-message-ads card to an ads member who is not a super admin", () => {
@@ -119,7 +120,7 @@ describe("ToolsList — permission gating for the click-to-message-ads card", ()
     })
 
     expect(container.textContent).not.toContain("clickToMessageAds.title")
-    expect(container.textContent).toContain("facebookCommentAutomation.title")
+    expect(container.textContent).toContain("instagramStoryAutomation.title")
   })
 
   test.each([
@@ -139,7 +140,7 @@ describe("ToolsList — permission gating for the click-to-message-ads card", ()
     expect(container.textContent).not.toContain(
       "facebookLeadAdsAutomation.title",
     )
-    expect(container.textContent).toContain("facebookCommentAutomation.title")
+    expect(container.textContent).toContain("instagramStoryAutomation.title")
   })
 
   test("keeps the Meta ads cards when the tenant hides only ads.google or nothing", () => {
@@ -206,18 +207,6 @@ describe("ToolsList — Beta badge", () => {
     return card
   }
 
-  // TikTok comment automation graduated out of Beta, so its card must no
-  // longer carry the badge.
-  test("does not mark the TikTok comment automation card as Beta", () => {
-    act(() => {
-      root.render(<ToolsList permissions={fullPermissions} />)
-    })
-
-    expect(cardFor("tiktokCommentAutomation.title").textContent).not.toContain(
-      "tools.beta",
-    )
-  })
-
   // The badge is opt-in per card, so a card without the flag must not inherit
   // it — otherwise every tool would silently read as Beta.
   test("leaves cards without the flag unbadged", () => {
@@ -225,8 +214,55 @@ describe("ToolsList — Beta badge", () => {
       root.render(<ToolsList permissions={fullPermissions} />)
     })
 
-    expect(
-      cardFor("facebookCommentAutomation.title").textContent,
-    ).not.toContain("tools.beta")
+    expect(cardFor("instagramStoryAutomation.title").textContent).not.toContain(
+      "tools.beta",
+    )
+  })
+})
+
+describe("ToolsList — comment automation selection", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+  })
+
+  afterEach(() => {
+    act(() => {
+      root.unmount()
+    })
+    container.remove()
+  })
+
+  test("leaves the comment automation cards to the Comments tabs", () => {
+    act(() => {
+      root.render(<ToolsList permissions={fullPermissions} />)
+    })
+
+    const titles = Array.from(
+      container.querySelectorAll("h3"),
+      (title) => title.textContent,
+    )
+    expect(titles).toContain("instagramStoryAutomation.title")
+    for (const channel of ["facebook", "instagram", "threads", "tiktok"]) {
+      expect(titles).not.toContain(`${channel}CommentAutomation.title`)
+    }
+  })
+
+  test("marks exactly the entries that lead to the Comments channel tabs", () => {
+    const comments = buildAutomationMenu({
+      workspaceId: "ws1",
+      permissions: fullPermissions,
+      pathname: "/space/ws1/fb-comments",
+    }).activeItem
+    const destinations = TOOLS_CONFIG.filter(
+      (config) => "channelLabelKey" in config,
+    ).map((config) => config.getLink("ws1").split("/")[3])
+
+    expect(destinations).toEqual(comments?.routes)
   })
 })

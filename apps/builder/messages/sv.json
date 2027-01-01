@@ -641,6 +641,12 @@
       "generic": "Inloggningen misslyckades. Försök igen."
     }
   },
+  "automation": {
+    "title": "Automatisering",
+    "comments": {
+      "title": "Kommentarer"
+    }
+  },
   "autoAssignConversation": {
     "rule": {
       "allTime": "Jämn fördelning av konversationer (hela tiden)",
@@ -5011,6 +5017,9 @@
     "insertLink": {
       "label": "Infoga länk"
     },
+    "facebook": {
+      "label": "Facebook"
+    },
     "instagram": {
       "cloneFromMessenger": "Klona från Messenger",
       "clonedFromMessenger": "Klonad från Messenger",
@@ -7445,9 +7454,7 @@
       "page": "Sida"
     },
     "descriptions": {
-      "contactTitle": "Kontaktnyckelord",
       "contact": "Svara automatiskt när en kontakt skickar ett meddelande som innehåller ett nyckelord till din arbetsyta.",
-      "pageTitle": "Sidnyckelord",
       "page": "Svara automatiskt när du skickar ett meddelande som innehåller ett nyckelord till en kontakt."
     },
     "pageWarning": "Meddelandeinnehåll som innehåller ett sidnyckelord kan leda till att meddelanden skickas till kunden i en oändlig loop. Inaktivera sidnyckelordet omedelbart om du stöter på detta!",

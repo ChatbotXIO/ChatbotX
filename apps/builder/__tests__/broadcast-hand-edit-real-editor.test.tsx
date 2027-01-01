@@ -15,7 +15,7 @@ import { ContentSetRowsProvider } from "@/features/broadcasts/components/content
 import { MessengerContentSetRowPicker } from "@/features/broadcasts/components/messenger-content-set-row-picker"
 import { useSyncTargetsWithInboxIds } from "@/features/broadcasts/lib/use-sync-targets-with-inbox-ids"
 import type { BroadcastTargetRequest } from "@/features/broadcasts/schema/action"
-import { settle, typeInto } from "./helpers/tiptap-jsdom"
+import { settle, typeInto, unmountEditors } from "./helpers/tiptap-jsdom"
 
 vi.mock("next-intl", () => ({
   useTranslations: () => {
@@ -150,9 +150,9 @@ function Harness() {
   )
 }
 
-afterEach(() => {
+afterEach(async () => {
   form = null
-  act(() => root?.unmount())
+  await unmountEditors(() => act(() => root?.unmount()))
   container?.remove()
   container = null
   root = null

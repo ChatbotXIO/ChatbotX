@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
 } from "@chatbotx.io/ui/components/ui/tooltip"
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { useState } from "react"
 import { LinkPendingReporter } from "@/components/navigation-pending"
 import { TabContentSkeleton } from "@/components/workspace-skeletons"
@@ -40,6 +41,7 @@ function getTabClassName(tab: AppTabProps["tabs"][number]) {
 }
 
 export function AppTab({ tabs }: AppTabProps) {
+  const pathname = usePathname()
   // Tracked here rather than in the workspace-wide boundary so a tab switch
   // keeps this strip on screen and only swaps the content below it.
   const [pendingHref, setPendingHref] = useState<string | null>(null)
@@ -81,8 +83,11 @@ export function AppTab({ tabs }: AppTabProps) {
                 key={tab.href}
               >
                 {tab.label}
-                {/* Re-clicking the open tab keeps the URL, so nothing should be covered. */}
-                {!tab.isActive && (
+                {/*
+                  Re-clicking the open tab on its own page keeps the URL, so it
+                  needs no pending UI; from a nested page it navigates.
+                */}
+                {!(tab.isActive && tab.href.split("?")[0] === pathname) && (
                   <LinkPendingReporter
                     href={tab.href}
                     setPendingHref={setPendingHref}

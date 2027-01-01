@@ -15,7 +15,7 @@ import { applyTextFormat } from "@/components/tiptap/extensions/text-formatting"
 import { TiptapEditor } from "@/components/tiptap/tiptap-editor"
 import { TiptapEditorField } from "@/components/tiptap/tiptap-editor-field"
 import { type Mounted, mount, translate } from "./helpers/google-ads-ui"
-import { settle } from "./helpers/tiptap-jsdom"
+import { settle, unmountEditors } from "./helpers/tiptap-jsdom"
 
 vi.mock("next-intl", () => ({
   useTranslations: () => translate,
@@ -33,8 +33,8 @@ beforeEach(() => {
   host = mount()
 })
 
-afterEach(() => {
-  host.unmount()
+afterEach(async () => {
+  await unmountEditors(host.unmount)
   document.body.innerHTML = ""
 })
 

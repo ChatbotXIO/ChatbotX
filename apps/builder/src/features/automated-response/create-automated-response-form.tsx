@@ -112,10 +112,7 @@ export function CreateAutomatedResponseForm(
 
   return (
     <Form {...form}>
-      <form
-        className="w-1/2 flex-1 space-y-4"
-        onSubmit={handleSubmitWithAction}
-      >
+      <form className="flex-1 space-y-4" onSubmit={handleSubmitWithAction}>
         {type === "inbound" ? (
           <KeywordConditionsField />
         ) : (
@@ -129,6 +126,7 @@ export function CreateAutomatedResponseForm(
                 // biome-ignore lint/suspicious/noArrayIndexKey: wip
                 <div className="flex gap-2" key={index}>
                   <InputField
+                    formItemClassName="w-full sm:w-1/2"
                     name={`keywords.${index}.value`}
                     onKeyDown={(event) => {
                       handleKeywordInputKeyDown(event, index)

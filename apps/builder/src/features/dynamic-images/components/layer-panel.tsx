@@ -141,13 +141,13 @@ export function DynamicImageLayerPanel(props: DynamicImageLayerPanelProps) {
                     <SortableItem
                       render={
                         <PopoverTrigger
+                          nativeButton={false}
                           render={
                             <div
                               className={cn(
                                 "flex items-center gap-2 rounded-md border border-transparent p-2 text-sm hover:bg-accent",
                                 isSelected && "border-primary bg-accent",
                               )}
-                              role="presentation"
                             >
                               <SortableItemHandle
                                 render={

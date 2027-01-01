@@ -51,15 +51,21 @@ export function PageSkeleton() {
   )
 }
 
-/** A page under a tab strip (flows, tags, keywords, settings…). */
+function TabStripSkeleton() {
+  return (
+    <div className="flex h-12 items-center gap-8 rounded-xl border bg-card px-4 md:px-8">
+      {TAB_PLACEHOLDERS.map((key) => (
+        <Skeleton className="h-4 w-20" key={key} />
+      ))}
+    </div>
+  )
+}
+
+/** A page under a tab strip (flows, tags, settings…). */
 export function TabbedTablePageSkeleton() {
   return (
     <SkeletonFrame>
-      <div className="flex h-12 items-center gap-8 rounded-xl border bg-card px-4 md:px-8">
-        {TAB_PLACEHOLDERS.map((key) => (
-          <Skeleton className="h-4 w-20" key={key} />
-        ))}
-      </div>
+      <TabStripSkeleton />
       <PageHeaderSkeleton />
       <DataTableSkeleton columnCount={5} filterCount={1} rowCount={8} />
     </SkeletonFrame>
@@ -80,10 +86,9 @@ export function TabContentSkeleton() {
   )
 }
 
-/** A create/edit page: back link and title, then a card of form fields. */
-export function FormPageSkeleton() {
+function FormContentSkeleton() {
   return (
-    <SkeletonFrame>
+    <>
       <div className="flex items-center gap-3">
         <Skeleton className="size-9 rounded-md" />
         <Skeleton className="h-7 w-48" />
@@ -101,6 +106,25 @@ export function FormPageSkeleton() {
         <Skeleton className="h-9 w-24" />
         <Skeleton className="h-9 w-24" />
       </div>
+    </>
+  )
+}
+
+/** A create/edit page: back link and title, then a card of form fields. */
+export function FormPageSkeleton() {
+  return (
+    <SkeletonFrame>
+      <FormContentSkeleton />
+    </SkeletonFrame>
+  )
+}
+
+/** A create/edit page under a tab strip (comment automations). */
+function TabbedFormPageSkeleton() {
+  return (
+    <SkeletonFrame>
+      <TabStripSkeleton />
+      <FormContentSkeleton />
     </SkeletonFrame>
   )
 }
@@ -187,15 +211,21 @@ export function DashboardSkeleton({
   )
 }
 
-// Sections whose layout renders a tab strip above the page.
+// Sections whose every page sits under the comment channel tab strip.
+const COMMENT_SECTIONS = new Set([
+  "fb-comments",
+  "ig-comments",
+  "threads-comments",
+  "tiktok-comments",
+])
+
+// Sections whose list page renders a tab strip above it.
 const TABBED_SECTIONS = new Set([
-  "automated-responses",
   "custom-fields",
   "email-topics",
   "error-logs",
   "flows",
   "inbound-webhooks",
-  "page-automated-responses",
   "settings",
   "tags",
   "webhooks",
@@ -213,6 +243,20 @@ function isFormRoute(segments: string[]) {
   )
 }
 
+/**
+ * Flow pages that render outside the workspace shell, in `(no-sidebar)`: the
+ * builder canvas and its analytics (`/flows/<id>`…) and the import histories.
+ */
+export function isFullScreenWorkspaceRoute(pathname: string): boolean {
+  // `/space/<workspaceId>/<section>/...`
+  const [section, record, page] = pathname.split("/").slice(3)
+  return (
+    section === "flows" &&
+    (NUMERIC_SEGMENT.test(record ?? "") ||
+      (record === "import" && page === "histories"))
+  )
+}
+
 type WorkspaceSkeletonKind =
   | "dashboard"
   | "dashboardPage"
@@ -221,6 +265,7 @@ type WorkspaceSkeletonKind =
   | "inbox"
   | "page"
   | "tabbed"
+  | "tabbedForm"
 
 /** Which skeleton matches the workspace page at `pathname`. */
 export function resolveWorkspaceSkeletonKind(
@@ -239,19 +284,18 @@ export function resolveWorkspaceSkeletonKind(
       ? "dashboard"
       : "dashboardPage"
   }
-  // The flow builder canvas (`/flows/<id>`), outside the workspace shell.
-  if (
-    section === "flows" &&
-    segments.length === 2 &&
-    NUMERIC_SEGMENT.test(segments[1] ?? "")
-  ) {
+  // The flow builder canvas: the only two-segment full-screen route.
+  if (segments.length === 2 && isFullScreenWorkspaceRoute(pathname)) {
     return "flowEditor"
+  }
+  if (section && COMMENT_SECTIONS.has(section)) {
+    return isFormRoute(segments) ? "tabbedForm" : "tabbed"
   }
   if (isFormRoute(segments)) {
     return "form"
   }
-  // Every settings page sits under the settings tab strip; the other tabbed
-  // sections only show it on their list page.
+  // Every settings page sits under the settings tab strip; the sections in
+  // `TABBED_SECTIONS` only show theirs on the list page.
   if (
     section === "settings" ||
     (section && segments.length === 1 && TABBED_SECTIONS.has(section))
@@ -269,6 +313,7 @@ const SKELETON_BY_KIND: Record<WorkspaceSkeletonKind, () => ReactNode> = {
   inbox: InboxSkeleton,
   page: PageSkeleton,
   tabbed: TabbedTablePageSkeleton,
+  tabbedForm: TabbedFormPageSkeleton,
 }
 
 /** Renders the skeleton shaped like the workspace page at `pathname`. */

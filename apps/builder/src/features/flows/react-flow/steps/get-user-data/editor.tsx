@@ -247,15 +247,11 @@ const GetUserDataStepEditor = ({ parentName }: { parentName: string }) => {
         />
 
         <Dialog onOpenChange={setOpen} open={open}>
-          <DialogTrigger
-            render={
-              <div className="flex justify-center">
-                <Button size="sm" variant="outline">
-                  {t("actions.edit")}
-                </Button>
-              </div>
-            }
-          />
+          <div className="flex justify-center">
+            <DialogTrigger render={<Button size="sm" variant="outline" />}>
+              {t("actions.edit")}
+            </DialogTrigger>
+          </div>
           <DialogContent>
             <DialogHeader>
               <DialogTitle>{t("flows.actions.getUserData")}</DialogTitle>

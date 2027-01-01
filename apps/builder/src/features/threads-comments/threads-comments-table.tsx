@@ -264,6 +264,7 @@ export function ThreadsCommentsTable({
           <DataTable table={table}>
             <DataTableToolbar table={table}>
               <Button
+                nativeButton={false}
                 render={
                   <Link href={`/space/${workspaceId}/threads-comments/create`}>
                     {t("threadsCommentAutomation.create")}
