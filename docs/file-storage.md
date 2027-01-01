@@ -52,16 +52,26 @@ For these, serve storage as described below.
 2. Make sure no route on the app's domain, or on a custom domain that points to
    the app, still serves the bucket: remove reverse-proxy rules that forward a
    path to it, and check the S3 endpoint when signed links use the app's host.
+3. Only `public/` has to be readable without a signature. If a storage domain
+   serves the whole bucket (for example a CDN domain connected to it), block
+   `tmp/`, `temporary-files/` and `workspaces/` there. Do this only when
+   `S3_ENDPOINT` is another address: the app reads those prefixes through signed
+   links to `S3_ENDPOINT`. The `publicUrl` that the import API returns points to
+   `workspaces/` and stops opening; imports work as before.
 
-If `/storage` stays on the app's domain, add these headers to every response of
-that route:
+Add this header to every response of the storage domain. It is required when
+`/storage` stays on the app's domain:
 
 ```text
 Content-Security-Policy: sandbox
-X-Content-Type-Options: nosniff
 ```
 
-With these headers images, video and PDF files still open.
+A stored page then opens without running scripts or sending forms. Images,
+video, audio, PDF files and downloads work as before.
+
+`X-Content-Type-Options: nosniff` is optional. With it, browsers no longer show
+an image or a video that was stored with a type such as `text/plain`, so check
+older files before you add it.
 
 ### Caddy
 
@@ -69,7 +79,6 @@ With these headers images, video and PDF files still open.
 example.com {
     handle_path /storage/* {
         header Content-Security-Policy "sandbox"
-        header X-Content-Type-Options "nosniff"
         rewrite * /chatbotx{uri}
         reverse_proxy rustfs:9000
     }
@@ -86,12 +95,11 @@ front of the path. In both samples the domain, the host names (`rustfs`,
 ```nginx
 location /storage/ {
     add_header Content-Security-Policy "sandbox" always;
-    add_header X-Content-Type-Options "nosniff" always;
     proxy_pass http://rustfs:9000/chatbotx/;
 }
 ```
 
-`always` adds the headers to error responses too. In nginx, `add_header` inside a
+`always` adds the header to error responses too. In nginx, `add_header` inside a
 `location` replaces the ones from the enclosing level, so keep every header you
 need in that block.
 
