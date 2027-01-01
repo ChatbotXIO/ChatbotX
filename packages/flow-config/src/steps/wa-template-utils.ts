@@ -242,6 +242,9 @@ const QUICK_REPLY_BUTTON_TYPE = "QUICK_REPLY"
  */
 export const WA_TEMPLATE_STATUS_BUTTON_COUNT = 2
 
+/** Meta's cap on the buttons of one message template, quick replies included. */
+export const WA_TEMPLATE_QUICK_REPLY_MAX = 10
+
 export type TemplateQuickReplyButton = {
   /** Zero-based position of the button within the template's button list. */
   templateButtonIndex: number
