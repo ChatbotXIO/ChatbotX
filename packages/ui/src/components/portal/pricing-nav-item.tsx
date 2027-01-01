@@ -119,6 +119,7 @@ function MissingDomainPricingButton({
           <AlertDialogCancel>Not now</AlertDialogCancel>
           {/* Plain anchor: the custom-domain page may live in another Next.js zone. */}
           <AlertDialogAction
+            nativeButton={false}
             render={<a href={customDomainHref}>Add domain</a>}
           />
         </AlertDialogFooter>

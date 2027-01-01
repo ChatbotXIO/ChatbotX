@@ -584,6 +584,12 @@
       "waiting": "Wartend"
     }
   },
+  "automation": {
+    "title": "Automatisierung",
+    "comments": {
+      "title": "Kommentare"
+    }
+  },
   "autoAssignConversation": {
     "rule": {
       "allTime": "Gleichmäßige Verteilung der Unterhaltungen (Gesamter Zeitraum)",
@@ -1435,6 +1441,9 @@
     },
     "image": {
       "label": "Bild"
+    },
+    "facebook": {
+      "label": "Facebook"
     },
     "instagram": {
       "label": "Instagram",
@@ -9353,9 +9362,7 @@
       "page": "Seite"
     },
     "descriptions": {
-      "contactTitle": "Kontakt-Schlüsselwörter",
       "contact": "Automatische Antwort, wenn ein Kontakt eine Nachricht mit einem Schlüsselwort an Ihren Workspace sendet.",
-      "pageTitle": "Seiten-Schlüsselwörter",
       "page": "Automatische Antwort, wenn Sie eine Nachricht mit einem Schlüsselwort an einen Kontakt senden."
     },
     "pageWarning": "Nachrichteninhalte mit einem Seiten-Schlüsselwort können dazu führen, dass Nachrichten in einer Endlosschleife an den Kunden gesendet werden. Deaktivieren Sie das Seiten-Schlüsselwort sofort, wenn dies bei Ihnen auftritt!",

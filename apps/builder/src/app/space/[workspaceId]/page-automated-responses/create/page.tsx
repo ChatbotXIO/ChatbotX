@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation"
 import { CreateAutomatedResponseForm } from "@/features/automated-response/create-automated-response-form"
+import { KeywordsCard } from "@/features/automated-response/keywords-card"
 import { withWorkspaceIdSchema } from "@/features/workspaces/schema/resource"
 
 export default async function CreatePageAutomatedResponePage({
@@ -17,11 +18,13 @@ export default async function CreatePageAutomatedResponePage({
   const { folderId } = await searchParams
 
   return (
-    <CreateAutomatedResponseForm
-      basePath="page-automated-responses"
-      folderId={folderId}
-      type="outbound"
-      workspaceId={data.workspaceId}
-    />
+    <KeywordsCard activeType="outbound">
+      <CreateAutomatedResponseForm
+        basePath="page-automated-responses"
+        folderId={folderId}
+        type="outbound"
+        workspaceId={data.workspaceId}
+      />
+    </KeywordsCard>
   )
 }

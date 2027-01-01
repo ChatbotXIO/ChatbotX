@@ -276,6 +276,7 @@ export function TiktokCommentsTable({
           <DataTable table={table}>
             <DataTableToolbar table={table}>
               <Button
+                nativeButton={false}
                 render={
                   <Link href={`/space/${workspaceId}/tiktok-comments/create`}>
                     {t("tiktokCommentAutomation.create")}

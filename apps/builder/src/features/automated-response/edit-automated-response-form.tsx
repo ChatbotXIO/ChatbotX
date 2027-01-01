@@ -136,7 +136,10 @@ export default function EditAutomatedResponseForm(
 
   return (
     <Form {...form}>
-      <form className="flex-1 space-y-4" onSubmit={handleSubmitWithAction}>
+      <form
+        className="flex flex-1 flex-col gap-4"
+        onSubmit={handleSubmitWithAction}
+      >
         <LockedContent className="space-y-4">
           {type === "inbound" ? (
             <KeywordConditionsField />
@@ -150,7 +153,7 @@ export default function EditAutomatedResponseForm(
                   // biome-ignore lint/suspicious/noArrayIndexKey: wip
                   <div className="flex gap-2" key={index}>
                     <InputField
-                      formItemClassName="w-1/2"
+                      formItemClassName="w-full sm:w-1/2"
                       name={`keywords.${index}.value`}
                       onKeyDown={(event) => {
                         handleKeywordInputKeyDown(event, index)

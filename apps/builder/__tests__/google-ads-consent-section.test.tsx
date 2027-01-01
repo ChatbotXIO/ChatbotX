@@ -5,7 +5,7 @@ import { googleAdsConsentSchema } from "@chatbotx.io/database/partials"
 import { act, type ReactNode } from "react"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { type Mounted, mount } from "./helpers/google-ads-ui"
-import { settle, typeInto } from "./helpers/tiptap-jsdom"
+import { settle, typeInto, unmountEditors } from "./helpers/tiptap-jsdom"
 
 const mocks = vi.hoisted(() => ({
   action: vi.fn(),
@@ -197,7 +197,7 @@ beforeEach(() => {
   mocks.toastError.mockReset()
   mocks.toastSuccess.mockReset()
 })
-afterEach(() => host.unmount())
+afterEach(() => unmountEditors(host.unmount))
 
 describe("ConsentSection states", () => {
   test("absent: both settings start at Not provided and Save is disabled until a change", async () => {

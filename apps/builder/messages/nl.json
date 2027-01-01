@@ -584,6 +584,12 @@
       "waiting": "Wachten"
     }
   },
+  "automation": {
+    "title": "Automatisering",
+    "comments": {
+      "title": "Opmerkingen"
+    }
+  },
   "autoAssignConversation": {
     "rule": {
       "allTime": "Gelijke gespreksverdeling (altijd)",
@@ -1161,6 +1167,9 @@
     },
     "image": {
       "label": "Afbeelding"
+    },
+    "facebook": {
+      "label": "Facebook"
     },
     "instagram": {
       "label": "Instagram",
@@ -9353,9 +9362,7 @@
       "page": "Pagina"
     },
     "descriptions": {
-      "contactTitle": "Contact-trefwoorden",
       "contact": "Reageer automatisch wanneer een contact een bericht met een trefwoord naar je workspace stuurt.",
-      "pageTitle": "Pagina-trefwoorden",
       "page": "Reageer automatisch wanneer je een bericht met een trefwoord naar een contact stuurt."
     },
     "pageWarning": "Berichtinhoud met een Pagina-trefwoord kan ertoe leiden dat er berichten in een oneindige lus naar de klant worden verzonden. Schakel het Pagina-trefwoord onmiddellijk uit als dit gebeurt!",

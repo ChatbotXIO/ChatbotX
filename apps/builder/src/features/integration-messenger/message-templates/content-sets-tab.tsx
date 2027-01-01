@@ -247,7 +247,11 @@ export function ContentSetsTab({ integrationMessenger }: ContentSetsTabProps) {
         <p className="max-w-md text-muted-foreground text-sm">
           {t("messenger.messageTemplate.contentSets.empty")}
         </p>
-        <Button render={<Link href={pathname} replace />} variant="outline">
+        <Button
+          nativeButton={false}
+          render={<Link href={pathname} replace />}
+          variant="outline"
+        >
           {t("messenger.messageTemplate.contentSets.emptyAction")}
         </Button>
       </div>

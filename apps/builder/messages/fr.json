@@ -584,6 +584,12 @@
       "waiting": "En attente"
     }
   },
+  "automation": {
+    "title": "Automatisation",
+    "comments": {
+      "title": "Commentaires"
+    }
+  },
   "autoAssignConversation": {
     "rule": {
       "allTime": "Répartition égale des conversations (depuis toujours)",
@@ -1435,6 +1441,9 @@
     },
     "image": {
       "label": "Image"
+    },
+    "facebook": {
+      "label": "Facebook"
     },
     "instagram": {
       "label": "Instagram",
@@ -9353,9 +9362,7 @@
       "page": "Page"
     },
     "descriptions": {
-      "contactTitle": "Mots-clés de contact",
       "contact": "Répond automatiquement lorsqu'un contact envoie un message contenant un mot-clé à votre workspace.",
-      "pageTitle": "Mots-clés de page",
       "page": "Répond automatiquement lorsque vous envoyez un message contenant un mot-clé à un contact."
     },
     "pageWarning": "Un message contenant un mot-clé de Page peut entraîner l'envoi de messages au contact en boucle infinie. Désactivez immédiatement le mot-clé de Page si cela se produit !",

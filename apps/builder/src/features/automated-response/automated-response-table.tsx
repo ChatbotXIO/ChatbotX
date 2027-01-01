@@ -9,12 +9,6 @@ import { DataTableColumnHeader } from "@chatbotx.io/ui/components/data-table/dat
 import { DataTableSkeleton } from "@chatbotx.io/ui/components/data-table/data-table-skeleton"
 import { DataTableToolbar } from "@chatbotx.io/ui/components/data-table/data-table-toolbar"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@chatbotx.io/ui/components/ui/card"
 import { Checkbox } from "@chatbotx.io/ui/components/ui/checkbox"
 import {
   DropdownMenu,
@@ -53,6 +47,8 @@ import { AutomatedResponseTableToolbarActions } from "./automated-response-table
 import { AddAutomatedResponseButton } from "./components/add-automated-response-button"
 import { KeywordConditionsSummary } from "./components/keyword-conditions-summary"
 import { DeleteAutomatedResponsesDialog } from "./delete-automated-response-dialog"
+import { KeywordsCard } from "./keywords-card"
+import { KeywordsDescription } from "./keywords-description"
 import type { listAutomatedResponses } from "./queries"
 import type { AutomatedResponseResource } from "./schema/resource"
 
@@ -331,22 +327,16 @@ function AutomatedResponsesTableContent({
 }
 
 export function AutomatedResponsesTable(props: AutomatedResponseTableProps) {
-  const t = useTranslations()
-
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="font-bold text-xl">
-          {t("keywords.title")}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <FolderBarSlot />
-        <Suspense fallback={<DataTableSkeleton columnCount={5} />}>
-          <AutomatedResponsesTableContent {...props} />
-        </Suspense>
-      </CardContent>
-    </Card>
+    <KeywordsCard activeType={props.type}>
+      <div className="mb-4">
+        <KeywordsDescription type={props.type} />
+      </div>
+      <FolderBarSlot />
+      <Suspense fallback={<DataTableSkeleton columnCount={5} />}>
+        <AutomatedResponsesTableContent {...props} />
+      </Suspense>
+    </KeywordsCard>
   )
 }
 

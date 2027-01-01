@@ -626,6 +626,12 @@
       "waiting": "Gözləmədə"
     }
   },
+  "automation": {
+    "title": "Avtomatlaşdırma",
+    "comments": {
+      "title": "Şərhlər"
+    }
+  },
   "autoAssignConversation": {
     "rule": {
       "allTime": "Söhbətlərin bərabər bölgüsü (bütün dövr)",
@@ -1725,6 +1731,9 @@
     },
     "image": {
       "label": "Şəkil"
+    },
+    "facebook": {
+      "label": "Facebook"
     },
     "instagram": {
       "label": "Instagram",
@@ -10091,9 +10100,7 @@
       "page": "Səhifə"
     },
     "descriptions": {
-      "contactTitle": "Kontakt açar sözləri",
       "contact": "Kontakt iş sahənizə açar söz olan mesaj göndərdikdə avtomatik cavab verin.",
-      "pageTitle": "Səhifə açar sözləri",
       "page": "Kontakta açar söz olan mesaj göndərdiyiniz zaman avtomatik cavab verin."
     },
     "pageWarning": "Səhifə açar sözü olan mesaj məzmunu müştəriyə sonsuz dövrədə mesaj göndərilməsinə səbəb ola bilər. Bu hal baş verərsə, səhifə açar sözünü dərhal söndürün!",

@@ -1,7 +1,4 @@
 import type { ReactNode } from "react"
-import { KeywordsDescription } from "@/features/automated-response/keywords-description"
-import { KeywordsTab } from "@/features/automated-response/keywords-tab"
-
 import { FolderStoreProvider } from "@/features/folders/provider/folder-store-context"
 import { resolveGuardedWorkspaceId } from "@/lib/auth/require-workspace-permission"
 
@@ -19,8 +16,6 @@ export default async function FolderableLayout({
       folderType="outboundAutomatedResponse"
       workspaceId={workspaceId}
     >
-      <KeywordsTab />
-      <KeywordsDescription type="outbound" />
       {children}
     </FolderStoreProvider>
   )

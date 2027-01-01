@@ -145,6 +145,7 @@ export function AIFileDetail(props: { workspaceId: string; aiFileId: string }) {
             {t("aiFiles.testQuery.description")}
           </p>
           <Button
+            nativeButton={false}
             render={
               <Link
                 href={`/space/${props.workspaceId}/ai-files/test-query?fileIds=${file.id}`}

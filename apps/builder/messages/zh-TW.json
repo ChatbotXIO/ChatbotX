@@ -44,6 +44,9 @@
     "image": {
       "label": "圖片"
     },
+    "facebook": {
+      "label": "Facebook"
+    },
     "instagram": {
       "label": "Instagram",
       "loginTitle": "使用 Instagram 登入",
@@ -2733,6 +2736,12 @@
       "seen": "已看過",
       "clicked": "已點擊",
       "waiting": "等待"
+    }
+  },
+  "automation": {
+    "title": "自動化",
+    "comments": {
+      "title": "留言"
     }
   },
   "autoAssignConversation": {
@@ -9399,9 +9408,7 @@
       "page": "頁"
     },
     "descriptions": {
-      "contactTitle": "聯絡人關鍵字",
       "contact": "當聯絡人傳送包含關鍵字的訊息給您的工作區時自動回覆。",
-      "pageTitle": "頁面關鍵字",
       "page": "當您傳送包含關鍵字的訊息給聯絡人時自動回覆。"
     },
     "pageWarning": "訊息包含 Page 關鍵字的內容可能會導致訊息無限循環地傳送給客戶。遇到這種情況請立即停用Page關鍵字！",

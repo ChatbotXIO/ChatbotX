@@ -584,6 +584,12 @@
       "waiting": "待機中"
     }
   },
+  "automation": {
+    "title": "自動化",
+    "comments": {
+      "title": "コメント"
+    }
+  },
   "autoAssignConversation": {
     "rule": {
       "allTime": "会話を均等に割り当て（全期間）",
@@ -1435,6 +1441,9 @@
     },
     "image": {
       "label": "画像"
+    },
+    "facebook": {
+      "label": "Facebook"
     },
     "instagram": {
       "label": "Instagram",
@@ -9330,9 +9339,7 @@
       "page": "ページ"
     },
     "descriptions": {
-      "contactTitle": "連絡先キーワード",
       "contact": "連絡先があなたのワークスペースにキーワードを含むメッセージを送信したときに自動的に返信します。",
-      "pageTitle": "ページキーワード",
       "page": "あなたが連絡先にキーワードを含むメッセージを送信したときに自動的に返信します。"
     },
     "pageWarning": "ページキーワードを含むメッセージの内容が、無限ループで顧客にメッセージを送信する原因となる可能性があります。この状況が発生した場合は、直ちにページキーワードを無効にしてください!",

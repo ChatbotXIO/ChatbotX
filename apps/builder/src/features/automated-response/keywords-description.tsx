@@ -14,13 +14,6 @@ export function KeywordsDescription({ type }: KeywordsDescriptionProps) {
 
   return (
     <div className="space-y-2">
-      <h2 className="font-semibold text-base">
-        {t(
-          type === "inbound"
-            ? "keywords.descriptions.contactTitle"
-            : "keywords.descriptions.pageTitle",
-        )}
-      </h2>
       <p className="text-muted-foreground text-sm">
         {t(
           type === "inbound"

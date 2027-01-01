@@ -12,12 +12,9 @@ import {
   SidebarHeader,
 } from "@chatbotx.io/ui/components/ui/sidebar"
 import {
-  AtomIcon,
   BrainIcon,
   ChartPieIcon,
-  ChevronsRight,
   CrosshairIcon,
-  LightbulbIcon,
   type LucideIcon,
   MegaphoneIcon,
   MessageCircleMoreIcon,
@@ -27,7 +24,6 @@ import {
   SlidersHorizontalIcon,
   SquareKanbanIcon,
   UsersIcon,
-  WebhookIcon,
   WorkflowIcon,
   WrenchIcon,
 } from "lucide-react"
@@ -44,6 +40,7 @@ import { NavUser } from "@/components/nav-user"
 import { SidebarSectionMenu } from "@/components/sidebar-section-menu"
 import { WorkspaceSwitcher } from "@/components/workspace-switcher"
 import { buildAdsMenu } from "@/features/ads/lib/ads-menu"
+import { buildAutomationMenu } from "@/features/automation/lib/automation-menu"
 import type { WorkspaceResource } from "@/features/workspaces/schema/resource"
 import { authClient } from "@/lib/auth/auth-client"
 import {
@@ -60,7 +57,7 @@ type SidebarNavItem = {
   icon: LucideIcon
   /** A short tag after the title, e.g. "Beta" for a section still in progress. */
   badge?: string
-  /** Highlights the item on routes its `url` does not prefix (a section menu's pages). */
+  /** Decides the highlight for an item whose pages its `url` does not prefix (a section). */
   isActive?: boolean
 } & (
   | {
@@ -114,6 +111,11 @@ export function AppSidebar({
     hiddenFeatures,
     adsNetworksWithConnection,
   )
+  const automationMenu = buildAutomationMenu({
+    workspaceId,
+    permissions,
+    pathname,
+  })
   const sectionMenus = [
     {
       routePrefix: adsMenu.routePrefix,
@@ -157,10 +159,12 @@ export function AppSidebar({
         permission: PERMISSION_NAV.pipelines,
       },
       {
-        title: t("fields.flows.label"),
-        url: `/space/${workspaceId}/flows`,
+        title: t("automation.title"),
+        // The section's first visible page.
+        url: automationMenu.firstUrl ?? "",
         icon: WorkflowIcon,
-        permission: PERMISSION_NAV.flows,
+        isActive: automationMenu.activeItem !== undefined,
+        visible: automationMenu.firstUrl !== undefined,
       },
       {
         title: t("fields.contacts.label"),
@@ -198,36 +202,10 @@ export function AppSidebar({
         visible: adsMenu.firstUrl !== undefined,
       },
       {
-        title: t("keywords.title"),
-        url: `/space/${workspaceId}/automated-responses`,
-        icon: AtomIcon,
-        permission: "superAdmin",
-      },
-      {
         title: t("broadcasts.title"),
         url: `/space/${workspaceId}/broadcasts`,
         icon: RadioIcon,
         permission: PERMISSION_NAV.broadcasts,
-      },
-      {
-        title: t("sequences.title"),
-        url: `/space/${workspaceId}/sequences`,
-        icon: ChevronsRight,
-        permission: PERMISSION_NAV.sequences,
-      },
-      {
-        title: t("triggers.title"),
-        url: `/space/${workspaceId}/triggers`,
-        icon: LightbulbIcon,
-        permission: PERMISSION_NAV.triggers,
-      },
-      {
-        title: t("webhooks.title"),
-        url: `/space/${workspaceId}/webhooks`,
-        icon: WebhookIcon,
-        permission: PERMISSION_NAV.webhooks,
-        // Inbound Webhooks is a tab of this section.
-        isActive: pathname.startsWith(`/space/${workspaceId}/inbound-webhooks`),
       },
       {
         title: t("posts.title"),

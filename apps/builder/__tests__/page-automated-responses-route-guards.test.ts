@@ -25,14 +25,6 @@ vi.mock("@/lib/workspace/require-not-scheduled-for-deletion", () => ({
   ),
 }))
 
-vi.mock("@/features/automated-response/keywords-tab", () => ({
-  KeywordsTab: () => null,
-}))
-
-vi.mock("@/features/automated-response/keywords-description", () => ({
-  KeywordsDescription: () => null,
-}))
-
 vi.mock("@/features/folders/provider/folder-store-context", () => ({
   FolderStoreProvider: ({ children }: { children: unknown }) => children,
 }))
@@ -42,6 +34,10 @@ const { default: PageAutomatedResponsesFolderableLayout } = await import(
 )
 const { default: PageAutomatedResponsesLayout } = await import(
   "../src/app/space/[workspaceId]/page-automated-responses/layout"
+)
+
+const { default: AutomatedResponsesLayout } = await import(
+  "../src/app/space/[workspaceId]/automated-responses/layout"
 )
 
 const basePermissions = {
@@ -122,5 +118,34 @@ describe("page-automated-responses route guards", () => {
     ).rejects.toThrow("not found")
 
     expect(mockNotFound).toHaveBeenCalled()
+  })
+
+  // These wrap the keyword create and edit pages, which sit outside the
+  // folder layouts.
+  describe.each([
+    ["automated-responses", AutomatedResponsesLayout],
+    ["page-automated-responses", PageAutomatedResponsesLayout],
+  ])("%s create and edit layout", (_, Layout) => {
+    const params = Promise.resolve({ workspaceId: "ws-1" })
+    const signInWith = (superAdmin: boolean) =>
+      mockGetCurrentUserAndTargetWorkspace.mockResolvedValue({
+        targetWorkspaceMember: {
+          permissions: { ...basePermissions, superAdmin },
+        },
+      })
+
+    test("lets a super admin through to the page", async () => {
+      signInWith(true)
+
+      await expect(Layout({ children: "page", params })).resolves.toBe("page")
+    })
+
+    test("answers 404 to a member who is not a super admin", async () => {
+      signInWith(false)
+
+      await expect(Layout({ children: "page", params })).rejects.toThrow(
+        "not found",
+      )
+    })
   })
 })

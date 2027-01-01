@@ -1,5 +1,6 @@
 import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
+import { CommentsTabs } from "@/features/automation/components/comments-tabs"
 
 export default async function TiktokCommentsLayout({
   children,
@@ -13,5 +14,10 @@ export default async function TiktokCommentsLayout({
     return notFound()
   }
 
-  return children
+  return (
+    <>
+      <CommentsTabs />
+      {children}
+    </>
+  )
 }

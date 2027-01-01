@@ -11,6 +11,10 @@ silent failures. It is the reference for anyone touching the comment-automation 
 > worker loop and one set of filters; the per-channel capability differences are listed
 > under [Known gaps](#known-gaps--pitfalls).
 
+In the builder, automations are reached from **Automation → Comments → a channel
+tab** (Facebook, Instagram, Threads, TikTok; `/space/{ws}/fb-comments` and its
+sibling routes).
+
 ## Tables
 
 | Table | File | Role |

@@ -3,6 +3,7 @@ import { getIdFromParams } from "@chatbotx.io/utils"
 import { notFound } from "next/navigation"
 import { type ReactNode, Suspense } from "react"
 
+import { CommentsTabs } from "@/features/automation/components/comments-tabs"
 import { FolderStoreProvider } from "@/features/folders/provider/folder-store-context"
 
 export default async function FolderableLayout({
@@ -23,6 +24,7 @@ export default async function FolderableLayout({
       folderType={folderTypes.enum.fbComment}
       workspaceId={workspaceId}
     >
+      <CommentsTabs />
       <Suspense>{children}</Suspense>
     </FolderStoreProvider>
   )

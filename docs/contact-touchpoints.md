@@ -71,7 +71,8 @@ keeps only milliseconds and would skip or repeat rows that share one. A cursor t
 2. Add its branch to `branchBuilders` (workspace scope, soft-deleted parents hidden, a contact index; run `EXPLAIN`).
 3. Add its rule to `CONTACT_TOUCHPOINT_KIND_RULES` and a resource to `contactTouchpointResource`
    (`features/contacts/schema/touchpoint.ts`).
-4. Map it to its Tools card in `contact-touchpoints-list.tsx` and add its detail line and `contactTouchpoints.*` strings in every locale.
+4. Map it to its `TOOLS_CONFIG` card (shared by Tools and the Automation → Comments channel tabs) in
+   `contact-touchpoints-list.tsx` and add its detail line and `contactTouchpoints.*` strings in every locale.
 
 ## Workspace purge
 

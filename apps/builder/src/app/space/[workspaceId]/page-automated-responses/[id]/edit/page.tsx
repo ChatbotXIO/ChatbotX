@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation"
 import EditAutomatedResponseForm from "@/features/automated-response/edit-automated-response-form"
+import { KeywordsCard } from "@/features/automated-response/keywords-card"
 import { findAutomatedResponse } from "@/features/automated-response/queries"
 import { LockedEditorGuard } from "@/features/templates/components/locked-editor-guard"
 import { withWorkspaceIdAndIdSchema } from "@/features/workspaces/schema/resource"
@@ -25,16 +26,18 @@ export default async function EditPageAutomatedResponePage({
   }
 
   return (
-    <LockedEditorGuard
-      resourceId={id}
-      resourceKind="automatedResponse"
-      workspaceId={workspaceId}
-    >
-      <EditAutomatedResponseForm
-        automatedResponse={automatedResponse}
-        type="outbound"
+    <KeywordsCard activeType="outbound">
+      <LockedEditorGuard
+        resourceId={id}
+        resourceKind="automatedResponse"
         workspaceId={workspaceId}
-      />
-    </LockedEditorGuard>
+      >
+        <EditAutomatedResponseForm
+          automatedResponse={automatedResponse}
+          type="outbound"
+          workspaceId={workspaceId}
+        />
+      </LockedEditorGuard>
+    </KeywordsCard>
   )
 }

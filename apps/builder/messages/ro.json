@@ -3712,6 +3712,12 @@
       "waiting": "În așteptare"
     }
   },
+  "automation": {
+    "title": "Automatizare",
+    "comments": {
+      "title": "Comentarii"
+    }
+  },
   "autoAssignConversation": {
     "rule": {
       "allTime": "Distribuire egală a conversațiilor (tot timpul)",
@@ -4563,6 +4569,9 @@
     },
     "image": {
       "label": "Imagine"
+    },
+    "facebook": {
+      "label": "Facebook"
     },
     "instagram": {
       "label": "Instagram",
@@ -9353,9 +9362,7 @@
       "page": "Pagină"
     },
     "descriptions": {
-      "contactTitle": "Cuvinte-cheie de contact",
       "contact": "Răspunde automat atunci când un contact trimite un mesaj care conține un cuvânt-cheie către workspace-ul dvs.",
-      "pageTitle": "Cuvinte-cheie de pagină",
       "page": "Răspunde automat atunci când trimiteți un mesaj care conține un cuvânt-cheie unui contact."
     },
     "pageWarning": "Conținutul unui mesaj care conține un cuvânt-cheie de Pagină poate duce la trimiterea de mesaje către client într-o buclă infinită. Dezactivați imediat cuvântul-cheie de Pagină dacă întâmpinați această situație!",

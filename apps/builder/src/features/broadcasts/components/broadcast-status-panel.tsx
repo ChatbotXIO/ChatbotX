@@ -1,10 +1,12 @@
 "use client"
 
-import { Button } from "@chatbotx.io/ui/components/ui/button"
 import { cn } from "@chatbotx.io/ui/lib/utils"
-import { PanelLeftCloseIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useQueryStates } from "nuqs"
+import {
+  SectionPanel,
+  sectionPanelItemClassName,
+} from "@/components/section-panel"
 import {
   BROADCAST_FILTER_STATUSES,
   type BroadcastFilterStatus,
@@ -65,50 +67,36 @@ export function BroadcastStatusPanel({
   }
 
   return (
-    <aside className="flex w-[220px] shrink-0 flex-col border-e bg-sidebar">
-      <div className="flex h-14 items-center justify-between ps-4 pe-2">
-        <h2 className="font-bold text-lg">{t("broadcasts.title")}</h2>
-        <Button
-          aria-label={t("broadcasts.panel.collapse")}
-          onClick={() => onOpenChange(false)}
-          size="icon"
-          variant="ghost"
-        >
-          <PanelLeftCloseIcon aria-hidden="true" />
-        </Button>
-      </div>
-      <nav className="flex flex-col gap-0.5 px-2 py-1">
-        {PANEL_ITEMS.map((item) => {
-          const isActive = status === item.value && kind === item.kind
-          return (
-            <button
-              aria-pressed={isActive}
+    <SectionPanel
+      collapseLabel={t("broadcasts.panel.collapse")}
+      onCollapse={() => onOpenChange(false)}
+      title={t("broadcasts.title")}
+    >
+      {PANEL_ITEMS.map((item) => {
+        const isActive = status === item.value && kind === item.kind
+        return (
+          <button
+            aria-pressed={isActive}
+            className={cn(sectionPanelItemClassName(isActive), "h-9")}
+            key={item.kind ?? item.value ?? "all"}
+            onClick={() => {
+              if (!isActive) {
+                setQuery({ status: item.value, kind: item.kind, page: 1 })
+              }
+            }}
+            type="button"
+          >
+            <span
+              aria-hidden="true"
               className={cn(
-                "flex h-9 items-center gap-2.5 rounded-md px-3 text-sm transition-colors",
-                isActive
-                  ? "bg-primary/10 font-medium text-foreground"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                "size-2.5 shrink-0 rounded-full",
+                item.dotClassName,
               )}
-              key={item.kind ?? item.value ?? "all"}
-              onClick={() => {
-                if (!isActive) {
-                  setQuery({ status: item.value, kind: item.kind, page: 1 })
-                }
-              }}
-              type="button"
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "size-2.5 shrink-0 rounded-full",
-                  item.dotClassName,
-                )}
-              />
-              {t(item.labelKey)}
-            </button>
-          )
-        })}
-      </nav>
-    </aside>
+            />
+            {t(item.labelKey)}
+          </button>
+        )
+      })}
+    </SectionPanel>
   )
 }

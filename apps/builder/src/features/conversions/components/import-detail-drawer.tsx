@@ -128,6 +128,7 @@ export function ImportDetailDrawer({
           ) : null}
           {item.dryRun || isImportActive(item.status) ? null : (
             <Button
+              nativeButton={false}
               render={
                 <Link
                   href={conversionsEventsPath(workspaceId, {

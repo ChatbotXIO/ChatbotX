@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { PlainTextEditorField } from "@/components/tiptap/plain-text-editor-field"
 import { PlainTextTiptapEditor } from "@/components/tiptap/plain-text-tiptap-editor"
 import { type Mounted, mount } from "./helpers/google-ads-ui"
-import { settle } from "./helpers/tiptap-jsdom"
+import { settle, unmountEditors } from "./helpers/tiptap-jsdom"
 
 vi.mock("next-intl", () => ({ useTranslations: () => (key: string) => key }))
 vi.mock("@/components/tiptap/use-prompt-variable-options", () => ({
@@ -41,8 +41,8 @@ beforeEach(() => {
   host = mount()
 })
 
-afterEach(() => {
-  host.unmount()
+afterEach(async () => {
+  await unmountEditors(host.unmount)
   document.body.innerHTML = ""
 })
 

@@ -98,6 +98,9 @@ await requireContactsAccess(workspaceId)
 - New guarded top-level sections should be added to `PERMISSION_NAV` in
   `apps/builder/src/lib/auth/permission-routes.ts` and to the sidebar filter in
   `apps/builder/src/components/app-sidebar.tsx`.
+- Automation's child sections (Flows, Comments, Keywords, Sequences, Triggers,
+  Webhooks) are not separate sidebar items: they are declared, with a permission
+  each, in `apps/builder/src/features/automation/lib/automation-menu.ts`.
 - Guard URL-equivalent route groups independently. For example, if both
   `products` and `(e-commerce)/products` can render product pages, both layouts
   need the ecommerce guard.
@@ -258,7 +261,7 @@ When adding or changing a guarded workspace feature:
 
 1. Add the server-side route/page/layout guard.
 2. Update `PERMISSION_NAV` and sidebar filtering if the feature appears in main
-   navigation.
+   navigation (Automation's child sections: `automation-menu.ts`).
 3. For contact data, resolve and thread `ContactPermissionScope` through every
    query, mutation, API, and worker job that can read or write contacts.
 4. Mask or remove contact email and phone everywhere `emailAndPhone` is denied,
