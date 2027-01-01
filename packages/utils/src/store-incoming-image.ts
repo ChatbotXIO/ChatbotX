@@ -10,6 +10,11 @@ import {
   isStoredImageOptimizationEnabled,
   runInEncodeSlot,
 } from "./image-optimize-settings"
+import {
+  isSvgContentType,
+  PLAIN_FILE_FIELDS,
+  withPageExtension,
+} from "./safe-content-type"
 
 /**
  * Server-only (`sharp`). Writes an image a channel just delivered, encoding it
@@ -111,22 +116,36 @@ export type StoredMediaFields = {
   size: number
   width?: number
   height?: number
+  /** Set only for an SVG. */
+  fileType?: "file"
   /** Set when the stored bytes were encoded here, so no background job is due. */
   optimized?: true
 }
 
-/** The attachment fields a stored image fills in, the same for every channel. */
+/**
+ * The attachment fields a stored image fills in, the same for every channel.
+ * Spread them after the channel's own `fileType`.
+ */
 export const toStoredMediaFields = (
   stored: StoredIncomingImage,
-): StoredMediaFields => ({
-  originPath: stored.originPath,
-  mimeType: stored.mimeType,
-  size: stored.size,
-  ...(stored.width && stored.height
-    ? { width: stored.width, height: stored.height }
-    : {}),
-  ...(stored.optimized ? { optimized: true } : {}),
-})
+): StoredMediaFields => {
+  if (isSvgContentType(stored.mimeType)) {
+    return {
+      originPath: stored.originPath,
+      ...PLAIN_FILE_FIELDS,
+      size: stored.size,
+    }
+  }
+  return {
+    originPath: stored.originPath,
+    mimeType: stored.mimeType,
+    size: stored.size,
+    ...(stored.width && stored.height
+      ? { width: stored.width, height: stored.height }
+      : {}),
+    ...(stored.optimized ? { optimized: true } : {}),
+  }
+}
 
 type StoreIncomingImageInput = {
   uploader: IncomingImageUploader | undefined
@@ -244,8 +263,9 @@ async function write(
     "optimized" | "skipped" | "width" | "height"
   >,
 ): Promise<StoredIncomingImage> {
+  const key = withPageExtension(input.key, mimeType)
   await input.uploader?.putObject(
-    input.key,
+    key,
     bytes,
     {
       ...(input.acl ? { ACL: input.acl } : {}),
@@ -255,7 +275,7 @@ async function write(
     input.abortSignal,
   )
   return {
-    originPath: input.key,
+    originPath: key,
     mimeType,
     size: bytes.length,
     ...extra,

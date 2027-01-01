@@ -1894,6 +1894,125 @@ describe("media hydration", () => {
     })
   })
 
+  describe("media of a type a browser renders as a page", () => {
+    const BASE = "workspace/messenger/workspace-1/integration-1/2026/10/06"
+    const PUBLIC_BASE = "public/messenger/workspace-1/integration-1/2026/10/06"
+
+    const serve = (mimeType: string) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () =>
+          Promise.resolve(
+            new Response(new Uint8Array([1, 2, 3]), {
+              headers: { "content-type": mimeType },
+            }),
+          ),
+        ),
+      )
+    }
+
+    const mirror = async (
+      freshUrl: string,
+      mimeType: string,
+      fileType: "image" | "file" = "image",
+    ) => {
+      const pending = {
+        ...attachment("101", "https://cdn.example/101", null),
+        fileType,
+      }
+      arrangeAttachmentGraph([pending])
+      mocks.runChannelHandler.mockResolvedValue([
+        { sourceId: "g-1", url: freshUrl, mimeType },
+      ])
+      serve(mimeType)
+      return await ensureAttachmentStored({
+        attachmentId: "101",
+        workspaceId,
+        messageCreatedAt,
+        originPath: pending.originPath,
+      })
+    }
+
+    test.each([
+      ["with", "https://fresh.example/logo.svg"],
+      ["without", "https://fresh.example/101"],
+    ])("mirrors an SVG %s an extension in its address as a plain file", async (_name, freshUrl) => {
+      const stored = await mirror(freshUrl, "image/svg+xml")
+
+      expect(stored).toEqual({
+        originPath: `${BASE}/storage-1.svg`,
+        mimeType: "application/octet-stream",
+        size: 3,
+      })
+      expect(mocks.putObject).toHaveBeenCalledWith(
+        `${BASE}/storage-1.svg`,
+        expect.anything(),
+        expect.objectContaining({ ContentLength: 3 }),
+      )
+      expect(mocks.updateAttachment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fields: expect.objectContaining({
+            originPath: `${BASE}/storage-1.svg`,
+            mimeType: "application/octet-stream",
+            fileType: "file",
+            size: 3,
+          }),
+        }),
+      )
+    })
+
+    test.each([
+      ["application/xml", "file", "storage-1.xml"],
+      ["image/jpeg", "image", "storage-1.jpg"],
+    ] as const)("mirrors %s with no fileType change", async (mimeType, fileType, key) => {
+      const stored = await mirror(
+        "https://fresh.example/101",
+        mimeType,
+        fileType,
+      )
+
+      expect(stored).toMatchObject({ originPath: `${BASE}/${key}`, mimeType })
+      const fields = mocks.updateAttachment.mock.calls[0]?.[0].fields
+      expect(fields).toMatchObject({ mimeType })
+      expect(fields).not.toHaveProperty("fileType")
+    })
+
+    test("restores an SVG as a plain file under the same key", async () => {
+      const key = `${PUBLIC_BASE}/storage-9`
+      const mirrored = attachment("101", key)
+      arrangeAttachmentGraph([mirrored])
+      mocks.runChannelHandler.mockResolvedValue([
+        {
+          sourceId: "source-101",
+          url: "https://fresh.example/101",
+          mimeType: "image/svg+xml",
+        },
+      ])
+      serve("image/svg+xml")
+
+      await expect(
+        restoreMirroredAttachment({
+          attachmentId: mirrored.id,
+          workspaceId,
+          messageCreatedAt,
+        }),
+      ).resolves.toEqual({ restored: true })
+
+      expect(mocks.createId).not.toHaveBeenCalled()
+      expect(mocks.putObject.mock.calls[0]?.[0]).toBe(key)
+      expect(mocks.updateAttachment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          fields: expect.objectContaining({
+            originPath: key,
+            mimeType: "application/octet-stream",
+            fileType: "file",
+            size: 3,
+          }),
+        }),
+      )
+    })
+  })
+
   describe("webhook rows without a provider attachment id", () => {
     const expiredStoredUrlFetch = () =>
       vi.fn(async (url: string) =>

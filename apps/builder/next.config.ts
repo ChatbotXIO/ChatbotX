@@ -9,9 +9,6 @@ const withNextIntl = createNextIntlPlugin({
   },
 })
 
-const appUrl = env.NEXT_PUBLIC_BUILDER_URL.replace(/\/$/, "")
-const storageUrl = env.NEXT_PUBLIC_STORAGE_URL ?? `${appUrl}/storage`
-
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   output: "standalone",
@@ -63,10 +60,6 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   async rewrites() {
     const alwaysRewrites = [
-      {
-        source: "/assets/:path*",
-        destination: `${storageUrl}/:path*`,
-      },
       {
         // The share link shows the Template ID and Key a default-template
         // form asks for; the page itself is `/t/{key}`, which older links use.

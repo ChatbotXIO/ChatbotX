@@ -48,9 +48,13 @@ const fetchMedia = async (
           acl: "public-read",
         })
 
-        // The message's declared MIME type stays unless the bytes changed format.
+        // The message's declared MIME type stays unless the bytes changed
+        // format or the file is an SVG.
         const { mimeType, ...fields } = toStoredMediaFields(stored)
-        return { ...fields, ...(stored.optimized ? { mimeType } : {}) }
+        return {
+          ...fields,
+          ...(stored.optimized || fields.fileType ? { mimeType } : {}),
+        }
       }
     }
 

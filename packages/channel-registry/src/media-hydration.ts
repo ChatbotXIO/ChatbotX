@@ -59,6 +59,11 @@ import {
   readBodyWithCap as readBodyWithCapPrimitive,
 } from "@chatbotx.io/utils/media-download"
 import {
+  isSvgContentType,
+  PLAIN_FILE_FIELDS,
+  withPageExtension,
+} from "@chatbotx.io/utils/safe-content-type"
+import {
   type IntegrationRow,
   integrationService,
   type ResolvedIntegrationContext,
@@ -792,6 +797,11 @@ const storedImageDimensions = async (
 
 type MirrorSource = "stored-url" | "graph" | "channel"
 
+const toRowType = (
+  mimeType: string,
+): { mimeType: string; fileType?: "file" } =>
+  isSvgContentType(mimeType) ? PLAIN_FILE_FIELDS : { mimeType }
+
 /** Where an attachment's bytes are now, and what they are. */
 type StoredAttachment = { originPath: string; mimeType: string; size: number }
 
@@ -856,12 +866,16 @@ const mirrorAttachment = async (
   const prefix = isLiveRow
     ? getChannelMediaPrefix(location)
     : getMirroredChannelMediaPrefix(location)
-  const originPath = `${prefix}/${createId()}${extension ? `.${extension}` : ""}`
+  const originPath = withPageExtension(
+    `${prefix}/${createId()}${extension ? `.${extension}` : ""}`,
+    stored.media.mimeType,
+  )
   await putMediaObject(state, originPath, stored.media, {
     preserveAcl: isLiveRow,
   })
 
   const { width, height } = await storedImageDimensions(stored)
+  const rowType = toRowType(stored.media.mimeType)
 
   await updateAttachmentOrThrow(state.repository, {
     id: attachment.id,
@@ -869,7 +883,7 @@ const mirrorAttachment = async (
     createdAt: attachment.createdAt,
     fields: {
       originPath,
-      mimeType: stored.media.mimeType,
+      ...rowType,
       size: stored.media.size,
       ...(width === undefined ? {} : { width }),
       ...(height === undefined ? {} : { height }),
@@ -889,7 +903,7 @@ const mirrorAttachment = async (
   )
   return {
     originPath,
-    mimeType: stored.media.mimeType,
+    mimeType: rowType.mimeType,
     size: stored.media.size,
   }
 }
@@ -1308,7 +1322,7 @@ export async function restoreMirroredAttachment(input: {
         createdAt: attachment.createdAt,
         fields: {
           originPath: attachment.originPath,
-          mimeType: stored.media.mimeType,
+          ...toRowType(stored.media.mimeType),
           size: stored.media.size,
           ...(width === undefined ? {} : { width }),
           ...(height === undefined ? {} : { height }),
