@@ -9820,6 +9820,9 @@
   },
   "webhooks": {
     "title": "Webhooks",
+    "tabs": {
+      "outbound": "Webhooks de saída"
+    },
     "list": {
       "inboxes": "Caixas de entrada",
       "allInboxes": "Todas as caixas de entrada (auto)",

@@ -8637,6 +8637,9 @@
   },
   "webhooks": {
     "title": "Webhooks",
+    "tabs": {
+      "outbound": "Webhooks sortants"
+    },
     "list": {
       "inboxes": "Boîtes de réception",
       "allInboxes": "Toutes les boîtes de réception (auto)",

@@ -2,7 +2,7 @@
 
 An inbound webhook lets any external system (a store, a form, a CRM) `POST` JSON to a private URL to **find or create a contact, save values on it and run actions** — without a middleware such as Zapier. It is the receiving counterpart of the outbound `Webhook` feature.
 
-- Builder: **Tools → Inbound Webhooks** (`/space/{workspaceId}/inbound-webhooks`), permission `superAdmin`.
+- Builder: **Webhooks → Inbound Webhooks** (`/space/{workspaceId}/inbound-webhooks`), permission `superAdmin`.
 - Public API: `inboundWebhooks.*` and `inboundWebhookChannels.list` (scope `integrations`). Every UI action has an operation, so an agent can configure and test a webhook end to end.
 - Code: `packages/business/src/inbound-webhook/`, `packages/database/src/{schema,repositories}/inbound-webhook*`, `apps/worker/src/default/handlers/process-inbound-webhook-request.ts`, `apps/builder/src/features/inbound-webhooks/`, route `apps/builder/src/app/api/hooks/[token]/route.ts`.
 

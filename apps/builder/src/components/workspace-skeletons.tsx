@@ -194,9 +194,11 @@ const TABBED_SECTIONS = new Set([
   "email-topics",
   "error-logs",
   "flows",
+  "inbound-webhooks",
   "page-automated-responses",
   "settings",
   "tags",
+  "webhooks",
 ])
 
 const FORM_SEGMENTS = new Set(["create", "edit", "new"])

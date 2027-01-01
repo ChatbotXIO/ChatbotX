@@ -11654,6 +11654,9 @@
   },
   "webhooks": {
     "title": "Webhookar",
+    "tabs": {
+      "outbound": "Utgående webhookar"
+    },
     "list": {
       "inboxes": "Inkorgar",
       "allInboxes": "Alla inkorgar (automatiskt)",

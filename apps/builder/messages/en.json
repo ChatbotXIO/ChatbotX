@@ -9375,6 +9375,9 @@
   },
   "webhooks": {
     "title": "Webhooks",
+    "tabs": {
+      "outbound": "Outbound Webhooks"
+    },
     "list": {
       "inboxes": "Inboxes",
       "allInboxes": "All inboxes (auto)",

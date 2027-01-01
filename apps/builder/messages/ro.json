@@ -8637,6 +8637,9 @@
   },
   "webhooks": {
     "title": "Webhook-uri",
+    "tabs": {
+      "outbound": "Webhook-uri de ieșire"
+    },
     "list": {
       "inboxes": "Inbox-uri",
       "allInboxes": "Toate inbox-urile (automat)",

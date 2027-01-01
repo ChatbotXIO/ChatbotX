@@ -8637,6 +8637,9 @@
   },
   "webhooks": {
     "title": "Webhooks",
+    "tabs": {
+      "outbound": "Webhooks salientes"
+    },
     "list": {
       "inboxes": "Bandejas de entrada",
       "allInboxes": "Todas las bandejas de entrada (auto)",

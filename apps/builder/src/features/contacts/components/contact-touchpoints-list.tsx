@@ -13,6 +13,7 @@ import {
   type LucideIcon,
   MessageCircleIcon,
   MessageSquareTextIcon,
+  WebhookIcon,
 } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
@@ -31,7 +32,14 @@ type ToolConfig = (typeof TOOLS_CONFIG)[number]
 type ToolId = ToolConfig["id"]
 type Translate = ReturnType<typeof useTranslations>
 
-/** The Tools card that owns each kind; the inbox source and post comment have no tool. */
+/** The label, icon and page a row takes from what owns its kind. */
+interface TouchpointDestination {
+  getLink: (workspaceId: string) => string
+  icon: ToolConfig["icon"]
+  labelKey: string
+}
+
+/** The Tools card that owns each kind; the kinds absent here have no card. */
 const TOOL_ID_OF_KIND: Partial<Record<ContactTouchpointKind, ToolId>> = {
   minigame: "minigames",
   leaderboard: "leaderboards",
@@ -39,7 +47,6 @@ const TOOL_ID_OF_KIND: Partial<Record<ContactTouchpointKind, ToolId>> = {
   miniApp: "mini-apps",
   poll: "poll-manager",
   leadForm: "facebook-lead-ads",
-  inboundWebhook: "inbound-webhooks",
   magicLink: "magic-links",
 }
 
@@ -64,7 +71,23 @@ const toolIdOf = (item: ContactTouchpointResource): ToolId | undefined => {
 const toolConfigOf = (toolId: ToolId | undefined): ToolConfig | undefined =>
   TOOLS_CONFIG.find((config) => config.id === toolId)
 
-/** Kinds that are not a tool: their own icon and label. */
+/** Kinds with a page of their own outside Tools. */
+const DESTINATION_OF_NON_TOOL_KIND: Partial<
+  Record<ContactTouchpointKind, TouchpointDestination>
+> = {
+  inboundWebhook: {
+    labelKey: "inboundWebhooks.title",
+    icon: WebhookIcon,
+    getLink: (workspaceId) => `/space/${workspaceId}/inbound-webhooks`,
+  },
+}
+
+const destinationOf = (
+  item: ContactTouchpointResource,
+): TouchpointDestination | undefined =>
+  toolConfigOf(toolIdOf(item)) ?? DESTINATION_OF_NON_TOOL_KIND[item.kind]
+
+/** Kinds with no page to link to: their own icon and label. */
 const OWN_ICON_OF_KIND: Partial<Record<ContactTouchpointKind, LucideIcon>> = {
   inboxSource: MessageCircleIcon,
   postComment: MessageSquareTextIcon,
@@ -148,14 +171,14 @@ const formatDetails = (
   }
 }
 
-/** Why the row is in the list: the tool's title, or the source the conversation started from. */
+/** Why the row is in the list: the destination's title, or the source the conversation started from. */
 const kindLabel = (
   item: ContactTouchpointResource,
-  tool: ToolConfig | undefined,
+  destination: TouchpointDestination | undefined,
   t: Translate,
 ): string => {
-  if (tool) {
-    return t(tool.labelKey)
+  if (destination) {
+    return t(destination.labelKey)
   }
   if (item.kind === "inboxSource") {
     const key = `condition.sources.${item.details.source}` as const
@@ -187,11 +210,12 @@ const TouchpointRow = ({
 }) => {
   const t = useTranslations()
   const { formatDateTime } = useTimeDisplayFormat()
-  const tool = toolConfigOf(toolIdOf(item))
-  const Icon = tool?.icon ?? OWN_ICON_OF_KIND[item.kind] ?? MessageCircleIcon
-  const label = kindLabel(item, tool, t)
+  const destination = destinationOf(item)
+  const Icon =
+    destination?.icon ?? OWN_ICON_OF_KIND[item.kind] ?? MessageCircleIcon
+  const label = kindLabel(item, destination, t)
   const details = formatDetails(item, t)
-  const toolHref = tool?.getLink(workspaceId)
+  const destinationHref = destination?.getLink(workspaceId)
   const postHref =
     item.kind === "postComment" ? toHttpUrl(item.details.permalink) : null
 
@@ -231,9 +255,9 @@ const TouchpointRow = ({
   const className =
     "flex min-w-0 items-start gap-2 rounded-md border p-2 transition-colors hover:bg-muted"
 
-  if (toolHref) {
+  if (destinationHref) {
     return (
-      <Link className={className} href={toolHref}>
+      <Link className={className} href={destinationHref}>
         {content}
       </Link>
     )

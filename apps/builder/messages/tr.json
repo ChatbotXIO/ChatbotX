@@ -8637,6 +8637,9 @@
   },
   "webhooks": {
     "title": "Webhook'lar",
+    "tabs": {
+      "outbound": "Giden Webhook'lar"
+    },
     "list": {
       "inboxes": "Gelen kutuları",
       "allInboxes": "Tüm gelen kutuları (otomatik)",

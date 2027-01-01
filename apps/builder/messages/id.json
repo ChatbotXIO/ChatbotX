@@ -8637,6 +8637,9 @@
   },
   "webhooks": {
     "title": "Webhook",
+    "tabs": {
+      "outbound": "Webhook Keluar"
+    },
     "list": {
       "inboxes": "Kotak Masuk",
       "allInboxes": "Semua kotak masuk (otomatis)",

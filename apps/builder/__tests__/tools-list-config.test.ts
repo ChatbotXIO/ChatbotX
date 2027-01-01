@@ -65,16 +65,12 @@ describe("TOOLS_CONFIG — Ads section links", () => {
 })
 
 describe("TOOLS_CONFIG — permission gating", () => {
-  test("only click-to-message-ads, decision-profiles, and inbound-webhooks declare permissions", () => {
+  test("only click-to-message-ads and decision-profiles declare permissions", () => {
     const gatedEntries = TOOLS_CONFIG.filter(
       (config) => "permission" in config,
     ).map((config) => config.id)
 
-    expect(gatedEntries).toEqual([
-      "click-to-message-ads",
-      "decision-profiles",
-      "inbound-webhooks",
-    ])
+    expect(gatedEntries).toEqual(["click-to-message-ads", "decision-profiles"])
   })
 })
 
@@ -145,39 +141,10 @@ describe("TOOLS_CONFIG — mini-apps entry", () => {
   })
 })
 
-describe("TOOLS_CONFIG — inbound-webhooks entry", () => {
-  test("links to the Inbound Webhooks list with inboundWebhooks.* labels", () => {
-    const entry = TOOLS_CONFIG.find(
-      (config) => config.id === "inbound-webhooks",
-    )
-    expect(entry?.labelKey).toBe("inboundWebhooks.title")
-    expect(entry?.descriptionKey).toBe("inboundWebhooks.description")
-    expect(entry?.getLink("42")).toBe("/space/42/inbound-webhooks")
-  })
-
-  test("sits after the decision-profiles card", () => {
-    const decisionProfilesIndex = TOOLS_CONFIG.findIndex(
-      (config) => config.id === "decision-profiles",
-    )
-    const inboundWebhooksIndex = TOOLS_CONFIG.findIndex(
-      (config) => config.id === "inbound-webhooks",
-    )
-
-    expect(inboundWebhooksIndex).toBe(decisionProfilesIndex + 1)
-  })
-
-  test("is shown to super admins only", () => {
-    const entry = TOOLS_CONFIG.find(
-      (config) => config.id === "inbound-webhooks",
-    )
-    const permission =
-      entry && "permission" in entry ? entry.permission : undefined
-    expect(permission).toBe("superAdmin")
-    expect(canShowTool(permission, permissions({ superAdmin: true }))).toBe(
-      true,
-    )
-    expect(canShowTool(permission, permissions({ superAdmin: false }))).toBe(
-      false,
+describe("TOOLS_CONFIG — inbound webhooks", () => {
+  test("has no card: it is a tab of the Webhooks section", () => {
+    expect(TOOLS_CONFIG.map((config) => config.id)).not.toContain(
+      "inbound-webhooks",
     )
   })
 })

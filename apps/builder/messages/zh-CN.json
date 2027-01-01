@@ -11654,6 +11654,9 @@
   },
   "webhooks": {
     "title": "Webhook",
+    "tabs": {
+      "outbound": "出站 Webhook"
+    },
     "list": {
       "inboxes": "收件箱",
       "allInboxes": "所有收件箱（自动）",
