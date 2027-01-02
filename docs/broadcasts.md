@@ -67,6 +67,42 @@ contact was a recipient of, newest first by scheduled time, with keyset paging
   the existing `contactId` index (a contact has few of them) and joins `Broadcast`
   by primary key.
 
+## What Clicked counts
+
+**Clicked** is the number of recipients who tapped at least one countable button
+of the broadcast's own message. A second tap, or a tap on a second button, adds
+nothing, and a button of a flow the tap then started is not the broadcast's:
+only the template (or flow message) the broadcast sent counts.
+
+- **Counted: reply buttons** of a Messenger or WhatsApp template, whether or not
+  a flow is bound to the button, and on a WhatsApp carousel card. A tap is
+  credited to the broadcast named in the button's payload, even when the
+  workspace has no flow to run for it, so counting never depends on a flow
+  existing. A WhatsApp Flow form button counts when the form is submitted.
+- **Sends made through the API** need no extra field. A content-set or
+  `templateParams` send with no `buttons` gets a payload on every reply button
+  of the template; `buttons` sent without template params are kept (with the
+  flows they run) instead of being dropped. A tap on a button added this way is
+  counted and then handled like a typed label.
+- **Counting never changes routing of a button that already had a payload.** The
+  same flow, keyword or AI answer runs, or stays silent, as before the tap was
+  counted. A delivery status update is never a click.
+- **Messages already delivered** count from now on when their payload names the
+  broadcast. Taps that were lost before are not recovered: nothing is backfilled.
+
+What it cannot count:
+
+- **Link buttons** of a template: URL, magic link, Mini App and Minigame. They
+  open a page and send no tap event back.
+- **Call, copy code, catalog and payment buttons.** No tap event reaches us.
+- **A Messenger template made outside ChatbotX with a fixed payload.** The
+  payload cannot carry the broadcast, so its tap is not credited. A template
+  whose payload has a prefix before the variable is not verified either.
+- **A send that has no source**, such as a manual send from the Inbox: there is
+  no broadcast to credit.
+- **A WhatsApp Flow form sent by an older flow step**, whose token names no
+  source.
+
 ## Contacts who left a phone number or an email
 
 Next to sent, delivered, seen, clicked and failed, every broadcast reports two

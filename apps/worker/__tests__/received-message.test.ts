@@ -699,6 +699,7 @@ vi.mock("@chatbotx.io/worker-config", async (importOriginal) => ({
   IntegrationJobAction: {
     runFlowPostback: "runFlowPostback",
     runFlowQuickReply: "runFlowQuickReply",
+    messageStatus: "messageStatus",
     runRef: "runRef",
     processCommentAutomation: "processCommentAutomation",
     replyToInboundCart: "replyToInboundCart",
@@ -864,7 +865,22 @@ const {
   receiveReview,
   updateIncomingComment,
 } = await import("../src/integration/handlers/received-message")
-const { encodeButtonPayload } = await import("@chatbotx.io/flow-config")
+const {
+  addQuickReplySourcePayloads,
+  encodeButtonPayload,
+  encodeTemplateFlowToken,
+  extractMessengerFlowButtons,
+  TemplateFlowOrigin,
+} = await import("@chatbotx.io/flow-config")
+const { buildMessengerTemplateComponents } = await import(
+  "../../../integrations/messenger/src/handlers/message/outgoing-message/send-messenger-template"
+)
+const { convertFlowStepWaTemplate } = await import(
+  "../../../integrations/whatsapp/src/handlers/message/outgoing-message/send-wa-template"
+)
+const { readTemplateButtonReply } = await import(
+  "../../../integrations/whatsapp/src/handlers/message/incoming-reply"
+)
 const { logger } = await import("../src/lib/logger")
 const { allIntegrations, integrationService } = await import(
   "../src/services/integrations"
@@ -3895,6 +3911,580 @@ describe("receiveMessage — message repository branch", () => {
       expect(mockRecordWebhookStrict).toHaveBeenCalledWith(
         expect.objectContaining({ event: "received", tap: undefined }),
       )
+    })
+  })
+
+  describe("template button clicks", () => {
+    const FLOW_ID = "11612473309626368"
+    const BUTTON_ID = "11612473309626370"
+    const BROADCAST_ID = "11612473309626380"
+    const SEQUENCE_STEP_ID = "11612473309626381"
+    const COMMENT_AUTOMATION_ID = "11612473309626382"
+    const THREAD_TIME = new Date("2026-09-29T09:00:00.000Z")
+    const CLICK_REPORT_FAILED =
+      "Could not report a button click; the tap is not counted"
+    const standbyCopy = {
+      ...fakeCreatedMessage,
+      contentAttributes: { threadControlDelivery: "standby" },
+    }
+    const flowResponse = { screen_0_choice: "yes" }
+
+    const sources = {
+      broadcast: { broadcastId: BROADCAST_ID },
+      "sequence step": { sequenceStepId: SEQUENCE_STEP_ID },
+      "comment automation": { commentAutomationId: COMMENT_AUTOMATION_ID },
+    } as const
+
+    const flowlessOf = (source: Record<string, string>) =>
+      encodeButtonPayload({ flowId: "", buttonId: BUTTON_ID, ...source })
+    const flowActionOf = (source: Record<string, string>) =>
+      encodeButtonPayload({ flowId: FLOW_ID, buttonId: BUTTON_ID, ...source })
+
+    const clickEvents = () =>
+      mockEmit.mock.calls.filter(([type]) => type === "flow:clicked")
+
+    /** Only the click report fails; the other events of the job still go out. */
+    const failClickReport = () =>
+      mockEmit.mockImplementation((type: string) =>
+        type === "flow:clicked"
+          ? Promise.reject(new Error("redis down"))
+          : Promise.resolve(undefined),
+      )
+
+    const deliver = (
+      overrides: Record<string, unknown> = {},
+      message: Record<string, unknown> = {},
+    ) =>
+      mockRunChannelHandler.mockResolvedValue({
+        message: {
+          ...baseIncomingMessage,
+          text: "Interested",
+          attachments: [],
+          ...message,
+        },
+        contact: { sourceId: "psid-123", firstName: "Test" },
+        postbackAction: null,
+        quickReplyAction: null,
+        ref: null,
+        buttonTitle: "Interested",
+        ...overrides,
+      })
+
+    const expectedClick = (
+      source: Record<string, string>,
+      clickType = "button",
+    ) => [
+      "flow:clicked",
+      {
+        context: {
+          workspaceId: "ws-1",
+          contactId: "contact-1",
+          conversationId: "conv-1",
+          channel: "messenger",
+          contactInboxId: "ci-1",
+        },
+        action: { sequenceStepId: "", clickType, ...source },
+        occurredAt: expect.any(Date),
+      },
+    ]
+
+    beforeEach(() => {
+      mockAutomatedResponseEnqueueFlowAction.mockReset()
+      mockAutomatedResponseEnqueueFlowAction.mockResolvedValue(undefined)
+      mockPromoteStandbyDelivery.mockReset()
+      mockPromoteStandbyDelivery.mockResolvedValue(false)
+    })
+
+    test.each(
+      Object.entries(sources),
+    )("a tap on a button the Messenger sender wrote for a %s with no active flow is counted", async (_source, source) => {
+      const [button] = extractMessengerFlowButtons([
+        {
+          type: "BUTTONS",
+          buttons: [
+            { type: "POSTBACK", text: "Interested", payload: "reply_{{1}}" },
+          ],
+        },
+      ])
+      const [parameter] =
+        buildMessengerTemplateComponents({}, "POSITIONAL", {
+          flowId: "",
+          flowButtons: [button],
+          metadata: source,
+        })[0]?.parameters ?? []
+      const sentPayload = (parameter as { payload: string }).payload
+      deliver({ postbackAction: sentPayload })
+
+      await receiveMessage(baseProps)
+
+      expect(clickEvents()).toEqual([expectedClick(source)])
+    })
+
+    describe("a quick reply the WhatsApp sender wrote", () => {
+      const quickReplyTemplate = [
+        {
+          type: "BUTTONS",
+          buttons: [
+            { type: "URL", text: "Mở", url: "https://example.com" },
+            { type: "QUICK_REPLY", text: "Interested" },
+          ],
+        },
+        {
+          type: "CAROUSEL",
+          cards: [
+            {
+              card_index: 0,
+              components: [
+                {
+                  type: "BUTTONS",
+                  buttons: [{ type: "QUICK_REPLY", text: "Interested" }],
+                },
+              ],
+            },
+          ],
+        },
+      ] as never
+
+      /** The payloads the sender put on the template's reply buttons, as Meta echoes them back. */
+      const sentPayloads = (source: Record<string, string>) => {
+        const params = addQuickReplySourcePayloads({
+          params: { carousel: [{ card_index: 0 }] },
+          components: quickReplyTemplate,
+          metadata: source,
+        })
+        const [message] = [
+          ...convertFlowStepWaTemplate({
+            data: {
+              flowId: "",
+              metadata: source,
+              step: {
+                id: FLOW_ID,
+                template: { name: "promo", language: "vi", params },
+              },
+            },
+            ctx: {},
+          } as never),
+        ]
+        const components = (
+          message as {
+            template: {
+              components: {
+                type: string
+                parameters?: { payload?: string }[]
+                cards?: {
+                  components: { parameters: { payload?: string }[] }[]
+                }[]
+              }[]
+            }
+          }
+        ).template.components
+        return {
+          topLevel: components.find(({ type }) => type === "button")
+            ?.parameters?.[0]?.payload,
+          card: components.find(({ type }) => type === "carousel")?.cards?.[0]
+            ?.components[0]?.parameters[0]?.payload,
+        }
+      }
+
+      test.each(
+        Object.entries(sources),
+      )("counts a tap on the %s's button once", async (_source, source) => {
+        const { topLevel } = sentPayloads(source)
+        deliver({
+          postbackAction: readTemplateButtonReply({
+            payload: topLevel as string,
+            text: "Interested",
+          }).postbackAction,
+        })
+
+        await receiveMessage(baseProps)
+
+        expect(clickEvents()).toEqual([expectedClick(source)])
+      })
+
+      test("counts a tap on a carousel card's button", async () => {
+        const { card } = sentPayloads(sources.broadcast)
+        deliver({
+          postbackAction: readTemplateButtonReply({
+            payload: card as string,
+            text: "Interested",
+          }).postbackAction,
+        })
+
+        await receiveMessage(baseProps)
+
+        expect(clickEvents()).toEqual([expectedClick(sources.broadcast)])
+      })
+    })
+
+    describe("a tap that names its send but no flow", () => {
+      test.each(
+        Object.entries(sources),
+      )("credits its %s once, to the contact inbox it came from", async (_source, source) => {
+        deliver({ postbackAction: flowlessOf(source) })
+
+        await receiveMessage(baseProps)
+
+        expect(clickEvents()).toEqual([expectedClick(source)])
+      })
+
+      test("a quick reply is reported as a quick reply", async () => {
+        deliver({ quickReplyAction: flowlessOf(sources.broadcast) })
+
+        await receiveMessage(baseProps)
+
+        expect(clickEvents()).toEqual([
+          expectedClick(sources.broadcast, "quick_reply"),
+        ])
+      })
+
+      test("still routes as a plain message: no flow job, no tap announced, no warning", async () => {
+        deliver({ postbackAction: flowlessOf(sources.broadcast) })
+
+        const result = await receiveMessage(baseProps)
+        await result?.recordWebhookEvent()
+
+        // Both stay null, so the caller routes the label like any typed
+        // message: keywords and AI answer, or nothing does, exactly as before.
+        expect(result?.postbackAction).toBeNull()
+        expect(result?.quickReplyAction).toBeNull()
+        expect(mockAutomatedResponseEnqueueFlowAction).not.toHaveBeenCalled()
+        expect(mockRecordWebhookStrict).toHaveBeenCalledWith(
+          expect.objectContaining({ event: "received", tap: undefined }),
+        )
+        expect(logger.warn).not.toHaveBeenCalledWith(
+          expect.anything(),
+          "Dropping undecodable flow action from channel webhook",
+        )
+        expect(mockCreateOrUpdate).toHaveBeenCalledWith(
+          expect.objectContaining({ text: "Interested" }),
+        )
+      })
+
+      test("a failed click report still routes the tap as a message", async () => {
+        deliver({ postbackAction: flowlessOf(sources.broadcast) })
+        failClickReport()
+
+        const result = await receiveMessage(baseProps)
+
+        expect(result?.message).not.toBeNull()
+        expect(logger.warn).toHaveBeenCalledWith(
+          expect.objectContaining({ err: expect.any(Error) }),
+          CLICK_REPORT_FAILED,
+        )
+      })
+
+      test("a redelivered webhook counts nothing again", async () => {
+        deliver({ postbackAction: flowlessOf(sources.broadcast) })
+        mockCreateOrUpdate.mockResolvedValue({
+          message: fakeCreatedMessage,
+          isNew: false,
+        })
+
+        await receiveMessage(baseProps)
+
+        expect(clickEvents()).toEqual([])
+      })
+
+      test("an outgoing copy of the message is not a tap", async () => {
+        deliver(
+          { postbackAction: flowlessOf(sources.broadcast) },
+          { messageType: "outgoing" },
+        )
+
+        await receiveMessage(baseProps)
+
+        expect(clickEvents()).toEqual([])
+      })
+
+      test("a standby copy counts nothing; the owner delivery that promotes it counts once", async () => {
+        deliver({
+          postbackAction: flowlessOf(sources.broadcast),
+          threadControl: { delivery: "standby", occurredAt: THREAD_TIME },
+        })
+        await receiveMessage(baseProps)
+        expect(clickEvents()).toEqual([])
+
+        deliver({
+          postbackAction: flowlessOf(sources.broadcast),
+          threadControl: { delivery: "owner", occurredAt: THREAD_TIME },
+        })
+        mockCreateOrUpdate.mockResolvedValue({
+          message: standbyCopy,
+          isNew: false,
+        })
+        mockPromoteStandbyDelivery.mockResolvedValueOnce(true)
+        await receiveMessage(baseProps)
+        await receiveMessage(baseProps)
+
+        expect(clickEvents()).toEqual([expectedClick(sources.broadcast)])
+      })
+    })
+
+    test("an ad payload (bare flow id) counts nothing here and still starts its flow", async () => {
+      deliver({ quickReplyAction: FLOW_ID })
+
+      await receiveMessage(baseProps)
+
+      expect(clickEvents()).toEqual([])
+      expect(mockAutomatedResponseEnqueueFlowAction).toHaveBeenCalledOnce()
+    })
+
+    test("a source that is not an id counts nothing and is dropped as before", async () => {
+      deliver({ postbackAction: "::1:abc" })
+
+      await receiveMessage(baseProps)
+
+      expect(clickEvents()).toEqual([])
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.anything(),
+        "Dropping undecodable flow action from channel webhook",
+      )
+    })
+
+    describe("a tap bound to a flow", () => {
+      test.each(
+        Object.entries(sources),
+      )("is counted by the flow job, never here, when automation runs (%s)", async (_source, source) => {
+        deliver({ postbackAction: flowActionOf(source) })
+
+        await receiveMessage(baseProps)
+
+        expect(mockAutomatedResponseEnqueueFlowAction).toHaveBeenCalledOnce()
+        expect(clickEvents()).toEqual([])
+      })
+
+      describe("in an inactive workspace, where no flow job runs", () => {
+        beforeEach(() => {
+          mockWorkspaceIsActiveNow.mockReturnValue(false)
+        })
+
+        test.each(
+          Object.entries(sources),
+        )("is counted here, once (%s)", async (_source, source) => {
+          deliver({ postbackAction: flowActionOf(source) })
+
+          await receiveMessage(baseProps)
+
+          expect(mockAutomatedResponseEnqueueFlowAction).not.toHaveBeenCalled()
+          expect(clickEvents()).toEqual([expectedClick(source)])
+        })
+
+        test("a quick reply is counted as a quick reply", async () => {
+          deliver({ quickReplyAction: flowActionOf(sources.broadcast) })
+
+          await receiveMessage(baseProps)
+
+          expect(clickEvents()).toEqual([
+            expectedClick(sources.broadcast, "quick_reply"),
+          ])
+        })
+
+        test("a flow action that names no source counts nothing", async () => {
+          deliver({ postbackAction: flowActionOf({}) })
+
+          await receiveMessage(baseProps)
+
+          expect(clickEvents()).toEqual([])
+        })
+
+        test("a tap with no flow is counted once and sends no reply", async () => {
+          deliver({ postbackAction: flowlessOf(sources.broadcast) })
+
+          await receiveMessage(baseProps)
+
+          expect(clickEvents()).toEqual([expectedClick(sources.broadcast)])
+          expect(mockAutomatedResponseEnqueueFlowAction).not.toHaveBeenCalled()
+          expect(mockIntegrationQueueAdd).not.toHaveBeenCalled()
+        })
+      })
+
+      test("is not counted for a standby copy", async () => {
+        deliver({
+          postbackAction: flowActionOf(sources.broadcast),
+          threadControl: { delivery: "standby", occurredAt: THREAD_TIME },
+        })
+
+        await receiveMessage(baseProps)
+
+        expect(clickEvents()).toEqual([])
+      })
+
+      test("a redelivered webhook counts nothing again", async () => {
+        mockWorkspaceIsActiveNow.mockReturnValue(false)
+        deliver({ postbackAction: flowActionOf(sources.broadcast) })
+        mockCreateOrUpdate.mockResolvedValue({
+          message: fakeCreatedMessage,
+          isNew: false,
+        })
+
+        await receiveMessage(baseProps)
+
+        expect(clickEvents()).toEqual([])
+      })
+    })
+
+    describe("a WhatsApp Flow submission", () => {
+      const whatsappProps = { ...baseProps, integrationType: "whatsapp" }
+      const broadcastToken = encodeTemplateFlowToken({
+        origin: TemplateFlowOrigin.Broadcast,
+        broadcastId: BROADCAST_ID,
+        buttonIndex: 0,
+      })
+      const flowStepToken = (source: Record<string, string>) =>
+        encodeTemplateFlowToken({
+          origin: TemplateFlowOrigin.FlowStep,
+          flowId: FLOW_ID,
+          stepId: BUTTON_ID,
+          buttonIndex: 0,
+          ...source,
+        })
+
+      const submit = (
+        templateFlowToken: string | null,
+        overrides: Record<string, unknown> = {},
+      ) =>
+        deliver(
+          { templateFlowToken, ...overrides },
+          {
+            contentAttributes: {
+              type: "whatsapp_flow_response",
+              name: "flow",
+              flowResponse,
+              flowToken: templateFlowToken,
+              decoded: null,
+            },
+          },
+        )
+
+      const expectedWhatsappClick = (source: Record<string, string>) => {
+        const [type, event] = expectedClick(source) as [
+          string,
+          { context: Record<string, unknown> },
+        ]
+        return [
+          type,
+          { ...event, context: { ...event.context, channel: "whatsapp" } },
+        ]
+      }
+
+      beforeEach(() => {
+        mockFindContactInbox.mockResolvedValue({
+          ...fakeContactInbox,
+          channel: "whatsapp",
+          contact: fakeContact,
+        })
+      })
+
+      test("of a broadcast template is credited to the broadcast and still captured", async () => {
+        submit(broadcastToken)
+
+        await receiveMessage(whatsappProps)
+
+        expect(clickEvents()).toEqual([
+          expectedWhatsappClick(sources.broadcast),
+        ])
+        expect(mockIntegrationQueueAdd).toHaveBeenCalledWith(
+          "captureTemplateFlowResponse",
+          expect.anything(),
+          expect.anything(),
+        )
+      })
+
+      test.each(
+        Object.entries(sources),
+      )("of a flow step is credited to its %s", async (_source, source) => {
+        submit(flowStepToken(source))
+
+        await receiveMessage(whatsappProps)
+
+        expect(clickEvents()).toEqual([expectedWhatsappClick(source)])
+      })
+
+      test("of a flow step older than its source ids is not counted", async () => {
+        submit(flowStepToken({}))
+
+        await receiveMessage(whatsappProps)
+
+        expect(clickEvents()).toEqual([])
+        expect(mockIntegrationQueueAdd).toHaveBeenCalledWith(
+          "captureTemplateFlowResponse",
+          expect.anything(),
+          expect.anything(),
+        )
+      })
+
+      test("without a response, or with a token that is not ours, counts nothing", async () => {
+        mockRunChannelHandler.mockResolvedValue({
+          message: { ...baseIncomingMessage, attachments: [] },
+          contact: { sourceId: "psid-123", firstName: "Test" },
+          postbackAction: null,
+          quickReplyAction: null,
+          ref: null,
+          templateFlowToken: broadcastToken,
+        })
+        await receiveMessage(whatsappProps)
+
+        submit("watf:not-a-token")
+        await receiveMessage(whatsappProps)
+
+        expect(clickEvents()).toEqual([])
+      })
+
+      test("is not counted for a redelivery or a standby copy", async () => {
+        submit(broadcastToken)
+        mockCreateOrUpdate.mockResolvedValue({
+          message: fakeCreatedMessage,
+          isNew: false,
+        })
+        await receiveMessage(whatsappProps)
+
+        submit(broadcastToken, {
+          threadControl: { delivery: "standby", occurredAt: THREAD_TIME },
+        })
+        mockCreateOrUpdate.mockResolvedValue({
+          message: fakeCreatedMessage,
+          isNew: true,
+        })
+        await receiveMessage(whatsappProps)
+
+        expect(clickEvents()).toEqual([])
+      })
+
+      test("in an inactive workspace is counted once and captures nothing", async () => {
+        mockWorkspaceIsActiveNow.mockReturnValue(false)
+        submit(broadcastToken)
+
+        await receiveMessage(whatsappProps)
+
+        expect(clickEvents()).toEqual([
+          expectedWhatsappClick(sources.broadcast),
+        ])
+        expect(mockIntegrationQueueAdd).not.toHaveBeenCalled()
+      })
+
+      test("a failed click report still queues the capture and returns the message for routing", async () => {
+        submit(broadcastToken)
+        failClickReport()
+
+        const result = await receiveMessage(whatsappProps)
+
+        expect(result?.message).not.toBeNull()
+        expect(mockIntegrationQueueAdd).toHaveBeenCalledWith(
+          "captureTemplateFlowResponse",
+          expect.anything(),
+          expect.anything(),
+        )
+        expect(logger.warn).toHaveBeenCalledWith(
+          expect.objectContaining({
+            err: expect.any(Error),
+            conversationId: "conv-1",
+            contactInboxId: "ci-1",
+            messageId: "msg-created",
+          }),
+          CLICK_REPORT_FAILED,
+        )
+      })
     })
   })
 

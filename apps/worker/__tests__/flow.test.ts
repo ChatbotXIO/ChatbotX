@@ -155,6 +155,7 @@ const {
   runStepsAndQuickReplies,
 } = await import("../src/integration/handlers/flow")
 const { logger } = await import("../src/lib/logger")
+const { emit } = await import("@chatbotx.io/event-bus")
 
 // --- helpers ---
 
@@ -4215,5 +4216,344 @@ describe("runStepsAndQuickReplies — instruction text before a Get User Data qu
       { ...makeStep("sendText"), id: "more" },
     ])
     expect(props.precedesStepQuestion).toBe(false)
+  })
+})
+
+describe("button clicks counted at the flow job", () => {
+  const FLOW_ID = "11612473309626368"
+  const BUTTON_ID = "11612473309626370"
+  const BROADCAST_ID = "11612473309626380"
+  const SEQUENCE_STEP_ID = "11612473309626381"
+  const COMMENT_AUTOMATION_ID = "11612473309626382"
+
+  const sources = {
+    broadcast: { broadcastId: BROADCAST_ID },
+    "sequence step": { sequenceStepId: SEQUENCE_STEP_ID },
+    "comment automation": { commentAutomationId: COMMENT_AUTOMATION_ID },
+  } as const
+  const sourceCases = Object.entries(sources)
+
+  const deletedFlow = () =>
+    detectFlowVersion.mockRejectedValue(
+      new SdkException("FlowVersion not found"),
+    )
+  const unresolvedFlows = [
+    ["a deleted or unpublished flow", deletedFlow],
+    ["a republished flow without the button", mockFlowWithoutTheButton],
+  ] as const
+
+  const clickEvents = () =>
+    vi.mocked(emit).mock.calls.filter(([type]) => type === "flow:clicked")
+
+  const expectedContext = {
+    workspaceId: "ws-1",
+    contactId: "contact-1",
+    conversationId: "conv-1",
+    channel: "whatsapp",
+    contactInboxId: "ci-1",
+  }
+
+  beforeEach(() => {
+    vi.mocked(emit).mockReset()
+    vi.mocked(emit).mockResolvedValue(undefined)
+    integrationQueueAdd.mockClear()
+    vi.mocked(logger.warn).mockClear()
+    findRichResponseByButton.mockReset()
+    findRichResponseByButton.mockResolvedValue(null)
+    detectFlowVersion.mockReset()
+    detectConversationAndContactInbox.mockReset()
+    detectConversationAndContactInbox.mockResolvedValue({
+      conversation: makeConversation(),
+      contactInbox: { ...makeContactInbox(), channel: "whatsapp" },
+    })
+  })
+
+  function mockFlowWithQuickReply() {
+    const node = {
+      id: "node-1",
+      position: { x: 0, y: 0 },
+      measured: { width: 100, height: 100 },
+      data: {
+        name: "node-1",
+        isStartNode: false,
+        details: { steps: [], quickReplies: [makeQuickReply(BUTTON_ID)] },
+      },
+    } as FlowNode
+    detectFlowVersion.mockResolvedValue({
+      flowVersion: makeFlowVersion([node], []),
+      useLatestFlowVersion: true,
+    })
+  }
+
+  function mockFlowWithoutTheButton() {
+    detectFlowVersion.mockResolvedValue({
+      flowVersion: makeFlowVersion([], []),
+      useLatestFlowVersion: true,
+    })
+  }
+
+  function mockStartNodeFlow() {
+    const node = (id: string, isStartNode: boolean) =>
+      ({
+        id,
+        position: { x: 0, y: 0 },
+        measured: { width: 100, height: 100 },
+        data: { name: id, isStartNode, details: { steps: [] } },
+      }) as FlowNode
+    detectFlowVersion.mockResolvedValue({
+      flowVersion: makeFlowVersion(
+        [node("start", true), node("next", false)],
+        [
+          {
+            id: "e1",
+            source: "start",
+            sourceHandle: "start",
+            target: "next",
+            targetHandle: "input",
+          },
+        ],
+      ),
+      useLatestFlowVersion: true,
+    })
+  }
+
+  const tap = (
+    run: typeof runFlowPostback,
+    action: string,
+    extra: Record<string, unknown> = {},
+  ) =>
+    run({
+      conversationId: "conv-1",
+      contactInboxId: "ci-1",
+      action,
+      messageId: "msg-1",
+      ref: null,
+      ...extra,
+    } as never)
+
+  const buttonAction = (source: Record<string, string> = {}) =>
+    encodeButtonPayload({ flowId: FLOW_ID, buttonId: BUTTON_ID, ...source })
+
+  const flowAction = (source: Record<string, string> = {}) =>
+    encodeButtonPayload({ flowId: FLOW_ID, ...source })
+
+  describe("a tap that resolves to a button of the flow", () => {
+    test("emits the click of that node, with its source", async () => {
+      mockFlowWithQuickReply()
+
+      await tap(runFlowQuickReply, buttonAction(sources.broadcast))
+
+      expect(clickEvents()).toEqual([
+        [
+          "flow:clicked",
+          {
+            nodeId: "node-1",
+            context: expectedContext,
+            action: {
+              flowId: FLOW_ID,
+              buttonId: BUTTON_ID,
+              broadcastId: BROADCAST_ID,
+              sequenceStepId: "",
+              commentAutomationId: undefined,
+              clickType: "quick_reply",
+            },
+            occurredAt: expect.any(Date),
+          },
+        ],
+      ])
+    })
+
+    test("a delivery-status run is not a click", async () => {
+      mockFlowWithQuickReply()
+
+      await tap(runFlowPostback, buttonAction(sources.broadcast), {
+        webhookType: "messageStatus",
+      })
+
+      expect(clickEvents()).toEqual([])
+    })
+  })
+
+  describe("a payload bound to a flow but to no button", () => {
+    test.each(
+      sourceCases,
+    )("credits its %s and still runs the flow", async (_name, source) => {
+      mockStartNodeFlow()
+
+      await tap(runFlowPostback, flowAction(source))
+
+      expect(clickEvents()).toEqual([
+        [
+          "flow:clicked",
+          {
+            context: expectedContext,
+            action: {
+              flowId: FLOW_ID,
+              clickType: "button",
+              sequenceStepId: "",
+              ...source,
+            },
+            occurredAt: expect.any(Date),
+          },
+        ],
+      ])
+      expect(integrationQueueAdd).toHaveBeenCalledOnce()
+    })
+
+    test("a quick reply is reported as a quick reply", async () => {
+      mockStartNodeFlow()
+
+      await tap(runFlowQuickReply, flowAction(sources.broadcast))
+
+      expect(clickEvents()[0]?.[1]).toMatchObject({
+        action: { clickType: "quick_reply" },
+      })
+    })
+
+    test("a payload that names no source (an ad) emits nothing", async () => {
+      mockStartNodeFlow()
+
+      await tap(runFlowPostback, flowAction())
+
+      expect(clickEvents()).toEqual([])
+      expect(integrationQueueAdd).toHaveBeenCalledOnce()
+    })
+
+    test("a deleted flow still credits the source, and is skipped as before", async () => {
+      deletedFlow()
+
+      await expect(
+        tap(runFlowPostback, flowAction(sources.broadcast)),
+      ).resolves.toBeUndefined()
+
+      expect(clickEvents()).toHaveLength(1)
+      expect(integrationQueueAdd).not.toHaveBeenCalled()
+      expect(logger.warn).toHaveBeenCalledWith(
+        expect.anything(),
+        "runFlowPostback: bare flow ID could not be resolved, skipping",
+      )
+    })
+
+    test("a delivery-status run is not a click", async () => {
+      mockStartNodeFlow()
+
+      await tap(runFlowPostback, flowAction(sources.broadcast), {
+        webhookType: "messageStatus",
+      })
+
+      expect(clickEvents()).toEqual([])
+    })
+
+    test("a failed emit fails the job before the flow runs, so the retry counts and runs once", async () => {
+      mockStartNodeFlow()
+      vi.mocked(emit).mockRejectedValueOnce(new Error("redis down"))
+
+      await expect(
+        tap(runFlowPostback, flowAction(sources.broadcast)),
+      ).rejects.toThrow("redis down")
+
+      expect(integrationQueueAdd).not.toHaveBeenCalled()
+    })
+  })
+
+  describe.each(unresolvedFlows)("a button of %s", (_name, arrange) => {
+    test.each(
+      sourceCases,
+    )("credits its %s and runs nothing", async (_sourceName, source) => {
+      arrange()
+
+      await tap(runFlowPostback, buttonAction(source))
+
+      expect(clickEvents()).toEqual([
+        [
+          "flow:clicked",
+          {
+            context: expectedContext,
+            action: {
+              flowId: FLOW_ID,
+              buttonId: BUTTON_ID,
+              clickType: "button",
+              sequenceStepId: "",
+              commentAutomationId: undefined,
+              broadcastId: undefined,
+              ...source,
+            },
+            occurredAt: expect.any(Date),
+          },
+        ],
+      ])
+      expect(integrationQueueAdd).not.toHaveBeenCalled()
+    })
+
+    test("a quick reply is reported as a quick reply", async () => {
+      arrange()
+
+      await tap(runFlowQuickReply, buttonAction(sources.broadcast))
+
+      expect(clickEvents()[0]?.[1]).toMatchObject({
+        action: { clickType: "quick_reply" },
+      })
+    })
+
+    test("a payload that names no source emits nothing", async () => {
+      arrange()
+
+      await tap(runFlowPostback, buttonAction())
+
+      expect(clickEvents()).toEqual([])
+    })
+
+    test("a delivery-status run is not a click", async () => {
+      arrange()
+
+      await tap(runFlowPostback, buttonAction(sources.broadcast), {
+        webhookType: "messageStatus",
+      })
+
+      expect(clickEvents()).toEqual([])
+    })
+  })
+
+  test("an unresolved flow keeps its skip log", async () => {
+    deletedFlow()
+    await tap(runFlowPostback, buttonAction(sources.broadcast))
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.anything(),
+      "runFlowPostback: flow version could not be resolved, skipping",
+    )
+
+    mockFlowWithoutTheButton()
+    await tap(runFlowPostback, buttonAction(sources.broadcast))
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.anything(),
+      "runFlowPostback: action matches no button or quick reply, skipping",
+    )
+  })
+
+  test("a failure that is not a missing flow fails the job and counts nothing", async () => {
+    detectFlowVersion.mockRejectedValue(new Error("connection reset"))
+
+    await expect(
+      tap(runFlowPostback, buttonAction(sources.broadcast)),
+    ).rejects.toThrow("connection reset")
+
+    expect(clickEvents()).toEqual([])
+  })
+
+  test("a rich response button is answered from the stored response and is not a template click", async () => {
+    findRichResponseByButton.mockResolvedValue({
+      executionId: "exec-1",
+      buttonPayloads: {
+        [BUTTON_ID]: {
+          executionId: "exec-1",
+          payload: { type: "text", text: "hi" },
+        },
+      },
+    })
+
+    await tap(runFlowPostback, buttonAction(sources.broadcast))
+
+    expect(clickEvents()).toEqual([])
+    expect(detectFlowVersion).not.toHaveBeenCalled()
   })
 })

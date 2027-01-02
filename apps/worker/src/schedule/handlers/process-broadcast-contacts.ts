@@ -28,6 +28,7 @@ import {
   type BroadcastContactSendKind,
   broadcastContactSendJobId,
   ChatJobAction,
+  type ChatJobSendMessengerTemplateMessage,
   chatQueue,
   IntegrationJobAction,
   integrationQueue,
@@ -214,18 +215,14 @@ const enqueueBroadcastContact = async (
     return
   }
 
-  if (broadcast.channel === channelTypes.enum.messenger) {
-    // create-broadcast.action stores { ...templateParams, buttons: [...] } in templateData.
-    // Separate buttons so the job type receives the correct shape.
-    type RawMessengerData = MessengerTemplateParams & {
-      buttons?: Array<{ id: string; label: string; flowId?: string }>
-    }
-    const rawMessengerData = templateSend.templateData as
-      | RawMessengerData
-      | undefined
-    const { buttons: broadcastButtons, ...cleanMessengerParams } =
-      rawMessengerData ?? ({} as RawMessengerData)
+  // The broadcast stores `{ ...templateParams, buttons }`; the send jobs take
+  // the two apart. Buttons alone must not replace the template's own defaults.
+  const { buttons, ...storedParams } = (templateSend.templateData ??
+    {}) as Record<string, unknown> &
+    Pick<ChatJobSendMessengerTemplateMessage["data"], "buttons">
+  const params = Object.keys(storedParams).length > 0 ? storedParams : undefined
 
+  if (broadcast.channel === channelTypes.enum.messenger) {
     await chatQueue.add(
       ChatJobAction.sendMessengerTemplateMessage,
       {
@@ -235,11 +232,8 @@ const enqueueBroadcastContact = async (
           contactInbox,
           templateId: templateSend.templateId,
           broadcastId: broadcast.id,
-          templateData:
-            Object.keys(cleanMessengerParams).length > 0
-              ? (cleanMessengerParams as MessengerTemplateParams)
-              : undefined,
-          buttons: broadcastButtons,
+          templateData: params as MessengerTemplateParams | undefined,
+          buttons,
           metadata: {
             type: BROADCAST_PAYLOAD_TYPE,
             broadcastId: broadcast.id,
@@ -262,7 +256,7 @@ const enqueueBroadcastContact = async (
         contactInbox,
         templateId: templateSend.templateId,
         broadcastId: broadcast.id,
-        templateData: templateSend.templateData as WaTemplateParams | undefined,
+        templateData: params as WaTemplateParams | undefined,
         metadata: {
           type: BROADCAST_PAYLOAD_TYPE,
           broadcastId: broadcast.id,

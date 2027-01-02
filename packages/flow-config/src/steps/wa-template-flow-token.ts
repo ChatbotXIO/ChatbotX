@@ -1,8 +1,11 @@
 import { z } from "zod"
+import { namesClickSource } from "../util"
 
 const TOKEN_PREFIX = "watf"
 const STRICT_DIGITS_REGEX = /^\d+$/
 const MAX_SIGNED_BIGINT = 9223372036854775807n
+// Without a card, with a card slot, and with the ids of the send.
+const FLOW_STEP_TOKEN_LENGTHS = new Set([6, 7, 10])
 
 const bigintIdSchema = z
   .string()
@@ -43,6 +46,9 @@ export const flowStepTemplateFlowTokenSchema = z.object({
   stepId: bigintIdSchema,
   buttonIndex: intIndexSchema,
   cardIndex: intIndexSchema.optional(),
+  broadcastId: bigintIdSchema.optional(),
+  sequenceStepId: bigintIdSchema.optional(),
+  commentAutomationId: bigintIdSchema.optional(),
 })
 
 export const templateFlowTokenSchema = z.discriminatedUnion("origin", [
@@ -73,7 +79,7 @@ export const encodeTemplateFlowToken = (token: TemplateFlowToken): string => {
     ].join(":")
   }
 
-  return [
+  const fields = [
     TOKEN_PREFIX,
     token.origin,
     token.flowId,
@@ -81,7 +87,15 @@ export const encodeTemplateFlowToken = (token: TemplateFlowToken): string => {
     token.stepId,
     token.buttonIndex,
     token.cardIndex ?? "",
-  ].join(":")
+  ]
+  if (namesClickSource(token)) {
+    fields.push(
+      token.broadcastId ?? "",
+      token.sequenceStepId ?? "",
+      token.commentAutomationId ?? "",
+    )
+  }
+  return fields.join(":")
 }
 
 export const decodeTemplateFlowToken = (
@@ -114,12 +128,22 @@ export const decodeTemplateFlowToken = (
     }
 
     if (parts[1] === TemplateFlowOrigin.FlowStep) {
-      if (!(parts.length === 6 || parts.length === 7)) {
+      if (!FLOW_STEP_TOKEN_LENGTHS.has(parts.length)) {
         return null
       }
 
-      const [, origin, flowId, flowVersionId, stepId, buttonIndex, cardIndex] =
-        parts
+      const [
+        ,
+        origin,
+        flowId,
+        flowVersionId,
+        stepId,
+        buttonIndex,
+        cardIndex,
+        broadcastId,
+        sequenceStepId,
+        commentAutomationId,
+      ] = parts
       return templateFlowTokenSchema.parse({
         origin,
         flowId,
@@ -127,6 +151,9 @@ export const decodeTemplateFlowToken = (
         stepId,
         buttonIndex,
         cardIndex: cardIndex || undefined,
+        broadcastId: broadcastId || undefined,
+        sequenceStepId: sequenceStepId || undefined,
+        commentAutomationId: commentAutomationId || undefined,
       })
     }
   } catch {

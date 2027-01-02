@@ -395,15 +395,19 @@ export const broadcastTemplateSelections = (
 
 // Only a template send stores params. Without a templateId the payload is a
 // flow send, so a `templateData` the form left behind (switching template ->
-// flow) must not survive.
+// flow) must not survive. Button bindings are kept without params too: an API
+// send that gives only the flows its buttons run has no params to store, and
+// dropping the bindings would lose the flows with them.
 const buildStoredTemplateData = (input: {
   templateId?: string | null
   templateData?: Record<string, unknown> | null
   buttons?: BroadcastTemplateButton[]
-}): Record<string, unknown> | null =>
-  input.templateId && input.templateData
-    ? { ...input.templateData, buttons: input.buttons ?? [] }
+}): Record<string, unknown> | null => {
+  const buttons = input.buttons ?? []
+  return input.templateId && (input.templateData || buttons.length > 0)
+    ? { ...input.templateData, buttons }
     : null
+}
 
 export type { BroadcastValidationField } from "../errors"
 export { BroadcastValidationException } from "../errors"

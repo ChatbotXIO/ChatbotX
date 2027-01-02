@@ -201,6 +201,55 @@ describe("whatsapp outgoing template parameters", () => {
     })
   })
 
+  describe("FLOW button token of a flow step", () => {
+    const flowParams = {
+      button: [
+        {
+          sub_type: "flow",
+          flowSourceId: "meta-flow-1",
+          navigateScreenId: "SCREEN_1",
+          fieldMappings: [],
+          index: 0,
+        },
+      ],
+    }
+    const flowData = {
+      flowId: "11612473309626368",
+      flowVersionId: "11612473309626369",
+    }
+    const flowToken = () =>
+      componentOfType("button")?.parameters[0]?.action?.flow_token
+
+    test("carries the send the step ran for", async () => {
+      await sendFlowTemplate(flowParams, {
+        ...flowData,
+        metadata: {
+          broadcastId: "11612473309626371",
+          sequenceStepId: "11612473309626372",
+          commentAutomationId: "11612473309626373",
+        },
+      })
+
+      expect(decodeTemplateFlowToken(flowToken())).toEqual({
+        origin: TemplateFlowOrigin.FlowStep,
+        ...flowData,
+        stepId: "11612473309626370",
+        buttonIndex: 0,
+        broadcastId: "11612473309626371",
+        sequenceStepId: "11612473309626372",
+        commentAutomationId: "11612473309626373",
+      })
+    })
+
+    test("keeps the shorter form when the step ran for no send", async () => {
+      await sendFlowTemplate(flowParams, flowData)
+
+      expect(flowToken()).toBe(
+        "watf:s:11612473309626368:11612473309626369:11612473309626370:0:",
+      )
+    })
+  })
+
   test("FLOW button generates a broadcast token from metadata", async () => {
     await sendFlowTemplate(
       {

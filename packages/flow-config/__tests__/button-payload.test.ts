@@ -1,5 +1,9 @@
 import { describe, expect, test } from "vitest"
-import { decodeButtonPayload, encodeButtonPayload } from "../src/util"
+import {
+  decodeButtonPayload,
+  decodeFlowlessButtonSource,
+  encodeButtonPayload,
+} from "../src/util"
 
 describe("decodeButtonPayload bare flow ID", () => {
   test("numeric payload with allowBareFlowId returns the flow ID", () => {
@@ -183,5 +187,36 @@ describe("button payload nodeId slot", () => {
   test("{ flowId } alone stays bare and rejects a non-numeric nodeId", () => {
     expect(encodeButtonPayload({ flowId: "111" })).toBe("111:")
     expect(decodeButtonPayload("111:::::::abc")).toBeNull()
+  })
+})
+
+describe("decodeFlowlessButtonSource", () => {
+  const ID = "11612473309626380"
+
+  test.each([
+    [{ broadcastId: ID }],
+    [{ sequenceStepId: ID }],
+    [{ commentAutomationId: ID }],
+    [{ broadcastId: ID, sequenceStepId: ID, commentAutomationId: ID }],
+  ])("reads the send a button without a flow names: %j", (source) => {
+    const payload = encodeButtonPayload({
+      flowId: "",
+      buttonId: "1",
+      ...source,
+    })
+
+    expect(decodeFlowlessButtonSource(payload)).toEqual(source)
+    expect(decodeButtonPayload(payload)).toBeNull()
+  })
+
+  test.each([
+    ["no payload", null],
+    ["free text", "Interested"],
+    ["a button with a flow", `111::222:${ID}`],
+    ["no source", "::1"],
+    ["a source that is not an id", "::1:abc"],
+    ["an id beyond the bigint range", "::1:9223372036854775808"],
+  ])("reads nothing from %s", (_name, payload) => {
+    expect(decodeFlowlessButtonSource(payload)).toBeNull()
   })
 })

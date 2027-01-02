@@ -32,6 +32,7 @@ import {
   type MessengerTemplateParams,
   type MetadataPayload,
   messageEventTypeSchema,
+  pairMessengerFlowButtonsWithTemplate,
   type SendMessengerTemplateMessageStepSchema,
   startExternalFlowStepDefaultFn,
   stepTypes,
@@ -600,7 +601,7 @@ export async function sendMessengerTemplateMessage(
     // Reconstruct ButtonStepProps for ALL stored broadcast buttons.
     // Buttons with a flowId → startExternalFlow; buttons without → null type
     // (no-op on tap via the contextFlow encoding above).
-    const stepButtons: ButtonStepProps[] = (storedButtons ?? []).map(
+    const boundButtons: ButtonStepProps[] = (storedButtons ?? []).map(
       (b): ButtonStepProps =>
         b.flowId
           ? {
@@ -611,6 +612,14 @@ export async function sendMessengerTemplateMessage(
               steps: [],
             }
           : buttonStepDefaultFn({ label: b.label }),
+    )
+    // Each binding goes on its template position and every other position
+    // gets a button of its own (an API send has none), so each carries a
+    // payload and its tap can be counted. The lookup above stays keyed on the
+    // stored bindings, so a send with none looks up no flow.
+    const stepButtons = pairMessengerFlowButtonsWithTemplate(
+      (template.components as MessengerTemplateComponent[]) || [],
+      boundButtons,
     )
 
     const result = await processMessengerTemplate({

@@ -136,6 +136,47 @@ export const decodeButtonPayload = (
   }
 }
 
+/** Whether a tap names the send it is credited to. */
+export const namesClickSource = (source: {
+  broadcastId?: string
+  sequenceStepId?: string
+  commentAutomationId?: string
+}): boolean =>
+  Boolean(
+    source.broadcastId || source.sequenceStepId || source.commentAutomationId,
+  )
+
+const clickSourceSchema = z
+  .object({
+    broadcastId: strictBigintAsString().optional(),
+    sequenceStepId: strictBigintAsString().optional(),
+    commentAutomationId: strictBigintAsString().optional(),
+  })
+  .refine(namesClickSource)
+
+/** The send a tapped button belongs to. */
+export type ClickSource = z.infer<typeof clickSourceSchema>
+
+/**
+ * Reads the send named by a button that has no flow: `encodeButtonPayload` with
+ * an empty flow id, which `decodeButtonPayload` rejects because nothing can run.
+ */
+export const decodeFlowlessButtonSource = (
+  payload: string | null,
+): ClickSource | null => {
+  if (!payload?.startsWith("::")) {
+    return null
+  }
+  const [, , , broadcastId, sequenceStepId, , commentAutomationId] =
+    payload.split(":")
+  const source = clickSourceSchema.safeParse({
+    broadcastId: broadcastId || undefined,
+    sequenceStepId: sequenceStepId || undefined,
+    commentAutomationId: commentAutomationId || undefined,
+  })
+  return source.data ?? null
+}
+
 const MAGIC_LINK_PATHNAME_REGEX = /^\/r\/[^/]+\/[^/]+/
 export const isMagicLinkUrl = (url: string): boolean => {
   try {

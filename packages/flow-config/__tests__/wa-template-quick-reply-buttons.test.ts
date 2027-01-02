@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest"
 import {
+  addQuickReplySourcePayloads,
   bindWaTemplateQuickReplyButtons,
   buttonStepDefaultFn,
+  encodeButtonPayload,
   extractParameterInfos,
   extractTemplateParams,
   extractTemplateQuickReplyButtons,
@@ -271,5 +273,262 @@ describe("bindWaTemplateQuickReplyButtons", () => {
     ])
 
     expect(bindings).toEqual([])
+  })
+})
+
+describe("addQuickReplySourcePayloads", () => {
+  const BROADCAST_ID = "11612473309626380"
+  const SEQUENCE_STEP_ID = "11612473309626381"
+  const COMMENT_AUTOMATION_ID = "11612473309626382"
+  const broadcastSource = { broadcastId: BROADCAST_ID }
+  const broadcastMetadata = { type: "broadcast", ...broadcastSource }
+
+  const quickReplyWithUrlBefore = staticUrlThenQuickReply
+  const twoQuickReplies = [
+    buttonsComponent([
+      { type: "QUICK_REPLY", text: "Yes" },
+      { type: "URL", text: "Open", url: "https://example.com" },
+      { type: "QUICK_REPLY", text: "No" },
+    ]),
+  ]
+  const carouselOfQuickReplies = [
+    {
+      type: "CAROUSEL",
+      cards: [
+        {
+          card_index: 0,
+          components: [
+            {
+              type: "BUTTONS",
+              buttons: [{ type: "QUICK_REPLY", text: "Pick" }],
+            },
+          ],
+        },
+        {
+          card_index: 1,
+          components: [
+            {
+              type: "BUTTONS",
+              buttons: [
+                { type: "URL", text: "Open", url: "https://example.com" },
+                { type: "QUICK_REPLY", text: "Pick" },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ] as unknown as TemplateComponent[]
+
+  const payloadAt = (buttonIndex: number, source = broadcastSource) =>
+    encodeButtonPayload({
+      flowId: "",
+      buttonId: String(buttonIndex),
+      ...source,
+    })
+
+  const fill = (
+    params: Parameters<typeof addQuickReplySourcePayloads>[0]["params"],
+    components: TemplateComponent[],
+    metadata: Record<string, string> = broadcastMetadata,
+  ) => addQuickReplySourcePayloads({ params, components, metadata })
+
+  test("fills an empty quick-reply slot with a payload that names the send", () => {
+    const filled = fill({}, quickReplyWithUrlBefore)
+
+    expect(filled.button).toEqual([
+      { sub_type: "quick_reply", index: 1, payload: payloadAt(1) },
+    ])
+  })
+
+  test.each([
+    ["sequence step", { sequenceStepId: SEQUENCE_STEP_ID }],
+    ["comment automation", { commentAutomationId: COMMENT_AUTOMATION_ID }],
+  ])("names the %s the send belongs to", (_name, source) => {
+    const filled = fill({}, quickReplyWithUrlBefore, source)
+
+    expect(filled.button).toEqual([
+      {
+        sub_type: "quick_reply",
+        index: 1,
+        payload: payloadAt(1, source as never),
+      },
+    ])
+  })
+
+  test("fills every quick reply and leaves the other buttons' params alone", () => {
+    const filled = fill(
+      { button: [{ sub_type: "url", index: 1, text: "suffix" }] },
+      twoQuickReplies,
+    )
+
+    expect(filled.button).toEqual([
+      { sub_type: "url", index: 1, text: "suffix" },
+      { sub_type: "quick_reply", index: 0, payload: payloadAt(0) },
+      { sub_type: "quick_reply", index: 2, payload: payloadAt(2) },
+    ])
+  })
+
+  test.each([
+    ["no source", undefined],
+    ["metadata that names no send", { type: "manual" }],
+  ])("a send with %s gets exactly the params it was given", (_name, metadata) => {
+    const params = {
+      button: [{ sub_type: "url" as const, index: 1, text: "x" }],
+    }
+
+    expect(
+      addQuickReplySourcePayloads({
+        params,
+        components: quickReplyWithUrlBefore,
+        metadata,
+      }),
+    ).toBe(params)
+  })
+
+  test("a template with no quick reply gets exactly the params it was given", () => {
+    const params = {}
+
+    expect(
+      fill(params, [
+        buttonsComponent([
+          { type: "URL", text: "Open", url: "https://example.com" },
+        ]),
+      ]),
+    ).toEqual(params)
+  })
+
+  test("keeps a caller's payload, whatever it says", () => {
+    const params = {
+      button: [{ sub_type: "quick_reply" as const, index: 1, payload: "MINE" }],
+    }
+
+    expect(fill(params, quickReplyWithUrlBefore)).toEqual(params)
+  })
+
+  test("keeps a payload that sits at its array position when it names no index", () => {
+    const params = {
+      button: [
+        { sub_type: "url" as const, text: "x" },
+        { sub_type: "quick_reply" as const, payload: "MINE" },
+      ],
+    }
+
+    expect(fill(params, quickReplyWithUrlBefore)).toEqual(params)
+  })
+
+  test.each([
+    ["blank", ""],
+    ["whitespace-only", "   "],
+    ["missing", undefined],
+  ])("adds a payload next to a %s one, which the sender leaves out", (_name, payload) => {
+    const empty = { sub_type: "quick_reply" as const, index: 1, payload }
+
+    expect(fill({ button: [empty] }, quickReplyWithUrlBefore).button).toEqual([
+      empty,
+      { sub_type: "quick_reply", index: 1, payload: payloadAt(1) },
+    ])
+  })
+
+  test("a payload that sits at a duplicate slot wins over the empty one", () => {
+    const params = {
+      button: [
+        { sub_type: "quick_reply" as const, index: 1, payload: "" },
+        { sub_type: "quick_reply" as const, index: 1, payload: "KEEP" },
+      ],
+    }
+
+    expect(fill(params, quickReplyWithUrlBefore)).toEqual(params)
+  })
+
+  describe("on a carousel", () => {
+    const cards = [
+      { card_index: 0, body: [{ text: "A" }] },
+      {
+        card_index: 1,
+        button: [{ sub_type: "url" as const, index: 0, text: "suffix" }],
+      },
+    ]
+
+    test("fills each card's empty quick reply, by card index", () => {
+      const filled = fill({ carousel: cards }, carouselOfQuickReplies)
+
+      expect(filled.carousel).toEqual([
+        {
+          card_index: 0,
+          body: [{ text: "A" }],
+          button: [
+            { sub_type: "quick_reply", index: 0, payload: payloadAt(0) },
+          ],
+        },
+        {
+          card_index: 1,
+          button: [
+            { sub_type: "url", index: 0, text: "suffix" },
+            { sub_type: "quick_reply", index: 1, payload: payloadAt(1) },
+          ],
+        },
+      ])
+    })
+
+    test("keeps a card's own payload and fills only the other card", () => {
+      const filled = fill(
+        {
+          carousel: [
+            {
+              card_index: 0,
+              button: [{ sub_type: "quick_reply", index: 0, payload: "MINE" }],
+            },
+            { card_index: 1 },
+          ],
+        },
+        carouselOfQuickReplies,
+      )
+
+      expect(filled.carousel?.[0]?.button).toEqual([
+        { sub_type: "quick_reply", index: 0, payload: "MINE" },
+      ])
+      expect(filled.carousel?.[1]?.button).toEqual([
+        { sub_type: "quick_reply", index: 1, payload: payloadAt(1) },
+      ])
+    })
+
+    test("matches template cards that list no card index by their order", () => {
+      const synced = [
+        {
+          type: "CAROUSEL",
+          cards: (
+            carouselOfQuickReplies[0] as unknown as {
+              cards: { card_index?: number }[]
+            }
+          ).cards.map(({ card_index: _cardIndex, ...card }) => card),
+        },
+      ] as unknown as TemplateComponent[]
+
+      const filled = fill({ carousel: cards }, synced)
+
+      expect(filled.carousel?.[1]?.button).toEqual([
+        { sub_type: "url", index: 0, text: "suffix" },
+        { sub_type: "quick_reply", index: 1, payload: payloadAt(1) },
+      ])
+    })
+
+    test("never adds a card or a carousel the send did not carry", () => {
+      const withOneCard = fill(
+        { carousel: [{ card_index: 1 }] },
+        carouselOfQuickReplies,
+      )
+      const withoutCarousel = fill({}, carouselOfQuickReplies)
+
+      expect(withOneCard.carousel).toEqual([
+        {
+          card_index: 1,
+          button: [
+            { sub_type: "quick_reply", index: 1, payload: payloadAt(1) },
+          ],
+        },
+      ])
+      expect(withoutCarousel).toEqual({})
+    })
   })
 })

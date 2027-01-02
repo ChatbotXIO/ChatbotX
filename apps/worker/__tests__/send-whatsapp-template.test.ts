@@ -187,7 +187,11 @@ vi.mock("@chatbotx.io/utils", async (importOriginal) => {
 })
 
 vi.mock("@chatbotx.io/variables", () => ({
-  contactVariableService: { getAll: mockContactVariables },
+  contactVariableService: {
+    getAll: mockContactVariables,
+    // Resolves nothing, so the real variable replacement can run in a test.
+    replaceAll: vi.fn(({ text }: { text: string }) => Promise.resolve(text)),
+  },
 }))
 
 vi.mock("@chatbotx.io/flow-config", async (importOriginal) => {
@@ -259,6 +263,7 @@ const {
   sendWhatsappTemplateToConversation,
 } = await import("../src/chat/handlers/send-whatsapp-template")
 const { ChannelError, ChannelErrorCategory } = await import("@chatbotx.io/sdk")
+const { encodeButtonPayload } = await import("@chatbotx.io/flow-config")
 
 // ---------------------------------------------------------------------------
 // Fixtures
@@ -1280,6 +1285,141 @@ describe("processWhatsappTemplate — template quick-reply flow routing", () => 
     })
 
     expect(mockSendFlowStep.mock.calls[0][0].isTemplateMessage).toBe(true)
+  })
+
+  describe("a reply button no flow claims", () => {
+    const BROADCAST_ID = "11612473309626380"
+    const SEQUENCE_STEP_ID = "11612473309626381"
+    const COMMENT_AUTOMATION_ID = "11612473309626382"
+    const sourceButton = (source: Record<string, string>) => [
+      {
+        sub_type: "quick_reply",
+        index: 1,
+        payload: encodeButtonPayload({ flowId: "", buttonId: "1", ...source }),
+      },
+    ]
+
+    const sentParams = () =>
+      mockSendFlowStep.mock.calls[0][0].step.template.params
+    const send = (props: Partial<ProcessWhatsappTemplateParams> = {}) =>
+      processWhatsappTemplate({
+        conversation: fakeConversation,
+        contactInbox: fakeContactInbox,
+        template: fakeTemplate,
+        ...props,
+      })
+
+    test("carries the send it was sent by", async () => {
+      await send({
+        metadata: {
+          type: "commentAutomation",
+          commentAutomationId: COMMENT_AUTOMATION_ID,
+        } as never,
+      })
+
+      expect(sentParams().button).toEqual(
+        sourceButton({ commentAutomationId: COMMENT_AUTOMATION_ID }),
+      )
+    })
+
+    test("a send that names no source is left exactly as it was", async () => {
+      await send({ metadata: { type: "manual" } as never })
+
+      expect(sentParams().button).toBeUndefined()
+    })
+
+    test("an unseeded flow step, whose buttons are only the status branches, still counts", async () => {
+      mockConvertButtons.mockReturnValue(encodedFlowButtons.slice(0, 2))
+
+      await send({
+        flow: { ...flowWithQuickReply, buttons: statusButtons as never },
+        metadata: {
+          type: "sequence",
+          sequenceStepId: SEQUENCE_STEP_ID,
+        } as never,
+      })
+
+      expect(sentParams().button).toEqual(
+        sourceButton({ sequenceStepId: SEQUENCE_STEP_ID }),
+      )
+    })
+
+    test("a button bound to a flow keeps its postback", async () => {
+      await send({
+        flow: flowWithQuickReply,
+        metadata: { type: "broadcast", broadcastId: BROADCAST_ID } as never,
+      })
+
+      expect(sentParams().button).toEqual([
+        { sub_type: "quick_reply", index: 1, payload: "flow-1:fv-1:btn-qr" },
+      ])
+    })
+
+    describe("stored params, through the real variable replacement", () => {
+      beforeEach(async () => {
+        const { replaceWhatsappTemplateVariables } = await vi.importActual<
+          typeof import("../src/integration/handlers/wa-template-handler")
+        >("../src/integration/handlers/wa-template-handler")
+        mockReplaceVariables.mockImplementationOnce(
+          replaceWhatsappTemplateVariables,
+        )
+      })
+
+      test("a bound button wins over a caller's payload that lists no index", async () => {
+        await send({
+          template: {
+            ...fakeTemplate,
+            params: {
+              button: [
+                { sub_type: "url", text: "first" },
+                { sub_type: "quick_reply", payload: "CUSTOM" },
+                { sub_type: "url", text: "third" },
+              ],
+            },
+          },
+          flow: flowWithQuickReply,
+        })
+
+        expect(sentParams().button).toEqual([
+          { sub_type: "url", text: "first", index: 0 },
+          { sub_type: "url", text: "third", index: 2 },
+          { sub_type: "quick_reply", index: 1, payload: "flow-1:fv-1:btn-qr" },
+        ])
+      })
+
+      test("a null hole does not stop the send or move the entries after it", async () => {
+        await sendWhatsappTemplateMessage({
+          ...broadcastTemplateJobData,
+          broadcastId: BROADCAST_ID,
+          metadata: { type: "broadcast", broadcastId: BROADCAST_ID } as never,
+          templateData: JSON.parse(
+            '{"button":[null,null,{"sub_type":"url","text":"third"}]}',
+          ),
+        })
+
+        expect(sentParams().button).toEqual([
+          { sub_type: "url", text: "third", index: 2 },
+          ...sourceButton({ broadcastId: BROADCAST_ID }),
+        ])
+      })
+    })
+
+    test("a broadcast job sends it with the source and stores the same params", async () => {
+      mockReplaceVariables.mockResolvedValue({})
+
+      await sendWhatsappTemplateMessage({
+        ...broadcastTemplateJobData,
+        broadcastId: BROADCAST_ID,
+        metadata: { type: "broadcast", broadcastId: BROADCAST_ID } as never,
+      })
+
+      const expectedButton = sourceButton({ broadcastId: BROADCAST_ID })
+      expect(sentParams().button).toEqual(expectedButton)
+      expect(
+        mockRepositoryCreate.mock.calls[0][0].contentAttributes.template.params
+          .button,
+      ).toEqual(expectedButton)
+    })
   })
 })
 
