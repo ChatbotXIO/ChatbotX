@@ -21,3 +21,11 @@ export function adAccountItems(
     return { value: id, label: isShared ? `${name} (${id})` : name }
   })
 }
+
+/** An account's label as the picker shows it; an id the list does not have shows as itself. */
+export function adAccountLabel(
+  accounts: readonly { id: string; name?: string | null }[],
+  id: string,
+): string {
+  return adAccountItems(accounts).find((item) => item.value === id)?.label ?? id
+}

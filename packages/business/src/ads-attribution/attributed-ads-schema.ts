@@ -90,6 +90,23 @@ export const ATTRIBUTED_ADS_DEFAULT_SORT = {
   sortDirection: "asc" | "desc"
 }
 
+/**
+ * The states a row can be filtered by, as on the Campaigns tab: the object's
+ * CURRENT state on its network. `on`: still switched on (Meta: active, in
+ * review, rejected, with issues, so problems stay visible). `off`: paused or
+ * archived. `deleted`. `allButDeleted`: everything but `deleted`, rows of
+ * unknown state included. `all`: every row.
+ */
+export const ATTRIBUTED_STATUS_FILTERS = [
+  "allButDeleted",
+  "on",
+  "off",
+  "deleted",
+  "all",
+] as const
+export const attributedStatusFilters = z.enum(ATTRIBUTED_STATUS_FILTERS)
+export type AttributedStatusFilter = z.infer<typeof attributedStatusFilters>
+
 const timeFilters = adsTimeReportQuerySchema.shape
 
 export const adsAttributedAdsQuerySchema = z
@@ -119,9 +136,18 @@ export const adsAttributedAdsQuerySchema = z
       .describe(
         "Only rows of this Meta ad account (`act_<digits>`, as `id` from `ads.listReportingAdAccounts`): the rows Meta lists in it now, with our numbers of their ads. Rows of other networks, and ads Meta does not list (no `adAccountId`), are left out; totals cover the kept rows only.",
       ),
-    channel: timeFilters.channel,
-    inboxIds: timeFilters.inboxIds,
+    channel: timeFilters.channel.describe(
+      "Only this channel. Messenger: rows of the ads run by the Facebook Pages of all your Messenger inboxes (Meta's `creative.actor_id`), plus rows with our numbers on Messenger. Other channels: rows with our numbers on that channel. Our numbers count only this channel: the credited click's channel, else the conversation's own. A Messenger ad whose Page Meta did not return is listed only when it has our numbers there.",
+    ),
+    inboxIds: timeFilters.inboxIds.describe(
+      "Only these inboxes, as `id` from `inboxes.list` (an array, or comma-separated in a query string), at most 50; with `channel`, all of them must be inboxes of that channel. Messenger inboxes: rows of the ads run by that inbox's Facebook Page (`Inbox.sourceId`), plus rows with our numbers in these inboxes. Other channels: rows with our numbers there. Our numbers count only these inboxes: the credited click's inbox, else the conversation's own. An id that is not the workspace's, or is off `channel`, is a 400 `invalidInboxIds`.",
+    ),
     phoneCountMode: timeFilters.phoneCountMode,
+    status: attributedStatusFilters
+      .optional()
+      .describe(
+        "Only rows in this state on their network now (`entityStatus`): `on` (Meta active, in review, rejected or with issues; Google `ENABLED`; TikTok `ENABLE`; tracking links), `off` (paused or archived), `deleted`, `allButDeleted` (every row except deleted ones, rows of unknown state included) or `all`. Omit for `all`. Rows whose state is not known (no network row, or the network did not say; an ad the network no longer returns) are only in `allButDeleted` and `all`. `statusCounts` counts the rows of every filter but this one.",
+      ),
     campaignId: z
       .string()
       .trim()
@@ -198,17 +224,32 @@ export type ParsedAdsAttributedAdsInput = z.output<
 const nullableCount = (description: string) =>
   z.number().int().nullable().describe(description)
 
+const orderShape = z
+  .object(orderMetricsShape)
+  .omit({ ordersByNetwork: true, orderCoverage: true }).shape
+
+/** The order columns of this report: counted from `orderCoverage.countedFrom`, not blanked before the marker. */
+const countedFromOrders = <T extends z.ZodType>(column: T): T =>
+  column.describe(
+    (column.description ?? "").replace(
+      "the period is not fully counted for orders",
+      "nothing in the range is counted for orders (`orderCoverage.countedFrom`; a range that starts before orders were counted is counted from it)",
+    ),
+  )
+
 /** Our own numbers of a row or of the totals, from the attribution facts. */
 const ownMetricsShape = {
   conversations: nullableCount(
-    "Conversations started from a click on this ad or campaign (the newest click within 7 days wins). Null when the range is not fully counted (`coverage`).",
+    "Conversations started from a click on this ad or campaign (the newest click within 7 days wins). Counted from `coverage.countedFrom` to the end of the range; null when nothing in the range is counted.",
   ),
   phones: nullableCount(
-    "Phone numbers captured in conversations credited to this ad or campaign, counted by `phoneCountMode`. Distinct modes are counted on their own for every row and for the totals, never added up from other rows. Null when the range is not fully counted (`coverage`).",
+    "Phone numbers captured in conversations credited to this ad or campaign, counted by `phoneCountMode`. Distinct modes are counted on their own for every row and for the totals, never added up from other rows. Counted from `coverage.countedFrom` to the end of the range; null when nothing in the range is counted.",
   ),
-  ...z
-    .object(orderMetricsShape)
-    .omit({ ordersByNetwork: true, orderCoverage: true }).shape,
+  newOrders: countedFromOrders(orderShape.newOrders),
+  closedOrders: countedFromOrders(orderShape.closedOrders),
+  unknownOrders: countedFromOrders(orderShape.unknownOrders),
+  closeRate: countedFromOrders(orderShape.closeRate),
+  revenueByCurrency: countedFromOrders(orderShape.revenueByCurrency),
 }
 
 const ownMetricsSchema = z.object(ownMetricsShape)
@@ -241,6 +282,26 @@ const deliveryShape = {
   ...conversionMetricsShape,
 }
 
+const entityStatusShape = {
+  status: rowStatusSchema
+    .nullable()
+    .describe(
+      "The row's delivery status on the network (Meta, every level). Null for Google and TikTok (their delivery status is not read; `configuredStatus` is their switch) and when the network did not return it.",
+    ),
+  configuredStatus: z
+    .string()
+    .nullable()
+    .describe(
+      "The row's own switch on the network (Meta `status`: `ACTIVE`, `PAUSED`, ...; Google `status`: `ENABLED`, `PAUSED`, `REMOVED`; TikTok `operation_status`: `ENABLE`, `DISABLE`, `DELETE`), apart from its delivery; null when not read.",
+    ),
+  effectiveStatus: z
+    .string()
+    .nullable()
+    .describe(
+      "The network's own delivery status (Meta `effective_status`), which `status` is derived from.",
+    ),
+}
+
 const networkDataSchema = z
   .object({
     ...deliveryShape,
@@ -258,30 +319,14 @@ const networkDataSchema = z
       .describe(
         "The budget the row spends from: the campaign's when set there, else the ad set's (`ownerLevel`, `ownerId`); shown on every row under it, never added up. Google budgets are always the campaign's, with no `remaining`.",
       ),
-    status: rowStatusSchema
-      .nullable()
-      .describe(
-        "The row's delivery status on the network (Meta, every level). Null for Google (its delivery status is not read; `configuredStatus` is its switch) and when the network did not return it.",
-      ),
-    configuredStatus: z
-      .string()
-      .nullable()
-      .describe(
-        "The row's own switch on the network (Meta `status`: `ACTIVE`, `PAUSED`, ...; Google `status`: `ENABLED`, `PAUSED`, `REMOVED`), apart from its delivery; null when not read.",
-      ),
-    effectiveStatus: z
-      .string()
-      .nullable()
-      .describe(
-        "The network's own delivery status (Meta `effective_status`), which `status` is derived from.",
-      ),
+    ...entityStatusShape,
     reviewFeedback: z
       .array(adsReviewFeedbackSchema)
       .describe("Meta's review notes (`level: ad` only; empty otherwise)."),
   })
   .nullable()
   .describe(
-    "What the ad network reports for the range, in the ad account's timezone. Without `channel` and `inboxIds`, the network's own numbers at the row's level (a campaign's reach is the campaign's, never a sum of its ads). With `channel` or `inboxIds`, an ad row keeps the whole ad's numbers; a campaign or ad set row (Meta, Google and TikTok) is the sum of only its ads that have our numbers in that scope (ratios recomputed, `reach` and `frequency` null; a whole campaign's spend is never shown as filtered spend): the delivery of the selected ads, not only of the impressions that reached that inbox. TikTok (every advertiser of the connection, each in its own currency): destination clicks, website purchases, value and ROAS, paid comments, and its two conversation numbers kept apart (`tiktokDirectMessageConversations`, `tiktokMessagingAppConversations`); an Upgraded Smart+ ad is one row with its creatives added up. Null when the network did not return the row or could not be read (`networkCoverage`). `networkCoverage[].metricBasis` says which applies. `networkCapabilities` says which columns a network fills at which level: a column it does not list is null, not 0.",
+    "What the ad network reports for the range, in the ad account's timezone. Without `channel` and `inboxIds`, the network's own numbers at the row's level (a campaign's reach is the campaign's, never a sum of its ads). With `channel` or `inboxIds`, an ad row keeps the whole ad's numbers; a campaign or ad set row (Meta, Google and TikTok) is the sum of only its ads that have our numbers in that scope or (Meta, Messenger inboxes) that run from the inbox's Facebook Page (ratios recomputed, `reach` and `frequency` null; a whole campaign's spend is never shown as filtered spend): the delivery of the selected ads, not only of the impressions that reached that inbox. TikTok (every advertiser of the connection, each in its own currency): destination clicks, website purchases, value and ROAS, paid comments, and its two conversation numbers kept apart (`tiktokDirectMessageConversations`, `tiktokMessagingAppConversations`); an Upgraded Smart+ ad is one row with its creatives added up. Null when the network did not return the row or could not be read (`networkCoverage`). `networkCoverage[].metricBasis` says which applies. `networkCapabilities` says which columns a network fills at which level: a column it does not list is null, not 0.",
   )
 
 export const attributedAdsRowSchema = z.object({
@@ -358,6 +403,12 @@ export const attributedAdsRowSchema = z.object({
       "The ad account of the row when the network returned it (Meta: `act_<id>`, for an Ads Manager link; Google: the customer id; TikTok: the advertiser id); null otherwise.",
     ),
   ...ownMetricsShape,
+  entityStatus: z
+    .object(entityStatusShape)
+    .nullable()
+    .describe(
+      "The row's own state on its network, whether or not `networkData` is there (a parent row narrowed by `channel` or `inboxIds` with no ad to sum has no `networkData`, but keeps its state). What `status` filters and `statusCounts` count. Null when the network has no row for it (a row of our numbers only, an ad the network no longer returns, a tracking link).",
+    ),
   networkData: networkDataSchema,
 })
 export type AttributedAdsRow = z.infer<typeof attributedAdsRowSchema>
@@ -522,6 +573,22 @@ const rangeSchema = z.object({
   to: z.iso.datetime().describe("Exclusive, as a UTC instant."),
 })
 
+/** The coverage of this report: a range starting before the marker is counted from it (`countedFrom`), not skipped. */
+const attributedCoverageSchema = (what: string) =>
+  coverageSchema(what).extend({
+    countedFrom: z.iso
+      .datetime()
+      .nullable()
+      .describe(
+        `Our numbers of ${what}s cover this instant to the end of the range: the latest of the range's start, \`countedSince\` and the 25 months facts are kept. Null when nothing in the range is counted (counting has not started, or starts after the range).`,
+      ),
+    complete: z
+      .boolean()
+      .describe(
+        "True when the whole range is counted (`countedFrom` is the range's start). False: the range starts before `countedSince` or before the 25 months facts are kept, so only the part from `countedFrom` is counted (or nothing when `countedFrom` is null); the numbers of the uncounted part are missing, never 0.",
+      ),
+  })
+
 const readyAttributedAdsSchema = z.object({
   state: z.literal("ready"),
   level: attributedAdsLevels,
@@ -545,10 +612,25 @@ const readyAttributedAdsSchema = z.object({
     .describe(
       "Numbers after this instant can still grow: a click can be detected up to 72 hours late, and an order's state can change its `closedOrders` and revenue at any time.",
     ),
-  coverage: coverageSchema("conversation").describe(
-    "Whether the range lies fully inside the counted time of conversations and phones.",
+  coverage: attributedCoverageSchema("conversation").describe(
+    "What part of the range is counted for conversations and phones.",
   ),
-  orderCoverage: orderMetricsShape.orderCoverage,
+  orderCoverage: attributedCoverageSchema("order").describe(
+    "What part of the range is counted for orders (orders have their own start).",
+  ),
+  statusCounts: z
+    .object({
+      on: z.number().int(),
+      off: z.number().int(),
+      deleted: z.number().int(),
+      unknown: z
+        .number()
+        .int()
+        .describe("Rows whose state on the network is not known."),
+    })
+    .describe(
+      "How many rows are in each state (`entityStatus`, as `status` filters), over the rows that match every other filter (search, account, campaign, ad set, conversations) whatever `status` is. `totalCount` follows `status`; these do not.",
+    ),
   rows: z.array(attributedAdsRowSchema),
   totals: ownMetricsSchema
     .extend({

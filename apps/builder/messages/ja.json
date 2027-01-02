@@ -4722,6 +4722,27 @@
       },
       "sortCurrency": "通貨で並べ替え",
       "noMatch": "フィルターに一致するものがありません",
+      "statusFilter": {
+        "on": "オン",
+        "off": "オフ",
+        "all": "すべて",
+        "withCount": "{status} ({count, number})",
+        "showAll": "すべて表示",
+        "emptyBody": "他のステータスに、これらのフィルターに一致する行があります。"
+      },
+      "accountFilter": {
+        "clear": "広告アカウントの選択を解除"
+      },
+      "countedFrom": {
+        "conversations": "会話と電話番号は{datetime}からカウントされます",
+        "orders": "注文は{datetime}からカウントされます",
+        "all": "会話、電話番号、注文は{datetime}からカウントされます"
+      },
+      "notCountedRange": {
+        "conversations": "この期間の会話と電話番号はカウントされていません",
+        "orders": "この期間の注文はカウントされていません",
+        "all": "この期間の会話、電話番号、注文はカウントされていません"
+      },
       "notCountedTitle": "この期間は集計していません",
       "tooLarge": {
         "title": "このレポートは大きすぎます",

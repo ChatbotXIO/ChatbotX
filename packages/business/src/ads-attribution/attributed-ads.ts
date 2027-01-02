@@ -25,9 +25,11 @@ import {
   identityOfRow,
   isOutsideAccountSelection,
   matchingRows,
+  pageAdsOf,
   pageRows,
   parentsOfAdsOf,
   sortRows,
+  statusCountsOf,
   toRow,
   totalsOf,
   withAliasedAdKeys,
@@ -42,7 +44,12 @@ import {
 } from "./attributed-ads-schema"
 import { factRetentionCutoff, PROVISIONAL_WINDOW_MS } from "./constants"
 import { findCountedSince, findOrdersCountedSince } from "./counted-since"
-import { assertWorkspaceInboxes, coverageOf } from "./report-scope"
+import {
+  adPageIdsOf,
+  assertWorkspaceInboxes,
+  countedStartOf,
+  coverageOf,
+} from "./report-scope"
 import { wholeLocalDays } from "./time-buckets"
 
 /**
@@ -51,8 +58,11 @@ import { wholeLocalDays } from "./time-buckets"
  * report at that level. The range is widened to whole days of the workspace
  * timezone. The network rows are read first through their own snapshots and
  * gates (no transaction held); a network that cannot be read leaves its
- * columns empty, never our numbers. Narrowed to a channel or inboxes, a
- * parent row's network numbers are the sum of its ads with facts there.
+ * columns empty, never our numbers. Narrowed to a channel or inboxes, the rows
+ * are those with facts there and (Messenger inboxes) the ads run by their
+ * Facebook Pages; a parent row's network numbers are the sum of those ads.
+ * A range that starts before the counting did is counted from its start
+ * (`coverage.countedFrom`, `orderCoverage.countedFrom`), never blanked.
  * Search, filters and totals cover every matching row; sorting runs over all
  * of them before the page is cut. Live reads: nothing here is cached.
  */
@@ -94,9 +104,9 @@ export async function buildAdsAttributedAds(
 ): Promise<AdsAttributedAdsResult> {
   const input = adsAttributedAdsInputSchema.parse(raw)
   const { workspaceId, level } = input
-  if (input.inboxIds) {
-    await assertWorkspaceInboxes(workspaceId, input.inboxIds)
-  }
+  const inboxes = input.inboxIds
+    ? await assertWorkspaceInboxes(workspaceId, input.inboxIds, input.channel)
+    : undefined
   const [timezoneRow] = await workspaceRepository.listTimezones([workspaceId])
   const timezone = resolveTimezone(timezoneRow?.timezone ?? "")
   const requested = { from: new Date(input.from), to: new Date(input.to) }
@@ -105,13 +115,14 @@ export async function buildAdsAttributedAds(
     return { state: "tooLarge", reason: "rangeTooLong" }
   }
 
-  // Narrowed to a channel or inboxes, only rows with facts there are listed.
+  // Narrowed to a channel or inboxes, only rows with facts there (or run from the Page) are listed.
   const isNarrowed = input.channel !== undefined || input.inboxIds !== undefined
-  const [settings, countedSince, ordersCountedSince, network] =
+  const [settings, countedSince, ordersCountedSince, pageIds, network] =
     await Promise.all([
       adsSettingsService.get(workspaceId),
       findCountedSince(),
       findOrdersCountedSince(),
+      adPageIdsOf({ workspaceId, channel: input.channel, inboxes }),
       readNetworkData({
         workspaceId,
         days,
@@ -143,25 +154,36 @@ export async function buildAdsAttributedAds(
     adAccountSelections.map((selection) => selection.network),
   )
   const retentionCutoff = factRetentionCutoff()
-  const coverage = coverageOf(countedSince, days.from, retentionCutoff)
-  const orderCoverage = coverageOf(
-    ordersCountedSince,
-    days.from,
-    retentionCutoff,
-  )
+  // Each family counts from its own start: a range that begins before its
+  // marker is read from the marker, and one wholly before it is not read.
+  const conversationsFrom = countedStartOf(countedSince, days, retentionCutoff)
+  const ordersFrom = countedStartOf(ordersCountedSince, days, retentionCutoff)
+  const coverage = {
+    ...coverageOf(countedSince, days.from, retentionCutoff),
+    countedFrom: conversationsFrom?.toISOString() ?? null,
+  }
+  const orderCoverage = {
+    ...coverageOf(ordersCountedSince, days.from, retentionCutoff),
+    countedFrom: ordersFrom?.toISOString() ?? null,
+  }
   const counted = {
-    conversations: coverage.complete,
-    orders: orderCoverage.complete,
+    conversations: conversationsFrom !== null,
+    orders: ordersFrom !== null,
   }
 
+  // Every fact and phone read of the conversations uses the same scope, so no read can see a fact another left out.
   const scope: AttributedAdsScope = {
     workspaceId,
-    from: days.from,
+    from: conversationsFrom ?? days.from,
     to: days.to,
     network: input.network,
     channel: input.channel,
     inboxIds: input.inboxIds,
     ...(adAccountSelections.length > 0 ? { adAccountSelections } : {}),
+  }
+  const ordersScope: AttributedAdsScope = {
+    ...scope,
+    from: ordersFrom ?? days.from,
   }
   // Which account each listed ad is in, before any fact read filters by it.
   await recordAdOwnership({
@@ -183,7 +205,7 @@ export async function buildAdsAttributedAds(
       : [],
     counted.orders
       ? attributedAdsFactRepository
-          .countOrders(scope)
+          .countOrders(ordersScope)
           .then((groups) => withAliasedAdKeys(groups, adKeyAliases))
       : [],
     counted.conversations
@@ -216,7 +238,7 @@ export async function buildAdsAttributedAds(
     network,
     isNarrowed,
     parentsOfAd,
-    adFacts,
+    scopedAds: [...adFacts, ...pageAdsOf(network, pageIds)],
     conversations,
     orders,
     phoneRows,
@@ -224,7 +246,7 @@ export async function buildAdsAttributedAds(
   const clickedKeys =
     level === "ad" ? clickedAdKeysByAd(adKeyAliases) : undefined
   const withFactsOrAll = [...drafts.values()].filter(
-    (draft) => draft.hasFacts || !isNarrowed,
+    (draft) => draft.isInScope || !isNarrowed,
   )
   const listed = withFactsOrAll.filter(
     (draft) => !isOutsideAccountSelection(draft, level, accountScopedNetworks),
@@ -236,6 +258,10 @@ export async function buildAdsAttributedAds(
   }
   const rows = listed.map((draft) => toRow(draft, counted, clickedKeys))
   const matching = matchingRows(rows, input)
+  // The counts ignore the status filter itself: they are the options' numbers.
+  const statusCounts = statusCountsOf(
+    matchingRows(rows, { ...input, status: "all" }),
+  )
 
   let phones: number | null = null
   if (counted.conversations) {
@@ -277,6 +303,7 @@ export async function buildAdsAttributedAds(
     provisionalSince: new Date(now - PROVISIONAL_WINDOW_MS).toISOString(),
     coverage,
     orderCoverage,
+    statusCounts,
     rows: sortRows(matching, input),
     totals: totalsOf({
       rows: matching,

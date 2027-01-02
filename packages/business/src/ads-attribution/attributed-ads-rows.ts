@@ -1,4 +1,7 @@
-import { MAX_CLICKED_AD_KEYS } from "@chatbotx.io/database/partials"
+import {
+  type ContactActivityAdProvider,
+  MAX_CLICKED_AD_KEYS,
+} from "@chatbotx.io/database/partials"
 import type {
   AdKeyAlias,
   AttributedConversationGroup,
@@ -18,12 +21,16 @@ import type {
 } from "../ads-analytics/ad-performance-report-schema"
 import type { GoogleNetworkRow } from "../ads-analytics/google-network-adapter"
 import type { AdsNetworkRow } from "../ads-analytics/network-adapter"
-import type { TiktokNetworkRow } from "../ads-analytics/tiktok-network-rows"
+import {
+  type TiktokNetworkRow,
+  tiktokStatusOf,
+} from "../ads-analytics/tiktok-network-rows"
 import type { NetworkData } from "./attributed-ads-network"
 import type {
   AttributedAdsLevel,
   AttributedAdsRow,
   AttributedAdsSortKey,
+  AttributedStatusFilter,
   ParsedAdsAttributedAdsInput,
   ReadyAdsAttributedAds,
 } from "./attributed-ads-schema"
@@ -39,6 +46,8 @@ import {
 } from "./time-report-orders"
 
 type NetworkDataValue = NonNullable<AttributedAdsRow["networkData"]>
+type EntityStatus = NonNullable<AttributedAdsRow["entityStatus"]>
+type StatusGroup = "on" | "off" | "deleted"
 
 /** A row with none of the networks' own extra columns (Meta, tracking links). */
 const NO_CONVERSION_METRICS: ConversionMetrics = {
@@ -142,12 +151,14 @@ export type RowDraft = AttributedRowKey & {
   adSetName: string | null
   adAccountId: string | null
   unnamedAd: AttributedAdsRow["unnamedAd"]
-  /** Some fact of the range is credited to it (a network-only row has none). */
-  hasFacts: boolean
+  /** Listed when the report is narrowed: some fact of the range is credited to it, or it runs from the selected Page (`scopedAds`). */
+  isInScope: boolean
   conversations: number
   phones: number
   orders: OrderCounts
   revenue: Map<string, bigint>
+  /** The row's own state on its network, kept whether or not `networkData` is there. */
+  entityStatus: EntityStatus | null
   networkData: NetworkDataValue | null
 }
 
@@ -191,7 +202,9 @@ const adMapKey = (network: string | null, adKey: string): string =>
   `${network ?? ""}:${adKey}`
 
 /** A network row is listed when it delivered in the range or is not archived or deleted (as on the old Ads page). */
-const isListedRow = (row: NetworkRow): boolean =>
+const isListedRow = (
+  row: Pick<NetworkRow, "hadDelivery" | "status">,
+): boolean =>
   row.hadDelivery || (row.status !== "deleted" && row.status !== "archived")
 
 /**
@@ -277,6 +290,17 @@ export function parentsOfAdsOf(
   return [...parents.values()]
 }
 
+/** The Meta ads that run from one of the Pages (`MetaAd.pageId`), as the scoped ads a narrowed report lists without facts. */
+export const pageAdsOf = (
+  network: NetworkData,
+  pageIds: ReadonlySet<string>,
+): AttributedRowIdentity[] =>
+  network.metaAds
+    .filter(
+      (ad) => ad.pageId !== null && pageIds.has(ad.pageId) && isListedRow(ad),
+    )
+    .map((ad) => ({ network: "meta", adKey: ad.adId, campaignId: null }))
+
 /** The facts of the phone rows read per ad, as `parentsOfAdsOf` takes them. */
 export const adFactsOfPhoneRows = (
   rows: readonly AttributedPhoneRow[],
@@ -308,12 +332,103 @@ const conversionsOfRow = (row: NetworkRow): ConversionMetrics => {
     : NO_CONVERSION_METRICS
 }
 
+const NO_ENTITY_STATUS: EntityStatus = {
+  status: null,
+  configuredStatus: null,
+  effectiveStatus: null,
+}
+
+/** Which group each status word of Meta's rows (and TikTok's, through `tiktokStatusOf`) is in. */
+const GROUP_OF_ROW_STATUS: Readonly<
+  Record<NonNullable<EntityStatus["status"]>, StatusGroup | null>
+> = {
+  active: "on",
+  inReview: "on",
+  rejected: "on",
+  withIssues: "on",
+  paused: "off",
+  archived: "off",
+  deleted: "deleted",
+  unknown: null,
+}
+
+/** Google's own switch (`configuredStatus`). */
+const GROUP_OF_GOOGLE_STATUS: Readonly<Record<string, StatusGroup>> = {
+  ENABLED: "on",
+  PAUSED: "off",
+  REMOVED: "deleted",
+}
+
+/** Each network's way from its entity status to a group; a tracking link has none (it is always on). */
+const STATUS_GROUP_OF_NETWORK: Partial<
+  Record<
+    ContactActivityAdProvider,
+    (entity: EntityStatus) => StatusGroup | null | undefined
+  >
+> = {
+  meta: (entity) => GROUP_OF_ROW_STATUS[entity.status ?? "unknown"],
+  google: (entity) => GROUP_OF_GOOGLE_STATUS[entity.configuredStatus ?? ""],
+  tiktok: (entity) =>
+    GROUP_OF_ROW_STATUS[tiktokStatusOf(entity.configuredStatus)],
+}
+
+/**
+ * The group a row is in for the `status` filter, from its own state on its
+ * network (never inferred from its children or parents): null when that is
+ * not known (a row of our numbers only, a network that did not say). A
+ * tracking link is always on.
+ */
+export function statusGroupOfRow(
+  row: Pick<AttributedAdsRow, "network" | "entityStatus">,
+): StatusGroup | null {
+  if (isTrackingLinkNetwork(row.network)) {
+    return "on"
+  }
+  if (row.network === null || row.entityStatus === null) {
+    return null
+  }
+  return STATUS_GROUP_OF_NETWORK[row.network]?.(row.entityStatus) ?? null
+}
+
+/** How many rows are in each group (`statusCounts`). */
+export function statusCountsOf(
+  rows: readonly AttributedAdsRow[],
+): ReadyAdsAttributedAds["statusCounts"] {
+  const counts = { on: 0, off: 0, deleted: 0, unknown: 0 }
+  for (const row of rows) {
+    counts[statusGroupOfRow(row) ?? "unknown"] += 1
+  }
+  return counts
+}
+
+const matchesStatus = (
+  row: AttributedAdsRow,
+  status: AttributedStatusFilter,
+): boolean => {
+  const group = statusGroupOfRow(row)
+  switch (status) {
+    case "all":
+      return true
+    case "allButDeleted":
+      return group !== "deleted"
+    default:
+      return group === status
+  }
+}
+
 /** A row's network data: its numbers at its level and its entity data. */
 const networkDataOfRow = (row: NetworkRow): NetworkDataValue => ({
   currency: row.currency,
   ...row.metrics,
   ...conversionsOfRow(row),
   ...entityDataOf(row),
+})
+
+/** The row's own state on its network; Google's and TikTok's status is their switch (`configuredStatus`): their delivery is not read. */
+const entityStatusOf = (row: NetworkRow): EntityStatus => ({
+  status: isGoogleRow(row) || isTiktokRow(row) ? null : row.status,
+  configuredStatus: row.configuredStatus ?? null,
+  effectiveStatus: row.effectiveStatus ?? null,
 })
 
 const entityDataOf = (row: NetworkRow | undefined) => ({
@@ -326,10 +441,7 @@ const entityDataOf = (row: NetworkRow | undefined) => ({
             : null,
       }
     : null,
-  // Google's and TikTok's status is their switch (`configuredStatus`): their delivery is not read.
-  status: row && !isGoogleRow(row) && !isTiktokRow(row) ? row.status : null,
-  configuredStatus: row?.configuredStatus ?? null,
-  effectiveStatus: row?.effectiveStatus ?? null,
+  ...(row ? entityStatusOf(row) : NO_ENTITY_STATUS),
   reviewFeedback: row?.reviewFeedback ?? [],
 })
 
@@ -437,16 +549,18 @@ export const isOutsideAccountSelection = (
  * An ad's facts all go to the parents of the ad (`parentsOfAd`); a fact with
  * no ad key keeps the campaign its click stored (one `Ad unknown` / `Ad set
  * unknown` row per network and campaign). Narrowed (`isNarrowed`), a
- * campaign or ad set row's numbers (Meta and Google) are the sum of its ads
- * with facts (`adFacts`), ratios recomputed and reach null: a whole
- * campaign's spend is never shown as filtered spend.
+ * campaign or ad set row's numbers (Meta and Google) are the sum of its
+ * `scopedAds` (ads with facts there, and ads of the selected Page), ratios
+ * recomputed and reach null: a whole campaign's spend is never shown as
+ * filtered spend.
  */
 export function buildRowDrafts(input: {
   level: AttributedAdsLevel
   network: NetworkData
   isNarrowed: boolean
   parentsOfAd: readonly ParentsOfAd[]
-  adFacts: readonly AttributedRowIdentity[]
+  /** The ads a narrowed report lists: those with facts in its scope and those that run from the selected Page (`pageAdsOf`). */
+  scopedAds: readonly AttributedRowIdentity[]
   conversations: AttributedConversationGroup[]
   orders: AttributedOrderGroup[]
   phoneRows: AttributedPhoneRow[]
@@ -511,11 +625,12 @@ export function buildRowDrafts(input: {
       adSetName: null,
       adAccountId: null,
       unnamedAd: null,
-      hasFacts: false,
+      isInScope: false,
       conversations: 0,
       phones: 0,
       orders: { newOrders: 0, closedOrders: 0, unknownOrders: 0 },
       revenue: new Map(),
+      entityStatus: null,
       networkData: null,
     }
     drafts.set(key, created)
@@ -528,7 +643,7 @@ export function buildRowDrafts(input: {
 
   const factDraftOf = (identity: AttributedRowKey): RowDraft => {
     const draft = draftOf(identity)
-    draft.hasFacts = true
+    draft.isInScope = true
     return draft
   }
   for (const group of input.conversations) {
@@ -546,11 +661,19 @@ export function buildRowDrafts(input: {
     factDraftOf(row).phones = row.count
   }
 
+  // An ad in scope with no fact (it runs from the selected Page) still has
+  // its row, and its parents theirs even when the network lists none of them.
+  for (const ad of input.scopedAds) {
+    if (ad.adKey !== null) {
+      draftOf(identityOfFact(ad)).isInScope = true
+    }
+  }
+
   const summed = new Map<string, SummedAds>()
   if (isSummed) {
     const eligible = new Set(
-      input.adFacts.flatMap((fact) =>
-        fact.adKey === null ? [] : [adMapKey(fact.network, fact.adKey)],
+      input.scopedAds.flatMap((ad) =>
+        ad.adKey === null ? [] : [adMapKey(ad.network, ad.adKey)],
       ),
     )
     for (const ad of summableAdsOf(network)) {
@@ -718,6 +841,11 @@ function fillNetworkData(input: {
       accountOfParentsOf(accountOfParents, draft, level) ||
       null
     draft.unnamedAd = unnamedAdOf(native)
+    // A tracking link has no delivery state; the status filter counts it as on.
+    draft.entityStatus =
+      native && !isTrackingLinkNetwork(native.network)
+        ? entityStatusOf(native)
+        : null
     draft.campaignName =
       native?.campaignName ??
       (draft.shownCampaignId === null
@@ -787,6 +915,7 @@ export function toRow(
     adSetName: draft.adSetName,
     adAccountId: draft.adAccountId,
     unnamedAd: draft.unnamedAd,
+    entityStatus: draft.entityStatus,
     conversations: counted.conversations ? draft.conversations : null,
     phones: counted.conversations ? draft.phones : null,
     ...orders,
@@ -813,16 +942,19 @@ export function matchingRows(
     | "campaignId"
     | "adSetId"
     | "search"
+    | "status"
     | "withConversationsOnly"
   >,
 ): AttributedAdsRow[] {
   const needle = input.search?.toLowerCase()
+  const status = input.status ?? "all"
   return rows.filter(
     (row) =>
       (input.adAccountId === undefined ||
         row.adAccountId === input.adAccountId) &&
       (input.campaignId === undefined || row.campaignId === input.campaignId) &&
       (input.adSetId === undefined || row.adSetId === input.adSetId) &&
+      matchesStatus(row, status) &&
       (!input.withConversationsOnly || (row.conversations ?? 0) > 0) &&
       (!needle || matchesSearch(row, needle)),
   )

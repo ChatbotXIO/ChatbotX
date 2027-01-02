@@ -1499,6 +1499,27 @@
       },
       "sortCurrency": "Sortează după monedă",
       "noMatch": "Nimic nu se potrivește cu filtrele",
+      "statusFilter": {
+        "on": "Activ",
+        "off": "Dezactivat",
+        "all": "Toate",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Arată toate",
+        "emptyBody": "Există rânduri în alte stări care se potrivesc cu aceste filtre."
+      },
+      "accountFilter": {
+        "clear": "Deselectează contul de reclame"
+      },
+      "countedFrom": {
+        "conversations": "Conversațiile și numerele de telefon se numără din {datetime}",
+        "orders": "Comenzile se numără din {datetime}",
+        "all": "Conversațiile, numerele de telefon și comenzile se numără din {datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "Conversațiile și numerele de telefon nu sunt numărate în acest interval",
+        "orders": "Comenzile nu sunt numărate în acest interval",
+        "all": "Conversațiile, numerele de telefon și comenzile nu sunt numărate în acest interval"
+      },
       "notCountedTitle": "Nenumărat pentru această perioadă",
       "tooLarge": {
         "title": "Acest raport este prea mare",

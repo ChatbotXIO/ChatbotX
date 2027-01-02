@@ -20,7 +20,11 @@ export const textEncoder = new TextEncoder()
 export type Totals = ReadyAdPerformanceReport["totals"]
 
 /** A stored row: the public row always has its ad account (the schema keeps it optional for readers). */
-export type SnapshotRow = AdPerformanceRow & { adAccountId: string }
+export type SnapshotRow = AdPerformanceRow & {
+  adAccountId: string
+  /** The Facebook Page that runs the ad (its creative's `actor_id`, from the inventory or the lookup); null when Meta did not return it. */
+  pageId: string | null
+}
 
 export type Snapshot = SnapshotMeta & {
   /** Where the report's numbers came from (stored days or the network) and how late they are. */
@@ -113,6 +117,7 @@ export type LookedAd = {
   /** Only read when the numbers come from stored days (which do not carry them). */
   campaign?: { id: string; name?: string }
   adset?: { id: string; name?: string }
+  creative?: { actor_id?: string }
 }
 
 type RowSources = {
@@ -153,6 +158,7 @@ export function rowOf(adId: string, from: RowSources): SnapshotRow {
     reviewFeedback: inventory?.ad_review_feedback ?? [],
     hadDelivery: insight !== undefined,
     adAccountId,
+    pageId: inventory?.creative?.actor_id ?? looked?.creative?.actor_id ?? null,
     ...metricsOf(insight, conversations),
   }
 }

@@ -4722,6 +4722,27 @@
       },
       "sortCurrency": "Lajittele valuutan mukaan",
       "noMatch": "Mikään ei vastaa suodattimia",
+      "statusFilter": {
+        "on": "Päällä",
+        "off": "Pois",
+        "all": "Kaikki",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Näytä kaikki",
+        "emptyBody": "Muissa tiloissa on rivejä, jotka vastaavat näitä suodattimia."
+      },
+      "accountFilter": {
+        "clear": "Poista mainostilin valinta"
+      },
+      "countedFrom": {
+        "conversations": "Keskustelut ja puhelinnumerot lasketaan alkaen {datetime}",
+        "orders": "Tilaukset lasketaan alkaen {datetime}",
+        "all": "Keskustelut, puhelinnumerot ja tilaukset lasketaan alkaen {datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "Keskusteluja ja puhelinnumeroita ei lasketa tällä aikavälillä",
+        "orders": "Tilauksia ei lasketa tällä aikavälillä",
+        "all": "Keskusteluja, puhelinnumeroita ja tilauksia ei lasketa tällä aikavälillä"
+      },
       "notCountedTitle": "Ei laskettu tälle jaksolle",
       "tooLarge": {
         "title": "Tämä raportti on liian suuri",

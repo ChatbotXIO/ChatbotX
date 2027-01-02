@@ -60,4 +60,37 @@ describe("AdsPrintFilterSummary", () => {
       "ads.output.printSummary.dates: 2026-12-01 – 2026-12-01 · ads.time.filters.network: ads.time.filters.allNetworks · ads.analytics.channelFilter.label: ads.analytics.channelFilter.allChannels · ads.analytics.inboxFilter.label: ads.output.printSummary.allInboxes",
     )
   })
+
+  test("the Ads tab adds the ad account and the status", () => {
+    const summary = (
+      props: Partial<React.ComponentProps<typeof AdsPrintFilterSummary>>,
+    ) =>
+      textOf(
+        <AdsPrintFilterSummary
+          channel={null}
+          inboxIds={[]}
+          inboxOptions={INBOXES}
+          network={null}
+          range={{ from: "2026-12-01", to: "2026-12-07" }}
+          {...props}
+        />,
+      )
+
+    expect(summary({ adAccount: null, status: "allButDeleted" })).toContain(
+      "ads.campaigns.filters.account: ads.campaigns.filters.allAccounts · ads.campaigns.filters.status: ads.performance.statusFilter.all · ads.analytics.channelFilter.label",
+    )
+    expect(summary({ adAccount: "Rio", status: "on" })).toContain(
+      "ads.campaigns.filters.account: Rio · ads.campaigns.filters.status: ads.attributed.statusFilter.on",
+    )
+    expect(summary({ adAccount: "act_99", status: "deleted" })).toContain(
+      "ads.campaigns.filters.account: act_99 · ads.campaigns.filters.status: ads.performance.status.deleted",
+    )
+    expect(summary({ status: "off" })).toContain(
+      "ads.campaigns.filters.status: ads.attributed.statusFilter.off",
+    )
+    expect(summary({ status: "all" })).toContain(
+      "ads.campaigns.filters.status: ads.attributed.statusFilter.all",
+    )
+    expect(summary({})).not.toContain("ads.campaigns.filters")
+  })
 })

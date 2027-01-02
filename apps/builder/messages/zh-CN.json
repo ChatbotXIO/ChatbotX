@@ -867,6 +867,27 @@
       },
       "sortCurrency": "按币种排序",
       "noMatch": "没有符合筛选条件的内容",
+      "statusFilter": {
+        "on": "开启",
+        "off": "关闭",
+        "all": "全部",
+        "withCount": "{status} ({count, number})",
+        "showAll": "显示全部",
+        "emptyBody": "其他状态下有符合这些筛选条件的行。"
+      },
+      "accountFilter": {
+        "clear": "取消选择广告账户"
+      },
+      "countedFrom": {
+        "conversations": "对话和电话号码自 {datetime} 起计入",
+        "orders": "订单自 {datetime} 起计入",
+        "all": "对话、电话号码和订单自 {datetime} 起计入"
+      },
+      "notCountedRange": {
+        "conversations": "此时间范围内未统计对话和电话号码",
+        "orders": "此时间范围内未统计订单",
+        "all": "此时间范围内未统计对话、电话号码和订单"
+      },
       "notCountedTitle": "该时段未统计",
       "tooLarge": {
         "title": "此报告过大",

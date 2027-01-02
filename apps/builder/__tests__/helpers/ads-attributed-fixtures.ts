@@ -76,6 +76,11 @@ export const attributedRow = (
   adSetName: "Women 25-34",
   adAccountId: "act_9",
   unnamedAd: null,
+  entityStatus: {
+    status: "active",
+    configuredStatus: "ACTIVE",
+    effectiveStatus: "ACTIVE",
+  },
   conversations: 4,
   phones: 3,
   newOrders: 2,
@@ -169,8 +174,17 @@ export const attributedReport = (
   phoneCountMode: "perAdClick",
   dataAsOf: "2026-12-24T00:00:00.000Z",
   provisionalSince: "2026-12-21T00:00:00.000Z",
-  coverage: { countedSince: "2026-12-01T00:00:00.000Z", complete: true },
-  orderCoverage: { countedSince: "2026-12-01T00:00:00.000Z", complete: true },
+  coverage: {
+    countedSince: "2026-12-01T00:00:00.000Z",
+    complete: true,
+    countedFrom: ATTRIBUTED_RANGE.from,
+  },
+  orderCoverage: {
+    countedSince: "2026-12-01T00:00:00.000Z",
+    complete: true,
+    countedFrom: ATTRIBUTED_RANGE.from,
+  },
+  statusCounts: { on: 1, off: 0, deleted: 0, unknown: 1 },
   rows: [
     attributedRow(),
     attributedRow({
@@ -183,6 +197,7 @@ export const attributedReport = (
       adSetId: null,
       adSetName: null,
       adAccountId: null,
+      entityStatus: null,
       networkData: null,
     }),
   ],

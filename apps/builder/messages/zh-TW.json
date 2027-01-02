@@ -5326,6 +5326,27 @@
       },
       "sortCurrency": "依幣別排序",
       "noMatch": "沒有符合篩選條件的內容",
+      "statusFilter": {
+        "on": "開啟",
+        "off": "關閉",
+        "all": "全部",
+        "withCount": "{status} ({count, number})",
+        "showAll": "顯示全部",
+        "emptyBody": "其他狀態下有符合這些篩選條件的列。"
+      },
+      "accountFilter": {
+        "clear": "取消選擇廣告帳號"
+      },
+      "countedFrom": {
+        "conversations": "對話和電話號碼自 {datetime} 起計入",
+        "orders": "訂單自 {datetime} 起計入",
+        "all": "對話、電話號碼和訂單自 {datetime} 起計入"
+      },
+      "notCountedRange": {
+        "conversations": "此時間範圍內未統計對話和電話號碼",
+        "orders": "此時間範圍內未統計訂單",
+        "all": "此時間範圍內未統計對話、電話號碼和訂單"
+      },
       "notCountedTitle": "該期間未統計",
       "tooLarge": {
         "title": "此報表過大",

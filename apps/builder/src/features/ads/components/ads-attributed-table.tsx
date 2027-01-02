@@ -181,25 +181,24 @@ function NetworkBadge({
   )
 }
 
-/** Delivery, the row's own switch and its review: three facts, read only. */
-function RowStatus({ data }: { data: AttributedAdsRow["networkData"] }) {
+/** Delivery (the row's own state, kept when the network numbers are not there) and its review: read only. */
+function RowStatus({ row }: { row: AttributedAdsRow }) {
   const t = useTranslations()
-  if (!data) {
-    return null
-  }
-  if (!(data.status || data.reviewFeedback.length > 0)) {
+  const status = row.entityStatus?.status
+  const reviewFeedback = row.networkData?.reviewFeedback ?? []
+  if (!(status || reviewFeedback.length > 0)) {
     return null
   }
   return (
     <span className="flex gap-x-2 whitespace-nowrap text-muted-foreground text-xs">
-      {data.status ? (
+      {status ? (
         <span>
           {t("ads.attributed.status.delivery", {
-            status: t(`ads.performance.status.${data.status}`),
+            status: t(`ads.performance.status.${status}`),
           })}
         </span>
       ) : null}
-      {data.reviewFeedback.length > 0 ? (
+      {reviewFeedback.length > 0 ? (
         <Tooltip>
           <TooltipTrigger
             render={
@@ -210,12 +209,12 @@ function RowStatus({ data }: { data: AttributedAdsRow["networkData"] }) {
             }
           >
             {t("ads.attributed.status.review", {
-              count: data.reviewFeedback.length,
+              count: reviewFeedback.length,
             })}
           </TooltipTrigger>
           <TooltipContent className="max-w-xs">
             <ul className="flex flex-col gap-1">
-              {data.reviewFeedback.map((note) => (
+              {reviewFeedback.map((note) => (
                 <li key={`${note.policy}:${note.message ?? ""}`}>
                   {note.message
                     ? `${note.policy}: ${note.message}`
@@ -308,7 +307,7 @@ function NameCell({
           {t("ads.attributed.row.performanceMax")}
         </span>
       ) : null}
-      <RowStatus data={row.networkData} />
+      <RowStatus row={row} />
       {first ? (
         // On a phone the first number sits under the name: no sideways scroll to see it.
         <span className="flex gap-1 whitespace-nowrap text-xs sm:hidden">

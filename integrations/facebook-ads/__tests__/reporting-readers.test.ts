@@ -20,6 +20,7 @@ import { DEFAULT_API_VERSION } from "../src/constants"
 import { FacebookAdsException, GraphReadStoppedError } from "../src/exception"
 import {
   ALL_ADS_EFFECTIVE_STATUSES,
+  ID_LOOKUP_EFFECTIVE_STATUSES,
   MESSAGING_CONVERSATION_STARTED_ACTION_TYPE,
 } from "../src/messaging-ads/constants"
 
@@ -471,7 +472,9 @@ describe("listAccountAds", () => {
               ad_review_feedback: { global: { Policy: "Why" } },
               campaign: { id: "c", name: "C" },
               adset: { id: "s" },
+              creative: { actor_id: "page-1" },
             },
+            { id: "ad2", name: "B" },
           ],
         })
       }),
@@ -488,7 +491,7 @@ describe("listAccountAds", () => {
       ),
     )
     expect(fields).toBe(
-      "id,name,status,effective_status,issues_info,ad_review_feedback,campaign{id,name},adset{id,name}",
+      "id,name,status,effective_status,issues_info,ad_review_feedback,campaign{id,name},adset{id,name},creative{actor_id}",
     )
     expect(data[0]).toMatchObject({
       status: "ACTIVE",
@@ -496,8 +499,95 @@ describe("listAccountAds", () => {
       adset: { id: "s" },
       issues_info: [],
       ad_review_feedback: [{ policy: "Policy", message: "Why" }],
+      creative: { actor_id: "page-1" },
     })
+    expect(data[1]?.creative).toBeUndefined()
     expect(truncated).toBe(false)
+  })
+})
+
+describe("listAdsByIds", () => {
+  const lookup = { accessToken: "T", adAccountId: "act_9", adIds: ["1", "2"] }
+  const captureRequest = () => {
+    const seen: { fields: string | null; statuses: string[]; ids: string[] } = {
+      fields: null,
+      statuses: [],
+      ids: [],
+    }
+    server.use(
+      http.get(`${BASE}/act_9/ads`, ({ request }) => {
+        const params = new URL(request.url).searchParams
+        seen.fields = params.get("fields")
+        seen.statuses = JSON.parse(params.get("effective_status") ?? "[]")
+        seen.ids = JSON.parse(params.get("filtering") ?? "[]")[0]?.value ?? []
+        return HttpResponse.json({
+          data: [
+            { id: "1", name: "A", creative: { actor_id: "page-1" } },
+            { id: "2", name: "B" },
+          ],
+        })
+      }),
+    )
+    return seen
+  }
+
+  test.each([
+    [
+      "minimal fields for status and management reads",
+      {},
+      "id,name,status,effective_status",
+    ],
+    [
+      "parents for a report of stored days",
+      { withParents: true },
+      "id,name,status,effective_status,campaign{id,name},adset{id,name}",
+    ],
+    [
+      "the Page identity for a report",
+      { withPageIdentity: true },
+      "id,name,status,effective_status,creative{actor_id}",
+    ],
+    [
+      "parents and the Page identity",
+      { withParents: true, withPageIdentity: true },
+      "id,name,status,effective_status,campaign{id,name},adset{id,name},creative{actor_id}",
+    ],
+  ])("requests %s", async (_name, options, fields) => {
+    const seen = captureRequest()
+
+    await listAdsByIds({ ...lookup, ...options })
+
+    expect(seen.fields).toBe(fields)
+  })
+
+  test("names every status but DELETED, which Meta refuses on a filtered read (400, code 100, subcode 1815001)", async () => {
+    const seen = captureRequest()
+
+    await listAdsByIds(lookup)
+
+    expect(seen.statuses).toEqual(ID_LOOKUP_EFFECTIVE_STATUSES)
+    expect(seen.statuses).not.toContain("DELETED")
+    expect(seen.statuses).toHaveLength(ALL_ADS_EFFECTIVE_STATUSES.length - 1)
+    expect(seen.ids).toEqual(["1", "2"])
+  })
+
+  test("parses the creative's Page when present and leaves it absent otherwise", async () => {
+    captureRequest()
+
+    const ads = await listAdsByIds({ ...lookup, withPageIdentity: true })
+
+    expect(ads[0]?.creative).toEqual({ actor_id: "page-1" })
+    expect(ads[1]?.creative).toBeUndefined()
+  })
+
+  test("returns fewer ads than asked when Meta leaves a deleted one out", async () => {
+    server.use(
+      http.get(`${BASE}/act_9/ads`, () =>
+        HttpResponse.json({ data: [{ id: "1", name: "A" }] }),
+      ),
+    )
+
+    await expect(listAdsByIds(lookup)).resolves.toHaveLength(1)
   })
 })
 

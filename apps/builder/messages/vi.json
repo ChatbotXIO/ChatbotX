@@ -5012,6 +5012,27 @@
       },
       "sortCurrency": "Sắp xếp theo loại tiền",
       "noMatch": "Không có dòng nào khớp bộ lọc",
+      "statusFilter": {
+        "on": "Đang bật",
+        "off": "Đã tắt",
+        "all": "Tất cả",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Xem tất cả",
+        "emptyBody": "Các trạng thái khác có dòng khớp với bộ lọc này."
+      },
+      "accountFilter": {
+        "clear": "Bỏ chọn tài khoản"
+      },
+      "countedFrom": {
+        "conversations": "Hội thoại và SĐT tính từ {datetime}",
+        "orders": "Đơn hàng tính từ {datetime}",
+        "all": "Hội thoại, SĐT và đơn hàng tính từ {datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "Chưa đếm hội thoại và SĐT trong khoảng này",
+        "orders": "Chưa đếm đơn hàng trong khoảng này",
+        "all": "Chưa đếm hội thoại, SĐT và đơn hàng trong khoảng này"
+      },
       "notCountedTitle": "Chưa đếm cho khoảng thời gian này",
       "tooLarge": {
         "title": "Báo cáo quá lớn",

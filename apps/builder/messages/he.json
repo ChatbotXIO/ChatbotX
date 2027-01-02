@@ -2084,6 +2084,27 @@
       },
       "sortCurrency": "מיין לפי מטבע",
       "noMatch": "שום דבר לא תואם למסננים",
+      "statusFilter": {
+        "on": "פעיל",
+        "off": "כבוי",
+        "all": "הכול",
+        "withCount": "{status} ({count, number})",
+        "showAll": "הצג הכול",
+        "emptyBody": "יש שורות בסטטוסים אחרים שמתאימות למסננים האלה."
+      },
+      "accountFilter": {
+        "clear": "בטל בחירת חשבון מודעות"
+      },
+      "countedFrom": {
+        "conversations": "שיחות ומספרי טלפון נספרים החל מ-{datetime}",
+        "orders": "הזמנות נספרות החל מ-{datetime}",
+        "all": "שיחות, מספרי טלפון והזמנות נספרים החל מ-{datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "שיחות ומספרי טלפון אינם נספרים בטווח זה",
+        "orders": "הזמנות אינן נספרות בטווח זה",
+        "all": "שיחות, מספרי טלפון והזמנות אינם נספרים בטווח זה"
+      },
       "notCountedTitle": "לא נספר לתקופה הזו",
       "tooLarge": {
         "title": "הדוח הזה גדול מדי",

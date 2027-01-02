@@ -4722,6 +4722,27 @@
       },
       "sortCurrency": "Urutkan menurut mata uang",
       "noMatch": "Tidak ada yang cocok dengan filter",
+      "statusFilter": {
+        "on": "Aktif",
+        "off": "Nonaktif",
+        "all": "Semua",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Lihat semua",
+        "emptyBody": "Ada baris di status lain yang cocok dengan filter ini."
+      },
+      "accountFilter": {
+        "clear": "Hapus pilihan akun iklan"
+      },
+      "countedFrom": {
+        "conversations": "Percakapan dan nomor telepon dihitung sejak {datetime}",
+        "orders": "Pesanan dihitung sejak {datetime}",
+        "all": "Percakapan, nomor telepon, dan pesanan dihitung sejak {datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "Percakapan dan nomor telepon tidak dihitung pada rentang ini",
+        "orders": "Pesanan tidak dihitung pada rentang ini",
+        "all": "Percakapan, nomor telepon, dan pesanan tidak dihitung pada rentang ini"
+      },
       "notCountedTitle": "Tidak dihitung untuk periode ini",
       "tooLarge": {
         "title": "Laporan ini terlalu besar",

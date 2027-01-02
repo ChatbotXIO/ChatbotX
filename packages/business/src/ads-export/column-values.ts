@@ -153,8 +153,10 @@ function ownValue(
       if (metrics.closeRate !== null) {
         return { kind: "rate", value: metrics.closeRate }
       }
-      // A null rate in a fully counted range is a division by zero, not a gap.
-      return report.orderCoverage.complete ? NONE : ORDERS_NOT_COUNTED
+      // A null rate with some of the range counted is a division by zero, not a gap.
+      return report.orderCoverage.countedFrom === null
+        ? ORDERS_NOT_COUNTED
+        : NONE
     case "revenue":
       return metrics.revenueByCurrency === null
         ? ORDERS_NOT_COUNTED

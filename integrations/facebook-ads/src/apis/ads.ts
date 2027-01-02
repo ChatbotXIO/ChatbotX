@@ -16,13 +16,16 @@ import {
 } from "../lib/http-client"
 import {
   ALL_ADS_EFFECTIVE_STATUSES,
+  ID_LOOKUP_EFFECTIVE_STATUSES,
   META_STATUS,
 } from "../messaging-ads/constants"
 import type { CreateAdInput, MetaAd } from "../messaging-ads/types"
 import { adReviewFeedbackSchema, issuesInfoSchema } from "./ad-entities"
 
 const AD_FIELDS = "id,name,status,effective_status"
-const AD_FIELDS_WITH_PARENTS = `${AD_FIELDS},campaign{id,name},adset{id,name}`
+const PARENT_FIELDS = "campaign{id,name},adset{id,name}"
+/** The Page that runs the ad: Ad Creative `actor_id` ("The actor ID (Page ID) of this creative"). */
+const PAGE_IDENTITY_FIELD = "creative{actor_id}"
 
 const adSchema = z.object({
   id: z.string().trim().min(1),
@@ -33,9 +36,13 @@ const adSchema = z.object({
 
 const idNameSchema = z.object({ id: z.string(), name: z.string().optional() })
 
+/** `creative` is absent when the field was not asked for or Meta did not return it. */
+const creativeSchema = z.object({ actor_id: z.string().optional() })
+
 const adWithParentsSchema = adSchema.extend({
   campaign: idNameSchema.optional(),
   adset: idNameSchema.optional(),
+  creative: creativeSchema.optional(),
 })
 type AdWithParents = z.infer<typeof adWithParentsSchema>
 
@@ -93,7 +100,8 @@ const ID_FILTER_CHUNK = 50
  * Meta removed the root multi-id read (`GET /?ids=a,b`, removed from v26.0), so
  * ads are read from their ad account's edge with an `id IN` filter, chunked and
  * never one call per id. A filtered read drops non-ACTIVE ads unless
- * `effective_status` widens it.
+ * `effective_status` widens it (without `DELETED`, which Meta refuses on a
+ * filtered read: a deleted ad is not returned, see `ID_LOOKUP_EFFECTIVE_STATUSES`).
  */
 export function listAdsByIds(input: {
   accessToken: string
@@ -101,10 +109,17 @@ export function listAdsByIds(input: {
   adIds: string[]
   /** Also read each ad's campaign and ad set (id and name): a report that has no insights row to take them from (its numbers are stored) needs them. */
   withParents?: boolean
+  /** Also read each ad's creative `actor_id` (the Page that runs it): the reporting lookups ask for it; management and status reads keep their minimal fields. */
+  withPageIdentity?: boolean
   /** Asked before every request (each chunk and page); true aborts the lookup with `GraphReadStoppedError`. */
   shouldStop?: () => Promise<boolean>
 }): Promise<AdWithParents[]> {
   const { accessToken, adAccountId, adIds, shouldStop, withParents } = input
+  const fields = [
+    AD_FIELDS,
+    ...(withParents ? [PARENT_FIELDS] : []),
+    ...(input.withPageIdentity ? [PAGE_IDENTITY_FIELD] : []),
+  ].join(",")
   if (adIds.length === 0) {
     return Promise.resolve([])
   }
@@ -117,11 +132,11 @@ export function listAdsByIds(input: {
       const rows = await fetchAllPages<unknown>(
         endpoint,
         {
-          fields: withParents ? AD_FIELDS_WITH_PARENTS : AD_FIELDS,
+          fields,
           filtering: JSON.stringify([
             { field: "id", operator: "IN", value: chunk },
           ]),
-          effective_status: JSON.stringify(ALL_ADS_EFFECTIVE_STATUSES),
+          effective_status: JSON.stringify(ID_LOOKUP_EFFECTIVE_STATUSES),
           limit: String(ADS_PAGE_LIMIT),
           access_token: accessToken,
         },
@@ -133,12 +148,12 @@ export function listAdsByIds(input: {
   })
 }
 
-const ACCOUNT_AD_FIELDS =
-  "id,name,status,effective_status,issues_info,ad_review_feedback,campaign{id,name},adset{id,name}"
+const ACCOUNT_AD_FIELDS = `id,name,status,effective_status,issues_info,ad_review_feedback,${PARENT_FIELDS},${PAGE_IDENTITY_FIELD}`
 
 const accountAdSchema = adSchema.extend({
   campaign: idNameSchema.optional(),
   adset: idNameSchema.optional(),
+  creative: creativeSchema.optional(),
   issues_info: issuesInfoSchema,
   ad_review_feedback: adReviewFeedbackSchema,
 })

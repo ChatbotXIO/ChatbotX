@@ -5708,6 +5708,27 @@
       },
       "sortCurrency": "Valyuta üzrə sırala",
       "noMatch": "Filtrlərə uyğun heç nə yoxdur",
+      "statusFilter": {
+        "on": "Aktiv",
+        "off": "Söndürülüb",
+        "all": "Hamısı",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Hamısını göstər",
+        "emptyBody": "Digər statuslarda bu filtrlərə uyğun sətirlər var."
+      },
+      "accountFilter": {
+        "clear": "Reklam hesabı seçimini sil"
+      },
+      "countedFrom": {
+        "conversations": "Söhbətlər və telefon nömrələri {datetime} tarixindən hesablanır",
+        "orders": "Sifarişlər {datetime} tarixindən hesablanır",
+        "all": "Söhbətlər, telefon nömrələri və sifarişlər {datetime} tarixindən hesablanır"
+      },
+      "notCountedRange": {
+        "conversations": "Bu aralıqda söhbətlər və telefon nömrələri hesablanmır",
+        "orders": "Bu aralıqda sifarişlər hesablanmır",
+        "all": "Bu aralıqda söhbətlər, telefon nömrələri və sifarişlər hesablanmır"
+      },
       "notCountedTitle": "Bu dövr üçün sayılmayıb",
       "tooLarge": {
         "title": "Bu hesabat çox böyükdür",

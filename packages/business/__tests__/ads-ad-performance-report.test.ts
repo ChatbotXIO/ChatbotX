@@ -98,6 +98,8 @@ describe("row set", () => {
         insightRow("1"),
         insightRow("3"),
         insightRow("4"),
+        insightRow("5"),
+        insightRow("6"),
         insightRow("9"),
       ],
       truncated: false,
@@ -105,6 +107,8 @@ describe("row set", () => {
     mocks.lookup.mockResolvedValue([
       { id: "3", name: "Old", effective_status: "ARCHIVED" },
       { id: "4", name: "Gone", effective_status: "DELETED" },
+      { id: "5", name: "Running", effective_status: "ACTIVE" },
+      { id: "6", name: "Stopped", effective_status: "PAUSED" },
     ])
     mocks.funnel.mockResolvedValue(
       countsOf([
@@ -121,7 +125,9 @@ describe("row set", () => {
     })
 
     const byId = Object.fromEntries(report.rows.map((row) => [row.adId, row]))
-    expect(Object.keys(byId).sort()).toEqual(["1", "2", "3", "9"])
+    expect(Object.keys(byId).sort()).toEqual(["1", "2", "3", "5", "6", "9"])
+    expect(byId["5"]?.status).toBe("active")
+    expect(byId["6"]?.status).toBe("paused")
     expect(byId["2"]).toMatchObject({
       hadDelivery: false,
       spend: 0,
@@ -137,7 +143,13 @@ describe("row set", () => {
     // one batched status lookup covers the insight ids the inventory lacks.
     expect(mocks.funnel.mock.calls[0][0].adIds).toBeUndefined()
     expect(mocks.lookup).toHaveBeenCalledTimes(1)
-    expect(mocks.lookup.mock.calls[0][0].adIds.sort()).toEqual(["3", "4", "9"])
+    expect(mocks.lookup.mock.calls[0][0].adIds.sort()).toEqual([
+      "3",
+      "4",
+      "5",
+      "6",
+      "9",
+    ])
     expect(report.totals.conversations).toBe(4)
     expect(report.unattributed).toEqual({ conversations: 7 })
 
@@ -169,6 +181,143 @@ describe("row set", () => {
       hadDelivery: true,
       spend: 0,
     })
+  })
+})
+
+describe("Page identity and cache versions", () => {
+  test("every row carries the Page of its ad: the inventory's creative, else the lookup's, else null", async () => {
+    mocks.inventory.mockResolvedValue({
+      data: [
+        adRow("1", { creative: { actor_id: "page-inventory" } }),
+        adRow("2"),
+      ],
+      truncated: false,
+    })
+    mocks.adInsights.mockResolvedValue({
+      data: [insightRow("1"), insightRow("3"), insightRow("4")],
+      truncated: false,
+    })
+    mocks.lookup.mockResolvedValue([
+      { id: "3", name: "Old", creative: { actor_id: "page-lookup" } },
+      { id: "4", name: "No creative" },
+    ])
+
+    const report = await ready({ perPage: 100 })
+
+    const pageOf = Object.fromEntries(
+      report.rows.map((row) => [
+        row.adId,
+        (row as { pageId?: unknown }).pageId,
+      ]),
+    )
+    expect(pageOf).toEqual({
+      "1": "page-inventory",
+      "2": null,
+      "3": "page-lookup",
+      "4": null,
+    })
+  })
+
+  test("the status lookup asks for the Page identity; a lookup that returns fewer ads than asked still builds every row", async () => {
+    mocks.inventory.mockResolvedValue({ data: [adRow("1")], truncated: false })
+    mocks.adInsights.mockResolvedValue({
+      data: [
+        insightRow("1"),
+        insightRow("gone", {
+          ad_name: "Insight name",
+          campaign_id: "cg",
+          campaign_name: "Insight campaign",
+          adset_id: "sg",
+          adset_name: "Insight set",
+        }),
+        insightRow("kept"),
+      ],
+      truncated: false,
+    })
+    // Meta does not return a deleted ad: only one of the two asked ids comes back.
+    mocks.lookup.mockResolvedValue([{ id: "kept", name: "Kept" }])
+
+    const report = await ready({ perPage: 100 })
+
+    expect(mocks.lookup.mock.calls[0][0]).toMatchObject({
+      adIds: expect.arrayContaining(["gone", "kept"]),
+      withPageIdentity: true,
+    })
+    expect(report.rows.map((row) => row.adId).sort()).toEqual([
+      "1",
+      "gone",
+      "kept",
+    ])
+    const gone = report.rows.find((row) => row.adId === "gone")
+    // Live days: the insights row still names the ad and its parents.
+    expect(gone).toMatchObject({
+      adName: "Insight name",
+      campaignId: "cg",
+      campaignName: "Insight campaign",
+      adSetId: "sg",
+      adSetName: "Insight set",
+      status: "unknown",
+      spend: 10,
+    })
+  })
+
+  test("the inventory is cached under a versioned key", async () => {
+    await ready()
+
+    const inventoryKeys = [...mocks.swr.keys()].filter((key) =>
+      key.startsWith("ads:report:inventory"),
+    )
+    expect(inventoryKeys).toHaveLength(1)
+    expect(
+      inventoryKeys[0]?.startsWith("ads:report:inventory:v2:1:act_1:"),
+    ).toBe(true)
+  })
+
+  test.each([
+    ["fresh", 0],
+    ["stale", 20 * MINUTE],
+  ])("a %s snapshot of the previous fields version is never served, even by its explicit id", async (_state, age) => {
+    const current = await ready()
+    const pointerKey = [...mocks.kv.keys()].find((key) =>
+      key.startsWith("ads:report:ptr:"),
+    )
+    const bodyKey = `ads:report:snap:1:${current.snapshotId}`
+    const envelope = JSON.parse(mocks.kv.get(bodyKey)?.value ?? "null") as {
+      snapshot: { id: string; builtAt: number }
+      keyHash: string
+    }
+    // The same key of the previous fields version (the harness hashes to `hash:<payload>`).
+    const payload = JSON.parse(
+      envelope.keyHash.slice("hash:".length),
+    ) as unknown[]
+    // `reportKeyHash`: the fields version is the ninth part of the key.
+    const versionAt = 8
+    expect(payload[versionAt]).toBe(9)
+    const oldHash = `hash:${JSON.stringify(payload.map((part, at) => (at === versionAt ? 8 : part)))}`
+    const oldSnapshot = {
+      ...envelope.snapshot,
+      id: "old-snapshot",
+      builtAt: Date.now() - age,
+    }
+    mocks.kv.delete(bodyKey)
+    mocks.kv.delete(pointerKey ?? "")
+    mocks.kv.set("ads:report:snap:1:old-snapshot", {
+      value: JSON.stringify({ snapshot: oldSnapshot, keyHash: oldHash }),
+      expiresAt: null,
+    })
+    mocks.kv.set(`ads:report:ptr:${oldHash}`, {
+      value: JSON.stringify({
+        id: "old-snapshot",
+        builtAt: oldSnapshot.builtAt,
+      }),
+      expiresAt: null,
+    })
+    const insightCalls = mocks.adInsights.mock.calls.length
+
+    const report = await ready({ snapshotId: "old-snapshot" })
+
+    expect(report.snapshotId).not.toBe("old-snapshot")
+    expect(mocks.adInsights.mock.calls.length).toBeGreaterThan(insightCalls)
   })
 })
 

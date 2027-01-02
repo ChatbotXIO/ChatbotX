@@ -20,6 +20,7 @@ import {
 
 const mocks = vi.hoisted(() => ({
   getAttributedAds: vi.fn(),
+  listReportingAdAccounts: vi.fn(),
   getViewPreferences: vi.fn(),
   updateViewPreferences: vi.fn(),
   updateEntityStatus: vi.fn(),
@@ -103,6 +104,7 @@ vi.mock("@/lib/orpc/orpc", () => ({
   client: {
     adsAPI: {
       getAttributedAds: mocks.getAttributedAds,
+      listReportingAdAccounts: mocks.listReportingAdAccounts,
       getViewPreferences: mocks.getViewPreferences,
       updateViewPreferences: mocks.updateViewPreferences,
       updateEntityStatus: mocks.updateEntityStatus,
@@ -140,6 +142,13 @@ describe("AdsAttributedView", () => {
     vi.stubGlobal("PointerEvent", MouseEvent)
     window.localStorage.clear()
     mocks.getAttributedAds.mockReset()
+    mocks.listReportingAdAccounts.mockReset()
+    mocks.listReportingAdAccounts.mockResolvedValue({
+      data: [],
+      otherNetworks: [],
+      complete: true,
+      sources: [],
+    })
     mocks.getViewPreferences.mockReset()
     mocks.getViewPreferences.mockResolvedValue({
       columns: null,
@@ -396,6 +405,7 @@ describe("AdsAttributedView", () => {
     const notCounted = {
       countedSince: "2026-12-11T00:00:00.000Z",
       complete: false,
+      countedFrom: null,
     }
     mocks.getAttributedAds.mockResolvedValue(
       report({
@@ -714,7 +724,12 @@ describe("AdsAttributedView", () => {
     root = createRoot(container)
 
     mocks.getAttributedAds.mockResolvedValue(
-      report({ rows: [], totalCount: 0, pageCount: 0 }),
+      report({
+        rows: [],
+        totalCount: 0,
+        pageCount: 0,
+        statusCounts: { on: 0, off: 0, deleted: 0, unknown: 0 },
+      }),
     )
     render()
     await vi.waitFor(() =>
@@ -727,7 +742,12 @@ describe("AdsAttributedView", () => {
 
   test("a search with no match keeps the table and offers to clear the filters", async () => {
     mocks.getAttributedAds.mockResolvedValue(
-      report({ rows: [], totalCount: 0, pageCount: 0 }),
+      report({
+        rows: [],
+        totalCount: 0,
+        pageCount: 0,
+        statusCounts: { on: 0, off: 0, deleted: 0, unknown: 0 },
+      }),
     )
 
     render("from=2026-12-10&to=2026-12-12&q=nothing")
@@ -1083,9 +1103,12 @@ describe("AdsAttributedView", () => {
       report({
         rows: [
           row({
-            networkData: networkData({
+            entityStatus: {
               status: "rejected",
               configuredStatus: "PAUSED",
+              effectiveStatus: "DISAPPROVED",
+            },
+            networkData: networkData({
               reviewFeedback: [{ policy: "Prohibited content", message: null }],
             }),
           }),
@@ -1104,5 +1127,17 @@ describe("AdsAttributedView", () => {
     expect(name).not.toContain("ads.attributed.status.switch")
     expect(name).toContain('ads.attributed.status.review {"count":1}')
     expect(container.querySelector("tbody [role=switch]")).toBeNull()
+  })
+
+  test("a tracking link row shows no delivery line", async () => {
+    mocks.getAttributedAds.mockResolvedValue(
+      report({ rows: [row({ entityStatus: null })], totalCount: 1 }),
+    )
+
+    render()
+    await waitForTable()
+
+    const name = container.querySelector("tbody th")?.textContent ?? ""
+    expect(name).not.toContain("ads.attributed.status.delivery")
   })
 })

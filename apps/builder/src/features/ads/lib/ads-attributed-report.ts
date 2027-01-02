@@ -2,6 +2,7 @@ import type {
   AttributedAdsLevel,
   AttributedAdsNetworkCoverage,
   AttributedAdsRow,
+  AttributedStatusFilter,
   ReadyAdsAttributedAds,
 } from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
 import type { useTranslations } from "next-intl"
@@ -19,6 +20,15 @@ export function sortCurrencies(totals: AttributedAdsTotals): string[] {
 }
 
 type Translate = ReturnType<typeof useTranslations>
+
+/** The status filter's choices in words: the Campaigns tab's labels where it has them. */
+export const ATTRIBUTED_STATUS_LABEL_KEYS = {
+  allButDeleted: "ads.performance.statusFilter.all",
+  on: "ads.attributed.statusFilter.on",
+  off: "ads.attributed.statusFilter.off",
+  deleted: "ads.performance.status.deleted",
+  all: "ads.attributed.statusFilter.all",
+} as const satisfies Record<AttributedStatusFilter, string>
 
 /** A Google ad type (`AdType`) in words; a type without a translation shows as Google names it. */
 const adTypeLabel = (type: string, t: Translate): string => {

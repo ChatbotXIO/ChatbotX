@@ -29,6 +29,7 @@ import { useAdsEntityControls } from "../hooks/use-ads-entity-controls"
 import type { AdsFactReportInboxOption } from "../hooks/use-ads-fact-report-range"
 import type { AdsInboxOption } from "../hooks/use-ads-report-scope"
 import { useAdsViewPreferences } from "../hooks/use-ads-view-preferences"
+import { adAccountLabel } from "../lib/ad-account-items"
 import {
   formatAttributedRowName,
   isProvisionalRange,
@@ -41,6 +42,7 @@ import { buildClickedAdContactsHref } from "../lib/build-clicked-ad-contacts-hre
 import { AdsAttributedFilters } from "./ads-attributed-filters"
 import {
   AdsAttributedInfoTip,
+  AdsCountedFromNotice,
   AdsMetaInsightsNotice,
   AdsNetworkCoverageNotice,
   AdsPerformanceMaxNotice,
@@ -127,6 +129,11 @@ export function AdsAttributedView({
       // No placeholder: numbers of other filters must never show under these.
       input: { workspaceId, ...scope.input },
       retry: 1,
+    }),
+  )
+  const accounts = useQuery(
+    orpc.adsAPI.listReportingAdAccounts.queryOptions({
+      input: { workspaceId },
     }),
   )
   const report = query.data
@@ -262,6 +269,17 @@ export function AdsAttributedView({
     )
   }
 
+  // This status shows nothing, but other statuses have rows under the same filters: offer them.
+  const hasRowsInOtherStatuses =
+    ready !== null &&
+    ready.totalCount === 0 &&
+    params.status !== "all" &&
+    ready.statusCounts.on +
+      ready.statusCounts.off +
+      ready.statusCounts.deleted +
+      ready.statusCounts.unknown >
+      0
+
   const content = () => {
     if (query.isError) {
       return (
@@ -293,8 +311,13 @@ export function AdsAttributedView({
         />
       )
     }
-    if (report.totalCount === 0 && !scope.hasFilters) {
-      return report.coverage.complete ? (
+    if (
+      report.totalCount === 0 &&
+      !scope.hasFilters &&
+      !hasRowsInOtherStatuses
+    ) {
+      // Nothing is counted at all (neither family has a start in the range): say so; a partly counted range is explained by its notice.
+      return report.coverage.countedFrom || report.orderCoverage.countedFrom ? (
         <ReportMessage
           body={t("ads.time.empty.bodyNoFilters")}
           title={t("ads.time.empty.title")}
@@ -313,19 +336,35 @@ export function AdsAttributedView({
         entityControls={entityControls}
         network={params.network}
         noRows={
-          <ReportMessage
-            action={
-              <Button
-                onClick={scope.clearFilters}
-                type="button"
-                variant="outline"
-              >
-                {t("ads.performance.clearFilters")}
-              </Button>
-            }
-            body={t("ads.overview.states.noMatch.body")}
-            title={t("ads.attributed.noMatch")}
-          />
+          hasRowsInOtherStatuses ? (
+            <ReportMessage
+              action={
+                <Button
+                  onClick={() => scope.setStatus("all")}
+                  type="button"
+                  variant="outline"
+                >
+                  {t("ads.attributed.statusFilter.showAll")}
+                </Button>
+              }
+              body={t("ads.attributed.statusFilter.emptyBody")}
+              title={t("ads.attributed.noMatch")}
+            />
+          ) : (
+            <ReportMessage
+              action={
+                <Button
+                  onClick={scope.clearFilters}
+                  type="button"
+                  variant="outline"
+                >
+                  {t("ads.performance.clearFilters")}
+                </Button>
+              }
+              body={t("ads.overview.states.noMatch.body")}
+              title={t("ads.attributed.noMatch")}
+            />
+          )
         }
         onDrill={scope.drillInto}
         onPage={scope.setPage}
@@ -413,13 +452,20 @@ export function AdsAttributedView({
       </div>
       <div className={ADS_PRINT_HIDE_CLASS}>
         <AdsAttributedFilters
+          accounts={accounts}
           inboxOptions={inboxOptions}
           scope={scope}
+          statusCounts={ready?.statusCounts ?? null}
           workspaceCreatedAt={workspaceCreatedAt}
           workspaceTimezone={workspaceTimezone}
         />
       </div>
       <AdsPrintFilterSummary
+        adAccount={
+          scope.adAccountId
+            ? adAccountLabel(accounts.data?.data ?? [], scope.adAccountId)
+            : null
+        }
         channel={params.channel}
         inboxIds={scope.inboxIds}
         inboxOptions={inboxOptions}
@@ -431,6 +477,7 @@ export function AdsAttributedView({
         network={params.network}
         range={scope.range}
         search={params.q}
+        status={params.status}
       />
       <div className={ADS_PRINT_HIDE_CLASS}>
         <AdsAttributedInfoTip isMeta={params.network === "meta"} />
@@ -441,6 +488,7 @@ export function AdsAttributedView({
         </p>
       ) : null}
       {ready ? <AdsWholeDaysNotice report={ready} /> : null}
+      {ready ? <AdsCountedFromNotice report={ready} /> : null}
       {ready ? <AdsNetworkCoverageNotice report={ready} /> : null}
       {ready ? <AdsMetaInsightsNotice report={ready} /> : null}
       {ready ? <AdsPerformanceMaxNotice report={ready} /> : null}
