@@ -25,6 +25,7 @@ import {
   oauthAccessTokenRepository,
   oauthConsentRepository,
   oauthRefreshTokenRepository,
+  platformAdminRepository,
   sessionRepository,
   tenantRepository,
   unassignUserBatch,
@@ -63,6 +64,11 @@ const accountDeletionTarget = (user: Pick<UserModel, "id">) => ({
   type: "user" as const,
   id: user.id,
 })
+
+/** The user row as read and locked by the deletion request. */
+type LockedDeletionUser = NonNullable<
+  Awaited<ReturnType<typeof userRepository.findForAccountDeletion>>
+>
 
 const DELETION_OVERVIEW_SAMPLE_SIZE = 3
 const EMAIL_CACHE_TTL_SECONDS = 300
@@ -285,6 +291,59 @@ class UserService extends BaseService {
     return await this.scheduleAccountDeletion({ ...props, tenantId })
   }
 
+  /**
+   * A platform admin removes one root-tenant user, through the same scheduled
+   * deletion as self-service with the admin recorded as the requester.
+   *
+   * The caller must authorize `actorId` as a platform admin: this method does
+   * not check it. Refused with nothing changed: the actor themself (403), a
+   * user outside the root tenant (404), and a reseller tenant owner, a platform
+   * admin or a user already pending deletion (409). A pending user is refused
+   * rather than returned because a repeat does not record the new requester.
+   *
+   * The caller must run this inside `withAuditContext` from
+   * `@chatbotx.io/business/audit`: that import also registers the audit
+   * recorder, without which the workspace audit records are dropped, and the
+   * context supplies the request's IP, user agent and source.
+   *
+   * The checks hold at request time only: a `Tenant` or `PlatformAdmin` row
+   * added after the request commits does not stop it, and the purge removes it.
+   */
+  async requestUserDeletionByAdmin(props: {
+    actorId: string
+    userId: string
+  }): Promise<{ scheduledDeletionAt: Date }> {
+    this.assertNotSelf(props)
+    return await this.scheduleAccountDeletion({
+      actorId: props.actorId,
+      userId: props.userId,
+      tenantId: ROOT_TENANT_ID,
+      assertAllowed: async (tx, user) => {
+        if (await tenantRepository.findByOwner(props.userId, tx)) {
+          throw new ChatbotXException(
+            "A reseller tenant owner cannot be deleted by an admin",
+            "accountOwnsTenant",
+            409,
+          )
+        }
+        if (await platformAdminRepository.findForAuth(props.userId, tx)) {
+          throw new ChatbotXException(
+            "A platform admin cannot be deleted",
+            "accountIsPlatformAdmin",
+            409,
+          )
+        }
+        if (user.deletionRequestedAt) {
+          throw new ChatbotXException(
+            "The account is already pending deletion",
+            "accountDeletionPending",
+            409,
+          )
+        }
+      },
+    })
+  }
+
   /** What removing a sub-account takes with it: a sample + total of its workspaces. */
   async getSubAccountRemovalOverview(props: {
     actorId: string
@@ -310,7 +369,7 @@ class UserService extends BaseService {
   private assertNotSelf(props: { actorId: string; userId: string }): void {
     if (props.actorId === props.userId) {
       throw new ChatbotXException(
-        "A reseller cannot remove themselves as a sub-account",
+        "This action cannot be used to delete your own account",
         "forbidden",
         403,
       )
@@ -404,14 +463,17 @@ class UserService extends BaseService {
     /** When set, the user must belong to this tenant (404 otherwise). */
     tenantId?: string
     /** Runs once the user row is locked, before any write; throw to refuse. */
-    assertAllowed?: (tx: DatabaseClient) => Promise<void>
+    assertAllowed?: (
+      tx: DatabaseClient,
+      user: LockedDeletionUser,
+    ) => Promise<void>
   }): Promise<{ scheduledDeletionAt: Date }> {
     const result = await db.transaction(async (tx) => {
       const user = await userRepository.findForAccountDeletion(props.userId, tx)
       if (!user || (props.tenantId && user.tenantId !== props.tenantId)) {
         throw notFoundException("User not found")
       }
-      await props.assertAllowed?.(tx)
+      await props.assertAllowed?.(tx, user)
 
       // Suspend atomically with the deletion request (idempotent, re-run on
       // repeats) so a crash cannot leave a deleting owner with an active tenant.

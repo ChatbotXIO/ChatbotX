@@ -29,3 +29,15 @@ Pending-deletion users cannot create web sessions or receive mobile access/refre
 Do not run `db:migrate` automatically. Apply the generated account-deletion migration only after explicit approval.
 
 A reseller can also schedule deletion of a single sub-account (`userService.requestSubAccountDeletion({ actorId, userId })`, same lifecycle, with the reseller as actor). The service enforces the scope: the actor must own a tenant (403 otherwise), the user must belong to it (404 otherwise, checked on the locked row), and self-removal is refused. `userService.getSubAccountRemovalOverview({ actorId, userId })` applies the same checks and returns the sample and total of the sub-account's workspaces for the confirmation dialog.
+
+A platform admin can schedule deletion of one root-tenant user (`userService.requestUserDeletionByAdmin({ actorId, userId })`, same lifecycle, with the admin recorded as the requester). The service does not check that `actorId` is a platform admin: the caller must authorize it first. The caller must also run the call inside `withAuditContext` from `@chatbotx.io/business/audit`: that import also registers the audit recorder, without which the workspace audit records are dropped, and the context supplies the request's IP, user agent and source. These are refused with nothing changed:
+
+| Target | Status | Code |
+|---|---|---|
+| The actor themself | 403 | `forbidden` |
+| No such user, or a user of another tenant (a reseller's sub-account) | 404 | `notFound` |
+| Owner of a reseller tenant | 409 | `accountOwnsTenant` |
+| Platform admin | 409 | `accountIsPlatformAdmin` |
+| User already pending deletion (a repeat would not record the new requester) | 409 | `accountDeletionPending` |
+
+All but the first are checked under the user row lock, in the request transaction. They hold at request time only: a `Tenant` or `PlatformAdmin` row added after the request commits does not stop the deletion, and the purge removes it with the user.
