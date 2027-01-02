@@ -9,10 +9,18 @@
  * unless `DATABASE_URL` points at a database with the `AdsAdOwnership` table.
  */
 
-import { describe, expect, test } from "vitest"
+import { eq } from "drizzle-orm"
+import { drizzle } from "drizzle-orm/node-postgres"
+import { Client } from "pg"
+import { afterAll, beforeAll, describe, expect, test } from "vitest"
 import { db } from "../../src/client"
 import type { AdsOutcomeType } from "../../src/partials"
-import { adsAdOwnershipRepository } from "../../src/repositories/ads-ad-ownership"
+import { relations } from "../../src/relations"
+import {
+  type AdOwnership,
+  adsAdOwnershipRepository,
+  OWNERSHIP_UPSERT_BATCH,
+} from "../../src/repositories/ads-ad-ownership"
 import {
   type AttributedAdsScope,
   attributedAdsFactRepository as facts,
@@ -30,6 +38,9 @@ const OCCURRED = new Date("2026-12-01T10:00:00Z")
 const SELECTION: AttributedAdsScope["adAccountSelections"] = [
   { network: "meta", adAccountIds: ["act_1"] },
 ]
+
+const total = (rows: { count: number }[]) =>
+  rows.reduce((sum, row) => sum + row.count, 0)
 
 describe.skipIf(!realDatabaseUrl())("ads ad ownership selection", () => {
   const run = (
@@ -92,9 +103,6 @@ describe.skipIf(!realDatabaseUrl())("ads ad ownership selection", () => {
         }),
       })
     })
-
-  const total = (rows: { count: number }[]) =>
-    rows.reduce((sum, row) => sum + row.count, 0)
 
   test("5 unowned ads and 2 id-less facts under a selection count 2, at every level and read", async () => {
     await run(async ({ tx, workspaceId, fact, scope }) => {
@@ -357,3 +365,121 @@ describe.skipIf(!realDatabaseUrl())("ads ad ownership selection", () => {
     })
   })
 })
+
+describe.skipIf(!realDatabaseUrl())(
+  "ads ad ownership upsert on independent connections",
+  () => {
+    // Exactly one batch per side: the two statements fully overlap, in opposite order.
+    const OVERLAP_ADS = OWNERSHIP_UPSERT_BATCH
+    const ROUNDS = 5
+    let first: Client
+    let second: Client
+    let workspaceId = ""
+    let ownerId = ""
+
+    const adOf = (index: number, round = 0): AdOwnership => ({
+      network: "meta",
+      adKey: `r${round}-ad${String(index).padStart(6, "0")}`,
+      adAccountId: index % 2 === 0 ? "act_1" : "act_2",
+      campaignId: "c",
+    })
+
+    beforeAll(async () => {
+      first = new Client({ connectionString: realDatabaseUrl() as string })
+      second = new Client({ connectionString: realDatabaseUrl() as string })
+      await Promise.all([first.connect(), second.connect()])
+      const seeded = await seedOwnerWorkspace(
+        drizzle({ client: first, schema, relations }),
+        { prefix: "ads-ownership-race", suffix: String(Date.now()) },
+      )
+      workspaceId = seeded.workspaceId
+      ownerId = seeded.ownerId
+    })
+
+    afterAll(async () => {
+      const cleanup = drizzle({ client: first, schema, relations })
+      await cleanup
+        .delete(schema.advertisingAttributionFactModel)
+        .where(
+          eq(schema.advertisingAttributionFactModel.workspaceId, workspaceId),
+        )
+      await cleanup
+        .delete(schema.workspaceModel)
+        .where(eq(schema.workspaceModel.id, workspaceId))
+      await cleanup
+        .delete(schema.userModel)
+        .where(eq(schema.userModel.id, ownerId))
+      await Promise.all([first.end(), second.end()])
+    })
+
+    test("two connections upserting the same full batch in opposite order do not deadlock (5 rounds, fresh keys), and the selection counts stay exact", async () => {
+      const firstDb = drizzle({ client: first, schema, relations })
+      const secondDb = drizzle({ client: second, schema, relations })
+
+      for (let round = 0; round < ROUNDS; round++) {
+        const forward = Array.from({ length: OVERLAP_ADS }, (_, index) =>
+          adOf(index, round),
+        )
+        await Promise.all([
+          adsAdOwnershipRepository.upsertMany(
+            { workspaceId, ads: forward },
+            firstDb,
+          ),
+          adsAdOwnershipRepository.upsertMany(
+            { workspaceId, ads: [...forward].reverse() },
+            secondDb,
+          ),
+        ])
+      }
+
+      const rows = await firstDb
+        .select()
+        .from(schema.adsAdOwnershipModel)
+        .where(eq(schema.adsAdOwnershipModel.workspaceId, workspaceId))
+      expect(rows).toHaveLength(OVERLAP_ADS * ROUNDS)
+
+      // Per round, facts on the first and last ad (one account each) and an ad of the other account.
+      const occurred = new Date("2026-12-01T10:00:00Z")
+      const facted = Array.from({ length: ROUNDS }, (_, round) =>
+        [0, 1, OVERLAP_ADS - 1].map((index) => ({ index, round })),
+      ).flat()
+      await firstDb.insert(schema.advertisingAttributionFactModel).values(
+        facted.map(({ index, round }, position) => ({
+          workspaceId,
+          outcomeType: "conversationStarted" as const,
+          outcomeKey: `o${position}`,
+          attributionVersion: LAST_TOUCH_7D_VERSION,
+          outcomeOccurredAt: occurred,
+          contactId: String(position + 1),
+          channel: "whatsapp" as const,
+          inboxId: "100",
+          state: "attributed" as const,
+          network: "meta" as const,
+          adKey: adOf(index, round).adKey,
+          campaignId: null,
+          referralEventId: String(position + 1),
+          touchAt: occurred,
+          revision: "1",
+          computedAt: new Date(),
+        })),
+      )
+
+      const counted = await facts.countConversations(
+        {
+          workspaceId,
+          from: new Date("2026-12-01T00:00:00Z"),
+          to: new Date("2026-12-03T00:00:00Z"),
+          adAccountSelections: SELECTION,
+        },
+        firstDb,
+      )
+      const expected = facted.filter(
+        ({ index, round }) => adOf(index, round).adAccountId === "act_1",
+      ).length
+      expect(total(counted)).toBe(expected)
+      // Guards the oracle itself: some facts are in the chosen account and some are not.
+      expect(expected).toBeGreaterThan(0)
+      expect(expected).toBeLessThan(facted.length)
+    })
+  },
+)

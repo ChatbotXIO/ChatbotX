@@ -1037,12 +1037,16 @@ explicit choice: accounts added later are not in it. Google Ads has one connecte
   creative id that names it. It is filled by `recordAdOwnership` (`ads-attribution/ad-ownership.ts`) from the inventory
   `getAdsAttributedAds` already read (Meta ads of the read accounts, TikTok `adRefs`), one bulk upsert per 1000 ads
   through `adsAdOwnershipRepository.upsertMany`; a row that did not change is not rewritten. Only a network with an
-  explicit selection is recorded (no selection: nothing reads ownership, no write, no Redis call), and only once per
-  snapshot build: a `distributedStore.claimKey` marker keyed by workspace, network, the chosen accounts and the
-  network's `dataAsOf` (the snapshot's build time) is taken first, so a report served from a cached snapshot writes
-  nothing, a new build or a changed selection (the snapshot key carries the chosen accounts, so that read is fresh)
-  records again. No new network call and nothing on the message-receive path; a failed write is logged, gives the
-  marker back and never fails the report.
+  explicit selection is recorded (no selection: nothing reads ownership, no write, no Redis call). A completion
+  marker (`distributedStore.exists`/`put`, namespace `ads:ad-ownership:done:v2:`) is written only AFTER the upsert, keyed
+  by workspace, network, the chosen accounts and a hash of the canonical ownership list (`canonicalAdOwnership`: deduped,
+  sorted), so a cached or metrics-only rebuild of the same ads writes nothing and a changed inventory records again.
+  A caller that finds no marker runs its own awaited idempotent upsert before reading facts, so no report reads facts
+  before its rows exist. No new network call and nothing on the message-receive path. A failed database write is logged
+  and rethrown: the report build (page, overview, CSV export) fails with the existing unmapped error (HTTP 500) instead of
+  returning lower numbers, and no marker is left so the next call retries. A Redis failure is never fatal (a failed
+  marker read means "write"; a failed marker write is logged). Out of scope: lead-trigger matching and inventory parity
+  also read ownership and can run before a report recorded it.
 - **The predicate** (`AttributedAdsScope.adAccountSelections`, per narrowed network; the same SQL in every
   attributed-ads query: conversations, orders, phones per row at every level, the distinct total). A fact of a network
   with a selection counts when (a) it has no ad key and no campaign id, or (b) `EXISTS` an ownership row for

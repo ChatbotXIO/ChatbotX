@@ -271,6 +271,13 @@ describe("exportAdsReport — Ads tab", () => {
     )
   })
 
+  test("a failed report build (its ownership write failed) fails the export: no file, no audit entry", async () => {
+    mocks.buildAdsAttributedAds.mockRejectedValue(new Error("db down"))
+
+    await expect(ready(ATTRIBUTED)).rejects.toThrow("db down")
+    expect(mocks.record).not.toHaveBeenCalled()
+  })
+
   test("builds the report once with the tab's input, never page by page", async () => {
     await ready({
       ...ATTRIBUTED,

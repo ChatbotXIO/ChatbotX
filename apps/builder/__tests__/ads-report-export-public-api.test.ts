@@ -110,6 +110,13 @@ describe("ads.exportReport", () => {
     )
   })
 
+  test("a failed ownership write propagates unmapped (the transport answers 500) with no file, not a cut or lower-numbers CSV", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    mocks.exportAdsReport.mockRejectedValue(new Error("db down"))
+
+    await expect(invoke(INPUT)).rejects.toThrow("db down")
+  })
+
   test("a token without the ads scope is refused before anything is read", async () => {
     mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["contacts"]))
 

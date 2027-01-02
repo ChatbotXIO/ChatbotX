@@ -30,8 +30,8 @@ const mocks = vi.hoisted(() => ({
   listChannelInboxes: vi.fn(),
   readNetworkData: vi.fn(),
   upsertOwnership: vi.fn(),
-  claimKey: vi.fn(),
-  releaseKeyIfOwner: vi.fn(),
+  markerExists: vi.fn(),
+  markerPut: vi.fn(),
 }))
 
 vi.mock(
@@ -52,13 +52,19 @@ vi.mock("@chatbotx.io/database/repositories/instance-setting", () => ({
 vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/redis")>()),
   distributedStore: {
-    claimKey: mocks.claimKey,
-    releaseKeyIfOwner: mocks.releaseKeyIfOwner,
+    exists: mocks.markerExists,
+    put: mocks.markerPut,
   },
 }))
-vi.mock("@chatbotx.io/database/repositories/ads-ad-ownership", () => ({
-  adsAdOwnershipRepository: { upsertMany: mocks.upsertOwnership },
-}))
+vi.mock(
+  "@chatbotx.io/database/repositories/ads-ad-ownership",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@chatbotx.io/database/repositories/ads-ad-ownership")
+    >()),
+    adsAdOwnershipRepository: { upsertMany: mocks.upsertOwnership },
+  }),
+)
 vi.mock("@chatbotx.io/database/repositories/ads-settings", () => ({
   adsSettingsRepository: { findSettings: mocks.findSettings },
 }))
@@ -234,8 +240,8 @@ beforeEach(() => {
   mocks.listChannelInboxes.mockResolvedValue([])
   mocks.readNetworkData.mockResolvedValue(network())
   mocks.upsertOwnership.mockResolvedValue(undefined)
-  mocks.claimKey.mockResolvedValue(true)
-  mocks.releaseKeyIfOwner.mockResolvedValue(true)
+  mocks.markerExists.mockResolvedValue(false)
+  mocks.markerPut.mockResolvedValue(undefined)
 })
 
 const ready = async (input: Record<string, unknown> = {}) => {
