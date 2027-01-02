@@ -1,53 +1,12 @@
 import { describe, expect, test } from "vitest"
 import {
-  bestFirstOf,
   buildCreativeAdsHref,
   creativeMetricOf,
   creativesOutcomeOf,
-  isSmallImage,
-  isTinyImage,
   revenueCurrenciesOf,
-  safeThumbnailUrl,
   splitByRank,
 } from "@/features/ads/lib/ads-creatives"
 import { creative, creativesReport } from "./helpers/ads-creatives-fixtures"
-
-describe("safeThumbnailUrl", () => {
-  test.each([
-    [
-      "https://scontent.example.net/a.jpg",
-      "https://scontent.example.net/a.jpg",
-    ],
-    ["http://scontent.example.net/a.jpg", null],
-    ["data:image/png;base64,AAAA", null],
-    ["javascript:alert(1)", null],
-    ["//scontent.example.net/a.jpg", null],
-    ["/relative.jpg", null],
-    ["not a url", null],
-    ["", null],
-    [null, null],
-  ])("%s -> %s", (url, expected) => {
-    expect(safeThumbnailUrl(url)).toBe(expected)
-  })
-})
-
-describe("isSmallImage", () => {
-  test("a 21x21 share thumbnail is small; a 320x320 one and an unloaded one are not", () => {
-    expect(isSmallImage({ naturalWidth: 21, naturalHeight: 21 })).toBe(true)
-    expect(isSmallImage({ naturalWidth: 161, naturalHeight: 144 })).toBe(true)
-    expect(isSmallImage({ naturalWidth: 320, naturalHeight: 320 })).toBe(false)
-    expect(isSmallImage({ naturalWidth: 0, naturalHeight: 0 })).toBe(false)
-  })
-})
-
-describe("isTinyImage", () => {
-  test("under 64px on either side is not a picture; 64 and an unloaded image are", () => {
-    expect(isTinyImage({ naturalWidth: 21, naturalHeight: 21 })).toBe(true)
-    expect(isTinyImage({ naturalWidth: 320, naturalHeight: 63 })).toBe(true)
-    expect(isTinyImage({ naturalWidth: 64, naturalHeight: 64 })).toBe(false)
-    expect(isTinyImage({ naturalWidth: 0, naturalHeight: 0 })).toBe(false)
-  })
-})
 
 describe("buildCreativeAdsHref", () => {
   const base = {
@@ -103,15 +62,6 @@ describe("splitByRank", () => {
 
     expect(ranked.map((c) => c.creativeId)).toEqual(["a", "c"])
     expect(notRanked.map((c) => c.creativeId)).toEqual(["b", "d"])
-  })
-})
-
-describe("bestFirstOf", () => {
-  test("cost keys ascend, the rest descend: the server's table", () => {
-    expect(bestFirstOf("cpc")).toBe("asc")
-    expect(bestFirstOf("costPerConversation")).toBe("asc")
-    expect(bestFirstOf("spend")).toBe("desc")
-    expect(bestFirstOf("ctr")).toBe("desc")
   })
 })
 

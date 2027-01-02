@@ -159,6 +159,12 @@ export const NOT_LOADED: CreativeDetails = {
   content: NO_CREATIVE_CONTENT,
 }
 
+/** A creative Meta does not return (or whose ads are all deleted, so it is never asked about). */
+export const NOT_FOUND: CreativeDetails = {
+  status: "notFound",
+  content: NO_CREATIVE_CONTENT,
+}
+
 /** The warning a failed candidate read is shown as. */
 function warningOfFailure(
   failure: ReturnType<typeof failureOf>,
@@ -205,13 +211,13 @@ async function readMisses(input: {
     candidates: sources.candidatesFor(adAccountId),
     businessUseCase: "ads_management",
     scope: createReportRequestScope(),
-    read: (ctx, shouldStop) =>
+    // The throttle gates are asked by `attempts` before every request: no second `shouldStop` read of them.
+    read: (ctx) =>
       listAdsByIds({
         accessToken: ctx.auth.accessToken,
         adAccountId,
         adIds: misses.map((miss) => miss.adId),
         withCreativeDetails: true,
-        shouldStop,
         attempts: control,
       }),
   })
@@ -227,10 +233,7 @@ async function readMisses(input: {
   for (const miss of misses) {
     const creative = adsById.get(miss.adId)?.creative
     if (!creative) {
-      read.set(miss.creativeId, {
-        status: "notFound",
-        content: NO_CREATIVE_CONTENT,
-      })
+      read.set(miss.creativeId, NOT_FOUND)
     } else if (creative.id === miss.creativeId) {
       read.set(miss.creativeId, {
         status: "ready",

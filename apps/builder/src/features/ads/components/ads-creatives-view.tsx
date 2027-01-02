@@ -150,6 +150,16 @@ export function AdsCreativesView({
     }
   }, [needsSortFit, revenueCurrency, fitSortCurrency])
 
+  // A page past the last one (the results shrank): back to the last page, replacing the history entry.
+  const lastPage = Math.max(1, ready?.pageCount ?? 1)
+  const isPastLastPage = ready !== null && params.page > lastPage
+  const { setPage } = scope
+  useEffect(() => {
+    if (isPastLastPage) {
+      setPage(lastPage)
+    }
+  }, [isPastLastPage, lastPage, setPage])
+
   const accountsBlock = accountsBlockOf(params.account, accounts)
 
   const renderContent = () => {
@@ -217,7 +227,6 @@ export function AdsCreativesView({
     }
     return (
       <ReadyCreatives
-        onPage={scope.setPage}
         report={report}
         revenueCurrency={revenueCurrency}
         scope={scope}
@@ -276,6 +285,18 @@ function ReadyNotices({ report }: { report: ReadyAdsCreatives }) {
         </p>
       ) : null}
       <AdsInsightsDelayedNotice insights={report.source.insights} />
+      {report.adsWithoutCreative.count > 0 ? (
+        <p className="text-muted-foreground text-xs">
+          {t("ads.creatives.withoutCreativeNote", {
+            count: report.adsWithoutCreative.count,
+            spend: formatMoney(
+              locale,
+              report.adsWithoutCreative.spend,
+              report.adAccount.currency,
+            ),
+          })}
+        </p>
+      ) : null}
       {warning ? (
         <NoticeAlert
           role="status"
@@ -295,20 +316,17 @@ function ReadyNotices({ report }: { report: ReadyAdsCreatives }) {
 
 /** The cards of a ready answer, or why there are none; the group of creatives a ratio sort cannot rank; the pager. */
 function ReadyCreatives({
-  onPage,
   report,
   revenueCurrency,
   scope,
   workspaceId,
 }: {
-  onPage: (page: number) => void
   report: ReadyAdsCreatives
   revenueCurrency: string | null
   scope: ReturnType<typeof useAdsCreativesScope>
   workspaceId: string
 }) {
   const t = useTranslations()
-  const locale = useLocale()
   const { params } = scope
   if (report.totalCount === 0) {
     return scope.hasFilters ? (
@@ -376,22 +394,10 @@ function ReadyCreatives({
           {renderCards(notRanked)}
         </section>
       ) : null}
-      <CreativesPager onPage={onPage} report={report} />
+      <CreativesPager onPage={scope.setPage} report={report} />
       <p className="text-muted-foreground text-xs">
         {t("ads.creatives.summedNote")}
       </p>
-      {report.adsWithoutCreative.count > 0 ? (
-        <p className="text-muted-foreground text-xs">
-          {t("ads.creatives.withoutCreativeNote", {
-            count: report.adsWithoutCreative.count,
-            spend: formatMoney(
-              locale,
-              report.adsWithoutCreative.spend,
-              report.adAccount.currency,
-            ),
-          })}
-        </p>
-      ) : null}
     </div>
   )
 }

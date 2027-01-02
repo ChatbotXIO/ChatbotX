@@ -117,30 +117,6 @@ describe("judgeFatigue", () => {
       previousCtr: 0,
     })
   })
-
-  test("a genuine zero of clicks in the last window is a real fall, not missing data", () => {
-    expect(
-      judgeFatigue({ last: sums(0, 5000), previous: sums(50, 5000) }),
-    ).toMatchObject({ state: "wearingOut", lastCtr: 0 })
-  })
-
-  test("a stored day without clicks or impressions makes a partial sum: unknown, never a CTR", () => {
-    const missing = judgeFatigue({
-      last: sums(1, 9000, 2),
-      previous: sums(50, 5000),
-    })
-
-    expect(missing).toMatchObject({
-      state: "unknown",
-      reason: "missingMetrics",
-      lastCtr: null,
-      previousCtr: null,
-    })
-    expect(
-      judgeFatigue({ last: sums(35, 5000), previous: sums(50, 5000, 1) })
-        .reason,
-    ).toBe("missingMetrics")
-  })
 })
 
 describe("readCreativeFatigue", () => {

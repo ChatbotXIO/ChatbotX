@@ -15,9 +15,6 @@ export const CREATIVE_FATIGUE_RULES = {
   minCtrDropPercent: 30,
 } as const
 
-/** Ads per stored read: the key list is a SQL `IN`. */
-const STORED_READ_AD_KEYS = 500
-
 type Windows = CreativeFatigue["windows"]
 
 /**
@@ -235,22 +232,18 @@ export async function readCreativeFatigue(input: {
       return fallback("stale", timezone, dataAsOf)
     }
     const adKeys = [...input.adKeysByCreative.values()].flat()
-    const rowsByAd = new Map<string, StoredWindowRow>()
-    for (let i = 0; i < adKeys.length; i += STORED_READ_AD_KEYS) {
-      const rows = await advertisingInsightReadRepository.sumDailyCtrWindows({
-        workspaceId: input.workspaceId,
-        advertisingAccountId: state.account.id,
-        fromAt: decision.fromAt,
-        toAt: decision.toAt,
-        fromDate: windows.previous.from,
-        toDate: windows.last.to,
-        lastFromDate: windows.last.from,
-        entityKeys: adKeys.slice(i, i + STORED_READ_AD_KEYS),
-      })
-      for (const row of rows) {
-        rowsByAd.set(row.entityKey, row)
-      }
-    }
+    // One read: the ads are the page's creatives' scoped ads, bounded by the report's 10,000-row cap (well under Postgres' parameter limit).
+    const rows = await advertisingInsightReadRepository.sumDailyCtrWindows({
+      workspaceId: input.workspaceId,
+      advertisingAccountId: state.account.id,
+      fromAt: decision.fromAt,
+      toAt: decision.toAt,
+      fromDate: windows.previous.from,
+      toDate: windows.last.to,
+      lastFromDate: windows.last.from,
+      entityKeys: adKeys,
+    })
+    const rowsByAd = new Map(rows.map((row) => [row.entityKey, row]))
     return new Map(
       creativeIds.map((creativeId) => [
         creativeId,

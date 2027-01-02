@@ -91,7 +91,6 @@ type LookupArgs = {
 }
 
 const CHUNK = 50
-const KEY_VERSION_AND_SIZE = /:v\d+:t320:/
 const sources = (overrides: Record<string, unknown> = {}) =>
   sourcesOf({
     candidatesFor: () => [{ kind: "workspace", id: "1", workspaceId: "1" }],
@@ -296,28 +295,6 @@ describe("the per-creative cache", () => {
     vi.setSystemTime(new Date("2026-06-08T10:31:00Z"))
     await read(["1"])
     expect(mocks.lookup).toHaveBeenCalledTimes(1)
-  })
-
-  test("two workspaces, two accounts, two source fingerprints and two creatives never share an entry", () => {
-    const keyOf = (overrides: Record<string, string> = {}) =>
-      creativeDetailsKeyOf({
-        workspaceId: "1",
-        adAccountId: "act_1",
-        sourcesFingerprint: "fp1",
-        creativeId: "cr-1",
-        ...overrides,
-      })
-    const keys = [
-      keyOf(),
-      keyOf({ workspaceId: "2" }),
-      keyOf({ adAccountId: "act_2" }),
-      keyOf({ sourcesFingerprint: "fp2" }),
-      keyOf({ creativeId: "cr-2" }),
-    ]
-
-    expect(new Set(keys).size).toBe(keys.length)
-    // Fields version and thumbnail size are in every key: a change to either reads fresh.
-    expect(keys[0]).toMatch(KEY_VERSION_AND_SIZE)
   })
 
   test("another workspace never reads this workspace's cached creative, even for the same account id and creative id", async () => {

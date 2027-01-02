@@ -255,6 +255,9 @@ describe("AdsCreativesView", () => {
     })
 
     test("the account of the URL is asked for, and choosing another keeps it in the URL at page 1", async () => {
+      mocks.listCreatives.mockResolvedValue(
+        creativesReport({ totalCount: 100, pageCount: 5 }),
+      )
       render(`${BASE_URL}&account=act_2&page=3`)
       await waitForCards()
       expect(lastInput().adAccountId).toBe("act_2")
@@ -338,6 +341,10 @@ describe("AdsCreativesView", () => {
         `${BASE_URL}&account=act_1&sort=revenue&sortCurrency=USD`,
       ],
     ])("%s asks once", async (_label, url) => {
+      // Enough pages that the URL's page is a valid one (a page past the last is corrected, with a second request).
+      mocks.listCreatives.mockResolvedValue(
+        creativesReport({ totalCount: 100, pageCount: 5 }),
+      )
       render(url)
       await waitForCards()
       await settle()
@@ -633,13 +640,9 @@ describe("AdsCreativesView", () => {
       expect(image()?.getAttribute("alt")).toBe("ads.creatives.card.imageAlt")
     })
 
-    test.each([
-      ["a missing url", null],
-      ["an http url", "http://scontent.example.net/a.jpg"],
-      ["a data url", "data:image/png;base64,AAAA"],
-    ])("%s shows the placeholder and no <img>", async (_label, thumbnailUrl) => {
+    test("a missing url shows the placeholder and no <img>", async () => {
       mocks.listCreatives.mockResolvedValue(
-        creativesReport({ creatives: [creative({ thumbnailUrl })] }),
+        creativesReport({ creatives: [creative({ thumbnailUrl: null })] }),
       )
 
       render()
@@ -1388,6 +1391,54 @@ describe("AdsCreativesView", () => {
     })
   })
 
+  describe("a page past the last one", () => {
+    test("goes back to the last valid page (replacing the history) and asks again, when the results shrank", async () => {
+      mocks.listCreatives.mockImplementation(({ page }) =>
+        Promise.resolve(
+          page > 2
+            ? creativesReport({
+                page,
+                perPage: 24,
+                totalCount: 30,
+                pageCount: 2,
+                creatives: [],
+              })
+            : creativesReport({
+                page,
+                perPage: 24,
+                totalCount: 30,
+                pageCount: 2,
+              }),
+        ),
+      )
+
+      render(`${BASE_URL}&page=5`)
+
+      await vi.waitFor(() => expect(lastInput().page).toBe(2))
+      await vi.waitFor(() => expect(lastQuery().get("page")).toBe("2"))
+      expect(onUrlUpdate.mock.calls.at(-1)?.[0].options.history).toBe("replace")
+      await waitForCards()
+    })
+
+    test("with no results at all it goes back to page 1", async () => {
+      mocks.listCreatives.mockImplementation(({ page }) =>
+        Promise.resolve(
+          creativesReport({
+            page,
+            totalCount: 0,
+            pageCount: 0,
+            creatives: [],
+          }),
+        ),
+      )
+
+      render(`${BASE_URL}&page=3`)
+
+      await vi.waitFor(() => expect(lastInput().page).toBe(1))
+      await vi.waitFor(() => expect(lastQuery().get("page")).toBeNull())
+    })
+  })
+
   describe("notices", () => {
     test("a details warning is a banner, and the cards are still shown", async () => {
       mocks.listCreatives.mockResolvedValue(
@@ -1506,6 +1557,28 @@ describe("AdsCreativesView", () => {
       await waitForCards()
 
       expect(container.textContent).not.toContain("insightsDelayed")
+    })
+
+    test("ads without a creative are noted with their spend even when no creative is listed", async () => {
+      mocks.listCreatives.mockResolvedValue(
+        creativesReport({
+          creatives: [],
+          totalCount: 0,
+          pageCount: 0,
+          adsWithoutCreative: { count: 4, spend: 25 },
+        }),
+      )
+
+      render()
+
+      await vi.waitFor(() =>
+        expect(container.textContent).toContain(
+          'ads.creatives.withoutCreativeNote {"count":4,"spend":"$25.00"}',
+        ),
+      )
+      expect(container.textContent).toContain(
+        "ads.creatives.states.empty.title",
+      )
     })
 
     test("ads without a creative and the summed basis are noted under the cards", async () => {

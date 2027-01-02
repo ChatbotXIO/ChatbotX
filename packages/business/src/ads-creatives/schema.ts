@@ -3,11 +3,14 @@ import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
 import {
   AD_ACCOUNT_ID_MAX_LENGTH,
+  adAccountNotFoundReportSchema,
   insightProvenanceSchema,
   MAX_SEARCH_LENGTH,
   META_AD_ACCOUNT_ID_RE,
   networkMetricsShape,
-  reportFailureSchemas,
+  notConnectedReportSchema,
+  reconnectRequiredReportSchema,
+  unavailableReportSchema,
 } from "../ads-analytics/ad-performance-report-schema"
 import {
   attributedCoverageSchema,
@@ -424,14 +427,11 @@ const readyCreativesSchema = z.object({
 })
 export type ReadyAdsCreatives = z.infer<typeof readyCreativesSchema>
 
-const [notConnected, reconnectRequired, adAccountNotFound, , unavailable] =
-  reportFailureSchemas
-
 export const adsCreativesSchema = z.discriminatedUnion("state", [
   readyCreativesSchema,
-  notConnected,
-  reconnectRequired,
-  adAccountNotFound,
+  notConnectedReportSchema,
+  reconnectRequiredReportSchema,
+  adAccountNotFoundReportSchema,
   z.object({
     state: z.literal("tooLarge"),
     reason: z
@@ -440,7 +440,7 @@ export const adsCreativesSchema = z.discriminatedUnion("state", [
         "`tooManyRows`: the account has more than 10,000 ads with numbers in the range (narrow the range, `channel` or `inboxIds`). `rangeTooLong`: the range is over 366 days. `tooManyAds` and `tooMuchData`: Meta's ad list of the account is too large to read.",
       ),
   }),
-  unavailable,
+  unavailableReportSchema,
 ])
 export type AdsCreatives = z.infer<typeof adsCreativesSchema>
 export type AdsCreativesFailure = Exclude<AdsCreatives, { state: "ready" }>

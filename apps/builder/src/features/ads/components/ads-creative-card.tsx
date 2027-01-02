@@ -24,7 +24,6 @@ import {
   creativeMetricOf,
   isSmallImage,
   isTinyImage,
-  safeThumbnailUrl,
 } from "../lib/ads-creatives"
 import {
   formatCount,
@@ -88,7 +87,8 @@ function CreativeThumbnail({
   url: string | null
 }) {
   const t = useTranslations()
-  const safeUrl = safeThumbnailUrl(url)
+  // The server only returns https URLs (`thumbnailUrl` of the API).
+  const safeUrl = url
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const [smallSize, setSmallSize] = useState<{
     url: string

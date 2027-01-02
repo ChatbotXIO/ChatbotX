@@ -6,6 +6,7 @@ import type { AttributedAdsNetworkCoverage } from "../ads-attribution/attributed
 import { ConversionsRequestError } from "../conversions/errors"
 import {
   type CreativeDetails,
+  NOT_FOUND,
   NOT_LOADED,
   readCreativeDetails,
 } from "./details"
@@ -28,7 +29,6 @@ import {
   type AdsCreativesInput,
   adsCreativesInputSchema,
   MAX_CREATIVE_ADS_LISTED,
-  type ParsedAdsCreativesInput,
   type ReadyAdsCreatives,
 } from "./schema"
 
@@ -46,7 +46,7 @@ const UNAVAILABLE = {
  * connection's account list was incomplete but this account was read: ready.
  * A range Meta no longer keeps is the caller's input, as in the ad report.
  */
-export function failureOfCoverage(
+function failureOfCoverage(
   coverage: Coverage | undefined,
 ): AdsCreativesFailure | null {
   if (!coverage || coverage.state === "notConnected") {
@@ -94,17 +94,14 @@ const canonicalZoneOf = (timezone: string): string =>
 const isSameZone = (a: string, b: string): boolean =>
   a === b || canonicalZoneOf(a) === canonicalZoneOf(b)
 
-/** The ad Meta is asked about: the top spender that is not deleted (a lookup never returns a deleted ad), else the top spender. */
+/** The ad Meta is asked about: the top spender that is not deleted. A lookup never returns a deleted ad, so a creative whose ads are all deleted is not asked about (it is `notFound`). */
 const representativeAdOf = (group: CreativeGroup) =>
-  group.rows.find((row) => statusGroupOfRow(row) !== "deleted") ?? group.rows[0]
+  group.rows.find((row) => statusGroupOfRow(row) !== "deleted")
 
 type PageItem = { group: CreativeGroup } & Pick<
   AdsCreative,
   "creativeId" | "metrics" | "ours" | "phonesUnavailable" | "deliveredInRange"
 >
-
-const minImpressionsOf = (sortBy: ParsedAdsCreativesInput["sortBy"]) =>
-  CREATIVE_RANKING_RULES[sortBy].minImpressions
 
 /**
  * The creatives of one Meta ad account: what each one looks like, the ads
@@ -235,7 +232,9 @@ export async function listAdsCreatives(
     }
     return creativeOf({
       item,
-      details: details.byCreativeId.get(item.creativeId) ?? NOT_LOADED,
+      details:
+        details.byCreativeId.get(item.creativeId) ??
+        (representativeAdOf(item.group) ? NOT_LOADED : NOT_FOUND),
       fatigue,
     })
   })
@@ -269,7 +268,7 @@ export async function listAdsCreatives(
     adsWithoutCreative: withoutCreative,
     rankRule: {
       sortBy: input.sortBy,
-      minImpressions: minImpressionsOf(input.sortBy),
+      minImpressions: CREATIVE_RANKING_RULES[input.sortBy].minImpressions,
     },
     detailsWarning: details.warning,
     creatives,

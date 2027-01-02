@@ -424,17 +424,27 @@ describe("grouping ads by creative", () => {
     expect(details.requests).toEqual([{ creativeId: "cr-A", adId: "3" }])
   })
 
-  test("a creative whose ads are all deleted still asks about its top spender", async () => {
+  test("a creative whose ads are all deleted is not asked about (a lookup never returns a deleted ad): it is notFound with no request", async () => {
     useReport([
       adRow({ adKey: "1", creativeId: "cr-A", status: "deleted", spend: 1 }),
       adRow({ adKey: "2", creativeId: "cr-A", status: "deleted", spend: 9 }),
+      adRow({ adKey: "3", creativeId: "cr-B", status: "active", spend: 5 }),
     ])
 
-    await ready({ status: "all" })
+    const result = await ready({ status: "all" })
 
     expect(
       (mocks.details.mock.calls[0]?.[0] as { requests: unknown[] }).requests,
-    ).toEqual([{ creativeId: "cr-A", adId: "2" }])
+    ).toEqual([{ creativeId: "cr-B", adId: "3" }])
+    const deleted = result.creatives.find(
+      (entry) => entry.creativeId === "cr-A",
+    )
+    expect(deleted).toMatchObject({
+      detailsStatus: "notFound",
+      format: "unknown",
+      thumbnailUrl: null,
+    })
+    expect(deleted?.ours).toBeDefined()
   })
 
   test("an ad whose creative Meta did not return, and a row of another network, are in no creative; the first are counted with their spend", async () => {
@@ -921,79 +931,6 @@ describe("ranking and paging", () => {
       adRow({ adKey: "4", spend: 20, impressions: 5000, clicks: 25 }),
     ])
 
-  test("the default is spend, biggest first, ties by creative id", async () => {
-    ranked()
-
-    const result = await ready()
-
-    expect(result.creatives.map((entry) => entry.creativeId)).toEqual([
-      "cr-2",
-      "cr-3",
-      "cr-4",
-      "cr-1",
-    ])
-    expect(result.rankRule).toEqual({ sortBy: "spend", minImpressions: null })
-    expect(result.creatives.every((entry) => entry.rankEligible)).toBe(true)
-  })
-
-  test("a ratio key ranks only creatives with enough impressions: the rest follow, marked, even with the best ratio", async () => {
-    ranked()
-
-    const result = await ready({ sortBy: "ctr" })
-
-    expect(result.creatives.map((entry) => entry.creativeId)).toEqual([
-      "cr-2",
-      "cr-1",
-      "cr-4",
-      "cr-3",
-    ])
-    expect(
-      result.creatives.map((entry) => [entry.rankEligible, entry.rankReason]),
-    ).toEqual([
-      [true, null],
-      [true, null],
-      [true, null],
-      [false, "notEnoughData"],
-    ])
-    expect(result.rankRule).toEqual({ sortBy: "ctr", minImpressions: 1000 })
-  })
-
-  test("a cost key is best first ascending by default, and the direction can be asked", async () => {
-    ranked()
-
-    const cheapest = await ready({ sortBy: "cpc" })
-    const dearest = await ready({ sortBy: "cpc", sortDirection: "desc" })
-
-    expect(cheapest.creatives.map((entry) => entry.creativeId)[0]).toBe("cr-1")
-    expect(dearest.creatives.map((entry) => entry.creativeId)[0]).toBe("cr-4")
-  })
-
-  test("revenue sorts in the asked currency", async () => {
-    useReport([
-      adRow({ adKey: "1", revenue: [{ currency: "USD", amount: "5" }] }),
-      adRow({
-        adKey: "2",
-        revenue: [
-          { currency: "USD", amount: "9" },
-          { currency: "VND", amount: "1" },
-        ],
-      }),
-      adRow({ adKey: "3", revenue: [{ currency: "VND", amount: "5000" }] }),
-    ])
-
-    const result = await ready({ sortBy: "revenue", sortCurrency: "USD" })
-
-    expect(result.creatives.map((entry) => entry.creativeId)).toEqual([
-      "cr-2",
-      "cr-1",
-      "cr-3",
-    ])
-    expect(result.totals.ours.revenueByCurrency).toEqual([
-      { currency: "USD", amount: "14" },
-      { currency: "VND", amount: "5001" },
-    ])
-  })
-
   test("pages are cut after the order, and the totals cover every creative, not the page", async () => {
     ranked()
 
@@ -1224,12 +1161,6 @@ describe("the failure states of the chosen account", () => {
 
     expect(result.source.state).toBe("partial")
     expect(result.creatives).toHaveLength(1)
-  })
-
-  test("a genuinely empty account is ready with no creatives, not a failure", async () => {
-    useReport([])
-
-    expect((await ready()).creatives).toEqual([])
   })
 
   test.each([

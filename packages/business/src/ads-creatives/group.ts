@@ -20,7 +20,7 @@ export type AdRow = AttributedAdsRow & { adKey: string }
 const isMetaAdRow = (row: AttributedAdsRow): row is AdRow =>
   row.network === "meta" && row.adKey !== null
 
-/** The ads of one creative, most spend first (the first is the one asked of Meta for the creative's content). */
+/** The ads of one creative, most spend first (Meta is asked about the first that is not deleted, for the creative's content). */
 export type CreativeGroup = {
   creativeId: string
   name: string | null

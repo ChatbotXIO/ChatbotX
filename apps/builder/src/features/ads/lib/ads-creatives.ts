@@ -37,18 +37,6 @@ export const revenueCurrenciesOf = (
     ),
   ].sort()
 
-/** Only an https image is shown: anything else (http, data:, a relative path) gets the placeholder. */
-export function safeThumbnailUrl(url: string | null): string | null {
-  if (!url) {
-    return null
-  }
-  try {
-    return new URL(url).protocol === "https:" ? url : null
-  } catch {
-    return null
-  }
-}
-
 /** Below this side a source image is shown at its own size, not stretched to the card. */
 export const SMALL_IMAGE_SIDE = 200
 

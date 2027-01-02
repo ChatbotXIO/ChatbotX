@@ -955,7 +955,6 @@ export function matchingRows(
   rows: readonly AttributedAdsRow[],
   input: Pick<
     ParsedAdsAttributedAdsInput,
-    | "adAccountId"
     | "creativeId"
     | "campaignId"
     | "adSetId"
@@ -968,8 +967,6 @@ export function matchingRows(
   const status = input.status ?? "all"
   return rows.filter(
     (row) =>
-      (input.adAccountId === undefined ||
-        row.adAccountId === input.adAccountId) &&
       (input.creativeId === undefined || row.creativeId === input.creativeId) &&
       (input.campaignId === undefined || row.campaignId === input.campaignId) &&
       (input.adSetId === undefined || row.adSetId === input.adSetId) &&
