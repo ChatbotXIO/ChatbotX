@@ -4177,7 +4177,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Ikke nok data",
-          "body": "Færre end {count, number} visninger i disse datoer, så disse kreativer rangeres ikke efter {sort}."
+          "body": "Ikke rangeret efter {sort}: færre end {count, number} visninger i disse datoer eller ingen værdi for dette mål.",
+          "bodyNoValue": "Ikke rangeret efter {sort}: ingen værdi for dette mål."
         }
       },
       "notices": {

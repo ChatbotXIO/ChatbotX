@@ -4467,7 +4467,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Chưa đủ dữ liệu",
-          "body": "Dưới {count, number} lượt hiển thị trong khoảng ngày này nên các mẫu này không được xếp hạng theo {sort}."
+          "body": "Không xếp hạng theo {sort}: dưới {count, number} lượt hiển thị trong khoảng ngày này hoặc chưa có số liệu cho chỉ số này.",
+          "bodyNoValue": "Không xếp hạng theo {sort}: chưa có số liệu cho chỉ số này."
         }
       },
       "notices": {

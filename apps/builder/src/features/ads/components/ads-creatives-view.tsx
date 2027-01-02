@@ -363,10 +363,14 @@ function ReadyCreatives({
               {t("ads.creatives.groups.notEnoughData.title")}
             </h2>
             <p className="text-muted-foreground text-sm">
-              {t("ads.creatives.groups.notEnoughData.body", {
-                count: report.rankRule.minImpressions ?? 0,
-                sort: t(CREATIVE_SORT_LABEL_KEYS[report.rankRule.sortBy]),
-              })}
+              {report.rankRule.minImpressions === null
+                ? t("ads.creatives.groups.notEnoughData.bodyNoValue", {
+                    sort: t(CREATIVE_SORT_LABEL_KEYS[report.rankRule.sortBy]),
+                  })
+                : t("ads.creatives.groups.notEnoughData.body", {
+                    count: report.rankRule.minImpressions,
+                    sort: t(CREATIVE_SORT_LABEL_KEYS[report.rankRule.sortBy]),
+                  })}
             </p>
           </div>
           {renderCards(notRanked)}

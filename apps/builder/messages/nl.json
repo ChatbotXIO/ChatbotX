@@ -4177,7 +4177,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Niet genoeg gegevens",
-          "body": "Minder dan {count, number} vertoningen in deze periode, dus deze creatives worden niet op {sort} gerangschikt."
+          "body": "Niet gerangschikt op {sort}: minder dan {count, number} vertoningen in deze periode of geen waarde voor deze maatstaf.",
+          "bodyNoValue": "Niet gerangschikt op {sort}: geen waarde voor deze maatstaf."
         }
       },
       "notices": {

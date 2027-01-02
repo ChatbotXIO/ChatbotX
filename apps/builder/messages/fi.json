@@ -4177,7 +4177,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Ei tarpeeksi dataa",
-          "body": "Alle {count, number} näyttökertaa näinä päivinä, joten näitä luovia ei järjestetä perusteella {sort}."
+          "body": "Ei järjestetty mittarilla {sort}: alle {count, number} näyttökertaa näinä päivinä tai mittarille ei ole arvoa.",
+          "bodyNoValue": "Ei järjestetty mittarilla {sort}: mittarille ei ole arvoa."
         }
       },
       "notices": {

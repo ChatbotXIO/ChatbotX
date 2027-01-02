@@ -1,5 +1,6 @@
 import {
   CREATIVE_THUMBNAIL_SIZE,
+  GRAPH_REQUEST_TIMEOUT_MS,
   type GraphAttemptControl,
   listAdsByIds,
 } from "@chatbotx.io/integration-facebook-ads"
@@ -97,11 +98,14 @@ async function writeCached(
  * each id chunk, each page): the account and app throttle gates, and the
  * workspace's report-build budget once for the whole chain. A refusal is
  * recorded (`refusal()`), then thrown to stop the read; the client's own
- * retries are off.
+ * retries are off. Last of all, a request that could outlive the account
+ * lock's lease (one Graph timeout past now) is refused as `busy`.
  */
 function attemptControlOf(input: {
   workspaceId: string
   adAccountId: string
+  /** Epoch ms the account lock's lease ends: no request may start that could outlive it. */
+  leaseEndsAt: number
 }): {
   control: GraphAttemptControl
   refusal: () => DetailsWarning | null
@@ -137,6 +141,13 @@ function attemptControlOf(input: {
             })
           }
           isBudgetTaken = true
+        }
+        // Last, right before the request is sent (the gate and budget reads above take time): one that could still be running when the lease ends is not started, and the rest of the page is `busy`.
+        if (Date.now() + GRAPH_REQUEST_TIMEOUT_MS > input.leaseEndsAt) {
+          refuse({
+            reason: "busy",
+            retryAfterSeconds: BUSY_RETRY_AFTER_SECONDS,
+          })
         }
       },
     },
@@ -178,12 +189,17 @@ async function readMisses(input: {
   adAccountId: string
   sources: ReportingSources
   misses: DetailsRequest[]
+  leaseEndsAt: number
 }): Promise<{
   read: Map<string, CreativeDetails>
   warning: DetailsWarning | null
 }> {
-  const { workspaceId, adAccountId, sources, misses } = input
-  const { control, refusal } = attemptControlOf({ workspaceId, adAccountId })
+  const { workspaceId, adAccountId, sources, misses, leaseEndsAt } = input
+  const { control, refusal } = attemptControlOf({
+    workspaceId,
+    adAccountId,
+    leaseEndsAt,
+  })
   const outcome = await readAccountThroughCandidates({
     adAccountId,
     candidates: sources.candidatesFor(adAccountId),
@@ -279,8 +295,12 @@ export async function readCreativeDetails(input: {
   }
   const lockKey = lockKeyOf(workspaceId, adAccountId)
   const owner = crypto.randomUUID()
-  const claim = () =>
-    distributedStore.claimKey(lockKey, owner, LOCK_TTL_SECONDS)
+  // The lease runs from the moment of the claim call that won (taken before it, so never later than the store's own clock).
+  let claimedAt = Date.now()
+  const claim = () => {
+    claimedAt = Date.now()
+    return distributedStore.claimKey(lockKey, owner, LOCK_TTL_SECONDS)
+  }
   let isLocked: boolean
   try {
     isLocked = await claim()
@@ -315,24 +335,32 @@ export async function readCreativeDetails(input: {
     if (misses.length === 0) {
       return { byCreativeId, warning: null }
     }
+    // The lock bounds the Meta load (best effort: a response body can still be read past it). It is not what keeps the
+    // cache correct: every entry is the content Meta returned for that creative, so an overlapping chain can only write
+    // the same content again, and no atomic owner-checked write is needed.
+    const leaseEndsAt = claimedAt + LOCK_TTL_SECONDS * 1000
     const { read, warning } = await readMisses({
       workspaceId,
       adAccountId,
       sources,
       misses,
+      leaseEndsAt,
     })
     for (const [creativeId, details] of read) {
       byCreativeId.set(creativeId, details)
     }
     notLoaded(misses.filter((miss) => !read.has(miss.creativeId)))
-    await writeCached(
-      [...read]
-        .filter(([, details]) => details.status === "ready")
-        .map(([creativeId, details]) => ({
-          key: keyOf(creativeId),
-          value: details.content,
-        })),
-    )
+    // Past the lease another chain may hold the account: this one writes nothing.
+    if (Date.now() < leaseEndsAt) {
+      await writeCached(
+        [...read]
+          .filter(([, details]) => details.status === "ready")
+          .map(([creativeId, details]) => ({
+            key: keyOf(creativeId),
+            value: details.content,
+          })),
+      )
+    }
     return { byCreativeId, warning }
   } finally {
     try {

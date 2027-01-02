@@ -393,7 +393,8 @@
       "groups": {
         "notEnoughData": {
           "title": "数据不足",
-          "body": "在这些日期内展示次数少于 {count, number}，因此这些素材不按{sort}排名。"
+          "body": "不按{sort}排名：在这些日期内展示次数少于 {count, number}，或此指标没有数值。",
+          "bodyNoValue": "不按{sort}排名：此指标没有数值。"
         }
       },
       "notices": {

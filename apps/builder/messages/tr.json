@@ -4425,7 +4425,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Yeterli veri yok",
-          "body": "Bu tarihlerde {count, number} gösterimden az olduğu için bu kreatifler {sort} ölçütüne göre sıralanmıyor."
+          "body": "{sort} ölçütüne göre sıralanmadı: bu tarihlerde {count, number} gösterimden az veya bu ölçüt için değer yok.",
+          "bodyNoValue": "{sort} ölçütüne göre sıralanmadı: bu ölçüt için değer yok."
         }
       },
       "notices": {

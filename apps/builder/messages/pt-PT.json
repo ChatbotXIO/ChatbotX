@@ -4177,7 +4177,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Dados insuficientes",
-          "body": "Menos de {count, number} impressões nestas datas, pelo que estes criativos não são classificados por {sort}."
+          "body": "Não classificados por {sort}: menos de {count, number} impressões nestas datas ou sem valor para esta métrica.",
+          "bodyNoValue": "Não classificados por {sort}: sem valor para esta métrica."
         }
       },
       "notices": {

@@ -958,7 +958,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Date insuficiente",
-          "body": "Sub {count, number} afișări în aceste date, deci aceste materiale creative nu sunt clasificate după {sort}."
+          "body": "Neclasate după {sort}: sub {count, number} afișări în aceste date sau fără valoare pentru acest indicator.",
+          "bodyNoValue": "Neclasate după {sort}: fără valoare pentru acest indicator."
         }
       },
       "notices": {

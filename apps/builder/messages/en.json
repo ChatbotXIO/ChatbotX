@@ -5163,7 +5163,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Not enough data",
-          "body": "Fewer than {count, number} impressions in these dates, so these creatives are not ranked by {sort}."
+          "body": "Not ranked by {sort}: fewer than {count, number} impressions in these dates, or no value for this metric.",
+          "bodyNoValue": "Not ranked by {sort}: no value for this metric."
         }
       },
       "notices": {

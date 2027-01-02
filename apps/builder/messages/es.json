@@ -4425,7 +4425,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Datos insuficientes",
-          "body": "Menos de {count, number} impresiones en estas fechas, por lo que estas creatividades no se clasifican por {sort}."
+          "body": "Sin clasificar por {sort}: menos de {count, number} impresiones en estas fechas o sin valor para esta métrica.",
+          "bodyNoValue": "Sin clasificar por {sort}: sin valor para esta métrica."
         }
       },
       "notices": {

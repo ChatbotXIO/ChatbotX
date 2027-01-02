@@ -17,7 +17,7 @@ import {
   adsTimeReportQuerySchema,
   checkReportRange,
 } from "../ads-attribution/time-report-schema"
-import { CREATIVE_SORT_KEYS, RANK_REASON_NOT_ENOUGH_DATA } from "./ranking"
+import { CREATIVE_SORT_KEYS, RANK_REASONS } from "./ranking"
 
 /** The sort keys and their best-first direction, for the builder's sort control (one table, never copied). */
 export {
@@ -86,7 +86,7 @@ export const adsCreativesQuerySchema = z
     sortBy: creativeSortKeys
       .default("spend")
       .describe(
-        "What to rank by, over every creative before paging. Ratio keys (`ctr`, `linkCtr`, `cpc`, `cpm`, `costPerConversation`) rank only creatives with at least `rankRule.minImpressions` impressions in the range: the others follow with `rankEligible: false`. Creatives with no value come last in either direction; ties are broken by `creativeId`. `revenue` needs `sortCurrency`. `costPerConversation` is null unless our conversations are fully counted for the range and the workspace timezone equals the ad account's.",
+        "What to rank by, over every creative before paging. Ratio keys (`ctr`, `linkCtr`, `cpc`, `cpm`, `costPerConversation`) rank only creatives with at least `rankRule.minImpressions` impressions in the range: the others follow with `rankEligible: false` (`rankReason: notEnoughData`). Creatives with no value for the key are never ranked (`rankReason: noValue`) and come last in either direction; ties are broken by `creativeId`. `revenue` needs `sortCurrency`. `costPerConversation` is null unless our conversations are fully counted for the range and the workspace timezone equals the ad account's.",
       ),
     sortDirection: z
       .enum(["asc", "desc"])
@@ -306,9 +306,14 @@ const adsCreativeSchema = z.object({
   rankEligible: z
     .boolean()
     .describe(
-      "False when the sort key is a ratio and the impressions are too few.",
+      "False when the creative is not ranked by `sortBy`: it has no value for the key, or the key is a ratio and its impressions are too few. Such creatives follow the ranked ones (too few impressions first, then no value), in the same direction.",
     ),
-  rankReason: z.literal(RANK_REASON_NOT_ENOUGH_DATA).nullable(),
+  rankReason: z
+    .enum(RANK_REASONS)
+    .nullable()
+    .describe(
+      "Why `rankEligible` is false. `noValue`: the creative has no value for `sortBy` (not counted, no impression or click to divide by, no revenue in `sortCurrency`); checked first. `notEnoughData`: it has a value but fewer than `rankRule.minImpressions` impressions for a ratio key. Null when ranked.",
+    ),
   fatigue: fatigueSchema,
 })
 export type AdsCreative = z.infer<typeof adsCreativeSchema>
@@ -338,7 +343,7 @@ const detailsWarningSchema = z
     retryAfterSeconds: z.number().optional(),
   })
   .describe(
-    "Present when the creatives' content could not be read now: the cards still carry their numbers, with `detailsStatus: notLoaded`. `busy`: another request is reading this account's creatives; retry shortly.",
+    "Present when the creatives' content could not be read now: the cards still carry their numbers, with `detailsStatus: notLoaded`. `busy`: another request is reading this account's creatives, or this read ran out of time under the account's lock; retry shortly.",
   )
 
 const sourceSchema = z

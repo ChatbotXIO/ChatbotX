@@ -67,6 +67,7 @@ describe("buildCreativeAdsHref", () => {
       level: "ad",
       account: "act_1",
       creative: "cr_1",
+      status: "all",
       from: "2026-12-10",
       to: "2026-12-12",
     })
@@ -157,15 +158,20 @@ describe("creativeMetricOf", () => {
     ).toMatchObject({ value: null, reason: "partlyCounted" })
   })
 
-  test("a ratio of a creative with too few impressions says not enough data", () => {
+  test("a missing ratio takes the reason the server gave the creative: noValue, or notEnoughData", () => {
     const card = creative({
       rankEligible: false,
+      rankReason: "notEnoughData",
       metrics: { ...creative().metrics, ctr: null },
     })
 
     expect(creativeMetricOf(card, "ctr", "USD", null).reason).toBe(
       "notEnoughData",
     )
+    expect(
+      creativeMetricOf({ ...card, rankReason: "noValue" }, "ctr", "USD", null)
+        .reason,
+    ).toBe("noValue")
   })
 
   test("a count that is not counted says so, apart from a genuine zero", () => {

@@ -4177,7 +4177,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Nicht genug Daten",
-          "body": "Weniger als {count, number} Impressionen in diesem Zeitraum, daher werden diese Creatives nicht nach {sort} gerankt."
+          "body": "Nicht nach {sort} gerankt: weniger als {count, number} Impressionen in diesem Zeitraum oder kein Wert für diese Kennzahl.",
+          "bodyNoValue": "Nicht nach {sort} gerankt: kein Wert für diese Kennzahl."
         }
       },
       "notices": {

@@ -494,6 +494,99 @@ describe("admission", () => {
   })
 })
 
+describe("the lock's lease (60 s) bounds the chain", () => {
+  const SECOND = 1000
+  const detailKeys = () =>
+    [...mocks.kv.keys()].filter((key) =>
+      key.startsWith("ads:creatives:details:v"),
+    )
+  const ids = Array.from({ length: 120 }, (_, i) => String(i + 1))
+  /** A reader that lets `spentBeforeChunk[n]` seconds pass before announcing chunk n. */
+  const slowLookup = (spentBeforeChunk: number[]) => {
+    let sent = 0
+    mocks.lookup.mockImplementation(async (args: LookupArgs) => {
+      for (let i = 0, n = 0; i < args.adIds.length; i += CHUNK, n += 1) {
+        vi.setSystemTime(Date.now() + (spentBeforeChunk[n] ?? 0) * SECOND)
+        await args.attempts?.onAttempt?.()
+        sent += 1
+      }
+      return args.adIds.map((id) => adOf(id))
+    })
+    return () => sent
+  }
+
+  test("a chain that reaches a new request with less than one Graph timeout (30 s) of lease left stops: the rest of the page is busy, nothing is cached", async () => {
+    // Chunks 1, 2 and 3 are announced at 0 s, 25 s and 40 s: 25 + 30 <= 60 is sent, 40 + 30 > 60 is refused.
+    const sent = slowLookup([0, 25, 15])
+
+    const result = await read(ids)
+
+    expect(sent()).toBe(2)
+    expect(result.warning).toEqual({ reason: "busy", retryAfterSeconds: 5 })
+    expect(result.byCreativeId.get("cr-1")?.status).toBe("notLoaded")
+    expect(result.byCreativeId.get("cr-120")?.status).toBe("notLoaded")
+    expect(detailKeys()).toEqual([])
+  })
+
+  test("the lease is checked after the throttle gate read: a gate read that itself ran past the cutoff stops the request, and a chain's first request is never refused", async () => {
+    // The gate read (the first thing onAttempt does) takes the clock to 31 s: 31 + 30 > 60.
+    const gateKey = gateKeys.account
+    const realGet = mocks.kv.get.bind(mocks.kv)
+    let gateReads = 0
+    const spy = vi.spyOn(mocks.kv, "get").mockImplementation((key: string) => {
+      if (key === gateKey) {
+        gateReads += 1
+        if (gateReads === 2) {
+          vi.setSystemTime(Date.now() + 31 * SECOND)
+        }
+      }
+      return realGet(key)
+    })
+    const sent = slowLookup([0, 0])
+
+    const result = await read(ids).finally(() => spy.mockRestore())
+
+    expect(sent()).toBe(1)
+    expect(result.warning).toEqual({ reason: "busy", retryAfterSeconds: 5 })
+    expect(result.byCreativeId.get("cr-1")?.status).toBe("notLoaded")
+    expect(detailKeys()).toEqual([])
+  })
+
+  test("the build budget is still taken once when the lease stops the chain", async () => {
+    slowLookup([0, 31])
+    const before = buildCounter()
+
+    await read(ids)
+
+    expect(buildCounter() - before).toBe(1)
+  })
+
+  test("a read that only finishes after the lease ended still shows its cards but writes no cache", async () => {
+    mocks.lookup.mockImplementation(async (args: LookupArgs) => {
+      await args.attempts?.onAttempt?.()
+      // The request itself ran long: the lease is over when it returns.
+      vi.setSystemTime(Date.now() + 61 * SECOND)
+      return args.adIds.map((id) => adOf(id))
+    })
+
+    const result = await read(["1", "2"])
+
+    expect(result.warning).toBeNull()
+    expect(result.byCreativeId.get("cr-1")?.status).toBe("ready")
+    expect(detailKeys()).toEqual([])
+  })
+
+  test("a normal read inside the lease is unchanged: every chunk is sent and the creatives are cached", async () => {
+    const sent = slowLookup([0, 10, 10])
+
+    const result = await read(ids)
+
+    expect(sent()).toBe(3)
+    expect(result.warning).toBeNull()
+    expect(detailKeys()).toHaveLength(120)
+  })
+})
+
 describe("concurrent page requests", () => {
   test("a second request for the same account waits for the first one's read and is served from its cache: one Meta call", async () => {
     let release: () => void = () => undefined

@@ -55,7 +55,12 @@ export const CREATIVE_RANKING_RULES: Readonly<
 }
 
 export const RANK_REASON_NOT_ENOUGH_DATA = "notEnoughData"
-export type RankReason = typeof RANK_REASON_NOT_ENOUGH_DATA
+export const RANK_REASON_NO_VALUE = "noValue"
+export const RANK_REASONS = [
+  RANK_REASON_NOT_ENOUGH_DATA,
+  RANK_REASON_NO_VALUE,
+] as const
+export type RankReason = (typeof RANK_REASONS)[number]
 
 type Rankable = Pick<AdsCreative, "creativeId" | "metrics" | "ours">
 
@@ -81,11 +86,19 @@ const sortValueOf = (
   }
 }
 
-/** Whether a creative has enough impressions to be ranked by `key`, and why not. */
-export const rankOf = (
+/**
+ * Whether a creative is ranked by `key`, and why not: a creative with no value
+ * for the key is `noValue`; one with a value but too few impressions for a
+ * ratio key is `notEnoughData`. The one rule the order and the response share.
+ */
+const rankOf = (
   creative: Pick<Rankable, "metrics">,
   key: CreativeSortKey,
+  value: number | bigint | null,
 ): { rankEligible: boolean; rankReason: RankReason | null } => {
+  if (value === null) {
+    return { rankEligible: false, rankReason: RANK_REASON_NO_VALUE }
+  }
   const { minImpressions } = CREATIVE_RANKING_RULES[key]
   const isEligible =
     minImpressions === null || creative.metrics.impressions >= minImpressions
@@ -106,16 +119,16 @@ const compare = (
 }
 
 /** Ranked first, then the creatives with too few impressions, then those with no value. */
-const tierOf = (value: number | bigint | null, isEligible: boolean): number => {
-  if (value === null) {
+const tierOf = (rank: ReturnType<typeof rankOf>): number => {
+  if (rank.rankReason === RANK_REASON_NO_VALUE) {
     return 2
   }
-  return isEligible ? 0 : 1
+  return rank.rankEligible ? 0 : 1
 }
 
 /**
- * Every creative in rank order. Ranked creatives (enough impressions for the
- * key, and a value) come first in the chosen direction, then the creatives
+ * Every creative in rank order. Ranked creatives (`rankEligible`: a value and
+ * enough impressions for the key) come first in the chosen direction, then the creatives
  * with too few impressions (same direction), then those with no value; a tie
  * is broken by `creativeId`, so the order never moves between pages.
  */
@@ -131,8 +144,8 @@ export function rankCreatives<T extends Rankable>(
   return creatives
     .map((creative) => {
       const value = sortValueOf(creative, input.sortBy, input.sortCurrency)
-      const rank = rankOf(creative, input.sortBy)
-      const tier = tierOf(value, rank.rankEligible)
+      const rank = rankOf(creative, input.sortBy, value)
+      const tier = tierOf(rank)
       return { creative: { ...creative, ...rank }, value, tier }
     })
     .sort((a, b) => {

@@ -4177,7 +4177,8 @@
       "groups": {
         "notEnoughData": {
           "title": "データ不足",
-          "body": "この期間のインプレッションが{count, number}件未満のため、これらのクリエイティブは{sort}では順位付けされません。"
+          "body": "{sort}では順位付けされません：この期間のインプレッションが{count, number}件未満、またはこの指標の値がありません。",
+          "bodyNoValue": "{sort}では順位付けされません：この指標の値がありません。"
         }
       },
       "notices": {

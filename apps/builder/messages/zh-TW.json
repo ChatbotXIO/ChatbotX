@@ -4781,7 +4781,8 @@
       "groups": {
         "notEnoughData": {
           "title": "資料不足",
-          "body": "在這些日期內曝光次數少於 {count, number}，因此這些素材不依{sort}排名。"
+          "body": "不依{sort}排名：在這些日期內曝光次數少於 {count, number}，或此指標沒有數值。",
+          "bodyNoValue": "不依{sort}排名：此指標沒有數值。"
         }
       },
       "notices": {

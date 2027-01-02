@@ -4177,7 +4177,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Data belum cukup",
-          "body": "Kurang dari {count, number} tayangan pada tanggal ini, jadi materi iklan ini tidak diperingkat berdasarkan {sort}."
+          "body": "Tidak diperingkat berdasarkan {sort}: kurang dari {count, number} tayangan pada tanggal ini atau tidak ada nilai untuk metrik ini.",
+          "bodyNoValue": "Tidak diperingkat berdasarkan {sort}: tidak ada nilai untuk metrik ini."
         }
       },
       "notices": {

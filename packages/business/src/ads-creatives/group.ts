@@ -67,10 +67,12 @@ export function groupRowsByCreative(rows: readonly AttributedAdsRow[]): {
       withoutCreative.spend += spendOf(row)
       continue
     }
-    byCreative.set(row.creativeId, [
-      ...(byCreative.get(row.creativeId) ?? []),
-      row,
-    ])
+    const members = byCreative.get(row.creativeId)
+    if (members) {
+      members.push(row)
+    } else {
+      byCreative.set(row.creativeId, [row])
+    }
   }
   const groups = [...byCreative].map(([creativeId, members]) => {
     const sorted = members.sort(bySpendThenKey)

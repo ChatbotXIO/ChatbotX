@@ -4177,7 +4177,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Données insuffisantes",
-          "body": "Moins de {count, number} impressions sur ces dates : ces créations ne sont pas classées par {sort}."
+          "body": "Non classées par {sort} : moins de {count, number} impressions sur ces dates ou aucune valeur pour cet indicateur.",
+          "bodyNoValue": "Non classées par {sort} : aucune valeur pour cet indicateur."
         }
       },
       "notices": {

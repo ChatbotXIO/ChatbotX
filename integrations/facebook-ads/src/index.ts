@@ -22,7 +22,10 @@ export * from "./apis/recommendations"
 export * from "./constants"
 export * from "./exception"
 export * from "./integration"
-export type { GraphAttemptControl } from "./lib/http-client"
+export {
+  GRAPH_REQUEST_TIMEOUT_MS,
+  type GraphAttemptControl,
+} from "./lib/http-client"
 export * from "./marketing-messages/error-classes"
 export * from "./messaging-ads/constants"
 export * from "./messaging-ads/partnership-types"

@@ -162,7 +162,7 @@ export const adsReportingAuthenticatedAPI = {
     .use(workspaceAuthorizedMidddleware, workspaceIdOf)
     .use(workspaceAdsReadMiddleware, workspaceIdOf)
     .output(adsCreativesSchema)
-    .errors(possibleErrorsOnAdsConversationsReport)
+    .errors(possibleErrorsOnAdsReport)
     .handler(({ input }) => listAdsCreatives(input)),
 
   listReportingAdAccounts: authorizedAPI

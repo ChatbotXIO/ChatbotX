@@ -434,6 +434,7 @@ describe("AdsCreativesView", () => {
         level: "ad",
         account: "act_1",
         creative: "cr_1",
+        status: "all",
         from: "2026-12-10",
         to: "2026-12-12",
       })
@@ -1035,6 +1036,78 @@ describe("AdsCreativesView", () => {
       expect(
         container.querySelector("section [data-creative-id='a']"),
       ).toBeNull()
+    })
+
+    test.each([
+      "desc",
+      "asc",
+    ] as const)("keeps the server's order in both directions (%s): ranked, too few impressions, no value; the unranked share one group", async (dir) => {
+      mocks.listCreatives.mockResolvedValue(
+        creativesReport({
+          rankRule: { sortBy: "costPerConversation", minImpressions: 1000 },
+          creatives: [
+            creative({ creativeId: "ranked" }),
+            creative({
+              creativeId: "few",
+              rankEligible: false,
+              rankReason: "notEnoughData",
+            }),
+            creative({
+              creativeId: "null-but-enough-impressions",
+              rankEligible: false,
+              rankReason: "noValue",
+              ours: {
+                ...creative().ours,
+                costPerConversation: { value: null, reason: "noConversations" },
+              },
+            }),
+          ],
+          totalCount: 3,
+        }),
+      )
+
+      render(`${BASE_URL}&sort=costPerConversation&dir=${dir}`)
+      await waitForCards()
+
+      expect(cardIds()).toEqual([
+        "ranked",
+        "few",
+        "null-but-enough-impressions",
+      ])
+      const group = container.querySelector("section")
+      expect(
+        Array.from(group?.querySelectorAll("[data-creative-id]") ?? []).map(
+          (c) => c.getAttribute("data-creative-id"),
+        ),
+      ).toEqual(["few", "null-but-enough-impressions"])
+      // Each card keeps its own missing reason.
+      expect(card("null-but-enough-impressions")?.textContent).toContain(
+        "ads.creatives.missing.noConversations",
+      )
+    })
+
+    test("a key with no impression rule says only that there is no value", async () => {
+      mocks.listCreatives.mockResolvedValue(
+        creativesReport({
+          rankRule: { sortBy: "conversations", minImpressions: null },
+          creatives: [
+            creative({ creativeId: "a" }),
+            creative({
+              creativeId: "b",
+              rankEligible: false,
+              rankReason: "noValue",
+            }),
+          ],
+          totalCount: 2,
+        }),
+      )
+
+      render(`${BASE_URL}&sort=conversations`)
+      await waitForCards()
+
+      const text = container.querySelector("section")?.textContent ?? ""
+      expect(text).toContain("ads.creatives.groups.notEnoughData.bodyNoValue")
+      expect(text).not.toContain("groups.notEnoughData.body {")
     })
 
     test("is absent when every creative is ranked", async () => {

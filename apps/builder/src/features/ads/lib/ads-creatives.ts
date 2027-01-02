@@ -70,7 +70,8 @@ export const isSmallImage = (image: {
   Math.max(image.naturalWidth, image.naturalHeight) < SMALL_IMAGE_SIDE
 
 /**
- * The Ads tab narrowed to one creative's ads, over the same dates and scope.
+ * The Ads tab narrowed to one creative's ads (all statuses, so its count is the
+ * card's), over the same dates and scope.
  * Hours of a link are not carried: the report counts whole days.
  */
 export function buildCreativeAdsHref(input: {
@@ -85,6 +86,8 @@ export function buildCreativeAdsHref(input: {
     level: "ad",
     account: input.adAccountId,
     creative: input.creativeId,
+    // The card counts every ad of the creative, deleted ones too: the Ads tab's default would hide them.
+    status: "all",
     from: input.range.from,
     to: input.range.to,
   })
@@ -161,10 +164,8 @@ export function creativeMetricOf(
   revenueCurrency: string | null,
 ): CreativeMetric {
   const { metrics, ours } = creative
-  // A ratio over too few impressions says nothing: the group title says why.
-  const ratioReason: CreativeMissingReason = creative.rankEligible
-    ? "noValue"
-    : "notEnoughData"
+  // A ratio over too few impressions says nothing: the group text says why.
+  const ratioReason: CreativeMissingReason = creative.rankReason ?? "noValue"
   switch (key) {
     case "spend":
       return metric("money", metrics.spend, accountCurrency)

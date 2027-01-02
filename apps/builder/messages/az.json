@@ -5163,7 +5163,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Kifayət qədər məlumat yoxdur",
-          "body": "Bu tarixlərdə {count, number} göstərişdən azdır, ona görə bu kreativlər {sort} üzrə sıralanmır."
+          "body": "{sort} üzrə sıralanmayıb: bu tarixlərdə {count, number} göstərişdən azdır və ya bu göstərici üçün dəyər yoxdur.",
+          "bodyNoValue": "{sort} üzrə sıralanmayıb: bu göstərici üçün dəyər yoxdur."
         }
       },
       "notices": {

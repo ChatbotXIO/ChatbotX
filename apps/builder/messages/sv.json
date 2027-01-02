@@ -2483,7 +2483,8 @@
       "groups": {
         "notEnoughData": {
           "title": "Otillräckligt med data",
-          "body": "Färre än {count, number} visningar under de här datumen, så de här kreativen rangordnas inte efter {sort}."
+          "body": "Inte rangordnade efter {sort}: färre än {count, number} visningar under de här datumen eller inget värde för det här måttet.",
+          "bodyNoValue": "Inte rangordnade efter {sort}: inget värde för det här måttet."
         }
       },
       "notices": {
