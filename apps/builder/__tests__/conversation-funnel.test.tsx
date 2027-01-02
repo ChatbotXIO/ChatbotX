@@ -13,6 +13,13 @@ import type {
 
 // Only the data hooks and the contact-filter dialog are replaced; the funnel, its
 // form fields, tooltip and popover are the real components.
+// The AI Insights group needs a QueryClient; it is covered by its own tests.
+vi.mock(
+  "../src/features/conversation-intelligence/components/intelligence-filter",
+  () => ({
+    IntelligenceFilter: () => null,
+  }),
+)
 vi.mock("../src/features/contact-filter", () => ({
   ContactFilterDialog: () => <button type="button">More Options</button>,
 }))

@@ -10,6 +10,8 @@ import {
 import { queueNames } from "../../lib/types"
 
 export const ScheduleJobData = {
+  reconcileConversationIntelligence: "reconcileConversationIntelligence",
+  dispatchConversationIntelligence: "dispatchConversationIntelligence",
   enqueueBroadcast: "enqueueBroadcast",
   enqueueRecurringBroadcasts: "enqueueRecurringBroadcasts",
   materializeRecurringBroadcasts: "materializeRecurringBroadcasts",
@@ -754,6 +756,8 @@ export type ScheduleJobFinalizeMarketingMessages = {
 }
 
 export type ScheduleJobData =
+  | { type: typeof ScheduleJobData.reconcileConversationIntelligence }
+  | { type: typeof ScheduleJobData.dispatchConversationIntelligence }
   | ScheduleJobEnqueueMarketingMessages
   | ScheduleJobDispatchMarketingMessages
   | ScheduleJobFinalizeMarketingMessages

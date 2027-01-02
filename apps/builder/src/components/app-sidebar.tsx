@@ -221,6 +221,7 @@ export function AppSidebar({
       },
       {
         title: t("settings.title"),
+        isActive: pathname.startsWith(`/space/${workspaceId}/settings/`),
         url: `/space/${workspaceId}/settings/general`,
         icon: SlidersHorizontalIcon,
         permission: "superAdmin",

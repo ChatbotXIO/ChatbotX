@@ -4,6 +4,7 @@ import {
   contactActivityService,
   contactInboxService,
   contactService,
+  conversationIntelligenceService,
   conversationParticipantService,
   conversationService,
   messageService,
@@ -68,6 +69,10 @@ import type {
   ChatJobSendFlowStep,
   ChatJobSendTyping,
 } from "@chatbotx.io/worker-config"
+import {
+  acceptIntelligenceMessage,
+  retryIntelligenceAcceptance,
+} from "../../ai-agent/lib/accept-intelligence-message"
 import {
   readCommentAutomationAnchor,
   settleCommentAutomationDelivered,
@@ -390,6 +395,45 @@ export const recordOutgoingWebhookEvent = async (
     },
     kind,
   )
+  if (kind.event === "sent") {
+    const ref = {
+      workspaceId: conversation.workspaceId,
+      id: message.id,
+      createdAt: new Date(message.createdAt),
+    }
+    const stampAt = occurredAt ?? new Date()
+    let stored: Awaited<
+      ReturnType<typeof messageService.stampIntelligenceAcceptance>
+    > = null
+    try {
+      // A workspace without intelligence pays no stamp or re-read on the Message shard.
+      if (
+        !(
+          await conversationIntelligenceService.activation(
+            conversation.workspaceId,
+          )
+        ).enabled
+      ) {
+        return
+      }
+      stored = await messageService.stampIntelligenceAcceptance(ref, stampAt)
+    } catch (err) {
+      logger.warn(
+        { err, messageId: message.id },
+        "Conversation intelligence send stamp failed, retrying in a job",
+      )
+      await retryIntelligenceAcceptance({
+        workspaceId: ref.workspaceId,
+        messageId: ref.id,
+        createdAt: ref.createdAt.toISOString(),
+        stampAt: stampAt.toISOString(),
+      })
+      return
+    }
+    if (stored) {
+      await acceptIntelligenceMessage(stored)
+    }
+  }
 }
 
 export async function sendMessageToChannel(

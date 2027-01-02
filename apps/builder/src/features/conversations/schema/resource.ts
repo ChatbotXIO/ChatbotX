@@ -1,5 +1,7 @@
 import {
   inboxStatuses,
+  intelligenceOutcome,
+  intelligencePriority,
   reviewProviders,
   reviewRecommendations,
   threadControlEvents,
@@ -304,6 +306,16 @@ export type ConversationReviewResource = z.infer<
 >
 
 export const listConversationsItemResource = conversationResource.extend({
+  intelligence: z
+    .object({
+      outcome: intelligenceOutcome,
+      priority: intelligencePriority,
+      stale: z.boolean().optional(),
+    })
+    .nullish()
+    .describe(
+      "Source-validated latest analysis outcome and attention priority",
+    ),
   kind: conversationKinds.describe(
     "`direct`, `comment` or `review`: derived from the conversation, never from `sourceId`.",
   ),

@@ -5,6 +5,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./schemas": "./src/schemas/index.ts",
+    "./utils/format-duration": "./src/utils/format-duration.ts",
     "./components/*": "./src/components/*.tsx",
     "./routes": "./src/routes/index.ts",
     "./provider/analysis-store-context": "./src/provider/analysis-store-context.tsx",

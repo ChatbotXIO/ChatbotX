@@ -329,6 +329,8 @@ export interface FindRichResponseByButtonParams {
 }
 
 export interface FindMessageByIdParams {
+  /** Read the primary and propagate shard failures for read-after-write callers. */
+  consistentRead?: boolean
   // Optional: when supplied, the lookup is scoped to this conversation too,
   // so a message id/createdAt pair belonging to a different conversation in
   // the same workspace returns null instead of leaking across conversations.
@@ -396,8 +398,15 @@ export interface HardDeleteAllByContactInboxParams {
   workspaceId: string
 }
 
+export interface MessageSourceChange {
+  conversationId: string
+  id: string
+  sourceChanged?: boolean
+}
+
 export interface HardDeleteAllByContactInboxResult {
   attachmentPaths: string[]
+  changedConversationIds: string[]
 }
 
 export interface ListIncomingTextsByContactInboxParams {
@@ -588,13 +597,13 @@ export interface IMessageRepository {
     id: string,
     workspaceId: string,
     createdAt: Date,
-  ): Promise<{ id: string }[]>
+  ): Promise<MessageSourceChange[]>
 
   deleteBySourceId(
     sourceId: string,
     workspaceId: string,
     createdAt: Date,
-  ): Promise<{ conversationId: string; id: string }[]>
+  ): Promise<MessageSourceChange[]>
 
   findAIContextMessages(
     options: FindAIContextMessagesOptions,
@@ -708,6 +717,23 @@ export interface IMessageRepository {
   findManyBySourceIds(
     params: FindManyBySourceIdsParams,
   ): Promise<StoredMessageSourceRow[]>
+  findManyForIntelligence(
+    workspaceId: string,
+    refs: MessageRef[],
+  ): Promise<
+    Pick<
+      MessageModel,
+      | "id"
+      | "conversationId"
+      | "createdAt"
+      | "senderType"
+      | "messageType"
+      | "type"
+      | "text"
+      | "deletedAt"
+      | "sendError"
+    >[]
+  >
 
   /**
    * Reads messages by `{ id, createdAt }` (the shard key) for translation.
@@ -756,7 +782,9 @@ export interface IMessageRepository {
    * been deleted."). Returns the ids of the message rows removed. Throws when a
    * shard fails, so the caller never reports a delete that did not happen.
    */
-  hardDeleteById(parent: AttachmentParent): Promise<{ id: string }[]>
+  hardDeleteById(
+    parent: AttachmentParent,
+  ): Promise<{ id: string; sourceChanged?: boolean }[]>
 
   /** Whether a message already carries an attachment of this type — lets a
    * retryable pipeline re-run its attach step without duplicating the file. */
@@ -901,7 +929,7 @@ export interface IMessageRepository {
     workspaceId: string,
     newText: string,
     createdAt: Date,
-  ): Promise<{ conversationId: string; id: string } | null>
+  ): Promise<MessageSourceChange | null>
 
   updateSendError(
     id: string,
@@ -929,5 +957,5 @@ export interface IMessageRepository {
     sourceId: string,
     workspaceId: string,
     newText: string,
-  ): Promise<{ conversationId: string; id: string } | null>
+  ): Promise<MessageSourceChange | null>
 }

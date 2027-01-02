@@ -106,6 +106,31 @@ export function WorkspaceMemberPermissionFields<
             required
           />
           <SwitchField
+            label={t("conversationIntelligence.editIssues")}
+            name="permissions.editConversationIntelligence"
+            required
+          />
+          <SwitchField
+            label={t("conversationIntelligence.verifyCommitments")}
+            name="permissions.verifyConversationCommitments"
+            required
+          />
+          <SwitchField
+            label={t("conversationIntelligence.viewEvaluations")}
+            name="permissions.viewConversationEvaluations"
+            required
+          />
+          <SwitchField
+            label={t("conversationIntelligence.customizeReports")}
+            name="permissions.customizeConversationReports"
+            required
+          />
+          <SwitchField
+            label={t("conversationIntelligence.exportReports")}
+            name="permissions.exportConversationReports"
+            required
+          />
+          <SwitchField
             description={t("fields.permissions.adsDescription")}
             descriptionType="tooltip"
             formItemClassName="flex flex-row-reverse items-center justify-end gap-2"

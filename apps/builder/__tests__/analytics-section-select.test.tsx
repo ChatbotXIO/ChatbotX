@@ -120,12 +120,14 @@ describe("AnalyticsSectionSelect", () => {
 
     const items = Array.from(container.querySelectorAll("[data-item]"))
     expect(items.map((item) => item.getAttribute("data-item"))).toEqual([
+      "conversationIntelligence",
       "contacts",
       "conversations",
       "posts",
       "conversions",
     ])
     expect(items.map((item) => item.textContent)).toEqual([
+      "conversationIntelligence.title",
       "analytics.contacts",
       "analytics.conversations",
       "analytics.sections.posts",

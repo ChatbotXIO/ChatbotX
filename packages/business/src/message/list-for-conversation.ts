@@ -1,3 +1,4 @@
+import { publicMessageAttributes } from "@chatbotx.io/database/partials"
 import {
   createMessageRepository,
   type MessageWithAttachments,
@@ -80,6 +81,7 @@ export async function withResolvedAttachmentUrls(
 ): Promise<MessageWithPresignedAttachments> {
   return {
     ...message,
+    contentAttributes: publicMessageAttributes(message.contentAttributes),
     attachments: await presignAttachments(message.attachments, {
       ...context,
       messageCreatedAt: message.createdAt,

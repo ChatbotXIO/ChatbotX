@@ -290,6 +290,36 @@ describe("chat store conversation updates", () => {
     expect(store.getState().isBootstrappingUrlConversation).toBe(false)
   })
 
+  test("an obsolete evidence lookup cannot select another thread or clear the new target", async () => {
+    const store = createChatStore()
+    const {
+      beginEvidence,
+      openEvidence,
+      finishEvidence,
+      setActiveConversationId,
+      cancelConversationSwitch,
+    } = store.getState()
+    setActiveConversationId("a")
+    const first = beginEvidence()
+    const latest = beginEvidence()
+    const target = {
+      workspaceId: "ws",
+      conversationId: "a",
+      messageId: "m2",
+      nonce: latest,
+    }
+    await openEvidence(target)
+    expect(
+      await openEvidence({ ...target, conversationId: "b", nonce: first }),
+    ).toBe(false)
+    expect(finishEvidence(first)).toBe(false)
+    expect(store.getState().evidenceTarget).toEqual(target)
+    cancelConversationSwitch()
+    expect(store.getState().evidenceTarget).toBeNull()
+    await openEvidence({ ...target, nonce: beginEvidence() })
+    setActiveConversationId("c")
+    expect(store.getState().evidenceTarget).toBeNull()
+  })
   test("openConversation selects an already-loaded conversation without fetching it", async () => {
     const store = createChatStore()
     const first = makeConversation(
@@ -4941,6 +4971,30 @@ describe("leaving a conversation whose draft would be lost", () => {
       )
     return store
   }
+
+  test("opening evidence honors the draft guard and retains the target only after confirmation", async () => {
+    const store = seed(OLDER_COMMENT_ID)
+    const {
+      beginEvidence,
+      openEvidence,
+      cancelConversationSwitch,
+      setActiveConversationId,
+    } = store.getState()
+    const target = {
+      workspaceId: "ws-1",
+      conversationId: "conv-2",
+      messageId: "evidence",
+    }
+    await openEvidence({ ...target, nonce: beginEvidence() })
+    expect(store.getState().activeConversationId).toBe("conv-1")
+    expect(store.getState().pendingConversationSwitch?.targetId).toBe("conv-2")
+    cancelConversationSwitch()
+    expect(store.getState().evidenceTarget).toBeNull()
+    await openEvidence({ ...target, nonce: beginEvidence() })
+    setActiveConversationId("conv-2", { discardDraft: true })
+    expect(store.getState().evidenceTarget).toMatchObject(target)
+    expect(store.getState().activeConversationId).toBe("conv-2")
+  })
 
   test("asks first when the replied comment is older than the first page", () => {
     const store = seed(OLDER_COMMENT_ID)

@@ -120,6 +120,14 @@ export const whatsappCallModel = pgTable(
      * On-demand AI-generated summary of the transcript - ours; Meta has no
      * equivalent.
      */
+    aiSummaryGeneration: jsonb().$type<{
+      sourceHash: string
+      settingsVersion: number
+      attempts: number
+      leaseId: string | null
+      leaseUntil: string | null
+      completedVersion: number | null
+    }>(),
     aiSummary: jsonb().$type<WhatsappCallAiSummary>(),
     aiSummarizedAt: timestamp(timestampConfig),
     aiSummaryProvider: text(),

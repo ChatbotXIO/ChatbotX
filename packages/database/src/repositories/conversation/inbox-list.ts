@@ -73,6 +73,11 @@ import {
   type PostThreadKey,
   postThreadMatchesSql,
 } from "../channel-post/comments"
+import {
+  hasIntelligenceFilters,
+  type IntelligenceFilters,
+  intelligenceSnapshotSql,
+} from "../conversation-intelligence/snapshots"
 
 type QueryWhere = Record<string, unknown>
 
@@ -125,7 +130,7 @@ export type InboxSourceFilter = {
  * Ids arrive already resolved in the workspace by the caller (see the business
  * `listInboxPage`), so this layer never re-validates them.
  */
-export type InboxListFilters = {
+export type InboxListFilters = IntelligenceFilters & {
   botCategory?: ConversationBotCategory
   botEnabled?: boolean | null
   assignedId?: string | null
@@ -773,6 +778,12 @@ const DATE_FIELD_WHERE: Record<
 const dateRangePredicate: InboxListPredicate = ({ dateRange }, workspaceId) =>
   dateRange ? [DATE_FIELD_WHERE[dateRange.field](dateRange, workspaceId)] : []
 
+/** Outcome, priority and Needs Attention: the conversation's latest analysis, in SQL. */
+const intelligencePredicate: InboxListPredicate = (filters, workspaceId) =>
+  hasIntelligenceFilters(filters)
+    ? [rawWhere((t) => intelligenceSnapshotSql(workspaceId, t.id, filters))]
+    : []
+
 const INBOX_LIST_PREDICATES: readonly InboxListPredicate[] = [
   kindPredicate,
   replyStatePredicate,
@@ -788,6 +799,7 @@ const INBOX_LIST_PREDICATES: readonly InboxListPredicate[] = [
   providerAiPredicate,
   recommendationPredicate,
   dateRangePredicate,
+  intelligencePredicate,
 ]
 
 /** Archive state: an explicit `resolution`, else the legacy `archived` tag, else open. */

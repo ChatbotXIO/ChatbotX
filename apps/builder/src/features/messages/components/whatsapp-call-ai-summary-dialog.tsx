@@ -3,6 +3,7 @@
 import type { AIProvider } from "@chatbotx.io/ai"
 import type { CallSummaryResult } from "@chatbotx.io/ai/server"
 import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
+import { Checkbox } from "@chatbotx.io/ui/components/ui/checkbox"
 import {
   Dialog,
   DialogContent,
@@ -74,6 +75,8 @@ export const WhatsappCallAiSummaryDialog = ({
   hasTranscript,
   onGenerated,
 }: WhatsappCallAiSummaryDialogProps) => {
+  const ci = useTranslations("conversationIntelligence")
+  const [shared, setShared] = useState(false)
   const platformText = useTranslations("aiPlatform")
   const t = useTranslations("whatsapp.calls.summaryDialog")
   const workspaceId = useWorkspaceId()
@@ -108,7 +111,9 @@ export const WhatsappCallAiSummaryDialog = ({
     {
       onSuccess: ({ data }) => {
         if (data?.aiSummary) {
-          writeLastProvider(workspaceId, selectedProvider ?? "")
+          if (!shared && selectedProvider) {
+            writeLastProvider(workspaceId, selectedProvider)
+          }
           onGenerated(data.aiSummary)
           onOpenChange(false)
         }
@@ -117,13 +122,18 @@ export const WhatsappCallAiSummaryDialog = ({
   )
 
   const handleGenerate = () => {
-    if (!selectedProvider) {
+    if (!(selectedProvider || shared)) {
       return
     }
-    execute({ whatsappCallId, provider: selectedProvider })
+    execute(
+      shared
+        ? { whatsappCallId, useWorkspaceSettings: true }
+        : { whatsappCallId, provider: selectedProvider ?? undefined },
+    )
   }
 
-  const generateDisabled = !(hasTranscript && selectedProvider) || isPending
+  const generateDisabled =
+    !(hasTranscript && (shared || selectedProvider)) || isPending
   const buttonLabel = result?.serverError
     ? t("retry")
     : t(isPending ? "generating" : "generate")
@@ -136,14 +146,36 @@ export const WhatsappCallAiSummaryDialog = ({
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
 
-        {providersQuery.isLoading && (
+        <label
+          className="flex items-center gap-2 text-sm"
+          htmlFor="call-shared-ai-settings"
+        >
+          <Checkbox
+            checked={shared}
+            id="call-shared-ai-settings"
+            onCheckedChange={(checked) => setShared(checked === true)}
+          />
+          {ci("useWorkspacePolicy")}
+        </label>
+        {shared && (
+          <p className="text-muted-foreground text-sm">
+            {ci("workspacePolicyHint")}{" "}
+            <Link
+              className="underline"
+              href={`/space/${workspaceId}/settings/conversation-intelligence`}
+            >
+              {ci("manage")}
+            </Link>
+          </p>
+        )}
+        {!shared && providersQuery.isLoading && (
           <div className="flex flex-col gap-2">
             <Skeleton className="h-10 w-full" />
             <Skeleton className="h-10 w-full" />
           </div>
         )}
 
-        {!providersQuery.isLoading && providers.length === 0 && (
+        {!(shared || providersQuery.isLoading) && providers.length === 0 && (
           <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed p-6 text-center text-sm">
             <SparklesIcon
               aria-hidden
@@ -162,7 +194,7 @@ export const WhatsappCallAiSummaryDialog = ({
           </div>
         )}
 
-        {providers.length > 0 && (
+        {!shared && providers.length > 0 && (
           <fieldset className="flex flex-col gap-2">
             <legend className="sr-only">{t("title")}</legend>
             {providers.map((option) => (
@@ -184,7 +216,7 @@ export const WhatsappCallAiSummaryDialog = ({
           </fieldset>
         )}
 
-        {selectedProvider === "aiPlatform" && (
+        {(shared || selectedProvider === "aiPlatform") && (
           <p className="text-muted-foreground text-sm">
             {platformText("callBilling")}
           </p>
@@ -198,7 +230,7 @@ export const WhatsappCallAiSummaryDialog = ({
         )}
 
         <DialogFooter>
-          {providers.length > 0 &&
+          {(shared || providers.length > 0) &&
             (generateDisabled && !isPending && !hasTranscript ? (
               <Tooltip>
                 <TooltipTrigger

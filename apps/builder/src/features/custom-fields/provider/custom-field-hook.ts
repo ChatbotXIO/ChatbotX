@@ -138,6 +138,27 @@ export const reservedCustomFieldIds: {
     type: "longText",
     labelKey: "fields.lastCallTranscript.label",
   },
+  // The latest AI insights analysis of the conversation (blank until one exists).
+  {
+    id: systemFieldTypes.enum.conversation_summary,
+    type: "longText",
+    labelKey: "fields.conversationSummary.label",
+  },
+  {
+    id: systemFieldTypes.enum.conversation_next_action,
+    type: "longText",
+    labelKey: "fields.conversationNextAction.label",
+  },
+  {
+    id: systemFieldTypes.enum.conversation_outcome,
+    type: "shortText",
+    labelKey: "fields.conversationOutcome.label",
+  },
+  {
+    id: systemFieldTypes.enum.conversation_intents,
+    type: "shortText",
+    labelKey: "fields.conversationIntents.label",
+  },
   {
     id: systemFieldTypes.enum["ai.queued.messages"],
     type: "shortText",

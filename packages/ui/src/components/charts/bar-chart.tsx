@@ -27,7 +27,7 @@ type DataItem = {
 }
 
 type BarChartProps = {
-  title: string
+  title?: string
   data: DataItem[]
   helpText?: string
   /** Shown instead of an empty plot when no series has a value. */
@@ -66,7 +66,7 @@ export default function BarChart({
   })
   const content = (
     <>
-      <ChartHeader helpText={helpText} title={title} />
+      {title && <ChartHeader helpText={helpText} title={title} />}
 
       <CardContent>
         {noDataLabel && barLabels.length === 0 ? (

@@ -194,6 +194,11 @@ export const systemFieldTypes = z.enum([
   "last_commented_post_text",
   "last_call_recorded",
   "last_call_transcript",
+  // Latest AI insights (Conversation Intelligence) analysis of the conversation.
+  "conversation_summary",
+  "conversation_next_action",
+  "conversation_outcome",
+  "conversation_intents",
 
   "last_step",
   "current_step",

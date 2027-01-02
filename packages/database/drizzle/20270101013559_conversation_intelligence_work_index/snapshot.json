@@ -1,0 +1,72 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f251780f-d719-4bfa-92ba-c32c36d282c3",
+  "prevIds": [
+    "18214a52-c43d-45da-8ef1-65f83092bdd6"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "ConversationEpisode",
+        "ConversationEpisode_work_idx"
+      ],
+      "writes": [
+        "s|idx|public.ConversationEpisode_work_idx",
+        "n|idx|public.ConversationEpisode_work_idx",
+        "e|idx|public.ConversationEpisode_work_idx",
+        "n|rel|public.ConversationEpisode_work_idx"
+      ],
+      "reads": [
+        "n|tbl|public.ConversationEpisode",
+        "n|sch|public",
+        "n|col|public.ConversationEpisode.workspaceId",
+        "n|col|public.ConversationEpisode.dueAt",
+        "n|col|public.ConversationEpisode.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "ConversationEpisode",
+        "name": "ConversationEpisode_work_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workspaceId",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "dueAt",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"sources\" @> '[{\"role\":\"customer\"}]'::jsonb AND \"jobState\" IN ('pending', 'running', 'failed')",
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    }
+  ]
+}

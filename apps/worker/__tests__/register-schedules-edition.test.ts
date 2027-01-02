@@ -31,6 +31,7 @@ vi.mock("@chatbotx.io/worker-config", () => ({
   PURGE_BROADCASTS_INTERVAL_MINUTES: 5,
   ScheduleJobData: {
     scanAbandonedCarts: "scanAbandonedCarts",
+    dispatchConversationIntelligence: "dispatchConversationIntelligence",
     repairPendingAdClicks: "repairPendingAdClicks",
     expireUnpaidOrders: "expireUnpaidOrders",
     dispatchProfileSnapshots: "dispatchProfileSnapshots",
@@ -328,6 +329,7 @@ describe("registerSchedules — every-minute cadence", () => {
     "finishOverdueLeaderboards",
     "dispatchMarketingMessages",
     "scanAbandonedCarts",
+    "dispatchConversationIntelligence",
     "repairPendingAdClicks",
     "reconcileBroadcasts",
     "dispatchProfileSnapshots",

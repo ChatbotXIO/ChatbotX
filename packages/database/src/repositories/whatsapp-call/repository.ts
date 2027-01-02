@@ -678,6 +678,7 @@ class WhatsappCallRepository {
       .update(whatsappCallModel)
       .set({
         aiSummary: props.aiSummary,
+        aiSummaryGeneration: null,
         aiSummaryProvider: props.aiSummaryProvider,
         aiSummarizedAt: props.aiSummarizedAt ?? new Date(),
       })
@@ -708,6 +709,7 @@ class WhatsappCallRepository {
       .update(whatsappCallModel)
       .set({
         aiSummary: props.aiSummary,
+        aiSummaryGeneration: null,
         aiSummaryProvider: props.aiSummaryProvider,
         aiSummarizedAt: props.aiSummarizedAt ?? new Date(),
       })

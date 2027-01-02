@@ -30,6 +30,10 @@ import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { contactDisplayName } from "@/features/contacts/lib/contact-display-name"
 import { hasRealContactEmail } from "@/features/contacts/lib/has-real-contact-email"
+import {
+  outcomes,
+  priorities,
+} from "@/features/conversation-intelligence/lib/labels"
 import { useUserAvatarUrl } from "@/lib/auth/avatar"
 import { useChatStore } from "../chat/store/chat-store-provider"
 import { useAvatarUrl } from "../contacts/utils"
@@ -216,6 +220,7 @@ export default function ConversationItem({
   onSelect,
 }: ConversationItemProps) {
   const t = useTranslations()
+  const intelligence = useTranslations("conversationIntelligence")
   const activeConversationId = useChatStore(
     (state) => state.activeConversationId,
   )
@@ -425,6 +430,27 @@ export default function ConversationItem({
               <ReviewRowLabel review={conversation.review} />
               <ConversationLanguageBadge conversation={conversation} />
               <ThreadControlPill conversation={conversation} />
+              {conversation.intelligence && (
+                <>
+                  <Badge className={ROW_PILL_CLASS} variant="secondary">
+                    {intelligence(outcomes[conversation.intelligence.outcome])}
+                  </Badge>
+                  <Badge className={ROW_PILL_CLASS} variant="outline">
+                    {intelligence(
+                      priorities[conversation.intelligence.priority],
+                    )}
+                  </Badge>
+                  {conversation.intelligence.stale && (
+                    <Badge
+                      className={ROW_PILL_CLASS}
+                      title={t("conversationIntelligence.stale")}
+                      variant="outline"
+                    >
+                      {t("conversationIntelligence.outdated")}
+                    </Badge>
+                  )}
+                </>
+              )}
               <SlaPill
                 responseDueAt={conversation.responseDueAt}
                 responseSlaBreachingAt={conversation.responseSlaBreachingAt}

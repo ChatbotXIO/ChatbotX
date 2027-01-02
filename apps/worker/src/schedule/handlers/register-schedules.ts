@@ -58,6 +58,30 @@ export const registerSchedules = async () => {
     await scheduleQueue.removeJobScheduler(name)
   }
 
+  // Due analyses every minute (a freed slot also hands off at once); the
+  // five-minute storage scan below is the slow retention pass.
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.dispatchConversationIntelligence,
+    {
+      pattern: everyMinuteAtOffset(
+        ScheduleJobData.dispatchConversationIntelligence,
+      ),
+    },
+    {
+      name: ScheduleJobData.dispatchConversationIntelligence,
+      data: { type: ScheduleJobData.dispatchConversationIntelligence },
+      opts: { removeOnComplete: true, removeOnFail: true },
+    },
+  )
+  await scheduleQueue.upsertJobScheduler(
+    ScheduleJobData.reconcileConversationIntelligence,
+    { pattern: "22 */5 * * * *" },
+    {
+      name: ScheduleJobData.reconcileConversationIntelligence,
+      data: { type: ScheduleJobData.reconcileConversationIntelligence },
+      opts: { removeOnComplete: true, removeOnFail: true },
+    },
+  )
   await scheduleQueue.upsertJobScheduler(
     ScheduleJobData.repairPendingAdClicks,
     {

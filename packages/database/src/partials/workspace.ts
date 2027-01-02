@@ -53,6 +53,11 @@ export const workspaceMemberPermissionsSchema = z.object({
   webhooks: z.boolean().default(false),
   conversions: z.boolean().default(false),
   ads: z.boolean().default(false),
+  editConversationIntelligence: z.boolean().optional(),
+  verifyConversationCommitments: z.boolean().optional(),
+  viewConversationEvaluations: z.boolean().optional(),
+  customizeConversationReports: z.boolean().optional(),
+  exportConversationReports: z.boolean().optional(),
 })
 export type WorkspaceMemberPermissions = z.infer<
   typeof workspaceMemberPermissionsSchema

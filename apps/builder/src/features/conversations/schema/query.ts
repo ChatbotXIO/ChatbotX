@@ -23,6 +23,8 @@ import {
   inboxResolutions,
   inboxSourceRelations,
   inboxTagMatches,
+  intelligenceOutcome,
+  intelligencePriority,
   isPositiveBigint,
   orderStatuses,
   reviewRecommendationFilters,
@@ -148,6 +150,16 @@ const filterInstant = z.union([
 
 /** The conversation-list filters added after the original ones; shared by the public and private lists. */
 export const inboxFilterShape = {
+  intelligenceOutcomes: filterArray(intelligenceOutcome, 7).describe(
+    "Match any latest analysis outcome; combined with other filter groups",
+  ),
+  intelligencePriorities: filterArray(intelligencePriority, 5).describe(
+    "Match any latest analysis attention priority",
+  ),
+  needsAttention: z
+    .boolean()
+    .optional()
+    .describe("Only source-valid latest analyses needing attention"),
   kind: inboxListKinds
     .optional()
     .describe(

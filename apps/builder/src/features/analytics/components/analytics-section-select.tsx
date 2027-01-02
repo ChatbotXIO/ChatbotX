@@ -28,6 +28,7 @@ type Translator = ReturnType<typeof useTranslations>
  */
 function sectionLabels(t: Translator): Record<AnalyticsSectionId, string> {
   return {
+    conversationIntelligence: t("conversationIntelligence.title"),
     contacts: t("analytics.contacts"),
     conversations: t("analytics.conversations"),
     posts: t("analytics.sections.posts"),

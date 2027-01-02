@@ -1,3 +1,4 @@
+import { publicMessageAttributes } from "@chatbotx.io/database/partials"
 import type {
   RealtimeEventData,
   RealtimeGuestEventData,
@@ -296,7 +297,18 @@ export const queueMessageCreatedEvent = (
 ): Promise<void> =>
   queueWorkspaceRealtimeEvent(workspaceId, {
     eventType: RealtimeEventType.messageCreated,
-    data: message,
+    data:
+      message && typeof message === "object" && "contentAttributes" in message
+        ? {
+            ...message,
+            contentAttributes: publicMessageAttributes(
+              message.contentAttributes &&
+                typeof message.contentAttributes === "object"
+                ? (message.contentAttributes as Record<string, unknown>)
+                : null,
+            ),
+          }
+        : message,
     route: routeForConversation(conversation, inboxId),
   })
 

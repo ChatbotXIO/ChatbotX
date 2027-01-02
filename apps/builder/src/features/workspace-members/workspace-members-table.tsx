@@ -86,12 +86,67 @@ const SECTION_PERMISSION_KEYS = [
   "ads",
 ] as const satisfies readonly (keyof WorkspaceMemberPermissions)[]
 
+/** Conversation Intelligence permissions, labelled as in the member form. */
+const INTELLIGENCE_PERMISSION_LABELS = {
+  editConversationIntelligence: "conversationIntelligence.editIssues",
+  verifyConversationCommitments: "conversationIntelligence.verifyCommitments",
+  viewConversationEvaluations: "conversationIntelligence.viewEvaluations",
+  customizeConversationReports: "conversationIntelligence.customizeReports",
+  exportConversationReports: "conversationIntelligence.exportReports",
+} as const satisfies Partial<Record<keyof WorkspaceMemberPermissions, string>>
+
 const renderPermissionCell = (enabled: boolean) =>
   enabled ? (
     <CheckCircle2Icon className="size-5 text-primary" />
   ) : (
     <XCircleIcon className="size-5" />
   )
+
+const INTELLIGENCE_PERMISSION_KEYS = Object.keys(
+  INTELLIGENCE_PERMISSION_LABELS,
+) as (keyof typeof INTELLIGENCE_PERMISSION_LABELS)[]
+
+/** One column for the five Conversation Intelligence permissions: "granted/total", listed in a tooltip. */
+const renderIntelligenceCell = (
+  permissions: WorkspaceMemberPermissions,
+  t: ReturnType<typeof useTranslations>,
+) => {
+  const granted = INTELLIGENCE_PERMISSION_KEYS.filter((key) =>
+    // Not the raw key: a super admin's older row never stored it.
+    hasWorkspacePermission(permissions, key),
+  )
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            className={
+              granted.length > 0
+                ? "font-medium text-primary tabular-nums"
+                : "text-muted-foreground tabular-nums"
+            }
+          >
+            {`${granted.length}/${INTELLIGENCE_PERMISSION_KEYS.length}`}
+          </span>
+        }
+      />
+      <TooltipContent>
+        <ul className="space-y-1">
+          {INTELLIGENCE_PERMISSION_KEYS.map((key) => (
+            <li className="flex items-center gap-2" key={key}>
+              {granted.includes(key) ? (
+                <CheckCircle2Icon className="size-4" />
+              ) : (
+                <XCircleIcon className="size-4 opacity-60" />
+              )}
+              {t(INTELLIGENCE_PERMISSION_LABELS[key])}
+            </li>
+          ))}
+        </ul>
+      </TooltipContent>
+    </Tooltip>
+  )
+}
 
 const renderContactsCell = (
   contacts: boolean,
@@ -253,6 +308,17 @@ export function WorkspaceMembersTable({
           enableHiding: false,
         }),
       ),
+      {
+        id: "conversationIntelligence",
+        header: ({ column }) => (
+          <DataTableColumnHeader
+            column={column}
+            title={t("conversationIntelligence.insights")}
+          />
+        ),
+        cell: ({ row }) => renderIntelligenceCell(row.original.permissions, t),
+        enableHiding: false,
+      },
       {
         id: "actions",
         cell: ({ row }) => (

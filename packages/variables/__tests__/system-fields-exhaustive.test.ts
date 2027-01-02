@@ -112,6 +112,7 @@ vi.mock("@chatbotx.io/business", () => ({
       .mockResolvedValue({ id: "submission-1", totalPoints: 5 }),
   },
   resolveContactAvatarUrl: mockResolveContactAvatarUrl,
+  intelligenceOutcomeLabel: vi.fn().mockReturnValue("Đã giải quyết"),
   workspaceApiTokenService: {
     resolveDefaultTokenPlaintext: vi.fn().mockResolvedValue("cbx_ws_plaintext"),
   },
@@ -128,6 +129,15 @@ vi.mock("@chatbotx.io/business/system-field", () => ({
 
 vi.mock("@chatbotx.io/encryption/keys", () => ({
   env: { ENCRYPTION_KEY: testEncryptionKey },
+}))
+
+vi.mock("../src/helpers/conversation-intelligence", () => ({
+  getConversationInsights: vi.fn().mockResolvedValue({
+    summary: "Customer asked to change the size.",
+    nextAction: "Send the new tracking number.",
+    outcome: "RESOLVED",
+    intents: ["Order change"],
+  }),
 }))
 
 vi.mock("../src/helpers/assigned", () => ({

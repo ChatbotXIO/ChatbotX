@@ -233,6 +233,13 @@ export type ChatState = {
    * `selectWouldLoseDraftOnLeave`). Set by `setActiveConversationId`, ended by
    * `cancelConversationSwitch` or by the same call made with `discardDraft`.
    */
+  evidenceNonce: number
+  evidenceTarget: {
+    workspaceId: string
+    conversationId: string
+    messageId: string
+    nonce: number
+  } | null
   pendingConversationSwitch: PendingConversationSwitch | null
   /**
    * The open conversation a filter change kept although the new list may not
@@ -343,6 +350,11 @@ export type ChatActions = {
    * Resolves true once conversationId is genuinely the active selection,
    * false otherwise — lets a caller sync something else only on real success.
    */
+  beginEvidence: () => number
+  finishEvidence: (nonce: number) => boolean
+  openEvidence: (
+    target: NonNullable<ChatStore["evidenceTarget"]>,
+  ) => Promise<boolean>
   openConversation: (
     workspaceId: string,
     conversationId: string,
@@ -862,6 +874,7 @@ const loadAndSelectConversation = async (
   get: () => ChatStore,
   workspaceId: string,
   conversationId: string,
+  stillSelected = () => true,
 ): Promise<void> => {
   const { conversations, prependConversation, setActiveConversationId } = get()
   const loadedConversation = conversations.find(
@@ -880,6 +893,9 @@ const loadAndSelectConversation = async (
         workspaceId,
         id: conversationId,
       })
+    if (!stillSelected()) {
+      return
+    }
     setActiveConversationId(conversationId)
     // The lookup is by id, so its answer does not depend on the filters it was
     // started under and the user still asked to open this conversation. What
@@ -919,6 +935,8 @@ type ConversationListState = Pick<
   | "manuallyUnreadConversationIds"
   | "openRequestNonce"
   | "pendingConversationSwitch"
+  | "evidenceNonce"
+  | "evidenceTarget"
   | "retainedConversationId"
   | "isRetainedConversationCarried"
 >
@@ -933,6 +951,8 @@ const conversationListDefaults = (): ConversationListState => ({
   activeConversationId: null,
   manuallyUnreadConversationIds: new Set(),
   openRequestNonce: 0,
+  evidenceNonce: 0,
+  evidenceTarget: null,
   pendingConversationSwitch: null,
   retainedConversationId: null,
   isRetainedConversationCarried: false,
@@ -1535,7 +1555,47 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
         }
       },
 
+      beginEvidence: () => {
+        const nonce = get().evidenceNonce + 1
+        set({ evidenceNonce: nonce, evidenceTarget: null })
+        return nonce
+      },
+      finishEvidence: (nonce) => {
+        if (get().evidenceTarget?.nonce !== nonce) {
+          return false
+        }
+        set({ evidenceTarget: null })
+        return true
+      },
+      openEvidence: async (target) => {
+        if (get().evidenceNonce !== target.nonce) {
+          return false
+        }
+        set({ evidenceTarget: target })
+        if (get().activeConversationId === target.conversationId) {
+          return true
+        }
+        const opened = await get().openConversation(
+          target.workspaceId,
+          target.conversationId,
+        )
+        if (
+          opened ||
+          get().pendingConversationSwitch?.targetId === target.conversationId
+        ) {
+          return true
+        }
+        return !get().finishEvidence(target.nonce)
+      },
       openConversation: async (workspaceId: string, conversationId: string) => {
+        const evidence = get().evidenceTarget
+        if (evidence && evidence.conversationId !== conversationId) {
+          get().finishEvidence(evidence.nonce)
+        }
+        const current = () =>
+          !evidence ||
+          evidence.conversationId !== conversationId ||
+          get().evidenceTarget?.nonce === evidence.nonce
         if (get().activeConversationId === conversationId) {
           // Navigating to the thread that is already open (e.g. from the call
           // panel) is still a deliberate open: end any "mark as unread" and
@@ -1569,9 +1629,17 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
           }
         }
 
+        if (!current()) {
+          return false
+        }
         set({ isBootstrappingUrlConversation: true })
         try {
-          await loadAndSelectConversation(get, workspaceId, conversationId)
+          await loadAndSelectConversation(
+            get,
+            workspaceId,
+            conversationId,
+            current,
+          )
         } finally {
           set({ isBootstrappingUrlConversation: false })
         }
@@ -1663,7 +1731,8 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
       refreshLoadedReview: (workspaceId, conversationId) =>
         refreshLoadedReview(get, workspaceId, conversationId),
 
-      cancelConversationSwitch: () => set({ pendingConversationSwitch: null }),
+      cancelConversationSwitch: () =>
+        set({ pendingConversationSwitch: null, evidenceTarget: null }),
 
       leaveActiveConversation: (run) => {
         if (wouldLoseOpenDraft(get())) {
@@ -1683,6 +1752,9 @@ export const createChatStore = (initialState: ChatStoreInitialState = {}) => {
         } = get()
         if (oldActiveConversationId === activeConversationId) {
           return true
+        }
+        if (get().evidenceTarget?.conversationId !== activeConversationId) {
+          get().beginEvidence()
         }
         // The one place every way of leaving the open conversation passes.
         if (!options?.discardDraft && wouldLoseOpenDraft(get())) {

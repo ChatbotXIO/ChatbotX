@@ -1128,6 +1128,7 @@ describe("whatsappCallRepository.attachAiSummary", () => {
 
     expect(chain.set).toHaveBeenCalledWith({
       aiSummary,
+      aiSummaryGeneration: null,
       aiSummaryProvider: "openai",
       aiSummarizedAt,
     })

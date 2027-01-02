@@ -25,6 +25,7 @@ import { isValidTimezone } from "@chatbotx.io/utils/timezone"
 import { z } from "zod"
 import { BaseService } from "../base.service"
 import { notFoundException, validationException } from "../errors"
+import { percentChange } from "../percent-change"
 import { resolveTenantSettings } from "../platform/settings"
 import { HTTP_URL_RE, toPublicStorageUrl } from "../utils"
 import {
@@ -200,11 +201,6 @@ const NO_TOTALS = {
   shares: 0,
   views: 0,
 } satisfies Record<PostMetricName, number>
-
-const percentChange = (current: number, previous: number): number | null =>
-  previous > 0
-    ? Math.round(((current - previous) / previous) * 1000) / 10
-    : null
 
 const coverageLevel = (row: {
   posts: number

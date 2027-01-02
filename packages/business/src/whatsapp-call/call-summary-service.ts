@@ -19,6 +19,7 @@ import { conversationService } from "../conversation/service"
 import { notFoundException, summaryAlreadyGeneratingException } from "../errors"
 import { logger } from "../logger"
 import { publishWorkspaceRealtimeEvent } from "../platform/realtime-broadcast"
+import { hashSourceText } from "../translation/source-hash"
 import { userService } from "../user/service"
 import { workspaceService } from "../workspace/service"
 
@@ -58,8 +59,16 @@ export type CallTranscriptResult = {
   language?: string
 }
 
-const flattenSegments = (segments: WhatsappCallTranscriptSegments): string =>
-  segments.map((segment) => segment.text).join(" ")
+export function callTranscriptText(call: {
+  transcript: string | null
+  transcriptSegments: WhatsappCallTranscriptSegments | null
+}) {
+  return (
+    call.transcript ||
+    call.transcriptSegments?.map((segment) => segment.text).join(" ") ||
+    ""
+  )
+}
 
 class WhatsappCallTranscriptService {
   /** Workspace-scoped: throws rather than silently returning another workspace's call. */
@@ -116,12 +125,7 @@ class WhatsappCallTranscriptService {
     workspaceId: string
   }): Promise<string> {
     const call = await this.loadCallForWorkspace(props)
-    if (call.transcript) {
-      return call.transcript
-    }
-    return call.transcriptSegments
-      ? flattenSegments(call.transcriptSegments)
-      : ""
+    return callTranscriptText(call)
   }
 
   /**
@@ -195,7 +199,12 @@ class WhatsappCallSummaryService {
     | undefined
   > {
     const call = await whatsappCallTranscriptService.loadCallForWorkspace(props)
-    if (!call.aiSummary) {
+    if (
+      !call.aiSummary ||
+      (call.aiSummaryGeneration?.completedVersion &&
+        call.aiSummaryGeneration.sourceHash !==
+          (await hashSourceText(callTranscriptText(call))))
+    ) {
       return
     }
     return {
@@ -253,6 +262,19 @@ class WhatsappCallSummaryService {
         throw summaryAlreadyGeneratingException()
       }
       throw error
+    }
+  }
+
+  async notifySummary(input: { workspaceId: string; callId: string }) {
+    try {
+      const call =
+        await whatsappCallTranscriptService.loadCallForWorkspace(input)
+      await this.enrichCallActivityMessage(call)
+    } catch (error) {
+      logger.warn(
+        { err: error, callId: input.callId },
+        "Unable to notify saved call summary",
+      )
     }
   }
 

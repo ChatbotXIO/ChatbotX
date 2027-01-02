@@ -101,8 +101,18 @@ const mockResolveChannelPost = vi.hoisted(() => vi.fn())
 const mockRecordStoredWebhookEvent = vi.hoisted(() =>
   vi.fn().mockResolvedValue(undefined),
 )
+const mockFindIntelligenceMessage = vi.hoisted(() => vi.fn())
+const mockStampIntelligenceAcceptance = vi.hoisted(() => vi.fn())
+const mockAcceptIntelligence = vi.hoisted(() => vi.fn())
+const mockIntelligenceActivation = vi.hoisted(() => vi.fn())
+const mockEnqueueIntelligence = vi.hoisted(() => vi.fn())
+const mockEnqueueIntelligenceAcceptance = vi.hoisted(() => vi.fn())
 
 vi.mock("@chatbotx.io/business", () => ({
+  conversationIntelligenceService: {
+    accept: mockAcceptIntelligence,
+    activation: mockIntelligenceActivation,
+  },
   recordStoredMessageWebhookEventBestEffort: mockRecordStoredWebhookEvent,
   recordMessageWebhookEventBestEffort: vi.fn().mockResolvedValue(undefined),
   recordMessageWebhookEvent: vi.fn().mockResolvedValue(undefined),
@@ -143,6 +153,8 @@ vi.mock("@chatbotx.io/business", () => ({
     findForConversationSource: mockFindReviewForConversation,
   },
   messageService: {
+    findById: mockFindIntelligenceMessage,
+    stampIntelligenceAcceptance: mockStampIntelligenceAcceptance,
     findWithAttachments: mockFindWithAttachments,
     hardDelete: mockHardDelete,
     patchAttributes: mockPatchAttributes,
@@ -228,6 +240,8 @@ vi.mock("../src/services/integrations", () => ({
 
 vi.mock("@chatbotx.io/worker-config", () => ({
   chatQueue: { add: mockChatQueueAdd },
+  enqueueConversationIntelligence: mockEnqueueIntelligence,
+  enqueueIntelligenceAcceptance: mockEnqueueIntelligenceAcceptance,
 }))
 
 const {
@@ -275,6 +289,14 @@ const isBotSentDashboardCall = (call: unknown[]) => {
 describe("chat send-message handlers", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mockFindIntelligenceMessage.mockReset().mockResolvedValue(null)
+    mockStampIntelligenceAcceptance.mockReset()
+    mockAcceptIntelligence.mockReset()
+    mockIntelligenceActivation
+      .mockReset()
+      .mockResolvedValue({ enabled: true, enabledAt: new Date(0) })
+    mockEnqueueIntelligence.mockReset()
+    mockEnqueueIntelligenceAcceptance.mockReset()
     mockRunChannelHandler.mockResolvedValue({
       messageIds: ["mid-1"],
       sentCount: 1,
@@ -1957,6 +1979,130 @@ describe("chat send-message handlers", () => {
       text: "hello",
       createdAt: new Date("2026-07-09T08:37:21.108Z"),
     } as never
+
+    test("accepts a manual webchat message for Insights after queue serialization", async () => {
+      const createdAt = new Date("2026-12-28T08:32:26.422Z")
+      const stored = {
+        id: "msg-1",
+        workspaceId: "ws-1",
+        conversationId: "conv-1",
+        contactInboxId: "ci-1",
+        type: "message",
+        contentType: "text",
+        messageType: "outgoing",
+        senderType: "user",
+        text: "hello",
+        createdAt,
+      }
+      const stamped = {
+        ...stored,
+        contentAttributes: {
+          _conversationIntelligence: {
+            acceptedAt: createdAt.toISOString(),
+            sourceSentAt: null,
+            origin: "live",
+          },
+        },
+      }
+      const job = { workspaceId: "ws-1", episodeId: "episode-1" }
+      // BullMQ persists dates as strings; the repository requires a Date.
+      mockStampIntelligenceAcceptance.mockResolvedValue(stamped)
+      mockAcceptIntelligence.mockResolvedValue(job)
+      mockRunChannelHandler.mockResolvedValueOnce({
+        messageIds: [],
+        sentCount: 1,
+      })
+
+      await sendMessageToChannel(
+        JSON.parse(
+          JSON.stringify({
+            conversation,
+            contactInbox: { ...contactInbox, channel: "webchat" },
+            message: stored,
+            sendFrom: "inbox",
+          }),
+        ),
+      )
+
+      expect(mockFindIntelligenceMessage).not.toHaveBeenCalled()
+      expect(mockStampIntelligenceAcceptance).toHaveBeenCalledWith(
+        { workspaceId: "ws-1", id: "msg-1", createdAt },
+        expect.any(Date),
+      )
+      expect(mockAcceptIntelligence).toHaveBeenCalledWith(stamped)
+      expect(mockEnqueueIntelligence).toHaveBeenCalledExactlyOnceWith(job)
+    })
+
+    test("skips the Insights stamp when the workspace has intelligence off", async () => {
+      mockIntelligenceActivation.mockResolvedValue({
+        enabled: false,
+        enabledAt: null,
+      })
+
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing,
+      })
+
+      expect(mockIntelligenceActivation).toHaveBeenCalledWith("ws-1")
+      expect(mockStampIntelligenceAcceptance).not.toHaveBeenCalled()
+      expect(mockAcceptIntelligence).not.toHaveBeenCalled()
+    })
+
+    test("retries a failed send stamp in an acceptance job carrying the stamp time", async () => {
+      mockStampIntelligenceAcceptance.mockRejectedValue(new Error("shard down"))
+
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing,
+      })
+
+      expect(mockAcceptIntelligence).not.toHaveBeenCalled()
+      expect(mockEnqueueIntelligenceAcceptance).toHaveBeenCalledExactlyOnceWith(
+        {
+          workspaceId: "ws-1",
+          messageId: "msg-1",
+          createdAt: "2026-07-09T08:37:21.108Z",
+          stampAt: expect.any(String),
+        },
+      )
+    })
+
+    test("retries a failed acceptance in a job, but not a failed analysis enqueue", async () => {
+      const stamped = {
+        id: "msg-1",
+        workspaceId: "ws-1",
+        createdAt: new Date("2026-07-09T08:37:21.108Z"),
+      }
+      mockStampIntelligenceAcceptance.mockResolvedValue(stamped)
+      mockAcceptIntelligence.mockRejectedValueOnce(new Error("lock timeout"))
+
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing,
+      })
+
+      expect(mockEnqueueIntelligenceAcceptance).toHaveBeenCalledExactlyOnceWith(
+        {
+          workspaceId: "ws-1",
+          messageId: "msg-1",
+          createdAt: "2026-07-09T08:37:21.108Z",
+        },
+      )
+
+      mockEnqueueIntelligenceAcceptance.mockClear()
+      mockAcceptIntelligence.mockResolvedValue({ workspaceId: "ws-1" })
+      mockEnqueueIntelligence.mockRejectedValue(new Error("redis down"))
+      await sendMessageToChannel({
+        conversation: conversation as never,
+        contactInbox: contactInbox as never,
+        message: outgoing,
+      })
+      expect(mockEnqueueIntelligenceAcceptance).not.toHaveBeenCalled()
+    })
 
     test("announces message_sent once for an accepted send", async () => {
       await sendMessageToChannel({

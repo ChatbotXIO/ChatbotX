@@ -2,6 +2,14 @@ import { conversationModel } from "@chatbotx.io/database/schema"
 import { PgDialect } from "drizzle-orm/pg-core"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
+const snapshots = vi.hoisted(() => ({
+  latest: vi.fn().mockResolvedValue([]),
+  activation: vi.fn(),
+  getSettings: vi.fn(),
+}))
+vi.mock("../src/conversation-intelligence/service", () => ({
+  conversationIntelligenceService: snapshots,
+}))
 const {
   channelPostFindByIds,
   findManyQuery,
@@ -24,6 +32,7 @@ vi.mock("@chatbotx.io/database/repositories", async (importOriginal) => ({
   ...(await importOriginal<
     typeof import("@chatbotx.io/database/repositories")
   >()),
+  intelligenceSnapshotRepository: snapshots,
   channelPostRepository: { findByIds: channelPostFindByIds },
 }))
 vi.mock("../src/conversation/service", () => ({
@@ -71,6 +80,7 @@ beforeEach(() => {
   listExistingUserIds.mockResolvedValue([])
   listExistingTeamIds.mockResolvedValue([])
   inboxListLabelsByIds.mockResolvedValue([])
+  snapshots.activation.mockResolvedValue({ enabled: false, enabledAt: null })
 })
 
 describe("listInboxPage paging", () => {
@@ -364,4 +374,90 @@ describe("listInboxPage date range", () => {
 
     expect(rawClauses(whereOf())).toHaveLength(1) // only the implied `comment` kind
   })
+})
+
+const intelligenceClauses = (where: {
+  AND?: { RAW?: (table: unknown) => unknown }[]
+}) =>
+  (where.AND ?? []).flatMap((clause) => {
+    if (!clause.RAW) {
+      return []
+    }
+    const query = new PgDialect().sqlToQuery(
+      clause.RAW(conversationModel) as Parameters<PgDialect["sqlToQuery"]>[0],
+    )
+    return query.sql.includes('"ConversationEpisode"') ? [query] : []
+  })
+
+test("intelligence filters run as one SQL clause, never as an id list", async () => {
+  snapshots.activation.mockResolvedValue({
+    enabled: true,
+    enabledAt: new Date(0),
+  })
+  await listInboxPage({
+    ...input,
+    filters: { needsAttention: true, intelligenceOutcomes: ["UNRESOLVED"] },
+  })
+  const [clause] = intelligenceClauses(whereOf())
+  expect(clause?.sql).toContain("EXISTS")
+  expect(clause?.params).toEqual(expect.arrayContaining(["ws-1", "UNRESOLVED"]))
+  // Needs Attention reads the column written with the analysis, the same one
+  // the badge count's partial index covers, so list and badge agree.
+  expect(clause?.sql).toContain('"attentionPriority" is not null')
+  expect(whereOf()).not.toHaveProperty("id")
+})
+
+test("badges read the latest snapshot in SQL and mark it stale by both revisions", async () => {
+  const snapshot = {
+    episode: { conversationId: "30", sourceRevision: 2 },
+    analysis: {
+      output: { priority: "HIGH", outcome: "RESOLVED" },
+      sourceRevision: 1,
+      settingsVersion: 1,
+    },
+  }
+  snapshots.activation.mockResolvedValue({
+    enabled: false,
+    enabledAt: new Date(0),
+  })
+  snapshots.latest.mockResolvedValue([snapshot])
+  snapshots.getSettings.mockResolvedValue({ version: 1 })
+  findManyQuery.mockResolvedValue([row("30", null), row("31", null)])
+  const page = await listInboxPage({ ...input, filters: {} })
+  expect(snapshots.latest).toHaveBeenCalledWith("ws-1", ["30", "31"])
+  expect(page.rows[0]?.intelligence).toEqual({
+    outcome: "RESOLVED",
+    priority: "HIGH",
+    stale: true,
+  })
+  expect(page.rows[1]?.intelligence).toBeNull()
+  snapshot.analysis.sourceRevision = 2
+  expect(
+    (await listInboxPage({ ...input, filters: {} })).rows[0]?.intelligence
+      ?.stale,
+  ).toBe(false)
+  snapshots.getSettings.mockResolvedValue({ version: 2 })
+  expect(
+    (await listInboxPage({ ...input, filters: {} })).rows[0]?.intelligence
+      ?.stale,
+  ).toBe(true)
+})
+
+test("a workspace that never turned intelligence on reads no snapshot", async () => {
+  snapshots.activation.mockResolvedValue({ enabled: false, enabledAt: null })
+  findManyQuery.mockResolvedValue([row("30", null)])
+  const page = await listInboxPage({ ...input, filters: {} })
+  expect(snapshots.latest).not.toHaveBeenCalled()
+  expect(page.rows[0]?.intelligence).toBeNull()
+})
+
+test("membership applies the same intelligence clause", async () => {
+  await listInboxMembership({
+    workspaceId: "ws-1",
+    access: { includeEmailAndPhone: true },
+    conversationIds: ["1", "2"],
+    filters: { needsAttention: true },
+  })
+  const where = findSortKeysQuery.mock.calls[0]?.[0]?.where
+  expect(intelligenceClauses(where)).toHaveLength(1)
 })

@@ -21,8 +21,11 @@ import type {
   MessageModel,
 } from "@chatbotx.io/database/types"
 import { withCache } from "@chatbotx.io/redis"
+import { withTimeout } from "@chatbotx.io/utils"
 import { conversationKindOfSource } from "@chatbotx.io/utils/conversation"
+import { enqueueIntelligenceSourceReview } from "@chatbotx.io/worker-config"
 import { BaseService } from "../base.service"
+import { intelligenceActivation } from "../conversation-intelligence/activation"
 import {
   ChatbotXException,
   reviewMessageNotModeratableException,
@@ -48,6 +51,58 @@ type FindByProps = {
   workspaceId: string
 }
 
+type MessageWrite = {
+  workspaceId: string
+  tx?: DatabaseClient
+  afterCommit?: (callback: () => Promise<void>) => void
+}
+
+async function reviewSources(
+  { workspaceId, tx, afterCommit }: MessageWrite,
+  changes: { conversationId: string; sourceChanged?: boolean }[],
+) {
+  const ids = [
+    ...new Set(
+      changes
+        .filter((row) => row.sourceChanged !== false && row.conversationId)
+        .map((row) => row.conversationId),
+    ),
+  ]
+  if (!ids.length) {
+    return
+  }
+  const enqueue = async () => {
+    // Disabled workspaces can still have history. Skip only never-enabled ones.
+    if (!(await intelligenceActivation(workspaceId)).enabledAt) {
+      return
+    }
+    for (let offset = 0; offset < ids.length; offset += 25) {
+      await Promise.all(
+        ids
+          .slice(offset, offset + 25)
+          .map((conversationId) =>
+            enqueueIntelligenceSourceReview({ workspaceId, conversationId }),
+          ),
+      )
+    }
+  }
+  const notify = async () => {
+    try {
+      await withTimeout(enqueue(), 250)
+    } catch {
+      logger.warn(
+        { workspaceId, conversations: ids.length },
+        "Insights source review enqueue failed, awaiting storage scan",
+      )
+    }
+  }
+  if (tx && tx !== db) {
+    afterCommit?.(notify)
+  } else {
+    await notify()
+  }
+}
+
 class MessageService extends BaseService {
   assertManualSendWindowOpen = assertManualSendWindowOpen
   createOutgoing = createOutgoing
@@ -58,6 +113,14 @@ class MessageService extends BaseService {
   findByIdWithUrls = findByIdWithUrls
   withResolvedAttachmentUrls = withResolvedAttachmentUrls
   protected readonly cachePrefix: string = "messages"
+
+  async findManyForIntelligence(
+    workspaceId: string,
+    refs: { id: string; createdAt: Date }[],
+  ) {
+    const repo = await createMessageRepository()
+    return repo.findManyForIntelligence(workspaceId, refs)
+  }
 
   async findByUncached(props: {
     tx?: DatabaseClient
@@ -197,6 +260,43 @@ class MessageService extends BaseService {
     return await repo.findById(params)
   }
 
+  async stampIntelligenceAcceptance(
+    message: Pick<MessageModel, "workspaceId" | "createdAt" | "id">,
+    acceptedAt: Date,
+  ) {
+    const repo = await createMessageRepository()
+    await repo.claimContentAttributes({
+      messageId: message.id,
+      workspaceId: message.workspaceId,
+      createdAt: message.createdAt,
+      guardKey: "_conversationIntelligence",
+      overlay: {
+        _conversationIntelligence: {
+          acceptedAt: acceptedAt.toISOString(),
+          sourceSentAt: null,
+          origin: "live",
+        },
+      },
+    })
+    // A missed claim can mean either an earlier send or a failed shard write.
+    const stored = await repo.findById({
+      id: message.id,
+      workspaceId: message.workspaceId,
+      createdAt: message.createdAt,
+      consistentRead: true,
+    })
+    if (
+      stored &&
+      !stored.deletedAt &&
+      !stored.contentAttributes?._conversationIntelligence
+    ) {
+      throw new Error(
+        "Conversation intelligence send stamp missing after claim",
+      )
+    }
+    return stored
+  }
+
   async create(
     props: CreateMessageInput & { tx?: DatabaseClient },
   ): Promise<MessageModel> {
@@ -216,7 +316,7 @@ class MessageService extends BaseService {
   }
 
   async delete(
-    props: FindMessageByIdParams & { sourceId?: string; tx?: DatabaseClient },
+    props: FindMessageByIdParams & MessageWrite & { sourceId?: string },
   ): Promise<{ id: string }[]> {
     const { tx = db } = props
     const repo = await createMessageRepository(tx)
@@ -231,7 +331,10 @@ class MessageService extends BaseService {
       props.id,
       ...deleted.map((row) => row.id),
     ])
-    return deleted
+    await reviewSources(props, deleted)
+    return deleted.map(({ id, conversationId }) =>
+      props.sourceId && conversationId ? { id, conversationId } : { id },
+    )
   }
 
   /**
@@ -242,16 +345,20 @@ class MessageService extends BaseService {
    * from the Inbox (see `settleFailedOutgoingMessage` in the worker).
    */
   async hardDelete(
-    props: AttachmentParent & { tx?: DatabaseClient },
+    props: AttachmentParent & MessageWrite,
   ): Promise<{ id: string }[]> {
-    const { tx = db, ...parent } = props
+    const { tx = db, afterCommit: _afterCommit, ...parent } = props
     const repo = await createMessageRepository(tx)
     const deleted = await repo.hardDeleteById(parent)
     await this.deleteTranslations(props.workspaceId, [
       props.id,
       ...deleted.map((row) => row.id),
     ])
-    return deleted
+    await reviewSources(
+      props,
+      deleted.map((row) => ({ ...row, conversationId: props.conversationId })),
+    )
+    return deleted.map(({ id }) => ({ id }))
   }
 
   /**
@@ -293,17 +400,23 @@ class MessageService extends BaseService {
    * (`sourceId`), within the caller's workspace. Returns where the message is,
    * or `null` when none has that id (it may not be stored yet).
    */
-  async updateTextBySourceId(props: {
-    sourceId: string
-    workspaceId: string
-    text: string
-  }): Promise<{ conversationId: string; id: string } | null> {
-    const repo = await createMessageRepository()
-    return await repo.updateTextBySourceId(
+  async updateTextBySourceId(
+    props: MessageWrite & {
+      sourceId: string
+      text: string
+    },
+  ): Promise<{ conversationId: string; id: string } | null> {
+    const repo = await createMessageRepository(props.tx)
+    const updated = await repo.updateTextBySourceId(
       props.sourceId,
       props.workspaceId,
       props.text,
     )
+    if (!updated) {
+      return null
+    }
+    await reviewSources(props, [updated])
+    return { id: updated.id, conversationId: updated.conversationId }
   }
 
   /**
@@ -311,50 +424,65 @@ class MessageService extends BaseService {
    * within the caller's workspace. `createdAtHint` only routes the sharded
    * lookup; the repository falls back to every shard when it misses.
    */
-  async deleteBySourceId(props: {
-    sourceId: string
-    workspaceId: string
-    createdAtHint: Date
-  }): Promise<{ conversationId: string; id: string }[]> {
-    const repo = await createMessageRepository()
-    return await repo.deleteBySourceId(
+  async deleteBySourceId(
+    props: MessageWrite & {
+      sourceId: string
+      createdAtHint: Date
+    },
+  ): Promise<{ conversationId: string; id: string }[]> {
+    const repo = await createMessageRepository(props.tx)
+    const deleted = await repo.deleteBySourceId(
       props.sourceId,
       props.workspaceId,
       props.createdAtHint,
     )
+    await reviewSources(props, deleted)
+    return deleted.map(({ id, conversationId }) => ({ id, conversationId }))
   }
 
-  async updateText(props: {
-    createdAt: Date
-    id: string
-    text: string
-    workspaceId: string
-    tx?: DatabaseClient
-  }): Promise<{ conversationId: string; id: string } | null> {
+  async updateText(
+    props: MessageWrite & {
+      createdAt: Date
+      id: string
+      text: string
+    },
+  ): Promise<{ conversationId: string; id: string } | null> {
     const { tx = db } = props
     const repo = await createMessageRepository(tx)
-    return await repo.updateMessageText(
+    const updated = await repo.updateMessageText(
       props.id,
       props.workspaceId,
       props.text,
       props.createdAt,
     )
+    if (!updated) {
+      return null
+    }
+    await reviewSources(props, [updated])
+    return { id: updated.id, conversationId: updated.conversationId }
   }
 
-  async edit(props: {
-    attachments: Omit<
-      BulkCreateAttachmentInput,
-      "messageCreatedAt" | "messageId"
-    >[]
-    createdAt: Date
-    id: string
-    replaceAttachments: boolean
-    text: string
-    tx?: DatabaseClient
-    workspaceId: string
-  }): Promise<{ conversationId: string; id: string }> {
+  async edit(
+    props: MessageWrite & {
+      attachments: Omit<
+        BulkCreateAttachmentInput,
+        "messageCreatedAt" | "messageId"
+      >[]
+      createdAt: Date
+      id: string
+      replaceAttachments: boolean
+      text: string
+    },
+  ): Promise<{ conversationId: string; id: string }> {
+    const callbacks: Array<() => Promise<void>> = []
     const editMessage = async (tx: DatabaseClient) => {
-      const updated = await this.updateText({ ...props, tx })
+      const updated = await this.updateText({
+        ...props,
+        tx,
+        afterCommit: props.tx
+          ? props.afterCommit
+          : (callback) => callbacks.push(callback),
+      })
       if (!updated) {
         throw new ChatbotXException("Message not found")
       }
@@ -370,7 +498,11 @@ class MessageService extends BaseService {
     if (props.tx) {
       return await editMessage(props.tx)
     }
-    return await db.transaction(editMessage)
+    const updated = await db.transaction(editMessage)
+    for (const callback of callbacks) {
+      await callback()
+    }
+    return updated
   }
 
   async replaceAttachments(props: {
@@ -677,11 +809,17 @@ class MessageService extends BaseService {
   }
 
   async hardDeleteAllByContactInbox(
-    props: HardDeleteAllByContactInboxParams & { tx?: DatabaseClient },
+    props: HardDeleteAllByContactInboxParams & MessageWrite,
   ): Promise<{ attachmentPaths: string[] }> {
-    const { tx = db, ...params } = props
+    const { tx = db, afterCommit: _afterCommit, ...params } = props
     const repo = await createMessageRepository(tx)
-    return await repo.hardDeleteAllByContactInbox(params)
+    const { attachmentPaths, changedConversationIds = [] } =
+      await repo.hardDeleteAllByContactInbox(params)
+    await reviewSources(
+      props,
+      changedConversationIds.map((conversationId) => ({ conversationId })),
+    )
+    return { attachmentPaths }
   }
 }
 

@@ -568,3 +568,19 @@ export type TemplateStoreListingModel =
 export type TemplateStoreListingCategoryModel =
   typeof schema.templateStoreListingCategoryModel.$inferSelect
 export type CacheVersionModel = typeof schema.cacheVersionModel.$inferSelect
+export type ConversationIntelligenceReportLayoutModel =
+  typeof schema.conversationIntelligenceReportLayoutModel.$inferSelect
+export type ConversationIntelligenceSettingModel =
+  typeof schema.conversationIntelligenceSettingModel.$inferSelect
+export type ConversationEpisodeModel =
+  typeof schema.conversationEpisodeModel.$inferSelect
+export type ConversationAnalysisModel =
+  typeof schema.conversationAnalysisModel.$inferSelect
+
+export type CustomerIssueModel = typeof schema.customerIssueModel.$inferSelect
+export type CustomerIssueOccurrenceModel =
+  typeof schema.customerIssueOccurrenceModel.$inferSelect
+export type CustomerCommitmentModel =
+  typeof schema.customerCommitmentModel.$inferSelect
+export type CustomerIssueEventModel =
+  typeof schema.customerIssueEventModel.$inferSelect

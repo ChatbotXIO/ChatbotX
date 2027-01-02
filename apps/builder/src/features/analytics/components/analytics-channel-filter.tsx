@@ -50,7 +50,14 @@ export function AnalyticsChannelFilter({
     <AnalysisChannelFilterView
       getChannelIcon={getChannelIcon}
       // The sections sync the selection client-side, so the update is shallow.
-      onChange={(value) => setFilters(value)}
+      onChange={(value) =>
+        setFilters(
+          value,
+          active.section.id === "conversationIntelligence"
+            ? { history: "push", shallow: true, scroll: false }
+            : { history: "replace" },
+        )
+      }
       options={options}
       trailing={<AnalyticsSectionSelect />}
       value={{ channels: filters.channels, inboxIds: filters.inboxIds }}

@@ -163,6 +163,7 @@ import {
 } from "@chatbotx.io/worker-config"
 import { UnrecoverableError } from "bullmq"
 import { normalizeError } from "universal-error-normalizer"
+import { acceptIntelligenceMessage } from "../../ai-agent/lib/accept-intelligence-message"
 import { ingressConversationLockKey } from "../../lib/ingress-lock"
 import { LOCK_CONTENTION_POLICY } from "../../lib/lock-contention-deferral"
 import { logger } from "../../lib/logger"
@@ -1637,7 +1638,14 @@ const buildMessageInput = ({
   messageType: incomingMessage.messageType,
   text: incomingMessage.text,
   contentType: incomingMessage.contentType,
-  contentAttributes: incomingMessage.contentAttributes,
+  contentAttributes: {
+    ...incomingMessage.contentAttributes,
+    _conversationIntelligence: {
+      acceptedAt: new Date().toISOString(),
+      sourceSentAt: createdAt?.toISOString() ?? null,
+      origin: "live",
+    },
+  },
   type: incomingMessage.type ?? "message",
   parentId: incomingMessage.parentId ?? null,
   createdAt: createdAt ?? new Date(),
@@ -1916,6 +1924,7 @@ const persistMessage = async (
   }
 
   if (isNew && !isOwnSendEcho) {
+    await acceptIntelligenceMessage(message)
     await persistNewMessageSideEffects({ ...props, message })
 
     if (isOutgoingDirectMessageEcho && canMarkReadByEcho && !props.keepUnread) {

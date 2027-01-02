@@ -40,7 +40,11 @@ export type ResolvedTranslationModel = {
  * disabled integration surfaces here instead of at save time.
  */
 export async function resolveTranslationModel(props: {
-  feature?: "postStudio" | "postWriter" | "feedPostWriter"
+  feature?:
+    | "postStudio"
+    | "postWriter"
+    | "feedPostWriter"
+    | "conversationIntelligence"
   workspaceId: string
   modelConfig: AIAgentModelConfig | null | undefined
 }): Promise<ResolvedTranslationModel> {
