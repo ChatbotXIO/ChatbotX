@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 import type { NetworkMetrics } from "../src/ads-analytics/ad-performance-report-schema"
 import type { GoogleNetworkRow } from "../src/ads-analytics/google-network-adapter"
 import type { AdsNetworkRow } from "../src/ads-analytics/network-adapter"
+import type { ReportingSources } from "../src/ads-analytics/reporting-sources"
 import type { TiktokNetworkRow } from "../src/ads-analytics/tiktok-network-rows"
 import type { NetworkData } from "../src/ads-attribution/attributed-ads-network"
 
@@ -68,9 +69,11 @@ vi.mock(
   }),
 )
 
-const { buildAdsAttributedAds, getAdsAttributedAds } = await import(
-  "../src/ads-attribution/attributed-ads"
-)
+const {
+  buildAdsAttributedAds,
+  buildAdsAttributedAdsWithSources,
+  getAdsAttributedAds,
+} = await import("../src/ads-attribution/attributed-ads")
 
 const metrics = (overrides: Partial<NetworkMetrics> = {}): NetworkMetrics => ({
   spend: 10,
@@ -2240,5 +2243,50 @@ describe("getAdsAttributedAds TikTok", () => {
         tiktokMessagingAppConversations: 4,
       }),
     ])
+  })
+})
+
+describe("buildAdsAttributedAdsWithSources", () => {
+  const SOURCES: ReportingSources = {
+    accounts: [],
+    selectedAccountIds: null,
+    accountsComplete: true,
+    sources: [],
+    sourcesFingerprint: "fp1",
+    candidatesFor: () => [],
+    listedSourcesFor: () => [],
+    verifiedSources: [],
+    unusableSources: [],
+    unreadSources: [],
+  }
+
+  test("hands on the reporting sources of the Meta read with a ready report, so the caller never resolves them again", async () => {
+    mocks.readNetworkData.mockResolvedValue(network({ metaSources: SOURCES }))
+
+    const built = await buildAdsAttributedAdsWithSources({
+      ...request,
+      level: "ad",
+      network: "meta",
+    })
+
+    expect(built.report.state).toBe("ready")
+    expect(built.metaSources).toBe(SOURCES)
+  })
+
+  test("a range too long once widened to whole days has no sources: Meta was never asked", async () => {
+    // 366 days in UTC, 367 whole days in the workspace timezone (UTC+7).
+    mocks.listTimezones.mockResolvedValue([
+      { id: "1", timezone: "Asia/Ho_Chi_Minh" },
+    ])
+
+    const built = await buildAdsAttributedAdsWithSources({
+      ...request,
+      from: "2025-12-01T00:00:00Z",
+      to: "2026-12-02T00:00:00Z",
+    })
+
+    expect(built.report).toEqual({ state: "tooLarge", reason: "rangeTooLong" })
+    expect(built.metaSources).toBeUndefined()
+    expect(mocks.readNetworkData).not.toHaveBeenCalled()
   })
 })

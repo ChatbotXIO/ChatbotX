@@ -1,7 +1,6 @@
 import { resolveTimezone } from "../ads-analytics/date-range"
-import { resolveReportingSources } from "../ads-analytics/reporting-sources"
 import { LIVE_ANSWER_PROVENANCE } from "../ads-analytics/stored-insights/provenance"
-import { buildAdsAttributedAds } from "../ads-attribution/attributed-ads"
+import { buildAdsAttributedAdsWithSources } from "../ads-attribution/attributed-ads"
 import { statusGroupOfRow } from "../ads-attribution/attributed-ads-rows"
 import type { AttributedAdsNetworkCoverage } from "../ads-attribution/attributed-ads-schema"
 import { ConversionsRequestError } from "../conversions/errors"
@@ -111,7 +110,7 @@ const minImpressionsOf = (sortBy: ParsedAdsCreativesInput["sortBy"]) =>
  * The creatives of one Meta ad account: what each one looks like, the ads
  * that use it, and the summed results of those ads over the range, best first.
  *
- * The per-ad report (`buildAdsAttributedAds`, level ad, Meta, this account)
+ * The per-ad report (`buildAdsAttributedAdsWithSources`, level ad, Meta, this account)
  * is built first, with no status, search or creative filter (those apply to
  * the groups, not the ads). Order: group by creative, search, `statusCounts`,
  * status filter, totals, sort, page. Only then are the page's creatives looked
@@ -124,19 +123,20 @@ export async function listAdsCreatives(
 ): Promise<AdsCreatives> {
   const input = adsCreativesInputSchema.parse(raw)
   const { workspaceId, adAccountId } = input
-  const built = await buildAdsAttributedAds({
-    workspaceId,
-    from: input.from,
-    to: input.to,
-    level: "ad",
-    network: "meta",
-    adAccountId,
-    ...(input.channel === undefined ? {} : { channel: input.channel }),
-    ...(input.inboxIds === undefined ? {} : { inboxIds: input.inboxIds }),
-    ...(input.phoneCountMode === undefined
-      ? {}
-      : { phoneCountMode: input.phoneCountMode }),
-  })
+  const { report: built, metaSources: sources } =
+    await buildAdsAttributedAdsWithSources({
+      workspaceId,
+      from: input.from,
+      to: input.to,
+      level: "ad",
+      network: "meta",
+      adAccountId,
+      ...(input.channel === undefined ? {} : { channel: input.channel }),
+      ...(input.inboxIds === undefined ? {} : { inboxIds: input.inboxIds }),
+      ...(input.phoneCountMode === undefined
+        ? {}
+        : { phoneCountMode: input.phoneCountMode }),
+    })
   if (built.state !== "ready") {
     return built
   }
@@ -147,9 +147,8 @@ export async function listAdsCreatives(
   if (failure) {
     return failure
   }
-  const sources = await resolveReportingSources(workspaceId)
-  const account = sources.accounts.find((entry) => entry.id === adAccountId)
-  if (!(coverage && account)) {
+  const account = sources?.accounts.find((entry) => entry.id === adAccountId)
+  if (!(coverage && sources && account)) {
     return { state: "adAccountNotFound" }
   }
   const accountTimezone = resolveTimezone(account.timezone)

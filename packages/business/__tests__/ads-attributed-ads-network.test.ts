@@ -210,6 +210,28 @@ describe("readNetworkData", () => {
     )
   })
 
+  test("carries the reporting sources the one Meta read resolved, so a caller never resolves them again", async () => {
+    const sources = sourcesOf(["connected", "reconnectRequired"])
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      sources,
+      groups: [groupOf({})],
+    })
+
+    const data = await read({ network: "meta", adAccountId: "act_1" })
+
+    expect(data.metaSources).toBe(sources)
+    expect(mocks.readMetaNetworkLevel).toHaveBeenCalledTimes(1)
+  })
+
+  test("has no sources when Meta was not read or its read failed", async () => {
+    expect((await read({ network: "google" })).metaSources).toBeUndefined()
+
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      failure: { state: "notConnected" },
+    })
+    expect((await read({ network: "meta" })).metaSources).toBeUndefined()
+  })
+
   test("reads Meta, Google and TikTok at the level over the whole days", async () => {
     const data = await read({ level: "campaign" })
 

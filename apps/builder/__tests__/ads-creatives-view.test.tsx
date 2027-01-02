@@ -13,6 +13,7 @@ import { AdsCreativesView } from "@/features/ads/components/ads-creatives-view"
 import { creative, creativesReport } from "./helpers/ads-creatives-fixtures"
 
 const mocks = vi.hoisted(() => ({
+  useConnectMeta: vi.fn(),
   listCreatives: vi.fn(),
   listReportingAdAccounts: vi.fn(),
 }))
@@ -45,7 +46,7 @@ vi.mock(
   }),
 )
 vi.mock("@/features/integration-facebook-ads/hooks/use-connect-meta", () => ({
-  useConnectMeta: () => ({ connect: vi.fn(), isPending: false }),
+  useConnectMeta: mocks.useConnectMeta,
 }))
 // A native select: the Base UI popup is not what these tests are about.
 vi.mock("@/components/filter-select", () => ({
@@ -129,6 +130,10 @@ describe("AdsCreativesView", () => {
     for (const mock of Object.values(mocks)) {
       mock.mockReset()
     }
+    mocks.useConnectMeta.mockReturnValue({
+      connect: vi.fn(),
+      isPending: false,
+    })
     mocks.listReportingAdAccounts.mockResolvedValue(ACCOUNTS)
     mocks.listCreatives.mockResolvedValue(creativesReport())
     onUrlUpdate = vi.fn<OnUrlUpdateFunction>()
@@ -1149,6 +1154,49 @@ describe("AdsCreativesView", () => {
           ?.textContent,
       ).toBe("ads.creatives.states.noAccounts.action")
       expect(mocks.listCreatives).not.toHaveBeenCalled()
+    })
+
+    test.each([
+      ["notConnected accounts", { data: [], sources: [] }],
+      [
+        "reconnectRequired accounts",
+        { data: [], sources: [{ health: "reconnectRequired" }] },
+      ],
+    ])("connecting from %s returns to the Creatives page", async (_label, patch) => {
+      mocks.listReportingAdAccounts.mockResolvedValue({ ...ACCOUNTS, ...patch })
+
+      render()
+
+      await vi.waitFor(() =>
+        expect(mocks.useConnectMeta).toHaveBeenCalledWith(
+          "ws-1",
+          "adsCreatives",
+        ),
+      )
+      expect(mocks.useConnectMeta).not.toHaveBeenCalledWith(
+        "ws-1",
+        "adsPerformance",
+      )
+    })
+
+    test.each([
+      ["notConnected", { state: "notConnected" }],
+      ["reconnectRequired", { state: "reconnectRequired" }],
+    ])("connecting from the %s answer returns to the Creatives page", async (_label, answer) => {
+      mocks.listCreatives.mockResolvedValue(answer)
+
+      render()
+
+      await vi.waitFor(() =>
+        expect(mocks.useConnectMeta).toHaveBeenCalledWith(
+          "ws-1",
+          "adsCreatives",
+        ),
+      )
+      expect(mocks.useConnectMeta).not.toHaveBeenCalledWith(
+        "ws-1",
+        "adsPerformance",
+      )
     })
 
     test("an account list that fails to load is the generic failure with a retry", async () => {

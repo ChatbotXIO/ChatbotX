@@ -11,6 +11,7 @@ import {
   rangeDays,
   resolveTimezone,
 } from "../ads-analytics/date-range"
+import type { ReportingSources } from "../ads-analytics/reporting-sources"
 import { adsSettingsService } from "../ads-settings/service"
 import { recordAdOwnership } from "./ad-ownership"
 import {
@@ -102,6 +103,21 @@ export type AdsAttributedAdsResult =
 export async function buildAdsAttributedAds(
   raw: AdsAttributedAdsInput,
 ): Promise<AdsAttributedAdsResult> {
+  return (await buildAdsAttributedAdsWithSources(raw)).report
+}
+
+/**
+ * The same build, with the reporting sources its Meta read resolved, for a
+ * caller that needs them too (the Creatives list reads one account's ads
+ * through them) so a load resolves them once. Absent when Meta was not read,
+ * the read failed or the report is not `ready`.
+ */
+export async function buildAdsAttributedAdsWithSources(
+  raw: AdsAttributedAdsInput,
+): Promise<{
+  report: AdsAttributedAdsResult
+  metaSources: ReportingSources | undefined
+}> {
   const input = adsAttributedAdsInputSchema.parse(raw)
   const { workspaceId, level } = input
   const inboxes = input.inboxIds
@@ -112,7 +128,10 @@ export async function buildAdsAttributedAds(
   const requested = { from: new Date(input.from), to: new Date(input.to) }
   const days = wholeLocalDays(requested, timezone)
   if (rangeDays(days.firstDay, days.lastDay) > MAX_ADS_ANALYTICS_RANGE_DAYS) {
-    return { state: "tooLarge", reason: "rangeTooLong" }
+    return {
+      report: { state: "tooLarge", reason: "rangeTooLong" },
+      metaSources: undefined,
+    }
   }
 
   // Narrowed to a channel or inboxes, only rows with facts there (or run from the Page) are listed.
@@ -261,7 +280,10 @@ export async function buildAdsAttributedAds(
   // Facts of the rows left out are in the distinct-phone scan unless it is told which rows count.
   const hasHiddenRows = listed.length < withFactsOrAll.length
   if (listed.length > MAX_ATTRIBUTED_ADS_ROWS) {
-    return { state: "tooLarge", reason: "tooManyRows" }
+    return {
+      report: { state: "tooLarge", reason: "tooManyRows" },
+      metaSources: undefined,
+    }
   }
   const rows = listed.map((draft) => toRow(draft, counted, clickedKeys))
   const matching = matchingRows(rows, input)
@@ -293,38 +315,41 @@ export async function buildAdsAttributedAds(
     to: days.to.toISOString(),
   }
   return {
-    state: "ready",
-    level,
-    timezone,
-    requestedRange: {
-      from: requested.from.toISOString(),
-      to: requested.to.toISOString(),
+    report: {
+      state: "ready",
+      level,
+      timezone,
+      requestedRange: {
+        from: requested.from.toISOString(),
+        to: requested.to.toISOString(),
+      },
+      effectiveRange,
+      expandedToWholeDays:
+        days.from.getTime() !== requested.from.getTime() ||
+        days.to.getTime() !== requested.to.getTime(),
+      attributionVersion: LAST_TOUCH_7D_VERSION,
+      phoneCountMode,
+      dataAsOf: new Date(now).toISOString(),
+      provisionalSince: new Date(now - PROVISIONAL_WINDOW_MS).toISOString(),
+      coverage,
+      orderCoverage,
+      statusCounts,
+      rows: sortRows(matching, input),
+      totals: totalsOf({
+        rows: matching,
+        phones,
+        counted,
+        isOneNetwork: input.network !== undefined,
+      }),
+      networkCoverage: network.coverage.map((entry) =>
+        entry.state !== "connected" && accountScopedNetworks.has(entry.network)
+          ? { ...entry, accountSelectionNarrows: true as const }
+          : entry,
+      ),
+      networkCapabilities: network.coverage.map((entry) =>
+        networkCapabilitiesOf(entry.network),
+      ),
     },
-    effectiveRange,
-    expandedToWholeDays:
-      days.from.getTime() !== requested.from.getTime() ||
-      days.to.getTime() !== requested.to.getTime(),
-    attributionVersion: LAST_TOUCH_7D_VERSION,
-    phoneCountMode,
-    dataAsOf: new Date(now).toISOString(),
-    provisionalSince: new Date(now - PROVISIONAL_WINDOW_MS).toISOString(),
-    coverage,
-    orderCoverage,
-    statusCounts,
-    rows: sortRows(matching, input),
-    totals: totalsOf({
-      rows: matching,
-      phones,
-      counted,
-      isOneNetwork: input.network !== undefined,
-    }),
-    networkCoverage: network.coverage.map((entry) =>
-      entry.state !== "connected" && accountScopedNetworks.has(entry.network)
-        ? { ...entry, accountSelectionNarrows: true as const }
-        : entry,
-    ),
-    networkCapabilities: network.coverage.map((entry) =>
-      networkCapabilitiesOf(entry.network),
-    ),
+    metaSources: network.metaSources,
   }
 }

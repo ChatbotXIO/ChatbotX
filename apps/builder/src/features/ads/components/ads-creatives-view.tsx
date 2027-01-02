@@ -176,7 +176,7 @@ export function AdsCreativesView({
           canManage={canManage}
           clearFilters={scope.clearFilters}
           outcome={{ kind: "blocked", block: accountsBlock, retry: accounts }}
-          returnTo="adsPerformance"
+          returnTo="adsCreatives"
           showLast7Days={() => scope.setRange(lastDaysRange(LAST_7_DAYS))}
           workspaceId={workspaceId}
         />
@@ -209,7 +209,7 @@ export function AdsCreativesView({
           canManage={canManage}
           clearFilters={scope.clearFilters}
           outcome={creativesOutcomeOf(report, query)}
-          returnTo="adsPerformance"
+          returnTo="adsCreatives"
           showLast7Days={() => scope.setRange(lastDaysRange(LAST_7_DAYS))}
           workspaceId={workspaceId}
         />

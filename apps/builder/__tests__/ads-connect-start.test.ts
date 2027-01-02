@@ -129,6 +129,18 @@ describe("Ads connect start", () => {
     )
   })
 
+  test("Ads-wide connect started from Creatives returns to Creatives, from the fixed server map", async () => {
+    await (connectFacebookAds as unknown as ActionHandler)({
+      bindArgsParsedInputs: ["ws_1"],
+      parsedInput: "adsCreatives" as unknown as { channel: "whatsapp" },
+      ctx,
+    })
+
+    expect(mockStartSession).toHaveBeenCalledWith(
+      expect.objectContaining({ returnUrl: "/space/ws_1/ads/creatives" }),
+    )
+  })
+
   test("Ads-wide connect started from Connections returns to Connections", async () => {
     await (connectFacebookAds as unknown as ActionHandler)({
       bindArgsParsedInputs: ["ws_1"],

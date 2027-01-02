@@ -17,6 +17,9 @@ const workspaceReturnUrls = {
   /** The Ad Performance page (the reconnect actions of its report warnings and state panel). */
   adsPerformance: ({ workspaceId }: { workspaceId: string }) =>
     `/space/${workspaceId}/ads/ad-performance`,
+  /** The Creatives page (the reconnect actions of its state panel). */
+  adsCreatives: ({ workspaceId }: { workspaceId: string }) =>
+    `/space/${workspaceId}/ads/creatives`,
   /** The Ads Connections page (its Ads-wide "Connect" / "Reconnect" actions). */
   adsConnections: ({ workspaceId }: { workspaceId: string }) =>
     `/space/${workspaceId}/ads/connections`,

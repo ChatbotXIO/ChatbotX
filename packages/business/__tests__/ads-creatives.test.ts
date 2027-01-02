@@ -12,6 +12,9 @@ import type { AdsCreativesInput } from "../src/ads-creatives/schema"
 
 const mocks = vi.hoisted(() => ({
   build: vi.fn(),
+  /** The reporting sources the build's Meta read resolved. */
+  metaSources: vi.fn(),
+  /** `resolveReportingSources` itself: a load must never call it again. */
   resolveSources: vi.fn(),
   details: vi.fn(),
   fatigue: vi.fn(),
@@ -21,7 +24,10 @@ vi.mock("../src/logger", () => ({
   logger: { warn: vi.fn(), error: vi.fn() },
 }))
 vi.mock("../src/ads-attribution/attributed-ads", () => ({
-  buildAdsAttributedAds: mocks.build,
+  buildAdsAttributedAdsWithSources: async (input: unknown) => ({
+    report: await mocks.build(input),
+    metaSources: await mocks.metaSources(),
+  }),
 }))
 vi.mock("../src/ads-analytics/reporting-sources", () => ({
   resolveReportingSources: mocks.resolveSources,
@@ -86,7 +92,7 @@ const STATUS_WORD = {
   unknown: null,
 } as const
 
-/** One Meta ad row of the per-ad report, as `buildAdsAttributedAds` returns it. */
+/** One Meta ad row of the per-ad report, as `buildAdsAttributedAdsWithSources` returns it. */
 const adRow = (spec: AdSpec): AttributedAdsRow => {
   const spend = spec.spend ?? 10
   const impressions = spec.impressions ?? 1000
@@ -235,7 +241,8 @@ const unknownFatigue = {
 
 beforeEach(() => {
   mocks.build.mockReset()
-  mocks.resolveSources.mockReset().mockResolvedValue({
+  mocks.resolveSources.mockReset()
+  mocks.metaSources.mockReset().mockResolvedValue({
     accounts: [
       {
         id: "act_1",
@@ -855,7 +862,7 @@ describe("cost per conversation", () => {
     ["an alias of the same zone", "Asia/Saigon", "Asia/Ho_Chi_Minh"],
     ["the same zone across a clock change", "Europe/Berlin", "Europe/Berlin"],
   ])("%s is not a mismatch", async (_name, workspaceZone, accountZone) => {
-    mocks.resolveSources.mockResolvedValue({
+    mocks.metaSources.mockResolvedValue({
       accounts: [
         { id: "act_1", name: "Acme", currency: "USD", timezone: accountZone },
       ],
@@ -878,7 +885,7 @@ describe("cost per conversation", () => {
   })
 
   test("two zones that differ on some days of the range are a mismatch even when their offsets agree today", async () => {
-    mocks.resolveSources.mockResolvedValue({
+    mocks.metaSources.mockResolvedValue({
       accounts: [
         {
           id: "act_1",
@@ -1240,8 +1247,35 @@ describe("the failure states of the chosen account", () => {
     await expect(request()).rejects.toBeInstanceOf(ConversionsRequestError)
   })
 
+  test("the reporting sources are resolved once per load: the build's own are used, the service never resolves them again", async () => {
+    const sources = {
+      accounts: [
+        {
+          id: "act_1",
+          name: "Acme",
+          currency: "USD",
+          timezone: "Asia/Ho_Chi_Minh",
+        },
+      ],
+    }
+    mocks.metaSources.mockResolvedValue(sources)
+    useReport([adRow({ adKey: "1" })])
+
+    await ready()
+
+    expect(mocks.resolveSources).not.toHaveBeenCalled()
+    expect(mocks.details.mock.calls[0]?.[0].sources).toBe(sources)
+  })
+
+  test("a report that carries no sources is an account not found", async () => {
+    useReport([])
+    mocks.metaSources.mockResolvedValue(undefined)
+
+    expect(await request()).toEqual({ state: "adAccountNotFound" })
+  })
+
   test("an account the sources do not list is not found", async () => {
-    mocks.resolveSources.mockResolvedValue({ accounts: [] })
+    mocks.metaSources.mockResolvedValue({ accounts: [] })
 
     expect(await request()).toEqual({ state: "adAccountNotFound" })
   })
