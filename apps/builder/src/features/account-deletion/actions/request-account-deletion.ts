@@ -2,9 +2,9 @@
 
 import { userService } from "@chatbotx.io/business"
 import { z } from "zod"
-import { authActionClient } from "@/lib/safe-action"
+import { authActionClientAllowPendingDeletion } from "@/lib/safe-action"
 
-export const requestAccountDeletion = authActionClient
+export const requestAccountDeletion = authActionClientAllowPendingDeletion
   .inputSchema(z.object({ confirmation: z.literal("DELETE") }))
   .action(async ({ ctx }) => {
     await userService.requestAccountDeletion({

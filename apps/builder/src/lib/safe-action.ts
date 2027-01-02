@@ -63,45 +63,68 @@ export const actionClient = createSafeActionClient({
   },
 })
 
-export const authActionClient = actionClient.use(async ({ next }) => {
-  const id = await getCurrentUserId()
+/**
+ * `authActionClient` without its deletion gate. Only for the deletion request
+ * itself, which is idempotent: a retry after a failed or lost response must
+ * reach the service. Everything else uses `authActionClient`.
+ */
+export const authActionClientAllowPendingDeletion = actionClient.use(
+  async ({ next }) => {
+    const id = await getCurrentUserId()
 
-  // `ctx.user` reaches every authenticated action, so the encrypted
-  // `connectionAuthorizations` backup is left out of the read.
-  const user = await findOrFail({
-    table: userModel,
-    where: {
-      id,
-    },
-    columns: userColumnsWithoutSecrets,
-  })
+    // `ctx.user` reaches every authenticated action, so the encrypted
+    // `connectionAuthorizations` backup is left out of the read.
+    const user = await findOrFail({
+      table: userModel,
+      where: {
+        id,
+      },
+      columns: userColumnsWithoutSecrets,
+    })
 
-  // Forced-password-change gate — the single chokepoint for EVERY authenticated
-  // server action (workspace and platform-admin clients both build on this one).
-  // The RSC layouts redirect a flagged user to /auth/change-password, but a
-  // stale session could still POST an action directly. `findOrFail` reads the
-  // row fresh from the DB, so this never trusts a cookie-cached flag. The
-  // force-change action itself deliberately runs on the lower-level
-  // `actionClient` so it stays callable while the flag is set.
-  if (user.mustChangePassword) {
-    throw new ChatbotXException(
-      "Password change required",
-      "mustChangePassword",
-      403,
+    // Forced-password-change gate — the single chokepoint for EVERY authenticated
+    // server action (workspace and platform-admin clients both build on this one).
+    // The RSC layouts redirect a flagged user to /auth/change-password, but a
+    // stale session could still POST an action directly. `findOrFail` reads the
+    // row fresh from the DB, so this never trusts a cookie-cached flag. The
+    // force-change action itself deliberately runs on the lower-level
+    // `actionClient` so it stays callable while the flag is set.
+    if (user.mustChangePassword) {
+      throw new ChatbotXException(
+        "Password change required",
+        "mustChangePassword",
+        403,
+      )
+    }
+
+    const requestHeaders = await headers()
+
+    return withAuditContext(
+      {
+        userId: user.id,
+        ipAddress: getGuestClientIp(requestHeaders),
+        userAgent: requestHeaders.get("user-agent") ?? undefined,
+      },
+      () => next({ ctx: { user } }),
     )
-  }
+  },
+)
 
-  const requestHeaders = await headers()
-
-  return withAuditContext(
-    {
-      userId: user.id,
-      ipAddress: getGuestClientIp(requestHeaders),
-      userAgent: requestHeaders.get("user-agent") ?? undefined,
-    },
-    () => next({ ctx: { user } }),
-  )
-})
+export const authActionClient = authActionClientAllowPendingDeletion.use(
+  async ({ ctx, next }) => {
+    // Deletion gate: requesting deletion revokes the sessions, but a
+    // cookie-cached one stays readable for up to 5 minutes. `ctx.user` is the
+    // row just read from the database, not the cached session.
+    if (ctx.user.deletionRequestedAt) {
+      throw new ChatbotXException(
+        "Account deletion is pending",
+        "accountDeletionPending",
+        403,
+      )
+    }
+    return await next({ ctx })
+  },
+)
 
 export const platformAdminActionClient = authActionClient.use(
   async ({ ctx, next }) => {

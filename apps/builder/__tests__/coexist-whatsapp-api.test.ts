@@ -14,6 +14,7 @@ vi.mock("@/lib/tenant/request-tenant", () => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  userService: { findById: vi.fn(async () => ({ id: "user-1" })) },
   isBillingEnabled: async () => false,
   integrationWhatsappService: { setCoexist: mockSetCoexist },
   isWorkspaceScheduledForDeletion: vi.fn(() => false),

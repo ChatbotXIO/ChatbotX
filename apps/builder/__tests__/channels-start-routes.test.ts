@@ -21,6 +21,7 @@ const {
   mockLoggerError,
   mockLoggerWarn,
   mockFailSession,
+  mockFindUserById,
   mockFindWorkspaceById,
   mockGetCurrentUserId,
   mockRedirect,
@@ -38,6 +39,12 @@ const {
   mockLoggerError: vi.fn(),
   mockLoggerWarn: vi.fn(),
   mockFailSession: vi.fn(),
+  mockFindUserById: vi.fn(
+    async (): Promise<{ id: string; deletionRequestedAt: Date | null }> => ({
+      id: "user-1",
+      deletionRequestedAt: null,
+    }),
+  ),
   mockFindWorkspaceById: vi.fn(async () => ({
     id: "ws-1",
     ownerId: "owner-1",
@@ -100,6 +107,7 @@ vi.mock("@chatbotx.io/utils", async (importOriginal) => {
 })
 
 vi.mock("@chatbotx.io/business", () => ({
+  userService: { findById: mockFindUserById },
   workspaceService: {
     findById: mockFindWorkspaceById,
     create: mockWorkspaceCreate,
@@ -355,6 +363,24 @@ describe.each(startRoutes)("GET $startPath", ({
     await expect(GET(requestWithWorkspaceId(startPath, null))).rejects.toThrow(
       "redirect:/channels/create?error=workspaceLimitReached",
     )
+  })
+
+  test("sends an account pending deletion to the requested page, creating no workspace and logging no start failure", async () => {
+    mockFindUserById.mockResolvedValueOnce({
+      id: "user-1",
+      deletionRequestedAt: new Date(),
+    })
+    mockStartSession.mockImplementationOnce(
+      async (input: { createWorkspace: (tx: unknown) => Promise<unknown> }) =>
+        input.createWorkspace("tx"),
+    )
+    const { GET } = await import(routePath)
+
+    await expect(GET(requestWithWorkspaceId(startPath, null))).rejects.toThrow(
+      "redirect:/account/delete?requested=1",
+    )
+    expect(mockEnsureConnectTargetForOwner).not.toHaveBeenCalled()
+    expect(mockLoggerError).not.toHaveBeenCalled()
   })
 
   test("404s when the owner has no credential configured for the provider, without creating a workspace or reaching reuse", async () => {

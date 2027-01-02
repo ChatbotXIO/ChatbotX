@@ -2,8 +2,14 @@
 
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
-const { mockGetSession } = vi.hoisted(() => ({ mockGetSession: vi.fn() }))
+const { mockFindUserById, mockGetSession } = vi.hoisted(() => ({
+  mockFindUserById: vi.fn(),
+  mockGetSession: vi.fn(),
+}))
 
+vi.mock("@chatbotx.io/business", () => ({
+  userService: { findById: mockFindUserById },
+}))
 vi.mock("@/lib/auth/auth", () => ({
   auth: { api: { getSession: mockGetSession } },
 }))
@@ -34,8 +40,9 @@ const callAuthMiddleware = (context: {
     authMiddleware as unknown as (opts: {
       context: { headers: Headers; url: string }
       next: typeof next
+      procedure: { "~orpc": { route: { method?: string } } }
     }) => Promise<unknown>
-  )({ context, next })
+  )({ context, next, procedure: { "~orpc": { route: {} } } })
 
 describe("rpc auth boundary", () => {
   const context = { headers: new Headers(), url: "http://localhost/rpc" }
@@ -66,11 +73,25 @@ describe("rpc auth boundary", () => {
     expect(next).not.toHaveBeenCalled()
   })
 
+  test("a write for a user that no longer exists is rejected with UNAUTHORIZED", async () => {
+    mockGetSession.mockResolvedValue({
+      session: { id: "s-1" },
+      user: { id: "u-1", mustChangePassword: false },
+    })
+    mockFindUserById.mockResolvedValue(undefined)
+
+    await expect(callAuthMiddleware(context)).rejects.toMatchObject({
+      code: "UNAUTHORIZED",
+    })
+    expect(next).not.toHaveBeenCalled()
+  })
+
   test("a valid session reaches the procedure", async () => {
     mockGetSession.mockResolvedValue({
       session: { id: "s-1" },
       user: { id: "u-1", mustChangePassword: false },
     })
+    mockFindUserById.mockResolvedValue({ id: "u-1", deletionRequestedAt: null })
     next.mockResolvedValue("handled")
 
     await expect(callAuthMiddleware(context)).resolves.toBe("handled")

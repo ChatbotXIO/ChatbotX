@@ -76,6 +76,7 @@ const {
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  userService: { findById: vi.fn(async () => ({ id: "user-1" })) },
   isBillingEnabled: async () => true,
   metaBusinessAgentService: service,
   workspaceApiTokenService: { findWorkspaceByTokenHash },
