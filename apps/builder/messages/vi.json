@@ -829,10 +829,6 @@
       "table": "Bảng",
       "calendar": "Lịch"
     },
-    "panel": {
-      "collapse": "Thu gọn bảng lọc",
-      "expand": "Mở bảng lọc"
-    },
     "empty": {
       "title": "Chưa có broadcast nào",
       "description": "Tạo broadcast đầu tiên để gửi tới liên hệ của bạn.",
@@ -4400,7 +4396,6 @@
       "automationRules": "Quy tắc tự động",
       "groupResources": "Tài nguyên",
       "soon": "Sắp có",
-      "backToMainMenu": "Menu chính",
       "time": "Thời gian",
       "trackingLinks": "Link theo dõi"
     },

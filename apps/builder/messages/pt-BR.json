@@ -787,10 +787,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "Nenhuma transmissão ainda",
       "description": "Crie sua primeira transmissão para alcançar seus contatos.",
@@ -4110,7 +4106,6 @@
       "automationRules": "Regras de automação",
       "groupResources": "Recursos",
       "soon": "Em breve",
-      "backToMainMenu": "Menu principal",
       "time": "Tempo",
       "trackingLinks": "Links de rastreamento"
     },

@@ -2941,10 +2941,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "尚無廣播",
       "description": "建立您的第一則廣播，觸及您的聯絡人。",
@@ -4714,7 +4710,6 @@
       "automationRules": "自動化規則",
       "groupResources": "資源",
       "soon": "即將推出",
-      "backToMainMenu": "主選單",
       "time": "時間",
       "trackingLinks": "追蹤連結"
     },

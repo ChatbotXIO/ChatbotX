@@ -30,7 +30,7 @@ export default async function IgCommentsPage(props: {
   const promises = Promise.all([listIgComments({ ...search, workspaceId })])
 
   return (
-    <Card>
+    <Card pageFrame>
       <CardHeader>
         <CardTitle className="font-bold text-xl">
           {t("instagramCommentAutomation.title")}

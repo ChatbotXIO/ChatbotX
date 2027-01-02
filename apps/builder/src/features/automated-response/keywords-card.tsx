@@ -12,7 +12,7 @@ interface KeywordsCardProps {
 /** The card every keyword page sits in, headed by the Contact / Page switch. */
 export function KeywordsCard({ activeType, children }: KeywordsCardProps) {
   return (
-    <Card className="pt-0">
+    <Card className="pt-0" pageFrame>
       <CardContent>
         <KeywordsTab activeType={activeType} />
         {children}

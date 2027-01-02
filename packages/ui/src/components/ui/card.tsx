@@ -2,12 +2,35 @@ import type * as React from "react"
 
 import { cn } from "@chatbotx.io/ui/lib/utils"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+// A page frame inside `data-card-surface="flat"` lies flush in the page: no
+// frame or padding, and its title becomes the page title. Plain CSS, so the card
+// stays usable from server components and portalled content is never affected.
+const FLAT_PAGE_FRAME_CLASS = [
+  "in-data-[card-surface=flat]:gap-4 in-data-[card-surface=flat]:rounded-none in-data-[card-surface=flat]:border-0",
+  "in-data-[card-surface=flat]:bg-transparent in-data-[card-surface=flat]:py-0 in-data-[card-surface=flat]:shadow-none",
+  "in-data-[card-surface=flat]:*:data-[slot=card-content]:px-0 in-data-[card-surface=flat]:*:data-[slot=card-header]:px-0",
+  "in-data-[card-surface=flat]:[&>[data-slot=card-header]_[data-slot=card-title]]:font-bold",
+  "in-data-[card-surface=flat]:[&>[data-slot=card-header]_[data-slot=card-title]]:text-2xl",
+  "in-data-[card-surface=flat]:[&>[data-slot=card-header]_[data-slot=card-title]]:leading-9",
+]
+
+function Card({
+  className,
+  pageFrame = false,
+  ...props
+}: React.ComponentProps<"div"> & {
+  /**
+   * The card that frames a whole page. Inside an element marked
+   * `data-card-surface="flat"` it drops its frame; every other card never does.
+   */
+  pageFrame?: boolean
+}) {
   return (
     <div
       data-slot="card"
       className={cn(
         "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
+        pageFrame && FLAT_PAGE_FRAME_CLASS,
         className,
       )}
       {...props}

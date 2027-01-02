@@ -1472,7 +1472,6 @@
       "automationRules": "כללי אוטומציה",
       "groupResources": "משאבים",
       "soon": "בקרוב",
-      "backToMainMenu": "תפריט ראשי",
       "time": "זמן",
       "trackingLinks": "קישורי מעקב"
     },
@@ -12128,10 +12127,6 @@
     "views": {
       "table": "Table",
       "calendar": "Calendar"
-    },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
     },
     "empty": {
       "title": "עדיין אין שידורים",

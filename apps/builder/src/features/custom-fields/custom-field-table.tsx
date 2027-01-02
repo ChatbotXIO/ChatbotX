@@ -318,7 +318,7 @@ export function CustomFieldsTable(props: FieldsTableProps) {
   const t = useTranslations()
 
   return (
-    <Card>
+    <Card pageFrame>
       <CardHeader>
         <CardTitle className="font-bold text-xl">
           {t("customFields.title")}

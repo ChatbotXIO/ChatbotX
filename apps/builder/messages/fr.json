@@ -787,10 +787,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "Aucune diffusion pour le moment",
       "description": "Créez votre première diffusion pour toucher vos contacts.",
@@ -4110,7 +4106,6 @@
       "automationRules": "Règles d'automatisation",
       "groupResources": "Ressources",
       "soon": "Bientôt",
-      "backToMainMenu": "Menu principal",
       "time": "Temps",
       "trackingLinks": "Liens de suivi"
     },

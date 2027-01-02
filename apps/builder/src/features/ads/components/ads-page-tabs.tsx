@@ -3,10 +3,11 @@
 import { cn } from "@chatbotx.io/ui/lib/utils"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
+import { ADS_CAMPAIGNS_TAB } from "../lib/ads-menu"
 
 const TABS = [
-  { path: "ad-performance", labelKey: "ads.nav.adPerformance" },
-  { path: "campaigns", labelKey: "ads.nav.campaigns" },
+  { path: ADS_CAMPAIGNS_TAB.tabOf, labelKey: "ads.nav.adPerformance" },
+  { path: ADS_CAMPAIGNS_TAB.path, labelKey: "ads.nav.campaigns" },
 ] as const
 
 /**

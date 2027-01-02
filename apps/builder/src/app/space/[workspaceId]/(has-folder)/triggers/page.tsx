@@ -36,7 +36,7 @@ export default async function TriggersPage(props: {
   ])
 
   return (
-    <Card>
+    <Card pageFrame>
       <CardHeader>
         <CardTitle className="font-bold text-xl">
           {t("triggers.title")}

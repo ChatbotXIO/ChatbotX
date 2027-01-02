@@ -222,7 +222,7 @@ export function AccountFieldsCard({
   }
 
   return (
-    <Card>
+    <Card pageFrame>
       <CardHeader className="flex items-center">
         <CardTitle className="flex-1 font-bold text-xl">
           {t("accountFields.title")}

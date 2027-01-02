@@ -77,19 +77,22 @@ is a manage page (`ads`). Public API token scopes (`ads`,
 The `(section)/layout.tsx` 404s every Ads page when no Ads page is visible, and each page calls
 `requireAdsPage(workspaceId, "<page>")`.
 
-**Navigation.** The sidebar swaps its content to the Ads menu on any `/ads/*` route (a generic
-section-menu capability, `components/sidebar-section-menu.tsx`, not Ads-specific). "Main menu" shows
-the main menu **without navigating**; the override resets on the next pathname change. Menu groups:
-Overview, Ads, Time, Click-to-Message Ads, Leads; **Resources**: Creatives (soon), Audiences
-(soon); **Tracking**: Conversions, Automation rules (soon); **Settings**: Connections. A "Soon" item
-carries a badge (the section menu items take an optional `badge`, rendered by `NavMain` like the Beta
-tag), follows the Overview rule (members who can read Ads, hidden with `ads.meta`), is never the first
+**Navigation.** Ads is a normal main sidebar item. Under `/ads/*` the page gets the shared section menu
+(`features/section-menus`, the same one as Automation): a title strip over a column that collapses to an icon rail from
+`xl` up (cookie `ads_panel_state`), always the rail from `lg` to `xl`, and one scrollable row below `lg`. The item highlighted there, and whether the menu
+shows at all, is `buildAdsMenu(..).activeItemFor(pathname)`: the item's own page, the Leads sub-pages
+(`/leads/create`, `/leads/[id]`) and, for a tab, its parent; any other path (`/ads/connections/google-ads`) has
+no section menu. While the workspace is scheduled for deletion the items are disabled with the reason in a
+tooltip. Menu groups: Overview, Ads, Time, Click-to-Message Ads, Leads; **Resources**: Creatives (soon),
+Audiences (soon); **Tracking**: Conversions, Tracking links, Automation rules (soon); **Settings**: Connections.
+A "Soon" item
+carries a badge, follows the Overview rule (members who can read Ads, hidden with `ads.meta`), is never the first
 page `/ads` opens and, like any item, disappears with its group when hidden. The three open one dynamic
 page, `ads/(section)/[slug]` (a slug not in `features/ads/lib/ads-soon-pages.ts` is a 404, the guard is
 `requireAdsPage`): a full-width card that says it is coming and what the feature will do, no dates. That map is the
 one place for their label, description and icon; the menu reads it.
 
-**Campaigns tab.** "Campaigns" is a tab of the Ads page, not a sidebar item: `AdsPageTabs` (two links, Ads and
+**Campaigns tab.** "Campaigns" is a tab of the Ads page, not a menu item: `AdsPageTabs` (two links, Ads and
 Campaigns) sits under the title of `/ads/ad-performance` and `/ads/campaigns`; the Campaigns page is
 `ADS_TAB_PAGES` in `ads-menu.ts` (same read rule as Time) and is guarded by `requireAdsPage(.., "campaigns")`
 through `buildAdsMenu(..).pageUrls` (a tab is allowed there without being listed). It reads **only our own copy**

@@ -787,10 +787,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "Noch keine Broadcasts",
       "description": "Erstellen Sie Ihren ersten Broadcast, um Ihre Kontakte zu erreichen.",
@@ -4110,7 +4106,6 @@
       "automationRules": "Automatisierungsregeln",
       "groupResources": "Ressourcen",
       "soon": "Bald",
-      "backToMainMenu": "Hauptmenü",
       "time": "Zeit",
       "trackingLinks": "Tracking-Links"
     },

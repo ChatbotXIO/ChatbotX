@@ -4,8 +4,13 @@ import { cn } from "@chatbotx.io/ui/lib/utils"
 import { useTranslations } from "next-intl"
 import { useQueryStates } from "nuqs"
 import {
-  SectionPanel,
-  sectionPanelItemClassName,
+  SectionNav,
+  SectionNavLabel,
+  SectionPhoneRow,
+  type SectionRail,
+  SectionRailTooltip,
+  sectionNavItemClassName,
+  sectionRailRowClassName,
 } from "@/components/section-panel"
 import {
   BROADCAST_FILTER_STATUSES,
@@ -45,12 +50,13 @@ const PANEL_ITEMS: PanelItem[] = [
   },
 ]
 
+/** The status filters: the column (a rail when not `open`) beside the list, and the row below `lg`. */
 export function BroadcastStatusPanel({
   open,
-  onOpenChange,
+  navId,
 }: {
   open: boolean
-  onOpenChange: (open: boolean) => void
+  navId: string
 }) {
   const t = useTranslations()
   const [{ status, kind }, setQuery] = useQueryStates(
@@ -62,41 +68,64 @@ export function BroadcastStatusPanel({
     { shallow: false, clearOnDefault: true },
   )
 
-  if (!open) {
-    return null
+  const rail: SectionRail = open ? "belowXl" : "always"
+  const renderItem = (
+    item: PanelItem,
+    className: string,
+    itemRail: SectionRail,
+  ) => {
+    const isActive = status === item.value && kind === item.kind
+    const label = t(item.labelKey)
+    const button = (
+      <button
+        aria-pressed={isActive}
+        className={cn(
+          sectionNavItemClassName(isActive),
+          sectionRailRowClassName(itemRail),
+          className,
+        )}
+        key={item.kind ?? item.value ?? "all"}
+        onClick={() => {
+          if (!isActive) {
+            setQuery({ status: item.value, kind: item.kind, page: 1 })
+          }
+        }}
+        type="button"
+      >
+        <span
+          aria-hidden="true"
+          className="flex size-4 shrink-0 items-center justify-center"
+        >
+          <span className={cn("size-2.5 rounded-full", item.dotClassName)} />
+        </span>
+        <SectionNavLabel rail={itemRail}>{label}</SectionNavLabel>
+      </button>
+    )
+
+    if (itemRail === "never") {
+      return button
+    }
+
+    return (
+      <SectionRailTooltip key={button.key} rail={itemRail} text={label}>
+        {button}
+      </SectionRailTooltip>
+    )
   }
 
   return (
-    <SectionPanel
-      collapseLabel={t("broadcasts.panel.collapse")}
-      onCollapse={() => onOpenChange(false)}
-      title={t("broadcasts.title")}
-    >
-      {PANEL_ITEMS.map((item) => {
-        const isActive = status === item.value && kind === item.kind
-        return (
-          <button
-            aria-pressed={isActive}
-            className={cn(sectionPanelItemClassName(isActive), "h-9")}
-            key={item.kind ?? item.value ?? "all"}
-            onClick={() => {
-              if (!isActive) {
-                setQuery({ status: item.value, kind: item.kind, page: 1 })
-              }
-            }}
-            type="button"
-          >
-            <span
-              aria-hidden="true"
-              className={cn(
-                "size-2.5 shrink-0 rounded-full",
-                item.dotClassName,
-              )}
-            />
-            {t(item.labelKey)}
-          </button>
-        )
-      })}
-    </SectionPanel>
+    <>
+      <SectionNav id={navId} label={t("broadcasts.title")} rail={rail}>
+        {PANEL_ITEMS.map((item) => renderItem(item, "text-start", rail))}
+      </SectionNav>
+      <SectionPhoneRow
+        label={t("broadcasts.title")}
+        selectionKey={kind ?? status ?? "all"}
+      >
+        {PANEL_ITEMS.map((item) =>
+          renderItem(item, "shrink-0 whitespace-nowrap", "never"),
+        )}
+      </SectionPhoneRow>
+    </>
   )
 }

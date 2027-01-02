@@ -1,19 +1,13 @@
 "use client"
 
-import { Button, buttonVariants } from "@chatbotx.io/ui/components/ui/button"
+import { buttonVariants } from "@chatbotx.io/ui/components/ui/button"
 import { Input } from "@chatbotx.io/ui/components/ui/input"
 import {
   ToggleGroup,
   ToggleGroupItem,
 } from "@chatbotx.io/ui/components/ui/toggle-group"
 import { useDebouncedCallback } from "@chatbotx.io/ui/hooks/use-debounced-callback"
-import {
-  CalendarIcon,
-  ListIcon,
-  PanelLeftOpenIcon,
-  PlusIcon,
-  SearchIcon,
-} from "lucide-react"
+import { CalendarIcon, ListIcon, PlusIcon, SearchIcon } from "lucide-react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useQueryStates } from "nuqs"
@@ -27,13 +21,7 @@ const SEARCH_DEBOUNCE_MS = 300
 const isBroadcastView = (value: string | undefined): value is BroadcastView =>
   (BROADCAST_VIEWS as readonly string[]).includes(value ?? "")
 
-export function BroadcastsToolbar({
-  panelOpen,
-  onOpenPanel,
-}: {
-  panelOpen: boolean
-  onOpenPanel: () => void
-}) {
+export function BroadcastsToolbar() {
   const t = useTranslations()
   const workspaceId = useWorkspaceId()
   const [{ name, view }, setQuery] = useQueryStates(
@@ -64,34 +52,22 @@ export function BroadcastsToolbar({
   }, [name])
 
   return (
-    <header className="flex h-16 items-center justify-between gap-4 border-b bg-background px-6">
-      <div className="flex items-center gap-2">
-        {!panelOpen && (
-          <Button
-            aria-label={t("broadcasts.panel.expand")}
-            onClick={onOpenPanel}
-            size="icon"
-            variant="ghost"
-          >
-            <PanelLeftOpenIcon aria-hidden="true" />
-          </Button>
-        )}
-        <div className="relative w-[400px] max-w-full">
-          <SearchIcon className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            aria-label={t("actions.search")}
-            className="bg-muted ps-9"
-            onChange={(event) => {
-              setSearch(event.target.value)
-              commitSearch(event.target.value)
-            }}
-            placeholder={t("actions.search")}
-            value={search}
-          />
-        </div>
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <div className="relative w-[400px] max-w-full">
+        <SearchIcon className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          aria-label={t("actions.search")}
+          className="bg-muted ps-9"
+          onChange={(event) => {
+            setSearch(event.target.value)
+            commitSearch(event.target.value)
+          }}
+          placeholder={t("actions.search")}
+          value={search}
+        />
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <ToggleGroup
           onValueChange={(vals) => {
             const next = vals[0]

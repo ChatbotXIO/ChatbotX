@@ -68,7 +68,10 @@ export function WorkspaceSwitcher({
                   </AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-start text-sm leading-tight">
-                  <span className="truncate font-semibold">
+                  <span
+                    className="truncate font-semibold"
+                    title={activeWorkspace?.name}
+                  >
                     {activeWorkspace?.name}
                   </span>
                   {/* <span className="truncate text-xs">{activeWorkspace?.plan}</span> */}

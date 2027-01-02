@@ -16,7 +16,7 @@ export function AdsPageHeader({
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div className="flex min-w-0 items-center gap-2">
-        <h1 className="min-w-0 break-words font-semibold text-2xl leading-tight">
+        <h1 className="min-w-0 break-words font-bold text-2xl leading-9">
           {title}
         </h1>
         <Badge variant="secondary">{t("fields.beta")}</Badge>

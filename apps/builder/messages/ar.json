@@ -787,10 +787,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "لا توجد حملات بث بعد",
       "description": "أنشئ أول حملة بث للوصول إلى جهات الاتصال.",
@@ -4358,7 +4354,6 @@
       "automationRules": "قواعد الأتمتة",
       "groupResources": "الموارد",
       "soon": "قريبًا",
-      "backToMainMenu": "القائمة الرئيسية",
       "time": "الوقت",
       "trackingLinks": "روابط التتبع"
     },

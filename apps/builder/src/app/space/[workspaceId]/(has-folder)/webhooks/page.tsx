@@ -39,7 +39,7 @@ export default async function WebhooksPage(props: {
   return (
     <div className="space-y-6">
       <WebhooksTabs active="outbound" />
-      <Card>
+      <Card pageFrame>
         <CardHeader>
           <CardTitle className="font-bold text-xl">
             {t("webhooks.title")}

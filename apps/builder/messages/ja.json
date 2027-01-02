@@ -787,10 +787,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "まだ一斉配信がありません",
       "description": "最初の一斉配信を作成して、連絡先にメッセージを届けましょう。",
@@ -4110,7 +4106,6 @@
       "automationRules": "自動化ルール",
       "groupResources": "リソース",
       "soon": "近日",
-      "backToMainMenu": "メインメニュー",
       "time": "時間",
       "trackingLinks": "トラッキングリンク"
     },

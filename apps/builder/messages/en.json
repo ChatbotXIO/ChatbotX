@@ -829,10 +829,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "No broadcasts yet",
       "description": "Create your first broadcast to reach your contacts.",
@@ -5096,7 +5092,6 @@
       "automationRules": "Automation rules",
       "groupResources": "Resources",
       "soon": "Soon",
-      "backToMainMenu": "Main menu",
       "time": "Time",
       "trackingLinks": "Tracking links"
     },

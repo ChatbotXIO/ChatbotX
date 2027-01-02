@@ -263,7 +263,7 @@ export function TiktokCommentsTable({
   })
 
   return (
-    <Card>
+    <Card pageFrame>
       <CardHeader>
         <CardTitle>{t("tiktokCommentAutomation.title")}</CardTitle>
       </CardHeader>
