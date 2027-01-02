@@ -308,6 +308,17 @@ export const ALL_ADS_EFFECTIVE_STATUSES = [
   "WITH_ISSUES",
 ]
 
+/**
+ * The status filter of an `id IN` read on the ads edge (`listAdsByIds`): every
+ * status but `DELETED`. Meta refuses a filtered read that names `DELETED`
+ * (verified live, 2027-01-02): HTTP 400, code 100, subcode 1815001, "Requesting
+ * for deleted objects is not supported in this endpoint". A deleted ad is then
+ * simply not returned.
+ */
+export const ID_LOOKUP_EFFECTIVE_STATUSES = ALL_ADS_EFFECTIVE_STATUSES.filter(
+  (status) => status !== "DELETED",
+)
+
 // ---------------------------------------------------------------------------
 // Creator partnership ads (Content Discovery API + boost-existing-post creative)
 // https://developers.facebook.com/documentation/ads-commerce/marketing-api/ad-creative/partnership-ads

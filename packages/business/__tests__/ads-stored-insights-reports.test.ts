@@ -297,6 +297,46 @@ describe("a range the stored days cover", () => {
     })
   })
 
+  test("an ad the lookup leaves out (deleted) keeps its id and numbers; names and parents are null, status unknown", async () => {
+    useStored()
+    mocks.inventory.mockResolvedValue({ data: [], truncated: false })
+    mocks.storedSums.mockResolvedValue([storedSum("8"), storedSum("9")])
+    mocks.adInsights.mockResolvedValue({ data: [], truncated: false })
+    mocks.lookup.mockResolvedValue([
+      {
+        id: "8",
+        name: "Archived",
+        effective_status: "ARCHIVED",
+        campaign: { id: "c8", name: "Campaign 8" },
+        adset: { id: "s8", name: "Set 8" },
+      },
+    ])
+
+    const report = await ready({ perPage: 100 })
+
+    expect(mocks.lookup).toHaveBeenCalledWith(
+      expect.objectContaining({
+        adIds: expect.arrayContaining(["8", "9"]),
+        withParents: true,
+        withPageIdentity: true,
+      }),
+    )
+    const omitted = report.rows.find((row) => row.adId === "9")
+    expect(omitted).toMatchObject({
+      adName: null,
+      campaignId: null,
+      campaignName: null,
+      adSetId: null,
+      adSetName: null,
+      status: "unknown",
+      spend: 12.5,
+    })
+    expect(report.rows.find((row) => row.adId === "8")).toMatchObject({
+      adName: "Archived",
+      campaignId: "c8",
+    })
+  })
+
   test("a number the network did not send is unknown in every ratio built from it, not 0", async () => {
     useStored()
     mocks.storedSums.mockResolvedValue([

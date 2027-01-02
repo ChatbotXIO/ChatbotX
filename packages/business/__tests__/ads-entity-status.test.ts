@@ -332,6 +332,12 @@ describe("writes", () => {
       }),
     ])
     expect(meta.updateAd).toHaveBeenCalledTimes(1)
+    // The read-back keeps its minimal fields: only the reports ask for the Page identity.
+    expect(mocks.lookup).toHaveBeenCalled()
+    for (const [lookup] of mocks.lookup.mock.calls) {
+      expect(lookup).not.toHaveProperty("withPageIdentity")
+      expect(lookup).not.toHaveProperty("withParents")
+    }
     expect(meta.audit).toHaveBeenCalledTimes(3)
     const details = meta.audit.mock.calls.map(
       ([entry]) => (entry as { detail: string }).detail,

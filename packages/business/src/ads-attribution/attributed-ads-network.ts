@@ -47,6 +47,8 @@ export type MetaAd = {
   campaignName: string | null
   adSetId: string | null
   adSetName: string | null
+  /** The Facebook Page that runs the ad; null when Meta did not return it. */
+  pageId: string | null
   currency: string
   metrics: NetworkMetrics
 }
@@ -326,6 +328,7 @@ async function readMeta(
         campaignName: row.campaignName,
         adSetId: row.adSetId,
         adSetName: row.adSetName,
+        pageId: row.pageId,
         currency: ads.snapshot.currency,
         metrics: networkMetricsOfRow(row),
       })

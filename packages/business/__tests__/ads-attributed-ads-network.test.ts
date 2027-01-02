@@ -68,10 +68,11 @@ const METRICS = {
   comments: null,
 }
 
-const adRow = (adId: string) => ({
+const adRow = (adId: string, pageId: string | null = null) => ({
   adId,
   adName: adId,
   adAccountId: "act_1",
+  pageId,
   campaignId: "c1",
   campaignName: "C1",
   adSetId: "s1",
@@ -393,7 +394,7 @@ describe("readNetworkData", () => {
       sources: sourcesOf(),
       groups: [
         groupOf({
-          ads: { rows: [adRow("usd-ad")], builtAt: 2000 },
+          ads: { rows: [adRow("usd-ad", "page-1")], builtAt: 2000 },
           level: { builtAt: 3000 },
         }),
         groupOf({
@@ -412,8 +413,10 @@ describe("readNetworkData", () => {
     expect(data.metaAds[0]).toMatchObject({
       campaignId: "c1",
       adSetId: "s1",
+      pageId: "page-1",
       metrics: METRICS,
     })
+    expect(data.metaAds[1]?.pageId).toBeNull()
     expect(data.metaAds[0]?.metrics).not.toHaveProperty("conversations")
     expect(data.metaRows.map((row) => row.id)).toEqual(["row-USD", "row-VND"])
     expect(data.coverage[0]).toMatchObject({

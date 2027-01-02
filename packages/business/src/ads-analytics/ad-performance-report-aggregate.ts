@@ -245,8 +245,11 @@ export async function readAdAccountPart(
               accessToken,
               adAccountId: scope.adAccountId,
               adIds: toLookUp,
-              // Stored days carry no campaign or ad set: a deleted ad is still listed under its own.
+              // Stored days carry no campaign or ad set, so the lookup reads them. A deleted ad is not
+              // returned (`ID_LOOKUP_EFFECTIVE_STATUSES`): live, its row keeps the insights' name and ids;
+              // stored, only its id and metrics, with names and parents null.
               withParents: provenance.delivery === "stored",
+              withPageIdentity: true,
               shouldStop,
             }),
         })
