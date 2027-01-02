@@ -4722,6 +4722,27 @@
       },
       "sortCurrency": "Nach Währung sortieren",
       "noMatch": "Keine Treffer für die Filter",
+      "statusFilter": {
+        "on": "An",
+        "off": "Aus",
+        "all": "Alle",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Alle anzeigen",
+        "emptyBody": "In anderen Status gibt es Zeilen, die zu diesen Filtern passen."
+      },
+      "accountFilter": {
+        "clear": "Werbekonto abwählen"
+      },
+      "countedFrom": {
+        "conversations": "Unterhaltungen und Telefonnummern werden ab {datetime} gezählt",
+        "orders": "Bestellungen werden ab {datetime} gezählt",
+        "all": "Unterhaltungen, Telefonnummern und Bestellungen werden ab {datetime} gezählt"
+      },
+      "notCountedRange": {
+        "conversations": "Unterhaltungen und Telefonnummern werden in diesem Zeitraum nicht gezählt",
+        "orders": "Bestellungen werden in diesem Zeitraum nicht gezählt",
+        "all": "Unterhaltungen, Telefonnummern und Bestellungen werden in diesem Zeitraum nicht gezählt"
+      },
       "notCountedTitle": "Für diesen Zeitraum nicht gezählt",
       "tooLarge": {
         "title": "Dieser Bericht ist zu groß",

@@ -1,5 +1,11 @@
 import {
+  AD_ACCOUNT_ID_MAX_LENGTH,
+  META_AD_ACCOUNT_ID_RE,
+} from "@chatbotx.io/business/ads-analytics/ad-performance-report-schema"
+import {
   ATTRIBUTED_ADS_DEFAULT_SORT,
+  ATTRIBUTED_STATUS_FILTERS,
+  type AttributedStatusFilter,
   attributedAdsLevels,
   attributedAdsSortKeys,
 } from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
@@ -19,11 +25,24 @@ const parseEntityId = createParser<string>({
   serialize: String,
 })
 
+/** A Meta ad account id as the report takes it (`act_<digits>`); anything else reads as absent. */
+const parseAdAccountId = createParser<string>({
+  parse: (value) =>
+    value.length <= AD_ACCOUNT_ID_MAX_LENGTH &&
+    META_AD_ACCOUNT_ID_RE.test(value)
+      ? value
+      : null,
+  serialize: String,
+})
+
+/** What the status filter shows when the URL has none (or a malformed one). */
+export const ATTRIBUTED_DEFAULT_STATUS: AttributedStatusFilter = "allButDeleted"
+
 /**
  * The Ads page's URL state: the range (its hours only come from a link: the
  * report counts whole days), level, the campaign and ad set drilled into,
- * network, channel, inboxes, search, sort and paging. Defaults stay out of the
- * URL.
+ * network, Meta ad account, status, channel, inboxes, search, sort and paging.
+ * Defaults stay out of the URL.
  */
 export const adsAttributedParsers = {
   from: adsTimeParsers.from,
@@ -36,6 +55,12 @@ export const adsAttributedParsers = {
   /** Drilled into an ad set: its ads. */
   adSetId: parseEntityId,
   network: adsTimeParsers.network,
+  /** A Meta ad account (`adAccountId` of the report); absent = every account. */
+  account: parseAdAccountId,
+  /** The rows' state on their network now; `allButDeleted` is the default. */
+  status: parseAsStringLiteral(ATTRIBUTED_STATUS_FILTERS).withDefault(
+    ATTRIBUTED_DEFAULT_STATUS,
+  ),
   channel: adsTimeParsers.channel,
   inboxIds: adsTimeParsers.inboxIds,
   q: adsPageParsers.q,

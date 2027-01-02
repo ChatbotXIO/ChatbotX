@@ -4970,6 +4970,27 @@
       },
       "sortCurrency": "Para birimine göre sırala",
       "noMatch": "Filtrelerle eşleşen yok",
+      "statusFilter": {
+        "on": "Açık",
+        "off": "Kapalı",
+        "all": "Tümü",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Tümünü göster",
+        "emptyBody": "Diğer durumlarda bu filtrelerle eşleşen satırlar var."
+      },
+      "accountFilter": {
+        "clear": "Reklam hesabı seçimini kaldır"
+      },
+      "countedFrom": {
+        "conversations": "Görüşmeler ve telefon numaraları {datetime} tarihinden itibaren sayılıyor",
+        "orders": "Siparişler {datetime} tarihinden itibaren sayılıyor",
+        "all": "Görüşmeler, telefon numaraları ve siparişler {datetime} tarihinden itibaren sayılıyor"
+      },
+      "notCountedRange": {
+        "conversations": "Görüşmeler ve telefon numaraları bu aralıkta sayılmıyor",
+        "orders": "Siparişler bu aralıkta sayılmıyor",
+        "all": "Görüşmeler, telefon numaraları ve siparişler bu aralıkta sayılmıyor"
+      },
       "notCountedTitle": "Bu dönem için sayılmadı",
       "tooLarge": {
         "title": "Bu rapor çok büyük",

@@ -56,6 +56,12 @@ vi.mock("@/lib/orpc/orpc", () => ({
     adsAPI: {
       exportReport: mocks.exportReport,
       getAttributedAds: mocks.getAttributedAds,
+      listReportingAdAccounts: vi.fn().mockResolvedValue({
+        data: [],
+        otherNetworks: [],
+        complete: true,
+        sources: [],
+      }),
       getTimeReport: mocks.getTimeReport,
       getViewPreferences: mocks.getViewPreferences,
       updateViewPreferences: mocks.updateViewPreferences,
@@ -286,6 +292,7 @@ describe("report pages", () => {
     const reportInput = mocks.getAttributedAds.mock.calls.at(-1)?.[0]
     expect(mocks.exportReport).toHaveBeenCalledWith({
       ...reportInput,
+      status: "allButDeleted",
       tab: "attributed",
       columns: ["closed", "phone", "spend"],
     })

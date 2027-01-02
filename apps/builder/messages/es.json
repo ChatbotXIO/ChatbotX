@@ -4970,6 +4970,27 @@
       },
       "sortCurrency": "Ordenar por moneda",
       "noMatch": "Nada coincide con los filtros",
+      "statusFilter": {
+        "on": "Activo",
+        "off": "Desactivado",
+        "all": "Todos",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Ver todos",
+        "emptyBody": "Hay filas en otros estados que coinciden con estos filtros."
+      },
+      "accountFilter": {
+        "clear": "Quitar la cuenta publicitaria"
+      },
+      "countedFrom": {
+        "conversations": "Conversaciones y teléfonos contados desde {datetime}",
+        "orders": "Pedidos contados desde {datetime}",
+        "all": "Conversaciones, teléfonos y pedidos contados desde {datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "Conversaciones y teléfonos no contados en este rango",
+        "orders": "Pedidos no contados en este rango",
+        "all": "Conversaciones, teléfonos y pedidos no contados en este rango"
+      },
       "notCountedTitle": "No se contó en este período",
       "tooLarge": {
         "title": "Este informe es demasiado grande",

@@ -5708,6 +5708,27 @@
       },
       "sortCurrency": "Sort by currency",
       "noMatch": "Nothing matches the filters",
+      "statusFilter": {
+        "on": "On",
+        "off": "Off",
+        "all": "All",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Show all",
+        "emptyBody": "Rows in other statuses match these filters."
+      },
+      "accountFilter": {
+        "clear": "Clear ad account"
+      },
+      "countedFrom": {
+        "conversations": "Conversations and phone numbers counted from {datetime}",
+        "orders": "Orders counted from {datetime}",
+        "all": "Conversations, phone numbers and orders counted from {datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "Conversations and phone numbers are not counted in this range",
+        "orders": "Orders are not counted in this range",
+        "all": "Conversations, phone numbers and orders are not counted in this range"
+      },
       "notCountedTitle": "Not counted for this period",
       "tooLarge": {
         "title": "This report is too large",

@@ -4722,6 +4722,27 @@
       },
       "sortCurrency": "Ordenar por moeda",
       "noMatch": "Nada corresponde aos filtros",
+      "statusFilter": {
+        "on": "Ativo",
+        "off": "Desativado",
+        "all": "Todos",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Ver todos",
+        "emptyBody": "Há linhas noutros estados que correspondem a estes filtros."
+      },
+      "accountFilter": {
+        "clear": "Desmarcar a conta de anúncios"
+      },
+      "countedFrom": {
+        "conversations": "Conversas e telefones contados desde {datetime}",
+        "orders": "Encomendas contadas desde {datetime}",
+        "all": "Conversas, telefones e encomendas contados desde {datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "Conversas e telefones não contados neste intervalo",
+        "orders": "Encomendas não contadas neste intervalo",
+        "all": "Conversas, telefones e encomendas não contados neste intervalo"
+      },
       "notCountedTitle": "Não contado neste período",
       "tooLarge": {
         "title": "Este relatório é demasiado grande",

@@ -12,6 +12,19 @@ import { formatUpdatedAt } from "../lib/updated-at"
 const INFO_TIP_STORAGE_KEY = "chatbotx:ads-attributed-info-tip-dismissed-v2"
 const SECONDS_PER_MINUTE = 60
 
+/** The counted families' lines: conversations with phones, orders, or both when they start together. */
+const COUNTED_FROM_KEYS = {
+  conversations: "ads.attributed.countedFrom.conversations",
+  orders: "ads.attributed.countedFrom.orders",
+  all: "ads.attributed.countedFrom.all",
+} as const
+type CountedFamily = keyof typeof COUNTED_FROM_KEYS
+const NOT_COUNTED_KEYS = {
+  conversations: "ads.attributed.notCountedRange.conversations",
+  orders: "ads.attributed.notCountedRange.orders",
+  all: "ads.attributed.notCountedRange.all",
+} as const
+
 const readDismissed = (): boolean => {
   try {
     return window.localStorage.getItem(INFO_TIP_STORAGE_KEY) === "1"
@@ -77,6 +90,62 @@ export function AdsWholeDaysNotice({
     <p className="text-muted-foreground text-sm" role="status">
       {t("ads.attributed.wholeDays", wholeDayLabels(report, locale))}
     </p>
+  )
+}
+
+/**
+ * From when our numbers count, per family (conversations and phones, orders),
+ * when the range is only partly counted; one line when both start together.
+ * A family with nothing counted in the range says so. A fully counted family
+ * has no line.
+ */
+export function AdsCountedFromNotice({
+  report,
+}: {
+  report: ReadyAdsAttributedAds
+}) {
+  const t = useTranslations()
+  const locale = useLocale()
+  const formatter = new Intl.DateTimeFormat(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: report.timezone,
+  })
+  const partial = (
+    [
+      { family: "conversations", coverage: report.coverage },
+      { family: "orders", coverage: report.orderCoverage },
+    ] as const
+  ).filter((entry) => !entry.coverage.complete)
+  const [first, second] = partial
+  const lines: { family: CountedFamily; countedFrom: string | null }[] =
+    first &&
+    second &&
+    first.coverage.countedFrom === second.coverage.countedFrom
+      ? [{ family: "all", countedFrom: first.coverage.countedFrom }]
+      : partial.map((entry) => ({
+          family: entry.family,
+          countedFrom: entry.coverage.countedFrom,
+        }))
+  if (lines.length === 0) {
+    return null
+  }
+  return (
+    <div
+      className="flex flex-col gap-0.5 text-muted-foreground text-sm"
+      data-testid="ads-counted-from"
+      role="status"
+    >
+      {lines.map(({ family, countedFrom }) => (
+        <p key={family}>
+          {countedFrom
+            ? t(COUNTED_FROM_KEYS[family], {
+                datetime: formatter.format(new Date(countedFrom)),
+              })
+            : t(NOT_COUNTED_KEYS[family])}
+        </p>
+      ))}
+    </div>
   )
 }
 

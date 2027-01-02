@@ -5,9 +5,12 @@ import {
   MONEY_SORT_KEYS,
 } from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
 import { useQueryStates } from "nuqs"
-import { useCallback } from "react"
+import { useCallback, useEffect } from "react"
 import { WHOLE_DAY_HOURS } from "../lib/ads-time-report"
-import { adsAttributedParsers } from "../schema/ads-attributed-search-params"
+import {
+  ATTRIBUTED_DEFAULT_STATUS,
+  adsAttributedParsers,
+} from "../schema/ads-attributed-search-params"
 import {
   type AdsFactReportInboxOption,
   useAdsFactReportRange,
@@ -27,6 +30,10 @@ const DEFAULT_SORT: Sort = {
   key: ATTRIBUTED_ADS_DEFAULT_SORT.sortBy,
   direction: ATTRIBUTED_ADS_DEFAULT_SORT.sortDirection,
 }
+
+/** Only Meta has ad accounts (no network picked means every network, Meta's included). */
+const hasAdAccounts = (network: Params["network"]): boolean =>
+  network === null || network === "meta"
 
 /** The URL's sort, or the default when an amount sort has no currency to compare in. */
 const effectiveSortOf = (params: Params): Sort =>
@@ -57,6 +64,15 @@ export function useAdsAttributedScope(
   const { range, rangeClamped, instants, inboxIds } = factRange
   const filterCount = factRange.filterCount + (params.onlyConversations ? 1 : 0)
   const sort = effectiveSortOf(params)
+  // Meta accounts only: another network's rows have none, so the account is dropped, also from a link.
+  const isAccountApplicable = hasAdAccounts(params.network)
+  const adAccountId = isAccountApplicable ? params.account : null
+  const hasStaleAccount = !isAccountApplicable && params.account !== null
+  useEffect(() => {
+    if (hasStaleAccount) {
+      setParams({ account: null })
+    }
+  }, [hasStaleAccount, setParams])
   /** Table params restart at page 1 unless the page is what changed. */
   const setTable = (patch: Partial<Params>) => setParams({ page: 1, ...patch })
   /** A level or drill-down change: page 1, and a history entry Back returns from. */
@@ -94,7 +110,11 @@ export function useAdsAttributedScope(
       filterCount > 0 ||
       Boolean(params.q) ||
       params.network !== null ||
+      adAccountId !== null ||
+      params.status !== ATTRIBUTED_DEFAULT_STATUS ||
       drilled,
+    adAccountId,
+    isAccountApplicable,
     input: {
       from: instants.from,
       to: instants.to,
@@ -102,6 +122,8 @@ export function useAdsAttributedScope(
       campaignId: params.campaignId ?? undefined,
       adSetId: params.adSetId ?? undefined,
       network: params.network ?? undefined,
+      adAccountId: adAccountId ?? undefined,
+      status: params.status,
       channel: params.channel ?? undefined,
       inboxIds: inboxIds.length > 0 ? inboxIds : undefined,
       search: params.q ?? undefined,
@@ -127,7 +149,16 @@ export function useAdsAttributedScope(
     /** Back to the whole level, keeping the other filters. */
     clearDrill: () =>
       navigate({ level: params.level, campaignId: null, adSetId: null }),
-    setNetwork: (network: Params["network"]) => setTable({ network }),
+    /** Only Meta has ad accounts: another network starts with none. */
+    setNetwork: (network: Params["network"]) =>
+      setTable({
+        network,
+        ...(hasAdAccounts(network) ? {} : { account: null }),
+      }),
+    /** The drilled campaign and ad set may belong to the old account: they go. */
+    setAdAccount: (account: Params["account"]) =>
+      setTable({ account, campaignId: null, adSetId: null }),
+    setStatus: (status: Params["status"]) => setTable({ status }),
     /** The inboxes belong to the channel: a new channel starts with none. */
     setChannel: (channel: Params["channel"]) =>
       setTable({ channel, inboxIds: [] }),
@@ -153,6 +184,8 @@ export function useAdsAttributedScope(
         onlyConversations: false,
         q: null,
         network: null,
+        account: null,
+        status: ATTRIBUTED_DEFAULT_STATUS,
       }),
     clearMoreFilters: () =>
       setTable({ channel: null, inboxIds: [], onlyConversations: false }),

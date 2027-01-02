@@ -3028,6 +3028,27 @@
       },
       "sortCurrency": "Sortera efter valuta",
       "noMatch": "Inget matchar filtren",
+      "statusFilter": {
+        "on": "På",
+        "off": "Av",
+        "all": "Alla",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Visa alla",
+        "emptyBody": "Det finns rader med andra statusar som matchar dessa filter."
+      },
+      "accountFilter": {
+        "clear": "Avmarkera annonskonto"
+      },
+      "countedFrom": {
+        "conversations": "Konversationer och telefonnummer räknas från {datetime}",
+        "orders": "Beställningar räknas från {datetime}",
+        "all": "Konversationer, telefonnummer och beställningar räknas från {datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "Konversationer och telefonnummer räknas inte i detta intervall",
+        "orders": "Beställningar räknas inte i detta intervall",
+        "all": "Konversationer, telefonnummer och beställningar räknas inte i detta intervall"
+      },
       "notCountedTitle": "Inte räknat för den här perioden",
       "tooLarge": {
         "title": "Den här rapporten är för stor",

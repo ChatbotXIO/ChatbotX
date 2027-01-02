@@ -4722,6 +4722,27 @@
       },
       "sortCurrency": "Sortér efter valuta",
       "noMatch": "Intet matcher filtrene",
+      "statusFilter": {
+        "on": "Tændt",
+        "off": "Slukket",
+        "all": "Alle",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Vis alle",
+        "emptyBody": "Der er rækker i andre statusser, som matcher disse filtre."
+      },
+      "accountFilter": {
+        "clear": "Fjern valg af annoncekonto"
+      },
+      "countedFrom": {
+        "conversations": "Samtaler og telefonnumre tælles fra {datetime}",
+        "orders": "Ordrer tælles fra {datetime}",
+        "all": "Samtaler, telefonnumre og ordrer tælles fra {datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "Samtaler og telefonnumre tælles ikke i dette interval",
+        "orders": "Ordrer tælles ikke i dette interval",
+        "all": "Samtaler, telefonnumre og ordrer tælles ikke i dette interval"
+      },
       "notCountedTitle": "Ikke talt for denne periode",
       "tooLarge": {
         "title": "Denne rapport er for stor",

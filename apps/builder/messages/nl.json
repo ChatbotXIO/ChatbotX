@@ -4722,6 +4722,27 @@
       },
       "sortCurrency": "Sorteren op valuta",
       "noMatch": "Niets komt overeen met de filters",
+      "statusFilter": {
+        "on": "Aan",
+        "off": "Uit",
+        "all": "Alle",
+        "withCount": "{status} ({count, number})",
+        "showAll": "Alles tonen",
+        "emptyBody": "Er zijn rijen met een andere status die bij deze filters passen."
+      },
+      "accountFilter": {
+        "clear": "Advertentieaccount deselecteren"
+      },
+      "countedFrom": {
+        "conversations": "Gesprekken en telefoonnummers geteld vanaf {datetime}",
+        "orders": "Bestellingen geteld vanaf {datetime}",
+        "all": "Gesprekken, telefoonnummers en bestellingen geteld vanaf {datetime}"
+      },
+      "notCountedRange": {
+        "conversations": "Gesprekken en telefoonnummers worden in dit bereik niet geteld",
+        "orders": "Bestellingen worden in dit bereik niet geteld",
+        "all": "Gesprekken, telefoonnummers en bestellingen worden in dit bereik niet geteld"
+      },
       "notCountedTitle": "Niet geteld voor deze periode",
       "tooLarge": {
         "title": "Dit rapport is te groot",
