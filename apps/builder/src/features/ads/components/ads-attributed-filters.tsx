@@ -25,6 +25,12 @@ import { AdsSearchInput } from "./ads-search-input"
 
 const ALL = "all"
 
+/** The slice of the ad accounts query the picker reads. */
+type AdAccountsQuery = Pick<
+  UseQueryResult<ReportingAdAccounts>,
+  "data" | "isError" | "isPending"
+>
+
 /** The Ads page's filters in one row: search, network, ad account, status, dates and "Filters (n)" (channel, inboxes of any channel, only with conversations). */
 export function AdsAttributedFilters({
   accounts,
@@ -35,10 +41,7 @@ export function AdsAttributedFilters({
   workspaceTimezone,
 }: {
   /** The workspace's Meta ad accounts (the picker's choices). */
-  accounts: Pick<
-    UseQueryResult<ReportingAdAccounts>,
-    "data" | "isError" | "isPending"
-  >
+  accounts: AdAccountsQuery
   inboxOptions: readonly AdsFactReportInboxOption[]
   scope: AdsAttributedScope
   /** The ready report's counts; null until one is there: the choices then show no count. */
@@ -123,10 +126,7 @@ function AdAccountFilter({
   onChange,
   selected,
 }: {
-  accounts: Pick<
-    UseQueryResult<ReportingAdAccounts>,
-    "data" | "isError" | "isPending"
-  >
+  accounts: AdAccountsQuery
   isApplicable: boolean
   onChange: (adAccountId: string | null) => void
   selected: string | null
