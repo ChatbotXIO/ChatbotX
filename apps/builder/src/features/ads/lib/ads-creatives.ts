@@ -106,9 +106,8 @@ export function splitByRank(creatives: readonly AdsCreative[]): {
 /** Why a card has no value for a metric. */
 export type CreativeMissingReason =
   | NonNullable<AdsCreative["ours"]["costPerConversation"]["reason"]>
-  | "notEnoughData"
+  | NonNullable<AdsCreative["rankReason"]>
   | "notCounted"
-  | "noValue"
 
 export const CREATIVE_MISSING_REASON_KEYS = {
   partlyCounted: "ads.creatives.missing.partlyCounted",

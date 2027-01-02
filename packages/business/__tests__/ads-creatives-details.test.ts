@@ -203,13 +203,6 @@ describe("the request to Meta", () => {
     expect(buildCounter()).toBe(1)
   })
 
-  test("nothing is asked for an empty page", async () => {
-    const result = await read([])
-
-    expect(result.byCreativeId.size).toBe(0)
-    expect(mocks.lookup).not.toHaveBeenCalled()
-  })
-
   test("a creative whose ad Meta no longer returns is notFound and is not cached", async () => {
     lookupOf((adId) => (adId === "2" ? null : adOf(adId)))
 

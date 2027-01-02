@@ -17,6 +17,14 @@ export const CREATIVE_FATIGUE_RULES = {
 
 type Windows = CreativeFatigue["windows"]
 
+/** What a verdict with no CTR measures. */
+const NO_MEASURE = {
+  lastCtr: null,
+  previousCtr: null,
+  lastImpressions: null,
+  previousImpressions: null,
+} as const
+
 /**
  * Two complete windows of calendar days ending yesterday in the account's
  * timezone, by local date arithmetic (a clock change never moves a boundary).
@@ -71,10 +79,7 @@ export function judgeFatigue(sums: {
     return {
       state: "unknown",
       reason: "missingMetrics",
-      lastCtr: null,
-      previousCtr: null,
-      lastImpressions: null,
-      previousImpressions: null,
+      ...NO_MEASURE,
     }
   }
   const lastCtr = ctrOf(last)
@@ -112,10 +117,7 @@ const unknownFatigue = (input: {
 }): CreativeFatigue => ({
   state: "unknown",
   reason: input.reason,
-  lastCtr: null,
-  previousCtr: null,
-  lastImpressions: null,
-  previousImpressions: null,
+  ...NO_MEASURE,
   windows: input.windows,
   accountTimezone: input.timezone,
   dataAsOf: input.dataAsOf ?? null,

@@ -140,20 +140,18 @@ function CreativeThumbnail({
   )
 }
 
-function useMetricText() {
-  const locale = useLocale()
-  return (metric: CreativeMetric): string => {
-    if (metric.value === null) {
-      return "-"
-    }
-    if (metric.format === "money") {
-      return formatMoney(locale, metric.value, metric.currency)
-    }
-    if (metric.format === "percent") {
-      return formatMetaPercent(metric.value)
-    }
-    return formatCount(locale, metric.value)
+const formatValue = (
+  locale: string,
+  format: CreativeMetric["format"],
+  value: number,
+  currency: string | null,
+): string => {
+  if (format === "money") {
+    return formatMoney(locale, value, currency)
   }
+  return format === "percent"
+    ? formatMetaPercent(value)
+    : formatCount(locale, value)
 }
 
 function MetricCell({
@@ -166,7 +164,8 @@ function MetricCell({
   metric: CreativeMetric
 }) {
   const t = useTranslations()
-  const text = useMetricText()(metric)
+  const locale = useLocale()
+  const { value } = metric
   return (
     <div className="flex min-w-0 flex-col">
       <dt className="wrap-break-word text-muted-foreground text-xs leading-tight">
@@ -179,12 +178,12 @@ function MetricCell({
         )}
         data-sorted={isSorted || undefined}
       >
-        {metric.reason ? (
+        {value === null ? (
           <MissingValue
-            reason={t(CREATIVE_MISSING_REASON_KEYS[metric.reason])}
+            reason={t(CREATIVE_MISSING_REASON_KEYS[metric.reason ?? "noValue"])}
           />
         ) : (
-          text
+          formatValue(locale, metric.format, value, metric.currency)
         )}
       </dd>
     </div>

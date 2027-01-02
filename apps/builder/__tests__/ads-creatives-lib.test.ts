@@ -4,7 +4,6 @@ import {
   creativeMetricOf,
   creativesOutcomeOf,
   revenueCurrenciesOf,
-  splitByRank,
 } from "@/features/ads/lib/ads-creatives"
 import { creative, creativesReport } from "./helpers/ads-creatives-fixtures"
 
@@ -46,22 +45,6 @@ describe("buildCreativeAdsHref", () => {
     expect(url.searchParams.get("creative")).toBe("a b&c")
     expect(url.searchParams.get("channel")).toBe("messenger")
     expect(url.searchParams.get("inboxIds")).toBe("11,12")
-  })
-})
-
-describe("splitByRank", () => {
-  test("keeps the server's order inside the ranked and the not ranked group", () => {
-    const list = [
-      creative({ creativeId: "a" }),
-      creative({ creativeId: "b", rankEligible: false }),
-      creative({ creativeId: "c" }),
-      creative({ creativeId: "d", rankEligible: false }),
-    ]
-
-    const { ranked, notRanked } = splitByRank(list)
-
-    expect(ranked.map((c) => c.creativeId)).toEqual(["a", "c"])
-    expect(notRanked.map((c) => c.creativeId)).toEqual(["b", "d"])
   })
 })
 

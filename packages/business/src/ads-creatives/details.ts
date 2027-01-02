@@ -34,7 +34,7 @@ const LOCK_WAIT_MS = 3000
 const LOCK_POLL_MS = 250
 const BUSY_RETRY_AFTER_SECONDS = 5
 
-export type DetailsWarning = NonNullable<ReadyAdsCreatives["detailsWarning"]>
+type DetailsWarning = NonNullable<ReadyAdsCreatives["detailsWarning"]>
 
 export type CreativeDetails = {
   status: AdsCreative["detailsStatus"]

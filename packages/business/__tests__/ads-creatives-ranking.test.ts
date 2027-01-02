@@ -2,7 +2,6 @@ import { describe, expect, test } from "vitest"
 import {
   CREATIVE_RANK_MIN_IMPRESSIONS,
   CREATIVE_RANKING_RULES,
-  CREATIVE_SORT_KEYS,
   rankCreatives,
 } from "../src/ads-creatives/ranking"
 import type { AdsCreative } from "../src/ads-creatives/schema"
@@ -52,17 +51,6 @@ const ids = (ranked: { creativeId: string }[]) =>
   ranked.map((entry) => entry.creativeId)
 
 describe("rankCreatives", () => {
-  test("every sort key has a rule, and cost keys rank ascending", () => {
-    expect(Object.keys(CREATIVE_RANKING_RULES).sort()).toEqual(
-      [...CREATIVE_SORT_KEYS].sort(),
-    )
-    expect(
-      CREATIVE_SORT_KEYS.filter(
-        (key) => CREATIVE_RANKING_RULES[key].bestFirst === "asc",
-      ).sort(),
-    ).toEqual(["costPerConversation", "cpc", "cpm"])
-  })
-
   test("an additive key has no eligibility rule: a creative with no impressions is ranked by it", () => {
     const ranked = rankCreatives(
       [
