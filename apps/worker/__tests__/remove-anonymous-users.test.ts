@@ -57,21 +57,30 @@ const USED = [
   account("workspace", { ownedWorkspaces: 1 }),
   account("member", { memberships: 1 }),
   account("linked", { linkedAccounts: 1 }),
-  account("quota", { hasQuota: true }),
 ]
+const QUOTA_ONLY = account("quota", { hasQuota: true })
 const OWNERS = [
   account("owner", { ownsTenant: true }),
   account("used-owner", { ownsTenant: true, ownedWorkspaces: 2 }),
 ]
+
+/** Filters like the repository: an empty `userId` does not filter. */
+const store = (accounts: ReturnType<typeof account>[]) =>
+  list.mockImplementation(({ userId }: { userId?: string }) =>
+    Promise.resolve(
+      userId ? accounts.filter(({ id }) => id === userId) : accounts,
+    ),
+  )
 
 const removedIds = () => requestDeletion.mock.calls.map(([call]) => call.userId)
 
 describe("remove-anonymous-users", () => {
   beforeEach(() => {
     vi.resetAllMocks()
-    list.mockResolvedValue([
+    store([
       account("empty-1"),
       ...USED,
+      QUOTA_ONLY,
       ...OWNERS,
       account("empty-2"),
     ])
@@ -81,7 +90,7 @@ describe("remove-anonymous-users", () => {
   })
 
   it.each([
-    { argv: [], removed: 2, keptUsed: 4 },
+    { argv: [], removed: 3, keptUsed: 3 },
     { argv: ["--include-used"], removed: 6, keptUsed: 0 },
   ])("removes nothing without --apply: $argv", async ({
     argv,
@@ -104,11 +113,15 @@ describe("remove-anonymous-users", () => {
     ).resolves.toMatchObject({
       apply: true,
       includeUsed: false,
-      removed: 2,
-      keptUsed: 4,
+      removed: 3,
+      keptUsed: 3,
       keptTenantOwners: 2,
     })
-    expect(removedIds()).toEqual(["empty-1", "empty-2"])
+    expect(removedIds()).toEqual(["empty-1", "quota", "empty-2"])
+    expect(info).toHaveBeenCalledWith(
+      { ...QUOTA_ONLY, use: "empty" },
+      expect.any(String),
+    )
     // The service repeats the check, so it must know used ones are to be kept.
     expect(requestDeletion).toHaveBeenCalledWith({
       includeUsed: false,
@@ -163,13 +176,13 @@ describe("remove-anonymous-users", () => {
     await expect(removeAnonymousUsers(["--apply"])).rejects.toThrow(
       "1 accounts failed",
     )
-    expect(removedIds()).toEqual(["empty-1", "empty-2"])
+    expect(removedIds()).toEqual(["empty-1", "quota", "empty-2"])
     expect(error).toHaveBeenCalledWith(
       { err, userId: "empty-1", deletionRequested: false },
       expect.any(String),
     )
     expect(info).toHaveBeenLastCalledWith(
-      expect.objectContaining({ removed: 1, failed: 1 }),
+      expect.objectContaining({ removed: 2, failed: 1 }),
       expect.any(String),
     )
   })
@@ -198,7 +211,7 @@ describe("remove-anonymous-users", () => {
     await expect(removeAnonymousUsers(["--apply"])).rejects.toThrow(
       "1 accounts failed",
     )
-    expect(removedIds()).toEqual(["empty-1", "empty-2"])
+    expect(removedIds()).toEqual(["empty-1", "quota", "empty-2"])
     expect(error).toHaveBeenCalledWith(
       expect.objectContaining({ deletionRequested: null }),
       expect.any(String),
@@ -269,6 +282,162 @@ describe("remove-anonymous-users", () => {
       [{ afterUserId: null, limit: 100 }],
       [{ afterUserId: "u99", limit: 100 }],
     ])
+  })
+
+  describe("--id", () => {
+    beforeEach(() => {
+      store([
+        account("11"),
+        account("12", { ownedWorkspaces: 1 }),
+        account("13", { ownsTenant: true, ownedWorkspaces: 1 }),
+        account("14", { memberships: 1 }),
+        account("15", { hasQuota: true }),
+        // Never chosen: removed only if the run is not restricted to the ids.
+        account("16"),
+      ])
+      findById.mockResolvedValue(undefined)
+    })
+
+    it("touches only the chosen accounts, each once", async () => {
+      await expect(
+        removeAnonymousUsers(["--apply", "--id", "15", "--id=11", "--id=15"]),
+      ).resolves.toMatchObject({ removed: 2, keptUsed: 0, notAnonymous: 0 })
+
+      expect(removedIds()).toEqual(["15", "11"])
+      expect(list.mock.calls).toEqual([
+        [{ afterUserId: null, limit: 1, userId: "15" }],
+        [{ afterUserId: null, limit: 1, userId: "11" }],
+      ])
+    })
+
+    it("requests nothing without --apply", async () => {
+      await expect(removeAnonymousUsers(["--id=11"])).resolves.toMatchObject({
+        removed: 1,
+      })
+      expect(requestDeletion).not.toHaveBeenCalled()
+    })
+
+    it("applies --include-used to the chosen accounts only, never a tenant owner", async () => {
+      await expect(
+        removeAnonymousUsers([
+          "--apply",
+          "--include-used",
+          "--id=12",
+          "--id=13",
+        ]),
+      ).resolves.toMatchObject({ removed: 1, keptTenantOwners: 1 })
+      expect(removedIds()).toEqual(["12"])
+    })
+
+    it("only warns about a used account or a tenant owner", async () => {
+      await expect(
+        removeAnonymousUsers(["--apply", "--id=12", "--id=13"]),
+      ).resolves.toMatchObject({
+        removed: 0,
+        keptUsed: 1,
+        keptTenantOwners: 1,
+      })
+      expect(requestDeletion).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenCalledTimes(2)
+    })
+
+    it("stops at --limit and logs how many ids are left", async () => {
+      await expect(
+        removeAnonymousUsers([
+          "--apply",
+          "--include-used",
+          "--limit=1",
+          "--id=13",
+          "--id=12",
+          "--id=14",
+          "--id=11",
+        ]),
+      ).resolves.toMatchObject({ removed: 1, keptTenantOwners: 1 })
+      expect(removedIds()).toEqual(["12"])
+      expect(warn).toHaveBeenLastCalledWith(
+        { notProcessed: 2 },
+        expect.any(String),
+      )
+    })
+
+    it.each([
+      "",
+      " ",
+      "0",
+      "-1",
+      "011",
+      "abc",
+      "11,12",
+      "1e3",
+    ])("rejects --id=%s before any read", async (value) => {
+      await expect(
+        removeAnonymousUsers(["--apply", "--id=11", `--id=${value}`]),
+      ).rejects.toThrow("numeric user id")
+      expect(getJobCounts).not.toHaveBeenCalled()
+      expect(list).not.toHaveBeenCalled()
+      expect(findById).not.toHaveBeenCalled()
+      expect(requestDeletion).not.toHaveBeenCalled()
+    })
+
+    it.each([
+      ["a missing user", undefined, false],
+      ["a real user", { isAnonymous: false, deletionRequestedAt: null }, true],
+      [
+        "a real user awaiting deletion",
+        { isAnonymous: false, deletionRequestedAt: new Date() },
+        true,
+      ],
+    ])("reports %s, handles the others, then rejects", async (_name, user, found) => {
+      findById.mockResolvedValue(user)
+
+      await expect(
+        removeAnonymousUsers(["--apply", "--id=99", "--id=11"]),
+      ).rejects.toThrow("1 ids are not anonymous accounts")
+      expect(removedIds()).toEqual(["11"])
+      expect(error).toHaveBeenCalledWith(
+        { userId: "99", found },
+        expect.any(String),
+      )
+      expect(info).toHaveBeenLastCalledWith(
+        expect.objectContaining({ removed: 1, failed: 0, notAnonymous: 1 }),
+        expect.any(String),
+      )
+    })
+
+    it("keeps an anonymous account already awaiting deletion", async () => {
+      findById.mockResolvedValue({
+        isAnonymous: true,
+        deletionRequestedAt: new Date(),
+      })
+
+      await expect(
+        removeAnonymousUsers(["--apply", "--id=99"]),
+      ).resolves.toMatchObject({ keptChanged: 1, notAnonymous: 0 })
+      expect(requestDeletion).not.toHaveBeenCalled()
+    })
+
+    it("continues after an id that cannot be read, then rejects", async () => {
+      list.mockRejectedValueOnce(new Error("out of range"))
+
+      await expect(
+        removeAnonymousUsers(["--apply", "--id=99", "--id=11"]),
+      ).rejects.toThrow("1 accounts failed")
+      expect(removedIds()).toEqual(["11"])
+    })
+
+    it("counts an id that cannot be read toward the limit", async () => {
+      list.mockRejectedValueOnce(new Error("db down"))
+
+      await expect(
+        removeAnonymousUsers(["--apply", "--limit=1", "--id=99", "--id=11"]),
+      ).rejects.toThrow("1 accounts failed")
+      expect(list).toHaveBeenCalledTimes(1)
+      expect(requestDeletion).not.toHaveBeenCalled()
+      expect(warn).toHaveBeenLastCalledWith(
+        { notProcessed: 1 },
+        expect.any(String),
+      )
+    })
   })
 
   it.each([
