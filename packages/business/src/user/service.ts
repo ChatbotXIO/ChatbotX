@@ -14,6 +14,7 @@ import {
   userConnectionAuthorizationAad,
 } from "@chatbotx.io/database/partials"
 import {
+  type AnonymousUser,
   accountApiTokenRepository,
   auditLogRepository,
   authAccountRepository,
@@ -52,6 +53,10 @@ import { releaseSubAccountSlot } from "../user-quota/sub-accounts"
 import { nextScheduledDeletionAt } from "../workspace/deletion-schedule"
 import { workspaceService } from "../workspace/service"
 import { workspaceMemberService } from "../workspace-member/service"
+import {
+  AnonymousAccountKeptError,
+  anonymousAccountUse,
+} from "./anonymous-account"
 import { isBillingEnabled } from "./entitlements"
 
 const accountDeletionTarget = (user: Pick<UserModel, "id">) => ({
@@ -398,12 +403,15 @@ class UserService extends BaseService {
     userId: string
     /** When set, the user must belong to this tenant (404 otherwise). */
     tenantId?: string
+    /** Runs once the user row is locked, before any write; throw to refuse. */
+    assertAllowed?: (tx: DatabaseClient) => Promise<void>
   }): Promise<{ scheduledDeletionAt: Date }> {
     const result = await db.transaction(async (tx) => {
       const user = await userRepository.findForAccountDeletion(props.userId, tx)
       if (!user || (props.tenantId && user.tenantId !== props.tenantId)) {
         throw notFoundException("User not found")
       }
+      await props.assertAllowed?.(tx)
 
       // Suspend atomically with the deletion request (idempotent, re-run on
       // repeats) so a crash cannot leave a deleting owner with an active tenant.
@@ -635,6 +643,47 @@ class UserService extends BaseService {
     return await userRepository.markBillingClosed({
       userId,
       closedAt: new Date(),
+    })
+  }
+
+  /** Accounts left by the removed anonymous sign-in, for the cleanup script. */
+  async listAnonymousAccounts(input: {
+    afterUserId: string | null
+    limit: number
+  }): Promise<AnonymousUser[]> {
+    return await userRepository.listAnonymous(input)
+  }
+
+  /**
+   * {@link requestAccountDeletion} for the cleanup script, which listed the
+   * account earlier: checks again, under the user row lock, that it is still
+   * anonymous, owns no tenant and (unless `includeUsed`) is unused. Throws
+   * `AnonymousAccountKeptError` with nothing changed otherwise.
+   *
+   * The lock (`FOR UPDATE`) conflicts with the key-share lock a foreign key
+   * takes, so a transaction that adds a workspace, membership, `Account`,
+   * `UserQuota` or `Tenant` for this user either commits first and is seen
+   * here, or waits for this one. It does not stop such a row from being added
+   * after the request commits (the purge handles those), nor writes without a
+   * foreign key to the user (Redis, the billing database).
+   */
+  async requestAnonymousAccountDeletion(input: {
+    includeUsed: boolean
+    userId: string
+  }): Promise<{ scheduledDeletionAt: Date }> {
+    return await this.scheduleAccountDeletion({
+      actorId: input.userId,
+      userId: input.userId,
+      assertAllowed: async (tx) => {
+        const [account] = await userRepository.listAnonymous(
+          { afterUserId: null, limit: 1, userId: input.userId },
+          tx,
+        )
+        const use = account && anonymousAccountUse(account)
+        if (!(use === "empty" || (use === "used" && input.includeUsed))) {
+          throw new AnonymousAccountKeptError(use)
+        }
+      },
     })
   }
 

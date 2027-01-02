@@ -49,7 +49,6 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { createAuthMiddleware } from "better-auth/api"
 import { nextCookies } from "better-auth/next-js"
 import {
-  anonymous,
   bearer,
   genericOAuth,
   jwt,
@@ -362,14 +361,12 @@ export type SocialAuthCredential = {
 /**
  * The newly persisted `User` row handed to `onUserCreated`, narrowed to the
  * fields the builder needs to provision a default plan. `tenantId` is the
- * white-label tenant the account was created under (stamped by the adapter);
- * `isAnonymous` marks throwaway accounts from the `anonymous` plugin.
+ * white-label tenant the account was created under (stamped by the adapter).
  */
 export type AuthCreatedUser = {
   id: string
   email: string
   tenantId?: string
-  isAnonymous?: boolean
 }
 
 /**
@@ -549,11 +546,6 @@ function buildDatabaseHooks({
         user: Record<string, unknown>,
         context: SignUpGateContext | null,
       ) => {
-        // The anonymous plugin mints throwaway webchat/mobile users. They are
-        // not account sign-ups and must remain available while locked down.
-        if (user.isAnonymous === true) {
-          return
-        }
         if (!(await isTenantDefaultPlanConfigured())) {
           throw new APIError("FORBIDDEN", { message: NO_DEFAULT_PLAN_CODE })
         }
@@ -595,10 +587,6 @@ function buildDatabaseHooks({
               email: String(user.email),
               tenantId:
                 typeof user.tenantId === "string" ? user.tenantId : undefined,
-              isAnonymous:
-                typeof user.isAnonymous === "boolean"
-                  ? user.isAnonymous
-                  : undefined,
             })
           } catch {
             // Best-effort: provisioning must never block sign-up. The callback
@@ -1035,10 +1023,6 @@ export function createAuth(config: AuthConfig) {
       // header. Since it rewrites `context.headers`, `auth.api.getSession`
       // (and everything built on it — oRPC, authMiddleware) works unchanged.
       bearer(),
-      anonymous({
-        emailDomainName: "anonymous.example.com",
-        generateName: () => `Anonymous ${createId()}`,
-      }),
       ...(genericOAuthProvider
         ? ([
             genericOAuth({

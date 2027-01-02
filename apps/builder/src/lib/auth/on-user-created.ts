@@ -15,8 +15,7 @@ import { logger } from "@/lib/log"
  * contract the private `quota-worker` consumes to reconcile the new user's
  * authoritative entitlement snapshot. The contract is the queue name + job
  * shape only; no enterprise package is imported here. Without billing it's a
- * no-op (no quota row → unlimited). Anonymous-plugin users are skipped —
- * they're throwaway accounts that shouldn't get a subscription.
+ * no-op (no quota row → unlimited).
  *
  * Best-effort: the bootstrap row closes the sign-up-to-worker gap; the
  * fail-open `entitlements:default-plan` overlay is now only a secondary
@@ -24,10 +23,6 @@ import { logger } from "@/lib/log"
  * sign-up. The backfill job reconciles anything missed here.
  */
 export async function onUserCreated(user: AuthCreatedUser): Promise<void> {
-  if (user.isAnonymous) {
-    return
-  }
-
   try {
     await platformAdminService.provisionBootstrapAdmin(user)
   } catch (err) {

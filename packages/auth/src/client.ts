@@ -1,6 +1,5 @@
 import { oauthProviderClient } from "@better-auth/oauth-provider/client"
 import {
-  anonymousClient,
   jwtClient,
   magicLinkClient,
   oneTimeTokenClient,
@@ -15,7 +14,6 @@ export function createClient(baseURL?: string) {
     plugins: [
       magicLinkClient(),
       oneTimeTokenClient(),
-      anonymousClient(),
       jwtClient(),
       oauthProviderClient(),
     ],

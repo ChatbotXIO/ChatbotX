@@ -81,4 +81,4 @@ We aim to foster an inclusive and welcoming community. Harassment and abusive be
 
 ## License
 
-By contributing to ChatbotX, you agree that your contributions will be licensed under the MIT License.
+Contributions to the directories listed as commercial in the root LICENSE are licensed under the ChatbotX Commercial License, and you grant AhaChat LLC a perpetual, worldwide, royalty-free right to use, modify, sublicense and distribute them. All other contributions are licensed under the MIT License.

@@ -19,7 +19,6 @@ vi.mock("better-auth", async () => ({
 vi.mock("better-auth/adapters/drizzle", () => ({ drizzleAdapter: () => ({}) }))
 vi.mock("better-auth/next-js", () => ({ nextCookies: () => ({ id: "nc" }) }))
 vi.mock("better-auth/plugins", () => ({
-  anonymous: () => ({ id: "anonymous" }),
   bearer: () => ({ id: "bearer" }),
   genericOAuth: () => ({ id: "generic-oauth" }),
   jwt: () => ({ id: "jwt" }),

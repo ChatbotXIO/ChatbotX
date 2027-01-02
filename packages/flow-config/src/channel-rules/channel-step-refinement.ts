@@ -5,6 +5,10 @@ import { nodeTypeSchema } from "../nodes/base"
 import type { FlowVersionSchema } from "../nodes/index"
 import { getSendMessageChannel } from "../nodes/send-message"
 import { type StepType, stepTypes } from "../steps/step-action"
+import {
+  splitWaTemplateStepButtons,
+  WA_TEMPLATE_QUICK_REPLY_MAX,
+} from "../steps/wa-template-utils"
 import { flowValidationCodes } from "../validation-codes"
 import { resolveStepValidator } from "./channel-validator"
 import { countMessageCharacters } from "./characters"
@@ -12,6 +16,7 @@ import {
   buttonContainers,
   CHANNEL_FLOW_POLICIES,
   CHANNEL_POLICY_VERSION,
+  type ChannelFlowPolicy,
   getButtonCountLimit,
   getQuickReplyCountLimit,
   stepSupport,
@@ -72,13 +77,40 @@ type ButtonCount = {
   total: number
 }
 
+/** A template's buttons are capped by Meta's template rules, not the channel's. */
+const getStepButtonLimit = (
+  policy: ChannelFlowPolicy,
+  stepType: StepType,
+): number => {
+  if (stepType === stepTypes.enum.sendWaTemplateMessage) {
+    return WA_TEMPLATE_QUICK_REPLY_MAX
+  }
+  return getButtonCountLimit(
+    policy,
+    stepType === stepTypes.enum.sendCard
+      ? buttonContainers.card
+      : buttonContainers.step,
+  )
+}
+
+/** The step's buttons the contact receives: a template's status branches are never sent. */
+const getDeliveredButtons = (step: {
+  buttons?: unknown
+  stepType: StepType
+}): unknown[] => {
+  const buttons: unknown[] = Array.isArray(step.buttons) ? step.buttons : []
+  return step.stepType === stepTypes.enum.sendWaTemplateMessage
+    ? splitWaTemplateStepButtons(buttons).quickReplyButtons
+    : buttons
+}
+
 const checkButtonCount = (
   step: { buttons?: unknown; stepType: StepType },
   quickReplyCount: number,
   quickRepliesShareButtonSlots: boolean,
   limit: number,
 ): ButtonCount => {
-  const buttons = Array.isArray(step.buttons) ? step.buttons : []
+  const buttons = getDeliveredButtons(step)
   const isTextStep = step.stepType === stepTypes.enum.sendText
   const countedQuickReplies =
     isTextStep && quickRepliesShareButtonSlots ? quickReplyCount : 0
@@ -227,12 +259,7 @@ export const refineStepsByChannel = (
         })
       }
 
-      const buttonLimit = getButtonCountLimit(
-        policy,
-        step.stepType === stepTypes.enum.sendCard
-          ? buttonContainers.card
-          : buttonContainers.step,
-      )
+      const buttonLimit = getStepButtonLimit(policy, step.stepType)
       const buttonCount = checkButtonCount(
         step,
         quickReplyCount,

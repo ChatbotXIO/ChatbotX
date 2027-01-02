@@ -26,6 +26,17 @@ rights beyond what is expressly stated herein. Subject to the foregoing, it is
 forbidden to copy, merge, publish, distribute, sublicense, and/or sell the
 Software.
 
+Community Edition Exception:
+"Community Edition" means the ChatbotX Software running with its edition set to
+"community". Notwithstanding anything to the contrary in this Commercial
+License, you may, without a Commercial Subscription: (a) use, copy and modify
+the Software, including in production, solely as part of running the Community
+Edition for your own organization; and (b) publish source code forks of the
+ChatbotX repository, provided all license files are kept intact. This exception
+does not permit you to sell or sublicense the Software, to distribute it as part
+of a packaged or hosted product, to make available features that require a
+ChatbotX license key, or to remove or circumvent the license key checks.
+
 Open Source vs. Commercial Licensing:
 This Commercial License applies only to the part of this Software that is not
 distributed under the MIT License. The Open Source version of ChatbotX is

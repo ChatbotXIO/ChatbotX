@@ -27,7 +27,6 @@ vi.mock("better-auth/next-js", () => ({
 }))
 
 vi.mock("better-auth/plugins", () => ({
-  anonymous: () => ({ id: "anonymous" }),
   bearer: () => ({ id: "bearer" }),
   genericOAuth: () => ({ id: "generic-oauth" }),
   jwt: () => ({ id: "jwt" }),
