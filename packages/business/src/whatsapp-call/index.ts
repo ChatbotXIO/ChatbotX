@@ -1,5 +1,6 @@
 export * from "./call-access-service"
 export * from "./call-assignment-triggers"
+export * from "./call-intelligence-service"
 export * from "./call-lifecycle-service"
 export * from "./call-permission-service"
 export * from "./call-recording-service"

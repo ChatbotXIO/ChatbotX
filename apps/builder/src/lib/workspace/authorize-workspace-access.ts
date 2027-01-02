@@ -285,6 +285,8 @@ export const CONVERSION_EVENT_IMPORT_CANCEL_TOKEN_PATH =
   "/v1/conversion-events/imports/{id}/cancel"
 
 const READ_ONLY_POST_PATHS = new Set<string>([
+  "/v1/conversation-intelligence/disable",
+  "/workspaces/{workspaceId}/conversation-intelligence/disable",
   CONVERSATIONS_LIST_POST_PATH,
   FILTER_VALUE_LABELS_POST_PATH,
   FILTER_VALUE_LABELS_TOKEN_PATH,

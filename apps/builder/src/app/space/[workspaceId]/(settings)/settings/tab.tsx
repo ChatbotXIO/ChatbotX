@@ -50,7 +50,9 @@ export function SettingsTab({
   const activeTab = useMemo(() => {
     const segments = pathname.split("/")
     const settingsIndex = segments.indexOf("settings")
-    return settingsIndex === -1 ? undefined : segments[settingsIndex + 1]
+    const section =
+      settingsIndex === -1 ? undefined : segments[settingsIndex + 1]
+    return section === "conversation-intelligence" ? GENERAL_TAB_VALUE : section
   }, [pathname])
 
   return (

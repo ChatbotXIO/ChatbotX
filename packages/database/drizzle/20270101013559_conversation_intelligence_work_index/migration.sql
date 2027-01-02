@@ -1,0 +1,1 @@
+CREATE INDEX "ConversationEpisode_work_idx" ON "ConversationEpisode" ("workspaceId","dueAt","id") WHERE "sources" @> '[{"role":"customer"}]'::jsonb AND "jobState" IN ('pending', 'running', 'failed');

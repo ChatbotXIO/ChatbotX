@@ -166,6 +166,22 @@ describe("ConversationItem", () => {
       )
     })
 
+  test("marks the last analysis as outdated until its replacement arrives", async () => {
+    await render(
+      makeConversation({
+        intelligence: { outcome: "RESOLVED", priority: "LOW", stale: true },
+      }),
+    )
+    expect(container.textContent).toContain("conversationIntelligence.outdated")
+    await render(
+      makeConversation({
+        intelligence: { outcome: "RESOLVED", priority: "LOW", stale: false },
+      }),
+    )
+    expect(container.textContent).not.toContain(
+      "conversationIntelligence.outdated",
+    )
+  })
   test("no ringing badge or Answer/Reject for a non-ringing row", async () => {
     await render(makeConversation())
 

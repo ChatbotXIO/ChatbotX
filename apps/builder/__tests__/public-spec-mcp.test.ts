@@ -881,3 +881,15 @@ describe("workspace settings MCP tool", () => {
     expect(tool?.inputSchema.required ?? []).not.toContain("timeDisplayFormat")
   })
 })
+
+test("the live analytics spec exposes cursor and sorting for conversation findings", () => {
+  const tool = parseToolsFromSpec(publicSpec as never).find(
+    (item) => item.name === "conversation_intelligence_list_findings",
+  )
+  expect(tool?.inputSchema.properties).toMatchObject({
+    cursor: expect.anything(),
+    sort: expect.anything(),
+    limit: expect.anything(),
+    ascending: expect.anything(),
+  })
+})

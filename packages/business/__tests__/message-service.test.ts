@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => {
   const repo = {
+    claimContentAttributes: vi.fn(),
     createWithAttachments: vi.fn(),
     bulkCreateAttachments: vi.fn(),
     create: vi.fn(),
@@ -26,6 +27,8 @@ const mocks = vi.hoisted(() => {
         await callback({}),
     },
     repo,
+    enqueue: vi.fn(),
+    activation: vi.fn(),
     createMessageRepository: vi.fn().mockResolvedValue(repo),
     findTranslationSettings: vi.fn(),
     deleteTranslations: vi.fn(),
@@ -71,7 +74,12 @@ vi.mock("@chatbotx.io/realtime-protocol", () => ({
     whatsappCallTransportEnded: "whatsappCallTransportEnded",
   },
 }))
-vi.mock("@chatbotx.io/worker-config", () => ({}))
+vi.mock("@chatbotx.io/worker-config", () => ({
+  enqueueIntelligenceSourceReview: mocks.enqueue,
+}))
+vi.mock("../src/conversation-intelligence/activation", () => ({
+  intelligenceActivation: mocks.activation,
+}))
 vi.mock("../src/contact-inbox/service", () => ({ contactInboxService: {} }))
 vi.mock("../src/conversation/service", () => ({ conversationService: {} }))
 vi.mock("../src/contact/service", () => ({ contactService: {} }))
@@ -88,6 +96,7 @@ const { messageService } = await import("../src/message/service")
 describe("messageService", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.activation.mockResolvedValue({ enabledAt: null })
   })
 
   test("listLastMessages reads through the message repository and returns chronological order", async () => {
@@ -160,6 +169,63 @@ describe("messageService", () => {
       workspaceId: "ws-1",
     })
     expect(result).toBe(message)
+  })
+
+  describe("stampIntelligenceAcceptance", () => {
+    const key = {
+      id: "msg-1",
+      createdAt: new Date("2026-01-01"),
+      workspaceId: "ws-1",
+    }
+    const sentAt = new Date("2026-01-01T00:00:01Z")
+
+    test("retries an unstamped send and accepts a replay with its original timestamp", async () => {
+      const row = { ...key, contentAttributes: {} }
+      const stamped = {
+        ...key,
+        contentAttributes: {
+          _conversationIntelligence: {
+            acceptedAt: sentAt.toISOString(),
+            sourceSentAt: null,
+            origin: "live",
+          },
+        },
+      }
+      mocks.repo.claimContentAttributes.mockResolvedValue(null)
+      mocks.repo.findById
+        .mockResolvedValueOnce(row)
+        .mockResolvedValueOnce(stamped)
+
+      await expect(
+        messageService.stampIntelligenceAcceptance(key, sentAt),
+      ).rejects.toThrow("stamp missing")
+      expect(mocks.repo.findById).toHaveBeenCalledWith({
+        ...key,
+        consistentRead: true,
+      })
+      await expect(
+        messageService.stampIntelligenceAcceptance(key, new Date("2026-01-02")),
+      ).resolves.toEqual(stamped)
+    })
+
+    test.each([
+      null,
+      { ...key, deletedAt: new Date() },
+    ])("skips a removed message (%j)", async (row) => {
+      mocks.repo.claimContentAttributes.mockResolvedValueOnce(null)
+      mocks.repo.findById.mockResolvedValueOnce(row)
+      await expect(
+        messageService.stampIntelligenceAcceptance(key, sentAt),
+      ).resolves.toBe(row)
+    })
+
+    test("propagates a primary read failure even after a successful claim", async () => {
+      mocks.repo.claimContentAttributes.mockResolvedValueOnce({ id: key.id })
+      mocks.repo.findById.mockRejectedValueOnce(new Error("offline"))
+      await expect(
+        messageService.stampIntelligenceAcceptance(key, sentAt),
+      ).rejects.toThrow("offline")
+    })
   })
 
   test("findById reads one message through the repository", async () => {
@@ -503,6 +569,7 @@ describe("messageService", () => {
 describe("messageService changes by provider message id", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.activation.mockResolvedValue({ enabledAt: null })
     mocks.createMessageRepository.mockResolvedValue(mocks.repo)
   })
 
@@ -556,5 +623,58 @@ describe("messageService changes by provider message id", () => {
       at,
     )
     expect(result).toEqual([{ id: "msg-1", conversationId: "conv-1" }])
+  })
+})
+
+test("source changes wait for commit, coalesce children and isolate Redis failures", async () => {
+  mocks.activation.mockResolvedValue({ enabledAt: new Date() })
+  const row = { id: "1", conversationId: "2", sourceChanged: true }
+  mocks.repo.deleteBySourceId.mockResolvedValue([
+    row,
+    { ...row, id: "3" },
+    { ...row, id: "4", conversationId: "5" },
+  ])
+  const tasks: Array<() => Promise<void>> = []
+  const input = {
+    workspaceId: "6",
+    sourceId: "7",
+    createdAtHint: new Date(),
+    tx: {} as never,
+    afterCommit: (fn: () => Promise<void>) => tasks.push(fn),
+  }
+  await messageService.deleteBySourceId(input)
+  expect(mocks.enqueue).not.toHaveBeenCalled()
+  mocks.enqueue.mockRejectedValueOnce(new Error("Redis down"))
+  await Promise.all(tasks.map((fn) => fn()))
+  expect(mocks.enqueue.mock.calls.map(([data]) => data.conversationId)).toEqual(
+    ["2", "5"],
+  )
+  mocks.repo.updateMessageText
+    .mockResolvedValueOnce(row)
+    .mockResolvedValueOnce({ ...row, sourceChanged: false })
+  const edit = {
+    workspaceId: "6",
+    createdAt: new Date(),
+    id: "1",
+    text: "changed",
+    attachments: [],
+    replaceAttachments: false,
+  }
+  await messageService.edit(edit)
+  await messageService.edit(edit)
+  expect(mocks.enqueue).toHaveBeenCalledTimes(3)
+  mocks.repo.hardDeleteAllByContactInbox.mockResolvedValueOnce({
+    attachmentPaths: [],
+    changedConversationIds: ["5"],
+  })
+  await messageService.hardDeleteAllByContactInbox({
+    workspaceId: "6",
+    contactInboxId: "9",
+    conversationIds: ["2", "5"],
+  })
+  expect(mocks.enqueue).toHaveBeenCalledTimes(4)
+  expect(mocks.enqueue).toHaveBeenLastCalledWith({
+    workspaceId: "6",
+    conversationId: "5",
   })
 })

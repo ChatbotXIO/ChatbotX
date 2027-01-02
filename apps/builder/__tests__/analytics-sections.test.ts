@@ -9,6 +9,7 @@ import {
 describe("ANALYTICS_SECTIONS", () => {
   test("lists every section in registry order, and none of them is an Ads or Google Ads section", () => {
     expect(ANALYTICS_SECTIONS.map((s) => s.id)).toEqual([
+      "conversationIntelligence",
       "contacts",
       "conversations",
       "posts",
@@ -28,6 +29,10 @@ describe("ANALYTICS_SECTIONS", () => {
 
 describe("resolveActiveAnalyticsSection", () => {
   test.each([
+    [
+      "/space/ws-1/dashboard/conversation-intelligence",
+      "conversationIntelligence",
+    ],
     ["/space/ws-1/dashboard/contacts", "contacts"],
     ["/space/ws-1/dashboard/posts", "posts"],
     ["/space/ws-1/dashboard/conversions", "conversions"],
@@ -58,4 +63,28 @@ describe("resolveActiveAnalyticsSection", () => {
   ])("%s is not a section", (pathname) => {
     expect(resolveActiveAnalyticsSection(pathname)).toBeNull()
   })
+})
+
+test("Insights and Contacts preserve shared filters when switching sections", async () => {
+  const { withSharedFilters, loadSharedFilters } = await import(
+    "@/features/analytics/lib/shared-filter-params"
+  )
+  const filters = await loadSharedFilters({
+    channels: "messenger,instagram",
+    inboxIds: "7,8",
+  })
+  for (const name of ["conversation-intelligence", "contacts"]) {
+    const path = `/space/ws-1/dashboard/${name}`
+    expect(
+      resolveActiveAnalyticsSection(path)?.section.showsSharedFilters,
+    ).toBe(true)
+    const next = new URL(
+      withSharedFilters(path, filters),
+      "https://test.example",
+    )
+    expect(await loadSharedFilters(next.searchParams)).toEqual({
+      channels: ["messenger", "instagram"],
+      inboxIds: ["7", "8"],
+    })
+  }
 })

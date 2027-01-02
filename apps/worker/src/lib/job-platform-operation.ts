@@ -10,6 +10,7 @@ const providerQueues = new Set<QueueName>([
   "callTranscription",
 ])
 const backgroundActions = new Set([
+  "analyzeConversation",
   "processAIFile",
   "processConversationSource",
   "processPendingEmbedding",

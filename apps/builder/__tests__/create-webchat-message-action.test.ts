@@ -125,12 +125,15 @@ vi.mock("@chatbotx.io/automated-response", () => ({
 }))
 
 const mockAdsAttributionHints = vi.hoisted(() => vi.fn())
+const mockIntelligenceActivation = vi.hoisted(() => vi.fn())
+const mockEnqueueIntelligenceAcceptance = vi.hoisted(() => vi.fn())
 const mockRecordWebhookEvent = vi.hoisted(() =>
   vi.fn().mockResolvedValue(undefined),
 )
 
 vi.mock("@chatbotx.io/business", async () => ({
   adsAttributionHints: mockAdsAttributionHints,
+  conversationIntelligenceService: { activation: mockIntelligenceActivation },
   recordMessageWebhookEventBestEffort: mockRecordWebhookEvent,
   queueWorkspaceRealtimeEvent: mockQueueWorkspaceRealtimeEvent,
   queueMessageCreatedEvent: (
@@ -326,6 +329,7 @@ vi.mock("@chatbotx.io/worker-config", async (importOriginal) => ({
     await importOriginal<typeof import("@chatbotx.io/worker-config")>()
   ).buildResolveStepInputJob,
   chatQueue: { add: mockChatQueueAdd },
+  enqueueIntelligenceAcceptance: mockEnqueueIntelligenceAcceptance,
   IntegrationJobAction: {
     runChallenge: "runChallenge",
     runFlowPostback: "runFlowPostback",
@@ -637,6 +641,47 @@ describe("handleCreateWebchatMessage", () => {
       workspaceId: "ws-1",
     })
     expect(mockAutomatedResponseEnqueueHandoffReentry).not.toHaveBeenCalled()
+  })
+
+  test("hands Insights acceptance to a worker job instead of taking the workspace lock in the request", async () => {
+    mockIntelligenceActivation.mockResolvedValue({
+      enabled: true,
+      enabledAt: new Date(0),
+    })
+
+    await handleCreateWebchatMessage({
+      parsedInput: {
+        text: "hello",
+        workspaceId: "ws-1",
+        webchatId: "webchat-1",
+        guestConversationId: "guest-1",
+      },
+    })
+
+    const stored = await mockRepositoryCreate.mock.results[0]?.value
+    expect(mockEnqueueIntelligenceAcceptance).toHaveBeenCalledExactlyOnceWith({
+      workspaceId: "ws-1",
+      messageId: "msg-1",
+      createdAt: new Date(stored.createdAt).toISOString(),
+    })
+  })
+
+  test("queues no Insights acceptance when the workspace has intelligence off", async () => {
+    mockIntelligenceActivation.mockResolvedValue({
+      enabled: false,
+      enabledAt: null,
+    })
+
+    await handleCreateWebchatMessage({
+      parsedInput: {
+        text: "hello",
+        workspaceId: "ws-1",
+        webchatId: "webchat-1",
+        guestConversationId: "guest-1",
+      },
+    })
+
+    expect(mockEnqueueIntelligenceAcceptance).not.toHaveBeenCalled()
   })
 
   test("enqueues handoff re-entry instead of automated response for inactive text messages", async () => {

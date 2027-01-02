@@ -1,5 +1,11 @@
-import { describe, expect, test } from "vitest"
-import { AIJobAction, aiJobDataSchema } from "../src/queues/ai-agent"
+import { describe, expect, test, vi } from "vitest"
+import {
+  AIJobAction,
+  aiAgentQueue,
+  aiJobDataSchema,
+  enqueueConversationIntelligence,
+  enqueueIntelligenceSourceReview,
+} from "../src/queues/ai-agent"
 
 const automatedResponseJob = {
   type: AIJobAction.processAutomatedResponse,
@@ -92,4 +98,41 @@ describe("aiJobDataSchema Phase 1 reply jobs", () => {
       }).success,
     ).toBe(false)
   })
+})
+
+test("analysis and source review deduplicate independently and keep only the latest active successor", async () => {
+  const add = vi
+    .spyOn(aiAgentQueue, "add")
+    .mockResolvedValue({} as Awaited<ReturnType<typeof aiAgentQueue.add>>)
+  const now = vi.spyOn(Date, "now").mockReturnValue(1000)
+  try {
+    const scope = { workspaceId: "1", conversationId: "2" }
+    const job = {
+      ...scope,
+      episodeId: "2",
+      settingsVersion: 1,
+      sourceRevision: 1,
+      dueAt: new Date(481_000).toISOString(),
+    }
+    await enqueueConversationIntelligence(job)
+    await enqueueIntelligenceSourceReview(scope)
+    for (const [action, payload, opts] of add.mock.calls) {
+      expect(aiJobDataSchema.safeParse(payload).success).toBe(true)
+      expect(opts?.deduplication).toEqual({
+        id: `${action}:1:2`,
+        replace: true,
+        keepLastIfActive: true,
+      })
+      expect(opts?.priority).toBe(4)
+      expect(opts?.jobId).toBeUndefined()
+    }
+    expect(add.mock.calls[0]?.[2]?.delay).toBe(480_000)
+    expect(add.mock.calls[1]?.[1]).toEqual({
+      type: AIJobAction.reconcileIntelligenceSources,
+      data: scope,
+    })
+  } finally {
+    add.mockRestore()
+    now.mockRestore()
+  }
 })

@@ -39,8 +39,24 @@ export const generateCallSummaryForCall = async (input: {
   callId: string
   /** Omitted: the workspace's only connected BYOK provider is used. */
   provider?: AIProvider
+  useWorkspaceSettings?: boolean
 }): Promise<WhatsappCallAiSummary> => {
   const { workspaceId, callId } = input
+  if (input.useWorkspaceSettings) {
+    if (input.provider) {
+      throw new ChatbotXException(
+        "Choose provider or shared settings, not both",
+        "conversationIntelligence",
+        422,
+      )
+    }
+    const { generateIntelligenceCallSummary } = await import(
+      "@chatbotx.io/ai/conversation-intelligence"
+    )
+    return withGenerationLock(callId, () =>
+      generateIntelligenceCallSummary(workspaceId, callId),
+    )
+  }
   const transcriptText =
     await whatsappCallTranscriptService.getTranscriptTextForCall({
       callId,
@@ -57,26 +73,32 @@ export const generateCallSummaryForCall = async (input: {
   const provider =
     input.provider ?? (await resolveOnlyConnectedProvider(workspaceId))
 
+  return withGenerationLock(callId, async () => {
+    const aiSummary = await summarize({
+      workspaceId,
+      provider,
+      transcriptText,
+    })
+    await whatsappCallSummaryService.attachSummary({
+      callId,
+      workspaceId,
+      aiSummary,
+      provider,
+    })
+    return aiSummary
+  })
+}
+async function withGenerationLock(
+  callId: string,
+  fn: () => Promise<WhatsappCallAiSummary>,
+) {
   const lockKey = `whatsapp-call-summary-generate:${callId}`
   try {
     return await distributedLock.runExclusive({
       key: lockKey,
       timeoutInSeconds: GENERATE_LOCK_TIMEOUT_SECONDS,
       retryTimeoutInSeconds: 0,
-      fn: async () => {
-        const aiSummary = await summarize({
-          workspaceId,
-          provider,
-          transcriptText,
-        })
-        await whatsappCallSummaryService.attachSummary({
-          callId,
-          workspaceId,
-          aiSummary,
-          provider,
-        })
-        return aiSummary
-      },
+      fn,
     })
   } catch (error) {
     if (isLockAcquisitionError(error, lockKey)) {

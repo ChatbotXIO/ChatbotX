@@ -46,6 +46,11 @@ describe("buildSupportMembership", () => {
       webhooks: true,
       conversions: true,
       ads: true,
+      viewConversationEvaluations: true,
+      editConversationIntelligence: true,
+      verifyConversationCommitments: true,
+      customizeConversationReports: true,
+      exportConversationReports: true,
     })
   })
 

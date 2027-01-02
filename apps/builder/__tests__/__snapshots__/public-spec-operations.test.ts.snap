@@ -1919,6 +1919,111 @@ exports[`public API spec — operation naming guard > operation list (operationI
   },
   {
     "method": "POST",
+    "operationId": "conversationIntelligence.analyze",
+    "path": "/v1/conversations/{id}/intelligence/analyze",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversationIntelligence.commandIssue",
+    "path": "/v1/conversations/{id}/intelligence/issues/command",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversationIntelligence.disable",
+    "path": "/v1/conversation-intelligence/disable",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.exportReports",
+    "path": "/v1/conversation-intelligence/reports/export",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.get",
+    "path": "/v1/conversations/{id}/intelligence",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.getAnalysis",
+    "path": "/v1/conversations/{id}/intelligence/analysis",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.getCapabilities",
+    "path": "/v1/conversation-intelligence/capabilities",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.getEvidence",
+    "path": "/v1/conversations/{id}/intelligence/evidence/{referenceId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.getIssue",
+    "path": "/v1/conversations/{id}/intelligence/issues/{issueId}",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.getReportLayout",
+    "path": "/v1/conversation-intelligence/reports/layout",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.getReports",
+    "path": "/v1/conversation-intelligence/reports",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.getSettings",
+    "path": "/v1/conversation-intelligence/settings",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.listFindings",
+    "path": "/v1/conversation-intelligence/reports/findings",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.listHistory",
+    "path": "/v1/conversations/{id}/intelligence/history",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.listIssueEvents",
+    "path": "/v1/conversations/{id}/intelligence/issues/{issueId}/events",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.listIssues",
+    "path": "/v1/conversations/{id}/intelligence/issues",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.listModels",
+    "path": "/v1/conversation-intelligence/models",
+  },
+  {
+    "method": "GET",
+    "operationId": "conversationIntelligence.listVersions",
+    "path": "/v1/conversations/{id}/intelligence/versions",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversationIntelligence.resetReportLayout",
+    "path": "/v1/conversation-intelligence/reports/layout/reset",
+  },
+  {
+    "method": "POST",
+    "operationId": "conversationIntelligence.updateReportLayout",
+    "path": "/v1/conversation-intelligence/reports/layout/update",
+  },
+  {
+    "method": "PATCH",
+    "operationId": "conversationIntelligence.updateSettings",
+    "path": "/v1/conversation-intelligence/settings/update",
+  },
+  {
+    "method": "POST",
     "operationId": "conversations.archive",
     "path": "/v1/conversations/{id}/archive",
   },

@@ -59,6 +59,10 @@ export function MessageList() {
     conversations,
     messages,
     loadInitialMessages,
+    evidenceTarget,
+    finishEvidence,
+    messagesConversationId,
+    messagesLoadFailedConversationId,
     loadMoreMessages,
     isLoadMoreMessage,
     hasNextMessagePage,
@@ -379,6 +383,91 @@ export function MessageList() {
     loadMoreMessages(workspaceId, INBOX_MESSAGES_PER_PAGE)
   }
 
+  const [highlight, setHighlight] = useState<typeof evidenceTarget>(null)
+  const progress = useRef({ nonce: 0, pages: 0 })
+  useEffect(() => {
+    if (!highlight) {
+      return
+    }
+    const timer = setTimeout(() => setHighlight(null), 2500)
+    return () => clearTimeout(timer)
+  }, [highlight])
+  useEffect(() => {
+    if (
+      !evidenceTarget ||
+      evidenceTarget.workspaceId !== workspaceId ||
+      evidenceTarget.conversationId !== activeConversationId
+    ) {
+      return
+    }
+    const { nonce, messageId } = evidenceTarget
+    if (progress.current.nonce !== nonce) {
+      progress.current = { nonce, pages: 0 }
+    }
+    const fail = (
+      key:
+        | "conversationIntelligence.sourceUnavailable"
+        | "conversationIntelligence.sourceLimit"
+        | "conversationIntelligence.error"
+        | "conversationIntelligence.forbidden",
+    ) => {
+      if (finishEvidence(nonce)) {
+        toast.error(t(key))
+      }
+    }
+    if (messagesLoadFailedConversationId === activeConversationId) {
+      fail("conversationIntelligence.error")
+      return
+    }
+    if (messagesConversationId !== activeConversationId || isLoadMoreMessage) {
+      return
+    }
+    const index = messages.findIndex((message) => message.id === messageId)
+    if (index >= 0) {
+      if (!virtuosoRef.current) {
+        fail("conversationIntelligence.error")
+        return
+      }
+      if (finishEvidence(nonce)) {
+        virtuosoRef.current.scrollToIndex({
+          index,
+          align: "center",
+          behavior: "smooth",
+        })
+        setHighlight(evidenceTarget)
+      }
+      return
+    }
+    if (!hasNextMessagePage) {
+      fail("conversationIntelligence.sourceUnavailable")
+      return
+    }
+    if (progress.current.pages >= 20) {
+      fail("conversationIntelligence.sourceLimit")
+      return
+    }
+    progress.current.pages += 1
+    loadMoreMessages(workspaceId, INBOX_MESSAGES_PER_PAGE).catch((error) =>
+      fail(
+        error?.status === 403
+          ? "conversationIntelligence.forbidden"
+          : "conversationIntelligence.error",
+      ),
+    )
+  }, [
+    activeConversationId,
+    evidenceTarget,
+    finishEvidence,
+    hasNextMessagePage,
+    isLoadMoreMessage,
+    loadMoreMessages,
+    messages,
+    messagesConversationId,
+    messagesLoadFailedConversationId,
+    t,
+    workspaceId,
+  ])
+
   const scrollToBottom = () => {
     virtuosoRef.current?.scrollToIndex({
       index: "LAST",
@@ -407,7 +496,14 @@ export function MessageList() {
         followOutput
         initialTopMostItemIndex={{ index: "LAST" }}
         itemContent={(_, message) => (
-          <div className="pb-1.5">
+          <div
+            className={cn(
+              "pb-1.5",
+              highlight?.conversationId === activeConversationId &&
+                highlight.messageId === message.id &&
+                "rounded-md ring-2 ring-primary",
+            )}
+          >
             <TranslatedMessage message={message}>
               {(translation) => (
                 <MessageItem

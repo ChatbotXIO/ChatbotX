@@ -427,6 +427,58 @@ chatbotx contacts coupons list <identifier>          # List coupons issued to co
 
 ---
 
+### `conversation-intelligence`
+
+Settings are workspace-wide; changing them requires `settings` scope and a full token. Enabling starts at the server activation boundary and never backfills old messages.
+
+`orderedModels` selects the model for each provider. Connected providers participate in catalog order, with AI Platform first when available. The 20-entry limit includes Platform. Each analysis has up to three attempts. Moving or accepting all occurrences redirects the source issue to the target. A split must leave at least one occurrence on the source.
+
+```bash
+chatbotx conversation-intelligence settings
+chatbotx conversation-intelligence models
+chatbotx conversation-intelligence settings-update --body '{"expectedVersion":0,"enabled":false,"idleSeconds":600,"intents":[],"orderedModels":[],"reasoning":"low"}'
+chatbotx conversation-intelligence disable --body '{"expectedVersion":1}'
+```
+
+Conversation operations require `inbox` scope. Read the current analysis/preview first; pass its episode and revisions when confirming a paid analysis request. Repeated requests share the automatic worker's lease and three-attempt budget; once all three attempts are spent, a new request starts another three. Evidence is returned only while the original message remains accessible and unchanged.
+
+```bash
+chatbotx conversations intelligence list --id <conversation-id>
+chatbotx conversations analyze add --id <conversation-id> --body '{"episodeId":"<episode-id>","expectedSourceRevision":1,"expectedSettingsVersion":1}'
+chatbotx conversations evidence get --id <conversation-id> --reference-id m1 --analysis-id <analysis-id>
+```
+
+History, issue operations and reports share the UI business services. Issue commands require the current version, an audit reason and a fresh `operationId` UUID; retry only the identical payload with that UUID. Verification requires source evidence. Reports need `analytics` scope and return 28 cards with workspace timezone and previous-period comparison; the range may start at most 2 years back.
+
+```bash
+chatbotx conversation-intelligence capabilities
+chatbotx conversations history list --id <conversation-id>
+chatbotx conversations versions list --id <conversation-id> --episode-id <episode-id>
+chatbotx conversations analysis list --id <conversation-id> --analysis-id <analysis-id>
+chatbotx conversations issues list --id <conversation-id>
+chatbotx conversations issue get --id <conversation-id> --issue-id <issue-id>
+chatbotx conversations events list --id <conversation-id> --issue-id <issue-id>
+chatbotx conversations command add --id <conversation-id> --body '<issue-command-json>'
+chatbotx conversation-intelligence reports --from 2026-12-01T00:00:00Z --to 2026-12-08T00:00:00Z
+chatbotx conversation-intelligence reports --from 2026-12-01T00:00:00Z --to 2026-12-08T00:00:00Z --summary-only true
+chatbotx conversation-intelligence reports-findings --from 2026-12-01T00:00:00Z --to 2026-12-08T00:00:00Z --limit 25 --sort latest
+# Repeat with --cursor <nextCursor> until null, even after an empty page.
+chatbotx conversation-intelligence reports-export --from 2026-12-01T00:00:00Z --to 2026-12-08T00:00:00Z
+chatbotx conversation-intelligence reports-layout
+chatbotx conversation-intelligence reports-layout-update --body '{"expectedVersion":0,"order":["O1","O2"],"hidden":["C7","C8"],"colors":{}}'
+chatbotx conversation-intelligence reports-layout-reset --body '{"expectedVersion":1,"scope":"colors"}'
+```
+
+The report layout (card order, hidden cards, chart colours) is shared by everyone in the workspace; pass `version` from `reports-layout` as `expectedVersion`, and on a `layoutConflict` re-apply the change on top of the returned layout. Saving or resetting requires the `customizeConversationReports` member permission; `reports-export` requires `exportConversationReports`.
+
+Use `sort=priority` on every issue page for urgent issues first. Current issues are open and unresolved. Resolved outcomes take precedence over manual state. Each card's `change` says how it compares with the previous period: percent, points (pp) for rates, new when up from zero, or unavailable (current-state cards). B4 includes contact and conversation IDs, finding code and title when available. CSV appends previous, change, changeKind and these four finding columns. Analysis details support MIXED sentiment, improvements and structured evaluation results (PASS, FAIL, NOT_APPLICABLE, INSUFFICIENT_EVIDENCE), finding codes and root causes. Historical results can omit the new fields.
+
+Issue lists default to `section=all`. Page independently using `section=issues` with `before=nextCursor` and `section=commitments` with `commitmentsBefore=nextCommitmentsCursor` (500 standalone commitments per page). Continue until each cursor is null, including on empty pages. The optional Inbox field `intelligence.stale` flags a previously valid analysis after new messages or settings changes. Outcome and priority filters use that last valid result.
+
+`conversations.list` additionally accepts `intelligenceOutcomes`, `intelligencePriorities`, and `needsAttention`; all groups combine with existing Inbox permissions and filters. `before` is the nextCursor from history/versions/issues/events. CSV export returns filename, contentType and content; current-state cards have no historical comparison. Reports reject datasets over 10,000 rows rather than return truncated totals.
+
+Call summaries can opt into this model/reasoning policy with `useWorkspaceSettings: true` on `whatsappCalls.generateSummary`; omit `provider` in that mode. Existing provider-based calls retain their behavior.
+
 ### `conversations`
 
 ```bash

@@ -4,6 +4,7 @@ import { liftDecompressionLimit } from "../../../timescale"
 import type { MessageShardDatabaseClient } from "../client"
 import { attachmentModel, messageModel } from "../shard-schema"
 import { attachmentsOfMessagesWhere } from "./attachment-scope"
+import { wasIntelligenceSource } from "./source-change"
 import type { ReadableShardScan } from "./timeline-reader/conversation-floor-plan"
 import {
   createdAtExactSql,
@@ -57,7 +58,7 @@ const eraseNamedRows = async (
   tx: Parameters<Parameters<MessageShardDatabaseClient["transaction"]>[0]>[0],
   rows: NamedRow[],
   params: { contactInboxId: string; workspaceId: string },
-): Promise<{ originPath: string; thumbnailPath: string | null }[]> => {
+) => {
   const { contactInboxId, workspaceId } = params
   await liftDecompressionLimit(tx, ERASE_DECOMPRESSION_CAP)
   const attachmentsWhere = attachmentsOfMessagesWhere(
@@ -84,8 +85,11 @@ const eraseNamedRows = async (
     sql`${messageModel.id} = ANY(${sql.param(rows.map((row) => row.id))}::bigint[])`,
     sql`${messageModel.createdAt} BETWEEN ${oldest}::timestamptz AND ${newest}::timestamptz`,
   )
-  await tx.delete(messageModel).where(named)
-  return attachments
+  const deleted = await tx.delete(messageModel).where(named).returning({
+    conversationId: messageModel.conversationId,
+    eligible: wasIntelligenceSource,
+  })
+  return { attachments, deleted }
 }
 
 /**
@@ -103,7 +107,8 @@ export const eraseContactInboxFromShard = async (
   client: MessageShardDatabaseClient,
   scan: ReadableShardScan,
   params: { contactInboxId: string; workspaceId: string },
-): Promise<string[]> => {
+) => {
+  const changed = new Set<string>()
   const attachmentPaths: string[] = []
   for (const window of planWindows({
     anchor: new Date(),
@@ -121,9 +126,14 @@ export const eraseContactInboxFromShard = async (
         createdAtText: last.createdAtText,
         id: last.id,
       }
-      const attachments = await client.transaction((tx) =>
+      const { attachments, deleted } = await client.transaction((tx) =>
         eraseNamedRows(tx, rows, params),
       )
+      for (const row of deleted) {
+        if (row.eligible) {
+          changed.add(row.conversationId)
+        }
+      }
       for (const attachment of attachments) {
         attachmentPaths.push(
           ...[attachment.originPath, attachment.thumbnailPath].filter(
@@ -133,5 +143,5 @@ export const eraseContactInboxFromShard = async (
       }
     }
   }
-  return attachmentPaths
+  return { attachmentPaths, changed }
 }

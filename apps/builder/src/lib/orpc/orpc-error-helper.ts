@@ -157,6 +157,10 @@ export const smsAttachmentsNotSupported = {
 }
 
 export const STRUCTURED_ERROR_CODES: ReadonlySet<string> = new Set([
+  "conversationIntelligence",
+  "conversationIntelligenceForbidden",
+  "conversationIntelligenceConflict",
+  "conversationIntelligenceUnavailable",
   BROADCAST_PLAN_LIMIT_CODE,
   REVIEW_UNAVAILABLE_CODE,
   PRODUCT_MESSAGE_UNRESOLVABLE_CODE,

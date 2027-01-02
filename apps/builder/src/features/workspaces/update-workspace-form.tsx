@@ -1,5 +1,6 @@
 "use client"
 
+import { IntelligenceSettingsCard } from "@/features/conversation-intelligence/components/settings-card"
 import type { IntegrationOpenaiCompatibleResource } from "@/features/integration-openai-compatible/schema/resource"
 import {
   type ConnectedAiProvider,
@@ -30,6 +31,9 @@ export function UpdateWorkspaceForm({
     <div className="flex flex-col gap-4">
       <UpdateWorkspaceBasicForm workspace={workspace} />
       <UpdateWorkspaceAdvancedForm workspace={workspace} />
+      {!workspace.scheduledDeletionAt && (
+        <IntelligenceSettingsCard workspaceId={workspace.id} />
+      )}
       {/* Hidden while the workspace waits for deletion: nothing may be changed. */}
       {!workspace.scheduledDeletionAt && (
         <InboxTranslationCard

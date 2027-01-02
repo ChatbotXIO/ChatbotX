@@ -1,4 +1,10 @@
 export const HEAVY_WORKSPACE_TABLES = [
+  "CustomerIssueEvent",
+  "CustomerCommitment",
+  "CustomerIssueOccurrence",
+  "CustomerIssue",
+  "ConversationAnalysis",
+  "ConversationEpisode",
   "ErrorLog",
   "AuditLog",
   "InboundWebhookRequest",

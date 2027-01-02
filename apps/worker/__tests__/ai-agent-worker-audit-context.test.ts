@@ -2,6 +2,7 @@ import { getAuditActor } from "@chatbotx.io/business/audit"
 import { beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 
 const mocks = vi.hoisted(() => ({
+  deferBlocked: vi.fn(),
   cleanupOrphanedIntegrationOnce: vi.fn(),
   ensureBootstrapped: vi.fn(async () => undefined),
   loggerError: vi.fn(),
@@ -22,6 +23,7 @@ const mocks = vi.hoisted(() => ({
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
+  conversationIntelligenceService: { deferBlocked: mocks.deferBlocked },
   flushAllPendingWorkspaceRealtimeEvents: vi.fn(),
 }))
 
@@ -216,6 +218,24 @@ describe("ai-agent worker audit context", () => {
     })
 
     expect(mocks.heavyQueueAdd).not.toHaveBeenCalled()
+  })
+
+  test("defers the precise analysis revision when its workspace is blocked", async () => {
+    mocks.isBlockedWorkspace.mockResolvedValue(true)
+    const data = {
+      workspaceId: "workspace-1",
+      conversationId: "2",
+      episodeId: "3",
+      sourceRevision: 4,
+      settingsVersion: 5,
+      dueAt: new Date(0).toISOString(),
+    }
+    await mocks.processJob?.({
+      id: "job-2",
+      data: { type: "analyzeConversation", data },
+    })
+    expect(mocks.deferBlocked).toHaveBeenCalledWith(data)
+    expect(mocks.runWithWebhookExecutionContext).not.toHaveBeenCalled()
   })
 
   test("uses the dedicated concurrency setting", () => {

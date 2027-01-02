@@ -35,6 +35,9 @@ export const TRANSLATION_JOB_PRIORITY = 3
 export const TRANSLATION_JOB_MAX_MESSAGES = 20
 
 export const AIJobAction = {
+  analyzeConversation: "analyzeConversation",
+  acceptIntelligence: "acceptIntelligence",
+  reconcileIntelligenceSources: "reconcileIntelligenceSources",
   processAIFile: "processAIFile",
   processPendingEmbedding: "processPendingEmbedding",
   summarizeConversation: "summarizeConversation",
@@ -210,7 +213,50 @@ const aiJobTranslateMessagesSchema = z.object({
   }),
 })
 
+export const intelligenceJobSchema = z.strictObject({
+  workspaceId: z.string().min(1),
+  conversationId: z.string().min(1),
+  episodeId: z.string().min(1),
+  sourceRevision: z.number().int().positive(),
+  settingsVersion: z.number().int().positive(),
+  dueAt: z.iso.datetime(),
+})
+const aiJobAnalyzeConversationSchema = z.object({
+  type: z.literal(AIJobAction.analyzeConversation),
+  data: intelligenceJobSchema,
+})
+export type AIJobAnalyzeConversation = z.infer<
+  typeof aiJobAnalyzeConversationSchema
+>
+
+/** One stored message whose Insights acceptance failed inline (or webchat, which never accepts inline). */
+export const intelligenceAcceptanceSchema = z.strictObject({
+  workspaceId: z.string().min(1),
+  messageId: z.string().min(1),
+  createdAt: z.iso.datetime(),
+  /** Set when the send path's stamp may not have been written yet: the job writes it first. */
+  stampAt: z.iso.datetime().optional(),
+})
+const aiJobAcceptIntelligenceSchema = z.object({
+  type: z.literal(AIJobAction.acceptIntelligence),
+  data: intelligenceAcceptanceSchema,
+})
+export type AIJobAcceptIntelligence = z.infer<
+  typeof aiJobAcceptIntelligenceSchema
+>
+
+const aiJobReconcileIntelligenceSourcesSchema = z.object({
+  type: z.literal(AIJobAction.reconcileIntelligenceSources),
+  data: intelligenceJobSchema.pick({ workspaceId: true, conversationId: true }),
+})
+export type AIJobReconcileIntelligenceSources = z.infer<
+  typeof aiJobReconcileIntelligenceSourcesSchema
+>
+
 export const aiJobDataSchema = z.discriminatedUnion("type", [
+  aiJobAnalyzeConversationSchema,
+  aiJobReconcileIntelligenceSourcesSchema,
+  aiJobAcceptIntelligenceSchema,
   aiJobProcessFileSchema,
   aiJobProcessPendingEmbeddingSchema,
   aiJobSummarizeConversationSchema,
@@ -303,3 +349,60 @@ export const aiAgentQueue = isNoRedisEnv()
       connection: getQueueConnection(queueNames.enum.aiAgent),
       defaultJobOptions,
     })
+
+/**
+ * Retries one message's Insights acceptance. Acceptance is idempotent (a
+ * message already in its episode is a no-op), so the id only dedupes
+ * concurrent hand-offs of the same message.
+ */
+export async function enqueueIntelligenceAcceptance(
+  data: AIJobAcceptIntelligence["data"],
+) {
+  await aiAgentQueue.add(
+    AIJobAction.acceptIntelligence,
+    { type: AIJobAction.acceptIntelligence, data },
+    {
+      jobId: `ci-accept-${data.workspaceId}-${data.messageId}`,
+      attempts: 5,
+      backoff: { type: "exponential", delay: 2000 },
+      priority: 2,
+      removeOnComplete: { age: 3600, count: 1000 },
+      removeOnFail: { age: 86_400, count: 1000 },
+    },
+  )
+}
+
+const intelligenceOptions = (id: string) => ({
+  deduplication: { id, replace: true, keepLastIfActive: true },
+  attempts: 3,
+  backoff: { type: "exponential", delay: 2000 },
+  priority: 4,
+  removeOnComplete: { age: 3600, count: 1000 },
+  removeOnFail: { age: 86_400, count: 1000 },
+})
+
+/** Transport dedupe only; the database lease remains authoritative. */
+export async function enqueueConversationIntelligence(
+  data: AIJobAnalyzeConversation["data"],
+) {
+  const type = AIJobAction.analyzeConversation
+  await aiAgentQueue.add(
+    type,
+    { type, data },
+    {
+      ...intelligenceOptions(`${type}:${data.workspaceId}:${data.episodeId}`),
+      delay: Math.max(0, Date.parse(data.dueAt) - Date.now()),
+    },
+  )
+}
+
+export async function enqueueIntelligenceSourceReview(
+  data: AIJobReconcileIntelligenceSources["data"],
+) {
+  const type = AIJobAction.reconcileIntelligenceSources
+  await aiAgentQueue.add(
+    type,
+    { type, data },
+    intelligenceOptions(`${type}:${data.workspaceId}:${data.conversationId}`),
+  )
+}

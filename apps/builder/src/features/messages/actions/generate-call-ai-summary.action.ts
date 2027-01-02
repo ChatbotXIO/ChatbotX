@@ -9,7 +9,8 @@ import { generateCallSummaryForCall } from "../../whatsapp-calls/lib/generate-ca
 
 const generateCallAiSummarySchema = z.object({
   whatsappCallId: zodBigintAsString(),
-  provider: aiProviders,
+  provider: aiProviders.optional(),
+  useWorkspaceSettings: z.boolean().optional(),
 })
 
 /**
@@ -23,7 +24,7 @@ export const generateCallAiSummaryAction = workspaceActionClient
   .bindArgsSchemas([zodBigintAsString()])
   .inputSchema(generateCallAiSummarySchema)
   .action(async ({ bindArgsParsedInputs: [workspaceId], ctx, parsedInput }) => {
-    const { whatsappCallId, provider } = parsedInput
+    const { whatsappCallId, provider, useWorkspaceSettings } = parsedInput
 
     await assertCanReadCallArtifactOrThrow({
       workspaceId,
@@ -38,6 +39,7 @@ export const generateCallAiSummaryAction = workspaceActionClient
       workspaceId,
       callId: whatsappCallId,
       provider,
+      useWorkspaceSettings,
     })
 
     return { aiSummary }

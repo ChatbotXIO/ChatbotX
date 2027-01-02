@@ -4,6 +4,7 @@ import {
   contactReferralEventService,
   conversationService,
   facebookLeadAdsLeadService,
+  intelligenceOutcomeLabel,
   messageService,
   questionnaireSubmissionService,
   resolveContactAvatarUrl,
@@ -57,6 +58,7 @@ import {
   listContactNotesString,
   listContactTagsString,
 } from "./helpers/contact"
+import { getConversationInsights } from "./helpers/conversation-intelligence"
 import {
   getIntegrationField,
   getLastCommentedPostText,
@@ -527,6 +529,20 @@ export const getSystemFieldValue = async (
       return await getContactLastCallRecording(contact.id)
     case systemFieldTypes.enum.last_call_transcript:
       return await getContactLastCallTranscript(contact.id)
+    case systemFieldTypes.enum.conversation_summary:
+      return (await getConversationInsights(context))?.summary ?? null
+    case systemFieldTypes.enum.conversation_next_action:
+      return (await getConversationInsights(context))?.nextAction ?? null
+    case systemFieldTypes.enum.conversation_outcome: {
+      const insights = await getConversationInsights(context)
+      return insights
+        ? intelligenceOutcomeLabel(workspace?.language, insights.outcome)
+        : null
+    }
+    case systemFieldTypes.enum.conversation_intents: {
+      const intents = (await getConversationInsights(context))?.intents
+      return intents?.length ? intents.join(", ") : null
+    }
     case systemFieldTypes.enum.user_channel:
       return capitalizeFirstLetter(
         contactInbox?.channel ??

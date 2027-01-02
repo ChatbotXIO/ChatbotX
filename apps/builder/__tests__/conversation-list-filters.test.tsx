@@ -36,6 +36,13 @@ vi.mock("next/navigation", () => ({
 vi.mock("@chatbotx.io/ui/hooks/use-mobile", () => ({
   useIsMobileState: () => false,
 }))
+// The Needs Attention chip has its own tests; it needs a QueryClient.
+vi.mock(
+  "@/features/conversation-intelligence/components/needs-attention-chip",
+  () => ({
+    NeedsAttentionChip: () => null,
+  }),
+)
 vi.mock("react-virtuoso", () => ({
   Virtuoso: ({
     data,

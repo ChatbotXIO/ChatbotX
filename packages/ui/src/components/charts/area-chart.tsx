@@ -11,10 +11,11 @@ import { useChartCardProvider } from "./chart-card-context"
 import ChartHeader from "./chart-header"
 
 type AreaChartProps = {
-  title: string
+  title?: string
   valueLabel: string
   data: Array<{ label: string; value: number }>
   helpText?: string
+  domain?: [number, number]
 }
 
 export default function AreaChart({
@@ -22,11 +23,12 @@ export default function AreaChart({
   valueLabel,
   data,
   helpText,
+  domain,
 }: AreaChartProps) {
   const hasCardProvider = useChartCardProvider()
   const content = (
     <>
-      <ChartHeader helpText={helpText} title={title} />
+      {title && <ChartHeader helpText={helpText} title={title} />}
 
       <CardContent>
         <ChartContainer
@@ -36,7 +38,7 @@ export default function AreaChart({
         >
           <AC data={data}>
             <XAxis dataKey="label" />
-            <YAxis width="auto" />
+            <YAxis domain={domain} width="auto" />
             <Area
               dataKey="value"
               fill="var(--color-chart-1)"

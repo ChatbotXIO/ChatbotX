@@ -19,6 +19,8 @@ import {
   inboxResolutions,
   inboxSourceRelations,
   inboxTagMatches,
+  intelligenceOutcome,
+  intelligencePriority,
   orderStatuses,
   reviewRecommendationFilters,
 } from "@chatbotx.io/database/partials"
@@ -58,6 +60,13 @@ import {
  * combination the list accepts.
  */
 export const conversationFilterParsers = {
+  intelligenceOutcomes: parseAsArrayOf(
+    parseAsStringLiteral(intelligenceOutcome.options),
+  ),
+  intelligencePriorities: parseAsArrayOf(
+    parseAsStringLiteral(intelligencePriority.options),
+  ),
+  needsAttention: parseAsBoolean,
   unread: parseAsBoolean,
   kind: parseAsStringLiteral(inboxListKinds.options),
   recommendation: parseAsStringLiteral(reviewRecommendationFilters.options),
@@ -240,6 +249,9 @@ export type InboxUrlFilters = {
   privateReplyStatus?: InboxFilterInput["privateReplyStatus"]
   orderMarked?: boolean
   postLiveState?: InboxFilterInput["postLiveState"]
+  intelligenceOutcomes?: InboxFilterInput["intelligenceOutcomes"]
+  intelligencePriorities?: InboxFilterInput["intelligencePriorities"]
+  needsAttention?: boolean
   aiState?: InboxFilterInput["aiState"]
   providerAiState?: InboxFilterInput["providerAiState"]
   /**
@@ -497,6 +509,9 @@ export const normalizeInboxUrlFilters = (
     hasEmail: canFilterByContactInfo ? current.hasEmail : undefined,
     ...NO_COMMENT_OPTION,
     ...(commentOption ? COMMENT_OPTION_FILTERS[commentOption] : {}),
+    intelligenceOutcomes: current.intelligenceOutcomes,
+    intelligencePriorities: current.intelligencePriorities,
+    needsAttention: current.needsAttention,
     aiState: current.aiState,
     providerAiState: current.providerAiState,
     // `all` restricts nothing; the AI state wins over it (the list refuses both).
@@ -756,6 +771,9 @@ const FILTER_CLASSES: Record<
   hasOrder: "interval",
   orderMarked: "interval",
   privateReplyStatus: "interval",
+  intelligenceOutcomes: ["message", "interval"],
+  intelligencePriorities: ["message", "interval"],
+  needsAttention: ["message", "interval"],
   aiState: "interval",
   // A routing change (a handover, a take-back) is announced; the expiry of a
   // routed thread is not, so the interval catches it.

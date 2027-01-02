@@ -35,17 +35,41 @@ import { WorkspaceMembersTable } from "../src/features/workspace-members/workspa
 
 type Row = { permissions: Record<string, boolean> }
 
-const isShownGranted = (key: string, permissions: Row["permissions"]) => {
+const INTELLIGENCE_KEYS = [
+  "editConversationIntelligence",
+  "verifyConversationCommitments",
+  "viewConversationEvaluations",
+  "customizeConversationReports",
+  "exportConversationReports",
+]
+
+const renderCell = (key: string, permissions: Row["permissions"]) => {
   const column = (captured.columns as ColumnDef<Row>[]).find(
     ({ id }) => id === key,
   )
   const cell = column?.cell as (context: {
     row: { original: Row }
   }) => ReactElement
-  return renderToStaticMarkup(
-    cell({ row: { original: { permissions } } }),
-  ).includes("text-primary")
+  return cell({ row: { original: { permissions } } })
 }
+
+/** Text of an element tree, tooltip content included (it renders lazily in the DOM). */
+const textOf = (node: unknown): string => {
+  if (node === null || node === undefined || typeof node === "boolean") {
+    return ""
+  }
+  if (typeof node === "string" || typeof node === "number") {
+    return String(node)
+  }
+  if (Array.isArray(node)) {
+    return node.map(textOf).join(" ")
+  }
+  const { props } = node as { props: { children?: unknown; render?: unknown } }
+  return `${textOf(props.render)} ${textOf(props.children)}`
+}
+
+const isShownGranted = (key: string, permissions: Row["permissions"]) =>
+  renderToStaticMarkup(renderCell(key, permissions)).includes("text-primary")
 
 beforeEach(async () => {
   const root = createRoot(document.createElement("div"))
@@ -65,12 +89,16 @@ beforeEach(async () => {
 describe("WorkspaceMembersTable", () => {
   test("every permission has a column", () => {
     const ids = (captured.columns as ColumnDef<Row>[]).map(({ id }) => id)
-    // `onlyAssignedContacts` is shown inside the contacts column.
+    // `onlyAssignedContacts` is shown inside the contacts column, and the
+    // Conversation Intelligence permissions inside one AI Insights column.
     const expected = Object.keys(workspaceMemberPermissionsSchema.shape).filter(
-      (key) => key !== "onlyAssignedContacts",
+      (key) =>
+        key !== "onlyAssignedContacts" && !INTELLIGENCE_KEYS.includes(key),
     )
 
     expect(ids).toEqual(expect.arrayContaining(expected))
+    expect(ids).toContain("conversationIntelligence")
+    expect(ids).not.toEqual(expect.arrayContaining(INTELLIGENCE_KEYS))
   })
 
   test("a super admin's row stored before ads existed shows ads as granted", () => {
@@ -81,5 +109,33 @@ describe("WorkspaceMembersTable", () => {
     expect(isShownGranted("ads", { superAdmin: false, analytics: true })).toBe(
       false,
     )
+  })
+
+  test("AI Insights shows granted/total and lists each permission in the tooltip", () => {
+    const text = textOf(
+      renderCell("conversationIntelligence", {
+        superAdmin: false,
+        editConversationIntelligence: true,
+        verifyConversationCommitments: true,
+        customizeConversationReports: true,
+      }),
+    )
+
+    expect(text).toContain("3/5")
+    for (const label of [
+      "conversationIntelligence.editIssues",
+      "conversationIntelligence.verifyCommitments",
+      "conversationIntelligence.viewEvaluations",
+      "conversationIntelligence.customizeReports",
+      "conversationIntelligence.exportReports",
+    ]) {
+      expect(text).toContain(label)
+    }
+  })
+
+  test("AI Insights counts every permission for a super admin's older row", () => {
+    expect(
+      textOf(renderCell("conversationIntelligence", { superAdmin: true })),
+    ).toContain("5/5")
   })
 })

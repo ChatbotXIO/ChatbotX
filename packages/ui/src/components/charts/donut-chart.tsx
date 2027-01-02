@@ -13,10 +13,11 @@ import ChartHeader from "./chart-header"
 import { COLORS } from "./constants"
 
 export interface DonutChartProps {
+  compact?: boolean
   data: Array<{ name: string; value: number; color?: string }>
   helpText?: string
   noDataLabel?: string
-  title: string
+  title?: string
   valueLabel: string
 }
 
@@ -26,6 +27,7 @@ export function DonutChart({
   data,
   helpText,
   noDataLabel = "No data",
+  compact = false,
 }: DonutChartProps) {
   const hasCardProvider = useChartCardProvider()
   const chartData =
@@ -34,7 +36,7 @@ export function DonutChart({
       : data
   const content = (
     <>
-      <ChartHeader helpText={helpText} title={title} />
+      {title && <ChartHeader helpText={helpText} title={title} />}
       <CardContent>
         <ChartContainer config={{ value: { label: valueLabel } }}>
           <ResponsiveContainer height={300} width="100%">
@@ -44,9 +46,10 @@ export function DonutChart({
                 cy="50%"
                 data={chartData}
                 dataKey="value"
-                innerRadius={60}
+                innerRadius={compact ? "50%" : 60}
+                isAnimationActive={compact ? false : undefined}
                 nameKey="name"
-                outerRadius={100}
+                outerRadius={compact ? "88%" : 100}
               >
                 {chartData.map((entry, index) => (
                   <Cell

@@ -1003,6 +1003,11 @@ const runCapturedNewContactCreate = async () => {
 // Tests
 // ---------------------------------------------------------------------------
 
+/** Every saved live message carries the Conversation Intelligence acceptance stamp. */
+const liveIntelligenceStamp = {
+  _conversationIntelligence: expect.objectContaining({ origin: "live" }),
+}
+
 describe("receiveMessage — message repository branch", () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -1369,7 +1374,7 @@ describe("receiveMessage — message repository branch", () => {
       expect(mockCreateOrUpdate).toHaveBeenCalledWith(
         expect.objectContaining({
           sourceId: "msg-src-1",
-          contentAttributes: paymentEntity,
+          contentAttributes: { ...paymentEntity, ...liveIntelligenceStamp },
         }),
       )
     })
@@ -11386,6 +11391,7 @@ describe("receiveMessage — inbound commerce events", () => {
     expect(savedContentAttributes()).toEqual({
       catalog_id: "cat-1",
       inboundOrder: { note: "after 5pm", items },
+      ...liveIntelligenceStamp,
     })
     expect(mockEmitShoppingCartSent).toHaveBeenCalledTimes(1)
     expect(mockEmitShoppingCartSent).toHaveBeenCalledWith(
@@ -11428,6 +11434,7 @@ describe("receiveMessage — inbound commerce events", () => {
     expect(savedContentAttributes()).toEqual({
       catalog_id: "cat-1",
       referredProduct: reference("sku-1", "product-1"),
+      ...liveIntelligenceStamp,
     })
     expect(mockEmitUserAskedAboutProduct).toHaveBeenCalledTimes(1)
     expect(mockEmitUserAskedAboutProduct).toHaveBeenCalledWith(
@@ -11699,7 +11706,10 @@ describe("receiveMessage — inbound commerce events", () => {
     const result = await receiveMessage(whatsappProps)
 
     expect(result?.message).not.toBeNull()
-    expect(savedContentAttributes()).toEqual({ catalog_id: "cat-1" })
+    expect(savedContentAttributes()).toEqual({
+      catalog_id: "cat-1",
+      ...liveIntelligenceStamp,
+    })
     expect(mockEmitShoppingCartSent).not.toHaveBeenCalled()
   })
 })
@@ -11824,7 +11834,7 @@ describe("review anchored comments", () => {
         expect.objectContaining({
           type: "comment",
           sourceId: "page_story_c1",
-          contentAttributes: {},
+          contentAttributes: liveIntelligenceStamp,
         }),
       )
     })

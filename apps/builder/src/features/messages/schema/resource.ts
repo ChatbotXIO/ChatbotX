@@ -1,3 +1,4 @@
+import { publicMessageAttributes } from "@chatbotx.io/database/partials"
 import { createSelectSchema, messageModel } from "@chatbotx.io/database/schema"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import z from "zod"
@@ -8,6 +9,10 @@ import { messageTranslationResource } from "@/features/translation/schema/resour
 import { userResource } from "@/features/users/schema/resource"
 
 export const messageResource = createSelectSchema(messageModel, {
+  contentAttributes: z
+    .record(z.string(), z.unknown())
+    .nullable()
+    .transform(publicMessageAttributes),
   id: z.string(),
   conversationId: z.string(),
   workspaceId: z.string(),

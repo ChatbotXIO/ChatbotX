@@ -1,3 +1,7 @@
+import {
+  conversationIntelligenceService,
+  withBlockedOwnerGuard,
+} from "@chatbotx.io/business"
 import { isAiPlatformError } from "@chatbotx.io/business/ai-platform/client"
 import { runWithWebhookExecutionContext } from "@chatbotx.io/events/context"
 import {
@@ -32,6 +36,8 @@ import { logger } from "../lib/logger"
 import { resolveWorkspaceId } from "../lib/resolve-workspace-id"
 import { runJobWithAuditContext } from "../lib/run-job-with-audit-context"
 import { runWorker } from "../lib/shutdown"
+import { handleAcceptIntelligence } from "./handlers/accept-intelligence"
+import { handleAnalyzeConversation } from "./handlers/analyze-conversation"
 import { processConversationSource } from "./handlers/process-conversation-source"
 import { processConversationSourceEmbedding } from "./handlers/process-conversation-source-embedding"
 import { processPendingEmbedding } from "./handlers/process-pending-embeddings"
@@ -90,6 +96,9 @@ function startAIAgentWorker() {
       const jobData = aiJobDataSchema.parse(job.data)
       const workspaceId = await resolveWorkspaceId(jobData.data)
       if (await isBlockedWorkspace(workspaceId)) {
+        if (jobData.type === AIJobAction.analyzeConversation) {
+          await conversationIntelligenceService.deferBlocked(jobData.data)
+        }
         return
       }
 
@@ -97,6 +106,22 @@ function startAIAgentWorker() {
         { workspaceId, source: `ai-agent:${jobData.type}` },
         async () => {
           switch (jobData.type) {
+            case AIJobAction.analyzeConversation:
+              // A busy AI Platform defers the job (its lease was refunded).
+              return await deferOnLockContention(
+                job,
+                token,
+                () => handleAnalyzeConversation(jobData.data),
+                { isContention: isPlatformBusy },
+              )
+            case AIJobAction.reconcileIntelligenceSources:
+              return await withBlockedOwnerGuard(jobData.data.workspaceId, () =>
+                conversationIntelligenceService.reconcileConversation(
+                  jobData.data,
+                ),
+              )
+            case AIJobAction.acceptIntelligence:
+              return await handleAcceptIntelligence(jobData.data)
             case AIJobAction.processAIFile:
               await heavyQueue.add(
                 HeavyJobAction.processAIFile,

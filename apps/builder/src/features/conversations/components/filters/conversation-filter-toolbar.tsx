@@ -46,6 +46,7 @@ import {
 } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { type FocusEvent, useRef, useState } from "react"
+import { NeedsAttentionChip } from "@/features/conversation-intelligence/components/needs-attention-chip"
 import {
   COMMENT_OPTION_FILTERS,
   type CommentOption,
@@ -694,7 +695,8 @@ type ConversationFilterToolbarProps = {
 /**
  * The quick filters under the conversation list's search row, icon only, in
  * this order: All, Unread, Comments,
- * Messages, Reviews, Phone, Email, Unreplied, Date, Source, Tasks, Tags. An item with options shows the icon
+ * Messages, Reviews, Phone, Email, Unreplied, Date, Source, Tasks, Tags, Needs Attention
+ * (AI Insights, only while customer issues are on). An item with options shows the icon
  * and the name of the option that is in effect. The highlighted items (and the
  * count on Tags) are the only sign of what is filtered; there is no summary
  * bar and no clear button besides "All". The icons are spread evenly over the
@@ -809,6 +811,7 @@ export function ConversationFilterToolbar({
         <SourceFilter filters={filters} onChange={onChange} />
         {renderItem(TASKS_ITEM)}
         <TagFilter filters={filters} onChange={onChange} />
+        <NeedsAttentionChip filters={filters} onChange={onChange} />
       </div>
     </div>
   )

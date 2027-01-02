@@ -9,6 +9,8 @@ import {
 import { whatsappCallAiSummarySchema } from "@chatbotx.io/database/partials"
 import { zodBigintAsString } from "@chatbotx.io/utils"
 import { z } from "zod"
+import { intelligenceErrors } from "@/features/conversation-intelligence/schema/errors"
+import { assertCanReadCallArtifactOrThrow } from "@/features/integration-whatsapp/calling/actions/assert-call-access"
 import {
   possibleErrorsOnFindingResource,
   possibleErrorsOnGeneratingCallSummary,
@@ -247,6 +249,12 @@ export const whatsappCallsPublicRouter = {
     })
     .input(
       callIdParam.extend({
+        useWorkspaceSettings: z
+          .boolean()
+          .optional()
+          .describe(
+            "Use Conversation Intelligence models/reasoning, including compatible connections. Mutually exclusive with provider. Reuses an unchanged result; shares three durable attempts per transcript.",
+          ),
         provider: aiProviders
           .optional()
           .describe(
@@ -261,12 +269,22 @@ export const whatsappCallsPublicRouter = {
         ),
       }),
     )
-    .errors(possibleErrorsOnGeneratingCallSummary)
-    .handler(async ({ context, input }) => ({
-      summary: await generateCallSummaryForCall({
-        workspaceId: context.workspace.id,
-        callId: input.id,
-        provider: input.provider,
-      }),
-    })),
+    .errors({ ...possibleErrorsOnGeneratingCallSummary, ...intelligenceErrors })
+    .handler(async ({ context, input }) => {
+      if (context.member) {
+        await assertCanReadCallArtifactOrThrow({
+          workspaceId: context.workspace.id,
+          whatsappCallId: input.id,
+          member: context.member,
+        })
+      }
+      return {
+        summary: await generateCallSummaryForCall({
+          workspaceId: context.workspace.id,
+          callId: input.id,
+          provider: input.provider,
+          useWorkspaceSettings: input.useWorkspaceSettings,
+        }),
+      }
+    }),
 }

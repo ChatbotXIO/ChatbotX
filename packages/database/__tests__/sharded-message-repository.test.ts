@@ -1421,6 +1421,74 @@ describe("ShardedMessageRepository.mergeContentAttributesBySourceId", () => {
 })
 
 describe("ShardedMessageRepository.findById", () => {
+  test("a consistent read distinguishes an absent message from an unavailable primary", async () => {
+    const key = {
+      id: "msg-1",
+      createdAt: new Date("2026-06-01"),
+      workspaceId: "ws-1",
+      consistentRead: true,
+    }
+    const shard = makeShardInfo("tr:s1", "s1")
+    const shardManager = {
+      getShardsForTimeRange: vi.fn().mockResolvedValue([shard]),
+      getWriteShardInfo: vi.fn().mockResolvedValue(null),
+      withShardClientForPrimary: vi.fn(
+        (_shard: unknown, query: (client: unknown) => Promise<unknown>) =>
+          query(makeConversationReadClient([])),
+      ),
+      withShardClientForRead: vi.fn(),
+    }
+    const repo = new ShardedMessageRepository(shardManager as never)
+
+    await expect(repo.findById(key)).resolves.toBeNull()
+    expect(shardManager.withShardClientForPrimary).toHaveBeenCalledOnce()
+    expect(shardManager.withShardClientForRead).not.toHaveBeenCalled()
+
+    shardManager.withShardClientForPrimary.mockRejectedValueOnce(
+      new Error("offline"),
+    )
+    await expect(repo.findById(key)).rejects.toBeInstanceOf(
+      MessageShardUnavailableError,
+    )
+    shardManager.getShardsForTimeRange.mockResolvedValueOnce([])
+    await expect(repo.findById(key)).rejects.toBeInstanceOf(
+      MessageShardUnavailableError,
+    )
+  })
+
+  test("a consistent read only reads the shards a write to the message reaches", async () => {
+    const createdAt = new Date("2026-06-01T00:10:00Z")
+    const shard = makeShardInfo("tr:s1", "s1")
+    const shardManager = {
+      getShardsForTimeRange: vi.fn().mockResolvedValue([shard]),
+      getWriteShardInfo: vi.fn().mockResolvedValue(null),
+      withShardClientForPrimary: vi.fn(
+        (_shard: unknown, query: (client: unknown) => Promise<unknown>) =>
+          query(makeConversationReadClient([])),
+      ),
+      withShardClientForRead: vi.fn(
+        (_shard: unknown, query: (client: unknown) => Promise<unknown>) =>
+          query(makeConversationReadClient([])),
+      ),
+    }
+    const repo = new ShardedMessageRepository(shardManager as never)
+    const key = { id: "msg-1", createdAt, workspaceId: "ws-1" }
+
+    await repo.findById({ ...key, consistentRead: true })
+    expect(shardManager.getShardsForTimeRange).toHaveBeenLastCalledWith(
+      new Date("2026-06-01T00:00:00Z"),
+      new Date("2026-06-01T00:59:59.999Z"),
+    )
+
+    // A plain read still spans createdAt up to now.
+    await repo.findById(key)
+    const [, end] = shardManager.getShardsForTimeRange.mock.lastCall as [
+      Date,
+      Date,
+    ]
+    expect(end.getTime()).toBeGreaterThan(Date.now() - 60 * 60 * 1000)
+  })
+
   test("scopes message lookup by workspaceId", async () => {
     const createdAt = new Date("2026-06-01T00:00:00Z")
     const message = {

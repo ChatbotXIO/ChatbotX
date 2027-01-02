@@ -1469,6 +1469,41 @@ describe("AI credit report command names", () => {
   })
 })
 
+test("conversation intelligence history, issues and reports have distinct CLI commands", () => {
+  const paths = [
+    ["/v1/conversations/{id}/intelligence/history", "GET"],
+    ["/v1/conversations/{id}/intelligence/versions", "GET"],
+    ["/v1/conversations/{id}/intelligence/analysis", "GET"],
+    ["/v1/conversations/{id}/intelligence/issues", "GET"],
+    ["/v1/conversations/{id}/intelligence/issues/{issueId}", "GET"],
+    ["/v1/conversations/{id}/intelligence/issues/{issueId}/events", "GET"],
+    ["/v1/conversations/{id}/intelligence/issues/command", "POST"],
+    ["/v1/conversation-intelligence/reports", "GET"],
+    ["/v1/conversation-intelligence/reports/findings", "GET"],
+    ["/v1/conversation-intelligence/reports/export", "GET"],
+    ["/v1/conversation-intelligence/capabilities", "GET"],
+  ] as const
+  const names = paths.map(([path, method]) =>
+    pathAndMethodToCommandName(path, method),
+  )
+  expect(new Set(names).size).toBe(paths.length)
+  expect(names).toMatchInlineSnapshot(`
+    [
+      "conversations:history:list",
+      "conversations:versions:list",
+      "conversations:analysis:list",
+      "conversations:issues:list",
+      "conversations:issue:get",
+      "conversations:events:list",
+      "conversations:command:add",
+      "conversation-intelligence:reports",
+      "conversation-intelligence:reports-findings",
+      "conversation-intelligence:reports-export",
+      "conversation-intelligence:capabilities",
+    ]
+  `)
+})
+
 describe("pathAndMethodToCommandName — lead status signals", () => {
   // GET and PUT of the destinations share one path: without an override the second is dropped.
   const routes: [string, string, string][] = [

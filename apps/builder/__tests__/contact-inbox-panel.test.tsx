@@ -1,15 +1,21 @@
 // @vitest-environment jsdom
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { NuqsTestingAdapter } from "nuqs/adapters/testing"
 import { act, useEffect } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import { ContactInboxPanel } from "@/features/contacts/contact-inbox-panel"
 import type { UseAutoRefreshContactProfileProps } from "@/features/contacts/hooks/use-auto-refresh-contact-profile"
 import type { ThreadControlView } from "@/features/conversations/utils/thread-control"
+import en from "../messages/en.json"
 
 vi.mock("next-intl", () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => (key: string) =>
+    key === "conversationIntelligence.insights"
+      ? en.conversationIntelligence.insights
+      : key,
+  useFormatter: () => ({ dateTime: () => "formatted-date" }),
 }))
 
 const getContactMock = vi.fn()
@@ -18,8 +24,53 @@ const couponsMock = vi.fn().mockResolvedValue([])
 const appointmentsMock = vi.fn().mockResolvedValue([])
 const sequencesMock = vi.fn().mockResolvedValue({ data: [] })
 const contactTagsMock = vi.fn().mockResolvedValue({ data: [] })
+const intelligenceMock = vi.fn().mockResolvedValue({
+  enabled: true,
+  settingsVersion: 1,
+  canAnalyze: true,
+  episode: null,
+  analysis: null,
+  stale: false,
+  sourceUnavailable: false,
+  preview: {
+    included: 0,
+    characters: 0,
+    firstMessageAt: null,
+    lastMessageAt: null,
+    charge: "usageBased",
+    blockedReason: "empty",
+  },
+})
 vi.mock("@/lib/orpc/query", () => ({
   orpc: {
+    conversationIntelligenceAPI: {
+      getAnalysis: {
+        queryOptions: () => ({
+          queryKey: ["ci-history"],
+          queryFn: () => null,
+          enabled: false,
+        }),
+      },
+      getCapabilities: {
+        queryOptions: () => ({
+          queryKey: ["ci-capabilities"],
+          queryFn: () => ({ canEdit: false, canVerify: false }),
+        }),
+      },
+      listHistory: { key: () => ["ci-episodes"] },
+      listVersions: { key: () => ["ci-versions"] },
+      listIssues: { key: () => ["ci-issues"] },
+      get: {
+        queryOptions: ({
+          input,
+        }: {
+          input: { workspaceId: string; id: string }
+        }) => ({
+          queryKey: ["conversation-intelligence", input.workspaceId, input.id],
+          queryFn: () => intelligenceMock(input),
+        }),
+      },
+    },
     contactsAPIs: {
       listContactTagsAuthenticatedAPI: {
         queryOptions: ({
@@ -108,7 +159,8 @@ vi.mock("@/lib/orpc/query", () => ({
 
 let latestConversations: unknown[] = []
 let seededContact: unknown
-vi.mock("@/features/chat/store/chat-store-provider", () => ({
+vi.mock("@/features/chat/store/chat-store-provider", async () => ({
+  ChatStoreContext: (await import("react")).createContext(undefined),
   useChatStore: <T,>(
     selector: (state: {
       conversations: unknown[]
@@ -316,6 +368,7 @@ describe("ContactInboxPanel", () => {
     appointmentsMock.mockClear()
     sequencesMock.mockClear()
     contactTagsMock.mockClear()
+    intelligenceMock.mockClear()
     tagFieldProps.current = null
     tagFieldProps.mounts = 0
     latestAccordionOnValueChange = undefined
@@ -337,20 +390,96 @@ describe("ContactInboxPanel", () => {
   const render = (
     activeConversationId = "conv-1",
     canOpenBroadcasts?: boolean,
+    searchParams = "",
   ) => {
     act(() => {
       root.render(
-        <QueryClientProvider client={queryClient}>
-          <ContactInboxPanel
-            activeConversationId={activeConversationId}
-            canOpenBroadcasts={canOpenBroadcasts}
-            canViewEmailAndPhone
-            workspaceId="ws-1"
-          />
-        </QueryClientProvider>,
+        <NuqsTestingAdapter hasMemory searchParams={searchParams}>
+          <QueryClientProvider client={queryClient}>
+            <ContactInboxPanel
+              activeConversationId={activeConversationId}
+              canOpenBroadcasts={canOpenBroadcasts}
+              canViewEmailAndPhone
+              workspaceId="ws-1"
+            />
+          </QueryClientProvider>
+        </NuqsTestingAdapter>,
       )
     })
   }
+
+  test("opens on AI Insights while the list shows Needs Attention", async () => {
+    seededContact = makeContact("contact-1", "Jane")
+    getContactMock.mockResolvedValue(seededContact)
+    render("conv-1", undefined, "?needsAttention=true")
+
+    await vi.waitFor(() => {
+      const insights = Array.from(
+        container.querySelectorAll<HTMLButtonElement>("[role=tab]"),
+      ).find((tab) => tab.textContent === "AI Insights")
+      expect(insights?.getAttribute("aria-selected")).toBe("true")
+    })
+  })
+
+  test("turning a filter on forgets the tab picked before it; the next chat opens on AI Insights", async () => {
+    seededContact = makeContact("contact-1", "Jane")
+    getContactMock.mockResolvedValue(seededContact)
+    const tab = (name: string) => {
+      const found = Array.from(
+        container.querySelectorAll<HTMLButtonElement>("[role=tab]"),
+      ).find((item) => item.textContent === name)
+      if (!found) {
+        throw new Error(name)
+      }
+      return found
+    }
+    const order = "orders.inboxPanel.tabs.createOrder"
+    const info = "orders.inboxPanel.tabs.info"
+    render("conv-1")
+    await act(async () => tab(order).click())
+    await act(async () => tab(info).click())
+    render("conv-1", undefined, "?needsAttention=true")
+    render("conv-2", undefined, "?needsAttention=true")
+    await vi.waitFor(() =>
+      expect(tab("AI Insights").getAttribute("aria-selected")).toBe("true"),
+    )
+    // A tab picked while the filter stays on is kept for the next chat.
+    await act(async () => tab(info).click())
+    render("conv-1", undefined, "?needsAttention=true")
+    expect(tab(info).getAttribute("aria-selected")).toBe("true")
+  })
+
+  test("opens AI Insights for the active conversation without starting an analysis", async () => {
+    seededContact = makeContact("contact-1", "Jane")
+    getContactMock.mockResolvedValue(seededContact)
+    render()
+    expect(intelligenceMock).not.toHaveBeenCalled()
+
+    const insights = Array.from(
+      container.querySelectorAll<HTMLButtonElement>("[role=tab]"),
+    ).find((tab) => tab.textContent === "AI Insights")
+    expect(insights).toBeDefined()
+    // The violet sparkles that mark AI Insights.
+    expect(
+      insights?.querySelector("[data-testid=ai-insights-icon]"),
+    ).not.toBeNull()
+    await act(async () => insights?.click())
+
+    await vi.waitFor(() => {
+      expect(insights?.getAttribute("aria-selected")).toBe("true")
+      expect(intelligenceMock).toHaveBeenCalledWith({
+        workspaceId: "ws-1",
+        id: "conv-1",
+      })
+      expect(container.querySelector('[role="status"]')?.textContent).toBe(
+        "empty",
+      )
+      const analyze = Array.from(container.querySelectorAll("button")).find(
+        (button) => button.textContent === "analyzeNow",
+      )
+      expect(analyze?.disabled).toBe(true)
+    })
+  })
 
   test("renders the matching seeded contact at once, then replaces it with the one getContact returns", async () => {
     seededContact = makeContact("contact-1", "Seeded Jane")

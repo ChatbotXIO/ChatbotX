@@ -16,8 +16,11 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { PlusIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import { useQueryStates } from "nuqs"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { CreateContactAppointmentDialog } from "@/features/appointment-management/components/inbox/create-contact-appointment-dialog"
+import { AiInsightsIcon } from "@/features/conversation-intelligence/components/ai-insights-icon"
+import { InsightsPanel } from "@/features/conversation-intelligence/components/insights-panel"
 import { ContactOrdersSection } from "@/features/orders/components/inbox/contact-orders-section"
 import { CreateInboxOrderForm } from "@/features/orders/components/inbox/create-inbox-order-form"
 import { ContactPipelinesSection } from "@/features/pipelines/components/inbox/contact-pipelines-section"
@@ -28,6 +31,7 @@ import UpdateContactSequenceField, {
   type ContactSequence,
 } from "../contact-sequences/update-contact-sequence-field"
 import { useThreadControl } from "../conversations/hooks/use-thread-control"
+import { conversationFilterParsers } from "../conversations/lib/conversation-filter-url"
 import { ContactAdReferralsList } from "./components/contact-ad-referrals-list"
 import { ContactAppointmentsList } from "./components/contact-appointments-list"
 import { ContactBroadcastsList } from "./components/contact-broadcasts-list"
@@ -41,7 +45,7 @@ import { contactDisplayName } from "./lib/contact-display-name"
 import { contactTagsQueryOptions } from "./lib/contact-tags-query"
 import type { GetContactResponse } from "./schema/query"
 
-type PanelTab = "info" | "createOrder"
+type PanelTab = "info" | "createOrder" | "insights"
 
 /** The active tab takes the brand's colour, so a white-label theme carries through. */
 const BRAND_TAB_CLASS =
@@ -120,7 +124,25 @@ export const ContactInboxPanel = ({
     onProfileUpdated,
   })
   const [openAccordionItems, setOpenAccordionItems] = useState<string[]>([])
-  const [panelTab, setPanelTab] = useState<PanelTab>("info")
+  // Opening a chat from Needs Attention or an AI Insights filter shows its insights first.
+  const [attentionFilters] = useQueryStates({
+    needsAttention: conversationFilterParsers.needsAttention,
+    intelligenceOutcomes: conversationFilterParsers.intelligenceOutcomes,
+    intelligencePriorities: conversationFilterParsers.intelligencePriorities,
+  })
+  const insightsFirst = !!(
+    attentionFilters.needsAttention ||
+    attentionFilters.intelligenceOutcomes?.length ||
+    attentionFilters.intelligencePriorities?.length
+  )
+  const insightsFirstRef = useRef(insightsFirst)
+  insightsFirstRef.current = insightsFirst
+  // The tab the agent picked keeps while the same filters stay on.
+  const pickedTab = useRef<PanelTab | null>(null)
+  const filterKey = JSON.stringify(attentionFilters)
+  const [panelTab, setPanelTab] = useState<PanelTab>(
+    insightsFirst ? "insights" : "info",
+  )
 
   const threadControl = useThreadControl(activeConversation)
   const routingSectionKey = t("conversationRouting.panel.title")
@@ -128,6 +150,12 @@ export const ContactInboxPanel = ({
   const isPartnerHandling = threadControl?.state === "standby"
   const isPartnerHandlingRef = useRef(isPartnerHandling)
   isPartnerHandlingRef.current = isPartnerHandling
+
+  // Runs before the switch below, which reads the picked tab.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the filters are the trigger, not an input
+  useEffect(() => {
+    pickedTab.current = null
+  }, [filterKey])
 
   // On conversation switch, collapse every module — but auto-open the routing
   // section when a partner is already handling the thread, so the agent sees
@@ -137,7 +165,9 @@ export const ContactInboxPanel = ({
     setOpenAccordionItems(
       isPartnerHandlingRef.current ? [routingSectionKey] : [],
     )
-    setPanelTab("info")
+    setPanelTab(
+      insightsFirstRef.current ? (pickedTab.current ?? "insights") : "info",
+    )
   }, [activeConversationId, routingSectionKey])
 
   // A handover that lands while the panel is open expands the section too,
@@ -282,7 +312,10 @@ export const ContactInboxPanel = ({
   return (
     <Tabs
       className="w-full gap-2"
-      onValueChange={(value) => setPanelTab(value as PanelTab)}
+      onValueChange={(value) => {
+        pickedTab.current = value as PanelTab
+        setPanelTab(value as PanelTab)
+      }}
       value={panelTab}
     >
       <TabsList className="w-full overflow-hidden px-0 [&>div]:w-full [&>div]:gap-0">
@@ -291,6 +324,10 @@ export const ContactInboxPanel = ({
         </TabsTrigger>
         <TabsTrigger className={BRAND_TAB_CLASS} value="createOrder">
           {t("orders.inboxPanel.tabs.createOrder")}
+        </TabsTrigger>
+        <TabsTrigger className={`${BRAND_TAB_CLASS} gap-1.5`} value="insights">
+          <AiInsightsIcon />
+          {t("conversationIntelligence.insights")}
         </TabsTrigger>
       </TabsList>
       <TabsContent className="flex flex-col gap-2" value="info">
@@ -346,6 +383,15 @@ export const ContactInboxPanel = ({
             workspaceId={workspaceId}
           />
         ) : null}
+      </TabsContent>
+      <TabsContent value="insights">
+        {activeConversationId && (
+          <InsightsPanel
+            conversationId={activeConversationId}
+            key={activeConversationId}
+            workspaceId={workspaceId}
+          />
+        )}
       </TabsContent>
       <TabsContent value="createOrder">
         {contactData?.id && activeConversationId ? (

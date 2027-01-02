@@ -123,10 +123,13 @@ describe("shared Analytics filter row", () => {
     ) => void
     onChange({ channels: ["messenger"], inboxIds: [] })
 
-    expect(mocks.setUrlFilters).toHaveBeenCalledWith({
-      channels: ["messenger"],
-      inboxIds: [],
-    })
+    expect(mocks.setUrlFilters).toHaveBeenCalledWith(
+      {
+        channels: ["messenger"],
+        inboxIds: [],
+      },
+      { history: "replace" },
+    )
   })
 
   test.each([
@@ -142,10 +145,13 @@ describe("shared Analytics filter row", () => {
     ) => void
     onChange({ channels: [], inboxIds: ["1"] })
 
-    expect(mocks.setUrlFilters).toHaveBeenCalledWith({
-      channels: [],
-      inboxIds: ["1"],
-    })
+    expect(mocks.setUrlFilters).toHaveBeenCalledWith(
+      {
+        channels: [],
+        inboxIds: ["1"],
+      },
+      { history: "replace" },
+    )
   })
 
   test("with zero inboxes it still renders the full row (the pickers disabled by the view)", async () => {

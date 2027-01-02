@@ -17,7 +17,9 @@ import {
 // fails here instead of in the browser.
 vi.mock("@tanstack/react-query", () => ({
   useInfiniteQuery: () => ({ data: undefined, isPending: true }),
-  useQuery: () => ({ data: undefined }),
+  // Conversation Intelligence is on, so the Needs Attention item is shown.
+  useQuery: (options: { settings?: boolean }) =>
+    options?.settings ? { data: { enabled: true } } : { data: undefined },
 }))
 const queryOptions = { infiniteOptions: () => ({}), queryOptions: () => ({}) }
 vi.mock("@/lib/orpc/query", () => ({
@@ -27,6 +29,9 @@ vi.mock("@/lib/orpc/query", () => ({
       privateListManagedChannelPostsAPI: queryOptions,
     },
     tagsAPI: { privateListWorkspaceTagOptionsAPI: queryOptions },
+    conversationIntelligenceAPI: {
+      getSettings: { queryOptions: () => ({ settings: true }) },
+    },
   },
 }))
 vi.mock("@/hooks/routing", () => ({ useWorkspaceId: () => "ws-1" }))
@@ -165,6 +170,7 @@ describe("filter toolbar on the real primitives", () => {
       "Source",
       "Tasks: All",
       "Filter by tags",
+      "Needs Attention",
     ])
     for (const button of buttons) {
       expect(button.getAttribute("tabindex")).not.toBe("-1")
@@ -396,6 +402,7 @@ describe("filter toolbar on the real primitives", () => {
       "Source",
       "Tasks: All",
       "Filter by tags",
+      "Needs Attention",
     ])
     // No empty slot is left where Phone and Email would be.
     const group = document.querySelector('[aria-label="Quick filters"]')

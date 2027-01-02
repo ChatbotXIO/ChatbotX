@@ -1,4 +1,18 @@
+import {
+  getRealtimeMemberRevokedKey,
+  getRealtimeStreamKey,
+} from "@chatbotx.io/realtime-protocol"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import {
+  flushAllPendingWorkspaceRealtimeEvents,
+  queueWorkspaceRealtimeEvent,
+  resetRealtimePublishStateForTests,
+  revokeWorkspaceMemberRealtimeConnections,
+} from "../src/platform/realtime-broadcast"
+import {
+  markRealtimeMemberRevoked,
+  publishRealtimeStreamRecord,
+} from "../src/platform/realtime-stream-publisher"
 
 const {
   connect,
@@ -84,19 +98,10 @@ beforeEach(() => {
   xtrim.mockReturnValue({ exec, xadd, xtrim })
 })
 
-afterEach(async () => {
-  const { resetRealtimePublishStateForTests } = await import(
-    "../src/platform/realtime-broadcast"
-  )
-  resetRealtimePublishStateForTests()
-  vi.resetModules()
-})
+afterEach(resetRealtimePublishStateForTests)
 
 describe("realtime stream publisher Redis connection", () => {
   test("creates a lazy connection with fail-fast command options", async () => {
-    const { publishRealtimeStreamRecord } = await import(
-      "../src/platform/realtime-stream-publisher"
-    )
     exec.mockResolvedValue([
       [null, "1-0"],
       [null, 0],
@@ -127,9 +132,6 @@ describe("realtime stream publisher Redis connection", () => {
       [null, "1-0"],
       [null, 0],
     ])
-    const { publishRealtimeStreamRecord } = await import(
-      "../src/platform/realtime-stream-publisher"
-    )
 
     const publish = publishRealtimeStreamRecord({
       event: typingEvent,
@@ -169,9 +171,6 @@ describe("realtime stream publisher Redis connection", () => {
       [null, 0],
     ])
     vi.useFakeTimers()
-    const { publishRealtimeStreamRecord } = await import(
-      "../src/platform/realtime-stream-publisher"
-    )
 
     const publish = publishRealtimeStreamRecord({
       event: typingEvent,
@@ -191,10 +190,6 @@ describe("realtime stream publisher Redis connection", () => {
   })
 
   test("retries a failed stream append and succeeds on its second attempt", async () => {
-    // Load after `vi.resetModules()` to isolate the module-scoped Redis client.
-    const { publishRealtimeStreamRecord } = await import(
-      "../src/platform/realtime-stream-publisher"
-    )
     exec.mockRejectedValueOnce(new Error("ECONNRESET")).mockResolvedValue([
       [null, "1-0"],
       [null, 0],
@@ -219,9 +214,6 @@ describe("realtime stream publisher Redis connection", () => {
   })
 
   test("does not retry an xadd command timeout because the append may have succeeded", async () => {
-    const { publishRealtimeStreamRecord } = await import(
-      "../src/platform/realtime-stream-publisher"
-    )
     const timeout = new Error("Command timed out")
     exec.mockRejectedValueOnce(timeout)
 
@@ -239,9 +231,6 @@ describe("realtime stream publisher Redis connection", () => {
   })
 
   test("does not retry or double-append when the post-append trim fails", async () => {
-    const { publishRealtimeStreamRecord } = await import(
-      "../src/platform/realtime-stream-publisher"
-    )
     const trimError = new Error("trim failed")
     exec.mockResolvedValue([
       [null, "1-0"],
@@ -265,10 +254,6 @@ describe("realtime stream publisher Redis connection", () => {
   })
 
   test("throws the last stream append error after retries are exhausted", async () => {
-    // Load after `vi.resetModules()` to isolate the module-scoped Redis client.
-    const { publishRealtimeStreamRecord } = await import(
-      "../src/platform/realtime-stream-publisher"
-    )
     const failure = new Error("ECONNREFUSED")
     exec.mockRejectedValue(failure)
     vi.useFakeTimers()
@@ -288,10 +273,6 @@ describe("realtime stream publisher Redis connection", () => {
   })
 
   test("logs instead of hanging when xadd rejects during a fire-and-forget publish", async () => {
-    const {
-      queueWorkspaceRealtimeEvent,
-      flushAllPendingWorkspaceRealtimeEvents,
-    } = await import("../src/platform/realtime-broadcast")
     exec.mockRejectedValue(new Error("ECONNREFUSED"))
 
     queueWorkspaceRealtimeEvent("ws-1", typingEvent)
@@ -309,13 +290,6 @@ describe("realtime stream publisher Redis connection", () => {
   })
 
   test("advances a revoke marker through an atomic compare-and-set", async () => {
-    const { getRealtimeMemberRevokedKey } = await import(
-      "@chatbotx.io/realtime-protocol"
-    )
-    const { markRealtimeMemberRevoked } = await import(
-      "../src/platform/realtime-stream-publisher"
-    )
-
     await markRealtimeMemberRevoked("ws-1", "user-1", 2000)
     await markRealtimeMemberRevoked("ws-1", "user-1", 1000)
 
@@ -339,12 +313,6 @@ describe("realtime stream publisher Redis connection", () => {
   })
 
   test("appends with the Redis stream retention arguments", async () => {
-    const { getRealtimeStreamKey } = await import(
-      "@chatbotx.io/realtime-protocol"
-    )
-    const { revokeWorkspaceMemberRealtimeConnections } = await import(
-      "../src/platform/realtime-broadcast"
-    )
     exec.mockResolvedValue([
       [null, "1-0"],
       [null, 0],

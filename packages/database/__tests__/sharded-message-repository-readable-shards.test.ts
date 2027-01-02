@@ -120,3 +120,21 @@ describe("ShardedMessageRepository readable shards of a listing", () => {
     expect([...new Set(readFrom)].sort()).toEqual(["a", "w"])
   })
 })
+
+test("Insights rejects a partial shard result even when another shard matches", async () => {
+  const a = entry("a"),
+    other = entry("b")
+  const { repository } = setup({ cached: [a, other], write: null })
+  const refs = ["1", "2"].map((id) => ({ id, createdAt: new Date(0) }))
+  a.client.select.mockReturnValue({ from: () => ({ where: async () => refs }) })
+  other.client.select.mockImplementation(() => {
+    throw new Error("offline")
+  })
+  await expect(repository.findManyForIntelligence("1", refs)).rejects.toThrow()
+  other.client.select.mockReturnValue({
+    from: () => ({ where: async () => [] }),
+  })
+  expect(await repository.findManyForIntelligence("1", refs)).toEqual(refs)
+  a.client.select.mockReturnValue({ from: () => ({ where: async () => [] }) })
+  expect(await repository.findManyForIntelligence("1", refs)).toEqual([])
+})

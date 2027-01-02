@@ -110,6 +110,7 @@ import {
   withCreatedAt,
   withPrimaryKeyCollisionRecovery,
 } from "./primary-key-collision"
+import { wasIntelligenceSource } from "./source-change"
 import {
   planBatchConversationFloors,
   planConversationFloors,
@@ -310,6 +311,10 @@ export const buildMessagesByRefsQuery = (
     )
 }
 
+const textChange = {
+  sourceChanged: sql<boolean>`(${wasIntelligenceSource}) AND old.text IS DISTINCT FROM new.text`,
+}
+
 export class ShardedMessageRepository implements IMessageRepository {
   private readonly shardManager: MessageShardConnectionManager
   private readonly distributedLock: DistributedLock
@@ -485,6 +490,43 @@ export class ShardedMessageRepository implements IMessageRepository {
     } catch (error) {
       throw this.toStorageError(action, error)
     }
+  }
+
+  async findManyForIntelligence(workspaceId: string, refs: MessageRef[]) {
+    if (!refs.length) {
+      return []
+    }
+    const match = or(
+      ...refs.map((ref) =>
+        and(
+          eq(messageModel.id, ref.id),
+          matchesCreatedAt(messageModel.createdAt, ref.createdAt),
+        ),
+      ),
+    )
+    const pages = await this.onReadableShards(
+      "intelligence-sources",
+      workspaceId,
+      async (client) =>
+        await client
+          .select({
+            id: messageModel.id,
+            conversationId: messageModel.conversationId,
+            createdAt: messageModel.createdAt,
+            senderType: messageModel.senderType,
+            messageType: messageModel.messageType,
+            type: messageModel.type,
+            text: messageModel.text,
+            deletedAt: messageModel.deletedAt,
+            sendError: messageModel.sendError,
+          })
+          .from(messageModel)
+          .where(and(eq(messageModel.workspaceId, workspaceId), match)),
+    )
+    if (!pages.length) {
+      throw new MessageShardUnavailableError("No readable message shards")
+    }
+    return pages.flat()
   }
 
   private groupAttachmentsByMessage(
@@ -1036,6 +1078,7 @@ export class ShardedMessageRepository implements IMessageRepository {
             ),
           )
           .returning({
+            ...(caller === "updateTextBySourceId" ? textChange : {}),
             conversationId: messageModel.conversationId,
             id: messageModel.id,
           })
@@ -1167,6 +1210,7 @@ export class ShardedMessageRepository implements IMessageRepository {
               ),
             )
             .returning({
+              ...(typeof patch.text === "string" ? textChange : {}),
               conversationId: messageModel.conversationId,
               id: messageModel.id,
             })
@@ -1386,6 +1430,7 @@ export class ShardedMessageRepository implements IMessageRepository {
               ),
             )
             .returning({
+              sourceChanged: wasIntelligenceSource,
               conversationId: messageModel.conversationId,
               id: messageModel.id,
             })
@@ -1415,7 +1460,7 @@ export class ShardedMessageRepository implements IMessageRepository {
     id: string,
     workspaceId: string,
     createdAt: Date,
-  ): Promise<{ id: string }[]> {
+  ): Promise<{ id: string; conversationId: string }[]> {
     const shards = await this.getShardsForRange(createdAt, createdAt)
     if (shards.length === 0) {
       return []
@@ -1434,9 +1479,13 @@ export class ShardedMessageRepository implements IMessageRepository {
               matchesCreatedAt(messageModel.createdAt, createdAt),
             ),
           )
-          .returning({ id: messageModel.id })
+          .returning({
+            conversationId: messageModel.conversationId,
+            sourceChanged: wasIntelligenceSource,
+            id: messageModel.id,
+          })
         if (rows.length > 0) {
-          return rows as { id: string }[]
+          return rows
         }
       } catch (error) {
         logger.warn(
@@ -1473,7 +1522,10 @@ export class ShardedMessageRepository implements IMessageRepository {
                 matchesCreatedAt(messageModel.createdAt, createdAt),
               ),
             )
-            .returning({ id: messageModel.id })
+            .returning({
+              sourceChanged: wasIntelligenceSource,
+              id: messageModel.id,
+            })
         }),
     )
     return perShard.flat()
@@ -1609,10 +1661,14 @@ export class ShardedMessageRepository implements IMessageRepository {
     )
 
     const attachmentPaths = new Set<string>()
+    const changed = new Set<string>()
     let firstError: unknown = null
     for (const result of results) {
       if (result.status === "fulfilled") {
-        for (const path of result.value) {
+        for (const id of result.value.changed) {
+          changed.add(id)
+        }
+        for (const path of result.value.attachmentPaths) {
           attachmentPaths.add(path)
         }
         continue
@@ -1633,7 +1689,10 @@ export class ShardedMessageRepository implements IMessageRepository {
       )
     }
 
-    return { attachmentPaths: [...attachmentPaths] }
+    return {
+      attachmentPaths: [...attachmentPaths],
+      changedConversationIds: [...changed],
+    }
   }
 
   /**
@@ -2112,48 +2171,68 @@ export class ShardedMessageRepository implements IMessageRepository {
     id,
     createdAt,
     conversationId,
+    consistentRead,
     workspaceId,
   }: FindMessageByIdParams): Promise<MessageWithAttachments | null> {
-    const shards = await this.getConversationReadShards(createdAt, workspaceId)
+    // A consistent read confirms a write: read the shards updateAcrossShards
+    // writes, so a failing shard that cannot hold the row does not fail it.
+    const shards = consistentRead
+      ? this.mergeWriteShard(
+          await this.getShardsForRange(createdAt, createdAt),
+          await this.shardManager.getWriteShardInfo(workspaceId),
+        )
+      : await this.getConversationReadShards(createdAt, workspaceId)
     if (shards.length === 0) {
+      if (consistentRead) {
+        throw new MessageShardUnavailableError("No readable message shards")
+      }
       return null
+    }
+
+    const query = async (shardClient: MessageShardDatabaseClient) => {
+      const [message] = await shardClient
+        .select()
+        .from(messageModel)
+        .where(
+          and(
+            eq(messageModel.id, id),
+            matchesCreatedAt(messageModel.createdAt, createdAt),
+            eq(messageModel.workspaceId, workspaceId),
+            conversationId
+              ? eq(messageModel.conversationId, conversationId)
+              : undefined,
+          ),
+        )
+        .limit(1)
+
+      if (!message) {
+        return null
+      }
+
+      const attachments = await this.queryAttachmentsForMessages(shardClient, [
+        message,
+      ])
+      return { ...message, attachments } as MessageWithAttachments
     }
 
     for (const shardInfo of shards) {
       try {
-        const found = await this.shardManager.withShardClientForRead(
-          shardInfo.shard,
-          async (shardClient) => {
-            const [message] = await shardClient
-              .select()
-              .from(messageModel)
-              .where(
-                and(
-                  eq(messageModel.id, id),
-                  matchesCreatedAt(messageModel.createdAt, createdAt),
-                  eq(messageModel.workspaceId, workspaceId),
-                  conversationId
-                    ? eq(messageModel.conversationId, conversationId)
-                    : undefined,
-                ),
-              )
-              .limit(1)
-
-            if (!message) {
-              return null
-            }
-
-            const attachments = await this.queryAttachmentsForMessages(
-              shardClient,
-              [message],
+        const found = consistentRead
+          ? await this.shardManager.withShardClientForPrimary(
+              shardInfo.shard,
+              query,
             )
-            return { ...message, attachments } as MessageWithAttachments
-          },
-        )
+          : await this.shardManager.withShardClientForRead(
+              shardInfo.shard,
+              query,
+            )
         if (found) {
           return found
         }
       } catch (error) {
+        if (consistentRead) {
+          throw this.toStorageError("findById", error)
+        }
         logger.warn(
           { err: error, shardId: shardInfo.shard.id },
           "Shard query failed in findById",

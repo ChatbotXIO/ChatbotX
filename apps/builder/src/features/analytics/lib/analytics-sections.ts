@@ -16,6 +16,11 @@ type AnalyticsSectionDefinition = {
  */
 export const ANALYTICS_SECTIONS = [
   {
+    id: "conversationIntelligence",
+    segment: "conversation-intelligence",
+    showsSharedFilters: true,
+  },
+  {
     id: "contacts",
     segment: "contacts",
     showsSharedFilters: true,
