@@ -981,7 +981,12 @@ export const contactInboxRepository = {
    * query.
    */
   async listAdEligibleInboxesByContacts(
-    input: { workspaceId: string; contactIds: string[] },
+    input: {
+      workspaceId: string
+      contactIds: string[]
+      /** Channels whose chats are listed whether or not an ad reached them. */
+      unfilteredChannels?: ReadonlySet<AdsConversionChannel>
+    },
     tx: DatabaseClient = db,
   ): Promise<AdEligibleInboxByContactRow[]> {
     if (input.contactIds.length === 0) {
@@ -1009,7 +1014,9 @@ export const contactInboxRepository = {
             and(
               inArray(contactInboxModel.contactId, input.contactIds),
               eq(contactInboxModel.channel, config.channel),
-              ...config.referralConditions(),
+              ...(input.unfilteredChannels?.has(config.channel)
+                ? []
+                : config.referralConditions()),
             ),
           )
 

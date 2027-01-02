@@ -5,7 +5,6 @@ export const ecommerceSettingsSections = z.enum([
   "payments",
   "shipping",
   "checkout",
-  "adSignals",
   "shopify",
   "woocommerce",
 ])
@@ -18,10 +17,11 @@ export type EcommerceSettingsSection = z.infer<typeof ecommerceSettingsSections>
 export const externalStoreHiddenSections: readonly EcommerceSettingsSection[] =
   ["payments", "shipping"]
 
-/** Old section addresses and the section that holds them now. */
-export const movedEcommerceSettingsSections: Readonly<
-  Record<string, EcommerceSettingsSection>
-> = {
-  // The confirmation templates are part of the checkout's order confirmation.
-  orderMessages: "checkout",
-}
+/** Old section addresses and the workspace path that holds them now. */
+export const movedEcommerceSettingsSections: Readonly<Record<string, string>> =
+  {
+    // The confirmation templates are part of the checkout's order confirmation.
+    orderMessages: "ecommerce-settings/checkout",
+    // Meta order events are Auto send rules.
+    adSignals: "conversions/sources",
+  }

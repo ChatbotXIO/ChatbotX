@@ -55,6 +55,7 @@ const rule = (
     valueSource: "none",
     value: null,
     currency: null,
+    audience: "adAttributed",
     ...overrides,
   }) as never
 
@@ -158,7 +159,11 @@ describe("queries", () => {
 
     expect(mocks.listAdEligibleInboxesByContacts).toHaveBeenCalledTimes(1)
     expect(mocks.listAdEligibleInboxesByContacts).toHaveBeenCalledWith(
-      { workspaceId: "1", contactIds: ["9"] },
+      {
+        workspaceId: "1",
+        contactIds: ["9"],
+        unfilteredChannels: new Set(),
+      },
       tx,
     )
     expect(mocks.findAttributionsByAdReferral.mock.calls[0]?.[1]).toBe(tx)

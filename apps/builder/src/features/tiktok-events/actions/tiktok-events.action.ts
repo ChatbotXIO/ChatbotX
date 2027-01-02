@@ -1,9 +1,15 @@
 "use server"
 
 import { tiktokEventsService } from "@chatbotx.io/business"
+import { ChatbotXException } from "@chatbotx.io/business/errors"
+import { getTranslations } from "next-intl/server"
 import { workspaceIdrequestParams } from "@/features/common/schema"
-import { assertWorkspaceSuperAdmin } from "@/lib/auth/assert-workspace-super-admin"
 import {
+  assertSuperAdminPermission,
+  assertWorkspaceSuperAdmin,
+} from "@/lib/auth/assert-workspace-super-admin"
+import {
+  adsActionClient,
   workspaceActionClient,
   workspaceActionClientAllowExpired,
 } from "@/lib/safe-action"
@@ -32,9 +38,35 @@ export const connectTiktokEventsAction = workspaceActionClient
 
 export const updateTiktokEventsAction = workspaceActionClient
   .bindArgsSchemas(workspaceIdrequestParams)
-  .inputSchema(updateTiktokEventsRequest)
+  .inputSchema(updateTiktokEventsRequest.pick({ testEventCode: true }))
   .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput }) => {
     await assertWorkspaceSuperAdmin(workspaceId)
+    return await tiktokEventsService.update({ ...parsedInput, workspaceId })
+  })
+
+/**
+ * Whether Inbox orders are reported: also needs the `ads` permission, and a
+ * support session (synthetic super admin, invariant 19) is refused, since it
+ * decides what is sent to TikTok.
+ */
+export const updateTiktokOrderPurchaseAction = adsActionClient
+  .bindArgsSchemas(workspaceIdrequestParams)
+  .inputSchema(
+    updateTiktokEventsRequest.pick({
+      orderPurchaseEnabled: true,
+      sendAllOrders: true,
+    }),
+  )
+  .action(async ({ bindArgsParsedInputs: [workspaceId], parsedInput, ctx }) => {
+    if (ctx.isSupportSession) {
+      const t = await getTranslations()
+      throw new ChatbotXException(
+        t("tiktokEvents.errors.supportSession"),
+        "tiktokEventsSupportSession",
+        403,
+      )
+    }
+    await assertSuperAdminPermission(ctx.workspaceMemberPermissions)
     return await tiktokEventsService.update({ ...parsedInput, workspaceId })
   })
 

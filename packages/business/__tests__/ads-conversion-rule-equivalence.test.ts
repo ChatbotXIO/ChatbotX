@@ -1,7 +1,8 @@
 import { describe, expect, test } from "vitest"
+import { supportedAudiencesByChannel } from "../src/ads-conversion/rule-audience"
 import {
   ruleEquivalenceKey,
-  ruleTriggerKey,
+  ruleTriggersOverlap,
 } from "../src/ads-conversion/rule-equivalence"
 import {
   duplicateTriggerEvents,
@@ -17,6 +18,7 @@ const rule = (overrides: Record<string, unknown> = {}) => ({
   value: null,
   currency: null,
   frequency: "oncePerDay" as const,
+  audience: "adAttributed" as const,
   ...overrides,
 })
 
@@ -43,26 +45,81 @@ describe("ruleEquivalenceKey", () => {
     ],
     ["fixed value", { valueSource: "fixed", value: "5", currency: "USD" }],
     ["frequency", { frequency: "everyOccurrence" }],
+    ["audience", { audience: "everyone" }],
   ])("a different %s is a different rule", (_label, change) => {
     expect(ruleEquivalenceKey(rule(change))).not.toBe(
       ruleEquivalenceKey(rule()),
     )
   })
 
-  test("the duplicate warning key ignores the frequency too: both rules would still send", () => {
-    expect(ruleTriggerKey(rule({ frequency: "everyOccurrence" }))).toBe(
-      ruleTriggerKey(rule()),
-    )
+  test("order sources are part of the rule: a set", () => {
+    const orders = (sources?: string[]) =>
+      ruleEquivalenceKey(
+        rule({
+          trigger: {
+            type: "orderStatus",
+            statuses: ["orderPaid"],
+            ...(sources && { sources }),
+          },
+        }),
+      )
+    expect(orders(["api", "manual"])).toBe(orders(["manual", "api", "api"]))
+    expect(orders(["manual"])).not.toBe(orders())
+    expect(orders(["manual"])).not.toBe(orders(["webshop"]))
   })
 
-  test("the duplicate warning key ignores the value, the equivalence key does not", () => {
+  test("a duplicate warning ignores the frequency and the value: both rules would still send", () => {
     const withValue = rule({
       valueSource: "fixed",
       value: "5",
       currency: "USD",
     })
-    expect(ruleTriggerKey(withValue)).toBe(ruleTriggerKey(rule()))
+    expect(
+      ruleTriggersOverlap(rule({ frequency: "everyOccurrence" }), rule()),
+    ).toBe(true)
+    expect(ruleTriggersOverlap(withValue, rule())).toBe(true)
     expect(ruleEquivalenceKey(withValue)).not.toBe(ruleEquivalenceKey(rule()))
+  })
+
+  const orderRule = (sources?: string[]) =>
+    rule({
+      trigger: {
+        type: "orderStatus",
+        statuses: ["orderPaid"],
+        ...(sources && { sources }),
+      },
+    })
+  const everySource = ["webshop", "api", "manual", "shopify", "woocommerce"]
+
+  test("absent, empty and every source listed are the same rule", () => {
+    const unrestricted = ruleEquivalenceKey(orderRule())
+    expect(ruleEquivalenceKey(orderRule([]))).toBe(unrestricted)
+    expect(ruleEquivalenceKey(orderRule(everySource))).toBe(unrestricted)
+  })
+
+  test.each([
+    ["unrestricted and Inbox only", undefined, ["manual"], true],
+    ["every source listed and Inbox only", everySource, ["manual"], true],
+    ["intersecting sources", ["manual", "api"], ["api", "webshop"], true],
+    ["disjoint sources", ["manual"], ["webshop"], false],
+  ])("order rules overlap when a source is shared: %s", (_case, first, second, overlaps) => {
+    expect(ruleTriggersOverlap(orderRule(first), orderRule(second))).toBe(
+      overlaps,
+    )
+    expect(ruleTriggersOverlap(orderRule(second), orderRule(first))).toBe(
+      overlaps,
+    )
+  })
+
+  test("order rules of different statuses never overlap", () => {
+    expect(
+      ruleTriggersOverlap(
+        orderRule(),
+        rule({
+          trigger: { type: "orderStatus", statuses: ["orderAccepted"] },
+        }),
+      ),
+    ).toBe(false)
   })
 
   test("order totals ignore a legacy rule currency because the order supplies it", () => {
@@ -96,6 +153,7 @@ const filter = {
     "orderStatus",
     "contactInfoProvided",
   ]),
+  supportedAudiences: new Set(["adAttributed", "everyone"] as const),
 }
 
 describe("suggestFromOtherDestinations", () => {
@@ -110,11 +168,28 @@ describe("suggestFromOtherDestinations", () => {
     ])
   })
 
+  test("a suggestion carries its audience, and one the target cannot be offered is dropped", () => {
+    const rows = [row("a"), row("b", { audience: "everyone" })]
+
+    expect(
+      suggestFromOtherDestinations(rows, filter)
+        .map((s) => s.audience)
+        .sort(),
+    ).toEqual(["adAttributed", "everyone"])
+    expect(
+      suggestFromOtherDestinations(rows, {
+        ...filter,
+        supportedAudiences: supportedAudiencesByChannel.whatsapp,
+      }).map((s) => s.audience),
+    ).toEqual(["adAttributed"])
+  })
+
   test("a starter suggestion is oncePerDay", () => {
     expect(
       starterSuggestionsFor({
         ownKeys: new Set(),
         supportedTriggerTypes: new Set(["contactReplied"]),
+        supportedAudiences: filter.supportedAudiences,
       }).map((s) => s.frequency),
     ).toEqual(["oncePerDay"])
   })
@@ -123,6 +198,7 @@ describe("suggestFromOtherDestinations", () => {
     const [purchase] = starterSuggestionsFor({
       ownKeys: new Set(),
       supportedTriggerTypes: new Set(["orderStatus"]),
+      supportedAudiences: filter.supportedAudiences,
     })
     expect(purchase).toMatchObject({
       valueSource: "orderTotal",

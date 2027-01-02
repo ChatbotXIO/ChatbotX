@@ -90,6 +90,7 @@ const storedRule = {
   enabled: true,
   valueSource: "none" as const,
   frequency: "oncePerDay" as const,
+  audience: "adAttributed" as const,
   value: null,
   currency: null,
   createdById: null,
@@ -592,6 +593,26 @@ describe("batchCreate", () => {
     expect(created?.status).toBe("created")
   })
 
+  test("an every-customer rule is rejected on a destination that only serves ad customers", async () => {
+    mocks.resolveRuleDestination.mockResolvedValue(
+      destination("meta:whatsapp:1", { channel: "whatsapp" }),
+    )
+
+    for (const dryRun of [true, false]) {
+      const [result] = await batchCreate({
+        workspaceId: "1",
+        rule: { ...rule, audience: "everyone" },
+        destinationKeys: ["meta:whatsapp:1"],
+        dryRun,
+      })
+      expect(result).toMatchObject({
+        status: "rejected",
+        error: { code: "audienceNotSupported" },
+      })
+    }
+    expect(mocks.create).not.toHaveBeenCalled()
+  })
+
   test("a destination that fails unexpectedly is that destination's rejected result and the others still run", async () => {
     mocks.resolveRuleDestination
       .mockResolvedValueOnce(
@@ -799,6 +820,7 @@ describe("suggestRulesForDestination", () => {
     value: null,
     currency: null,
     frequency: "oncePerDay" as const,
+    audience: "adAttributed" as const,
     ...overrides,
   })
   const readCount = () =>

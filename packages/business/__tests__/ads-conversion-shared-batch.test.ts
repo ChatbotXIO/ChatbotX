@@ -130,6 +130,21 @@ describe("insertPendingConversionEvents", () => {
     ).toEqual(["touch-1", null])
   })
 
+  test("an organic row is left out of the touch lookup and stored with no touch", async () => {
+    await insertPendingConversionEvents(
+      [event("a"), event("b", { adId: null })],
+      tx,
+    )
+
+    expect(mocks.findAttributedTouchIds.mock.calls[0]?.[0].pins).toEqual([
+      { contactInboxId: "ci-a", clickId: null, adId: "ad-1" },
+    ])
+    const rows = mocks.insertManyIgnoreDuplicate.mock.calls[0]?.[0]
+    expect(rows[1]).toEqual(
+      expect.objectContaining({ adId: null, referralEventId: null }),
+    )
+  })
+
   test("no rows cost no query", async () => {
     await expect(insertPendingConversionEvents([], tx)).resolves.toEqual([])
 

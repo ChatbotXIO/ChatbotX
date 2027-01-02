@@ -11,12 +11,14 @@ import {
   isAdReferralChannel,
   perChannelIntegrationIdsOrNull,
 } from "./channel-fields"
+import { supportedAudiencesByChannel } from "./rule-audience"
 import type { AdsInsertValues } from "./shared"
 
 /**
- * An ad-attributed contact inbox that rules credit an event to, with the
- * attribution a conversion row needs. Resolved for the evaluators that start
- * from a contact (order status, contact info) rather than from one inbox.
+ * A contact inbox that rules credit an event to, with the attribution a
+ * conversion row needs (all null when no ad reached the chat, which only an
+ * `everyone` rule accepts). Resolved for the evaluators that start from a
+ * contact (order status, contact info) rather than from one inbox.
  */
 export type RuleEventTarget = {
   channel: AdEligibleInboxChannel
@@ -39,6 +41,8 @@ const ruleTargetsIntegration = (
   rule[ADS_INTEGRATION_FK_BY_CHANNEL[inbox.channel]] === inbox.integrationId
 
 type Attribution = Pick<RuleEventTarget, "adId" | "ctwaClid" | "wabaId">
+
+const noAttribution: Attribution = { adId: null, ctwaClid: null, wabaId: null }
 
 type AttributionCandidate = {
   channel: AdEligibleInboxChannel
@@ -162,13 +166,14 @@ async function resolveAttributions(
 }
 
 /**
- * The ad-attributed contact inboxes of each contact that at least one of `rules`
- * targets: the ad-eligible inboxes of every contact come from one batched query
- * (the same one the tag fan-out uses), then the attribution of every inbox with
- * a matching rule comes from one query per channel (never one per chat). A
- * contact that never came from an ad has no target. `contactInboxId` narrows
- * every contact to that one chat (an occurrence that happened in a specific
- * conversation).
+ * The contact inboxes of each contact that at least one of `rules` can send for:
+ * an `adAttributed` rule only the chats an ad reached, an `everyone` rule every
+ * chat of its destination. The ad-eligible inboxes of every contact come from
+ * one batched query (the same one the tag fan-out uses), then the attribution of
+ * every inbox with a matching rule comes from one query per channel (never one
+ * per chat). `contactInboxId` narrows every contact to that one chat (an
+ * occurrence that happened in a specific conversation);
+ * `everyoneContactInboxId` narrows only the `everyone` rules.
  */
 export async function resolveRuleEventTargetsByContact(
   input: {
@@ -176,17 +181,31 @@ export async function resolveRuleEventTargetsByContact(
     contactIds: string[]
     rules: AdsConversionRuleModel[]
     contactInboxId?: string
+    everyoneContactInboxId?: string
   },
   tx?: DatabaseClient,
 ): Promise<Map<string, RuleEventTarget[]>> {
-  const { workspaceId, contactIds, rules, contactInboxId } = input
+  const { workspaceId, contactIds, contactInboxId, everyoneContactInboxId } =
+    input
+  // A stored rule its channel cannot serve sends for nobody.
+  const rules = input.rules.filter((rule) =>
+    supportedAudiencesByChannel[rule.channel].has(rule.audience),
+  )
   const targetsByContact = new Map<string, RuleEventTarget[]>()
   if (rules.length === 0 || contactIds.length === 0) {
     return targetsByContact
   }
 
   const inboxes = await contactInboxRepository.listAdEligibleInboxesByContacts(
-    { workspaceId, contactIds },
+    {
+      workspaceId,
+      contactIds,
+      unfilteredChannels: new Set(
+        rules
+          .filter((rule) => rule.audience === "everyone")
+          .map((rule) => rule.channel),
+      ),
+    },
     tx,
   )
   const scoped = inboxes.flatMap((inbox) => {
@@ -196,8 +215,13 @@ export async function resolveRuleEventTargetsByContact(
     ) {
       return []
     }
-    const scopedRules = rules.filter((rule) =>
-      ruleTargetsIntegration(rule, inbox),
+    const otherChat =
+      everyoneContactInboxId !== undefined &&
+      inbox.contactInboxId !== everyoneContactInboxId
+    const scopedRules = rules.filter(
+      (rule) =>
+        ruleTargetsIntegration(rule, inbox) &&
+        !(otherChat && rule.audience === "everyone"),
     )
     return scopedRules.length === 0 ? [] : [{ inbox, scopedRules }]
   })
@@ -220,15 +244,18 @@ export async function resolveRuleEventTargetsByContact(
         contactInboxId: inbox.contactInboxId,
       }),
     )
-    if (attribution) {
+    const targetRules = attribution
+      ? scopedRules
+      : scopedRules.filter((rule) => rule.audience === "everyone")
+    if (targetRules.length > 0) {
       targetsByContact.set(inbox.contactId, [
         ...(targetsByContact.get(inbox.contactId) ?? []),
         {
           channel: inbox.channel,
           integrationId: inbox.integrationId,
           contactInboxId: inbox.contactInboxId,
-          ...attribution,
-          rules: scopedRules,
+          ...(attribution ?? noAttribution),
+          rules: targetRules,
         },
       ])
     }
@@ -236,12 +263,13 @@ export async function resolveRuleEventTargetsByContact(
   return targetsByContact
 }
 
-/** The ad-attributed contact inboxes of one contact; see `resolveRuleEventTargetsByContact`. */
+/** The targets of one contact; see `resolveRuleEventTargetsByContact`. */
 export async function resolveRuleEventTargets(
   input: {
     workspaceId: string
     contactId: string
     rules: AdsConversionRuleModel[]
+    everyoneContactInboxId?: string
   },
   tx?: DatabaseClient,
 ): Promise<RuleEventTarget[]> {
@@ -250,6 +278,7 @@ export async function resolveRuleEventTargets(
       workspaceId: input.workspaceId,
       contactIds: [input.contactId],
       rules: input.rules,
+      everyoneContactInboxId: input.everyoneContactInboxId,
     },
     tx,
   )

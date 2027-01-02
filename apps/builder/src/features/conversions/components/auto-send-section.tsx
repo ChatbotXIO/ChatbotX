@@ -25,9 +25,8 @@ const SKELETON_ROWS = ["a", "b", "c"]
 
 /**
  * Auto send: every rule as a sentence with its on/off switch and what it did in
- * the last 30 days, narrowed to one destination when the URL names one. The
- * eligibility note belongs here only: manual, import, API and in-store sends
- * never need an ad click.
+ * the last 30 days, narrowed to one destination when the URL names one. Who a
+ * rule sends for is the rule's own setting, named on its row.
  */
 export function AutoSendSection() {
   const t = useTranslations()

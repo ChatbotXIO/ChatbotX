@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   isConfigured: vi.fn(),
   getConsent: vi.fn(),
   loadSettingsSession: vi.fn(),
+  getOrderPurchase: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -14,6 +15,7 @@ vi.mock("@chatbotx.io/business", () => ({
     isConfigured: mocks.isConfigured,
   },
   googleAdsSettingsService: { getConsent: mocks.getConsent },
+  getGoogleAdsOrderPurchase: mocks.getOrderPurchase,
 }))
 vi.mock("@/features/integration-google-ads/lib/load-settings-session", () => ({
   loadSettingsSession: mocks.loadSettingsSession,

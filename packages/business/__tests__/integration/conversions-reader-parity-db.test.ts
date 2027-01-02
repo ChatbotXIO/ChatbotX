@@ -34,6 +34,7 @@ import {
   conversionHistoryBackfillModel,
   integrationInstagramModel,
   integrationMessengerModel,
+  integrationWhatsappModel,
   metaCapiEventModel,
   userModel,
   workspaceModel,
@@ -238,6 +239,52 @@ describe.skipIf(!databaseUrl)(
       return event
     }
 
+    const addWhatsappAutomaticEvent = async (s: Seed, occurredAt: Date) => {
+      const inboxId = await seedInbox(db, {
+        name: "parity",
+        channel: "whatsapp",
+        sourceId: `parity-${unique()}`,
+        workspaceId: s.workspaceId,
+      })
+      const [integration] = await db
+        .insert(integrationWhatsappModel)
+        .values({
+          auth: {},
+          phoneNumberId: `pn-${unique()}`,
+          wabaId: "waba-1",
+          businessId: "biz-1",
+          name: "parity",
+          displayPhoneNumber: "+84 90",
+          workspaceId: s.workspaceId,
+          inboxId,
+        })
+        .returning({ id: integrationWhatsappModel.id })
+      const [event] = await db
+        .insert(adsConversionEventModel)
+        .values({
+          workspaceId: s.workspaceId,
+          channel: "whatsapp",
+          integrationWhatsappId: integration?.id ?? "",
+          wabaId: "waba-1",
+          ctwaClid: `clid-${unique()}`,
+          source: "automatic",
+          eventType: "lead",
+          occurredAt,
+          sourceEventId: `src-${unique()}`,
+          capiStatus: "sent",
+        })
+        .returning()
+      if (event) {
+        await conversionEventRepository.recordTerminal(
+          toAdsConversionHistoryRow(
+            event,
+            { inboxId, contactId: null },
+            event.updatedAt,
+          ),
+        )
+      }
+    }
+
     /** The canonical fixture: two Messenger pages and an Instagram account, one ad on both channels. */
     const seed = async (timezone = "Asia/Kathmandu"): Promise<Seed> => {
       const workspaceId = await newWorkspace(timezone)
@@ -357,6 +404,9 @@ describe.skipIf(!databaseUrl)(
 
       beforeAll(async () => {
         s = await seed()
+        // Meta's automatic WhatsApp event: ad-caused by its click id, with no ad
+        // id. Here only, so the other suites' fixture keeps its counts.
+        await addWhatsappAutomaticEvent(s, new Date("2026-08-10T15:00:00Z"))
         // The history readers answer once the backfill is done (restored afterwards).
         resetHistoryReadiness()
         await db.delete(conversionHistoryBackfillModel)
@@ -430,7 +480,7 @@ describe.skipIf(!databaseUrl)(
           (row) => [row.count, Number(row.purchaseValue ?? 0)],
         )
 
-      test("the funnel counts, values and unattributed rows equal the working-table read for every filter", async () => {
+      test("the funnel counts and values equal the working-table read for every filter, organic rows excluded", async () => {
         for (const [, extra] of filters()) {
           const parsed = parse(extra)
           const [history, legacy] = await Promise.all([
@@ -444,9 +494,14 @@ describe.skipIf(!databaseUrl)(
         // The fixture is not vacuous: the all-channels read saw both channels.
         const all = await readFunnelEvents(parse({ allChannels: true }))
         expect(new Set(all.map((row) => row.channel))).toEqual(
-          new Set(["messenger", "instagram"]),
+          new Set(["whatsapp", "messenger", "instagram"]),
         )
+        // The WhatsApp row names no ad and still counts; the Messenger row
+        // without one is organic and does not.
         expect(all.some((row) => row.adId === null)).toBe(true)
+        expect(
+          all.some((row) => row.adId === null && row.channel !== "whatsapp"),
+        ).toBe(false)
       })
 
       test.each([
@@ -1159,6 +1214,7 @@ describe.skipIf(!databaseUrl)(
         })
         await convert(contacts[2] as Seed["contactA"], {
           daysAgo: 4,
+          eventType: "purchase",
           capiStatus: "failed",
         })
         const read = async () => ({
@@ -1181,7 +1237,8 @@ describe.skipIf(!databaseUrl)(
         )
 
         expect(fromSummary).toEqual(fromWorkingTable)
-        expect(fromSummary.any).toHaveLength(3)
+        // p2's purchase names no ad on Messenger: organic in both reads.
+        expect(fromSummary.any).toHaveLength(2)
         expect(fromSummary.purchases).toHaveLength(1)
       })
 

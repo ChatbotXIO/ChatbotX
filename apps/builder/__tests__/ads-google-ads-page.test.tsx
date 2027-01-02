@@ -27,6 +27,10 @@ const mocks = vi.hoisted(() => ({
   })),
 }))
 
+vi.mock("@/lib/auth/utils", () => ({
+  getCurrentUserAndTargetWorkspace: async () => ({ isSupportSession: false }),
+}))
+
 vi.mock("next/navigation", () => ({
   notFound: mocks.notFound,
   redirect: mocks.redirect,

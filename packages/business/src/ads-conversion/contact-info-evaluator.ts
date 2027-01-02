@@ -69,10 +69,10 @@ const listedFields = (
  * of the contact write so the occurrence is stored with it or not at all: a
  * best-effort event bus could lose it. A pending conversion is stored for every
  * enabled rule that listens to a phone or email that went from empty to set, for
- * each ad-attributed chat of the contact its destination serves; changing an
- * existing value sends nothing. The rows are returned so a caller that owns the
- * transaction can enqueue them once it commits; otherwise the pending redrive
- * does.
+ * each chat of the contact the rule can send for
+ * (`resolveRuleEventTargetsByContact`); changing an existing value sends
+ * nothing. The rows are returned so a caller that owns the transaction can
+ * enqueue them once it commits; otherwise the pending redrive does.
  *
  * Nothing is cached: a stale "no rule" would commit the change without its
  * occurrence. A write that changed no phone/email, or whose provenance is not a

@@ -1,6 +1,7 @@
 "use client"
 
 import type { AnyAdsConversionRuleTrigger } from "@chatbotx.io/business/ads-conversion/schema"
+import { type OrderSource, orderSources } from "@chatbotx.io/database/partials"
 import { Checkbox } from "@chatbotx.io/ui/components/ui/checkbox"
 import { Label } from "@chatbotx.io/ui/components/ui/label"
 import {
@@ -16,7 +17,8 @@ import {
   TooltipTrigger,
 } from "@chatbotx.io/ui/components/ui/tooltip"
 import { InfoIcon } from "lucide-react"
-import { useTranslations } from "next-intl"
+import { useFormatter, useTranslations } from "next-intl"
+import { useId } from "react"
 import {
   CONTACT_INFO_FIELDS,
   defaultTriggerOf,
@@ -26,6 +28,7 @@ import {
 import { templateSourceOf } from "../lib/rule-picker"
 import {
   contactInfoOptionLabelKey,
+  orderSourceLabelKey,
   orderStatusOptionLabelKey,
 } from "../lib/rule-sentence"
 import { CheckboxRow } from "./checkbox-row"
@@ -57,6 +60,69 @@ function toggled<TValue extends string>(
 ): TValue[] {
   const others = values.filter((current) => current !== value)
   return checked ? [...others, value] : others
+}
+
+/** Which orders an order rule sends for; nothing picked is every source. */
+function OrderSourceSelect({
+  value,
+  onChange,
+  disabled,
+}: {
+  value: OrderSource[]
+  onChange: (sources: OrderSource[]) => void
+  disabled?: boolean
+}) {
+  const t = useTranslations()
+  const format = useFormatter()
+  const labelId = useId()
+  const items = orderSources.options.map((source) => ({
+    value: source,
+    label: t(orderSourceLabelKey[source]),
+  }))
+
+  return (
+    <div className="mt-1 flex flex-col gap-1.5">
+      <Label id={labelId}>{t("conversions.rule.form.orderSource")}</Label>
+      <Select
+        disabled={disabled}
+        items={items}
+        multiple
+        onValueChange={(next) =>
+          // Kept in the enum's order, however they were picked.
+          onChange(
+            orderSources.options.filter((source) =>
+              (next as OrderSource[]).includes(source),
+            ),
+          )
+        }
+        value={value}
+      >
+        {/* Nothing picked is a real choice ("All sources"), not a placeholder. */}
+        <SelectTrigger
+          aria-labelledby={labelId}
+          className="w-full data-[placeholder]:text-foreground"
+        >
+          <SelectValue>
+            {() =>
+              value.length > 0
+                ? format.list(
+                    value.map((source) => t(orderSourceLabelKey[source])),
+                    { type: "conjunction" },
+                  )
+                : t("conversions.rule.form.allOrderSources")
+            }
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent className="min-w-(--anchor-width)">
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
+  )
 }
 
 /** "When does this send": the kind of trigger, then what narrows it. */
@@ -118,7 +184,7 @@ export function RuleTriggerFields({
                 key={status}
                 onCheckedChange={(checked) =>
                   onChange({
-                    type: "orderStatus",
+                    ...trigger,
                     statuses: toggled(trigger.statuses, status, checked),
                   })
                 }
@@ -127,6 +193,16 @@ export function RuleTriggerFields({
               </CheckboxRow>
             ))}
           </div>
+          <OrderSourceSelect
+            disabled={disabled}
+            onChange={(sources) =>
+              onChange({
+                ...trigger,
+                sources: sources.length > 0 ? sources : undefined,
+              })
+            }
+            value={trigger.sources ?? []}
+          />
         </fieldset>
       ) : null}
 

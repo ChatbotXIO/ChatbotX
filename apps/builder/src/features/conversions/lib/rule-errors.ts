@@ -39,6 +39,11 @@ const ruleRefusalRegistry = [
     key: "conversions.rule.errors.frequencyNotSupported",
   },
   {
+    code: adsConversionRuleErrors.audienceNotSupported.code,
+    refusal: "audienceNotSupported",
+    key: "conversions.rule.apply.rejected.audienceNotSupported",
+  },
+  {
     code: adsConversionRuleErrors.templateNotInDestination.code,
     refusal: "templateNotInDestination",
     key: "conversions.rule.apply.rejected.templateNotInDestination",

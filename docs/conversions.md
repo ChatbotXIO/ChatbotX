@@ -292,6 +292,11 @@ A rule has `eventType` (`lead`, `purchase`, `orderCreated`, `orderShipped`,
 `contactInfoProvided`), `destinationKey`, `frequency` and an audit of who last
 changed it (`updatedVia` member or api; `—` for a legacy rule or deleted member).
 
+An `orderStatus` trigger takes `statuses` and an optional `sources` (`webshop`,
+`api`, `manual` for Inbox orders, `shopify`, `woocommerce`): the rule sends only
+for orders from those sources, and for every source when it is omitted or empty.
+The dialog shows it as "Order source", next to the order states.
+
 Rule value storage follows the source: `fixed` requires both `value` and an ISO
 4217 `currency`; `none` stores neither; `orderTotal` also stores neither because
 the evaluator sends the matched order's `total` and non-null `currency`. Changing
@@ -355,6 +360,69 @@ list is pinned in `apps/builder/__tests__/public-spec-mcp.test.ts`.
   `ready` (within 30 days) and in Overview stats.
 
 ## Deploy notes
+
+### Inbox Purchase moves to Auto send rules
+
+Meta hears of an order only through Auto send rules. The built-in Inbox Purchase
+sender, the **Report orders to ads** page and `GET/PATCH /v1/ecommerce/ad-signals`
+(with its CLI commands and MCP tools) are removed: a **breaking change** for API
+clients. Replacements: the conversion rule operations, `googleAds.updateOrderSettings`
+and `tiktokEvents.update`. In the app, the Google Ads and TikTok order switches are
+on the Google Ads page and Settings → Integrations → TikTok Events.
+
+The migration `20261230074059_inbox_purchase_rules` creates the rules in one
+statement. A workspace gets them when it is not being purged, had the Meta switch
+on (the default) and has at least one Inbox order. On each connected Meta
+destination it adds "order accepted → Purchase", value = order total, for Inbox
+orders (`sources: ["manual"]`), sending for every customer (`adAttributed` on
+WhatsApp, which takes ad customers only). A destination with an enabled rule that
+already sends this is skipped. Other workspaces, and destinations connected
+later, get no rule: add one in Conversions.
+
+**Deploy**
+
+1. No process may run with `SNOWFLAKE_PLACE_ID=0`: the migrated rules use place
+   id 0.
+2. Apply the migrations (`20261230074058_ads_rule_audience`, then
+   `20261230074059_inbox_purchase_rules`; never automatically) **immediately
+   before** rolling out the builder, then the worker, and finish promptly.
+3. Accepted while old pods are still running: an old pod runs the old sender and
+   reads the migrated rule as an ad-only rule for every source, so an order
+   accepted then may send two Purchases; an organic Inbox order accepted on an old
+   pod may send none; saving a migrated rule through an old builder drops its
+   `sources` (it then shows "All sources"); a change of the old Meta switch is
+   ignored.
+4. Nothing is sent for orders already accepted when the migration ran.
+
+**Rollback.** Fix forward is the supported path. If older code must be deployed,
+first disable the migrated rules. They are found by their ids (place id 0, the
+migration's millisecond), not by fields a member can edit. Keep the returned ids:
+
+<!-- inbox-purchase-rollback -->
+```sql
+UPDATE "AdsConversionRule" r
+SET "enabled" = false, "updatedAt" = now()
+FROM drizzle.__drizzle_migrations m
+WHERE m."name" = '20261230074059_inbox_purchase_rules'
+  AND r."id" >= (floor(extract(epoch FROM m."applied_at") * 1000)::bigint - 1075593600000) * 16384
+  AND r."id" < (floor(extract(epoch FROM m."applied_at") * 1000)::bigint - 1075593600000 + 1000) * 16384
+  AND (r."id" / 1024) % 16 = 0
+RETURNING r."id";
+```
+
+Known and accepted: an order whose rule Purchase was already sent or is pending
+can get a second Purchase from the old sender, and `everyone` rules made after
+the deploy run as ad-only rules on old code.
+
+**Rolling forward again** does not re-run the migration (it is recorded by name).
+Re-enable the same rules, using the ids the rollback returned:
+
+```sql
+UPDATE "AdsConversionRule" SET "enabled" = true, "updatedAt" = now()
+WHERE "id" IN (/* ids returned by the rollback */);
+```
+
+### Other notes
 
 - The Inbox "Send Dataset CAPI signal" popover now needs the `conversions`
   permission (a super admin passes), like every other conversions send. Members

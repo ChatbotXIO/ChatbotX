@@ -46,7 +46,13 @@ export type AdsConversionRuleIntegrationColumn =
  */
 export type AdsConversionRuleSuggestionGroup = Pick<
   AdsConversionRuleModel,
-  "eventType" | "trigger" | "valueSource" | "value" | "currency" | "frequency"
+  | "eventType"
+  | "trigger"
+  | "valueSource"
+  | "value"
+  | "currency"
+  | "frequency"
+  | "audience"
 > & { destinations: string[] }
 
 /** Most distinct configurations one suggestion pass reads, most used first. */
@@ -228,6 +234,7 @@ export const adsConversionRuleRepository = {
         value: adsConversionRuleModel.value,
         currency: adsConversionRuleModel.currency,
         frequency: adsConversionRuleModel.frequency,
+        audience: adsConversionRuleModel.audience,
         destinations: sql<string[]>`array_agg(DISTINCT ${destination})`,
       })
       .from(adsConversionRuleModel)
@@ -246,6 +253,7 @@ export const adsConversionRuleRepository = {
         adsConversionRuleModel.value,
         adsConversionRuleModel.currency,
         adsConversionRuleModel.frequency,
+        adsConversionRuleModel.audience,
       )
       .orderBy(
         sql`count(DISTINCT ${destination}) DESC`,

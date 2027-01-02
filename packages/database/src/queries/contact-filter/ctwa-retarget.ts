@@ -16,6 +16,7 @@ import {
   integrationWhatsappModel,
 } from "../../schema"
 import {
+  adCausedPredicate,
   adConversationPredicate,
   anyChannelAdConversationPredicate,
 } from "../ad-referral"
@@ -141,7 +142,7 @@ const combineAnd = (predicates: SQL[]): SQL =>
  *
  * `conversations` keys on `ContactInbox.referral->>'ctwaClid'` +
  * `firstInteractionAt` (NOT event `occurredAt`); `leads`/`purchases` key on
- * ONE `AdsConversionEvent` row (`eventType` + `occurredAt` [+ `adId`]).
+ * ONE ad-caused `AdsConversionEvent` row (`eventType` + `occurredAt` [+ `adId`]).
  *
  * Returns a bare boolean predicate over the relevant table(s) — callers own
  * the FROM/JOIN (a direct WHERE for a query already selecting from those
@@ -156,6 +157,7 @@ export function buildCtwaSegmentPredicate(
 
   const eventType = conversionEventTypeBySegment[input.segment]
   const predicates: SQL[] = [
+    adCausedPredicate(adsConversionEventModel),
     eq(adsConversionEventModel.eventType, eventType),
     gte(adsConversionEventModel.occurredAt, input.since),
     lte(adsConversionEventModel.occurredAt, input.until),
@@ -346,6 +348,7 @@ export function buildSummaryEventPredicate(
   },
 ): SQL {
   const predicates: SQL[] = [
+    adCausedPredicate(contactConversionModel),
     eq(
       contactConversionModel.eventType,
       conversionEventTypeBySegment[input.segment],

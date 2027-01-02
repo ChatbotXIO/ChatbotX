@@ -182,6 +182,12 @@ describe("the Auto send section", () => {
       candidate.textContent?.includes(text),
     ) as HTMLButtonElement
 
+  test("the header says each rule names who it sends for", () => {
+    render()
+
+    expect(container.textContent).toContain("conversions.autoSend.eligibility")
+  })
+
   test("deleting a rule asks first and deletes nothing until the member confirms", () => {
     render()
 

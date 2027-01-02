@@ -9229,7 +9229,8 @@
     "day": "Tag",
     "hour": "Stunde",
     "minute": "Minute",
-    "at": "Um"
+    "at": "Um",
+    "businessSuiteOrderHint": "Meta erfasst in der Business Suite erstellte Bestellungen bereits. Ein erneutes Senden zählt sie doppelt."
   },
   "errorLogs": {
     "title": "Fehlerprotokolle",
@@ -11456,7 +11457,7 @@
       "confirmed": "Bestellung bestätigt",
       "markPaid": "Als bezahlt markieren",
       "paidMarked": "Als bezahlt markiert",
-      "paidAndPurchaseSent": "Als bezahlt markiert und Kauf an Meta gesendet",
+      "paidAndPurchaseQueued": "Als bezahlt markiert und Kauf für Meta in die Warteschlange gestellt",
       "markPaidError": "Bestellung konnte nicht als bezahlt markiert werden",
       "phoneRequired": "Die Bestellung hat keine Telefonnummer des Empfängers",
       "noPhone": "Keine Telefonnummer",
@@ -12032,6 +12033,8 @@
       },
       "sentence": "Wenn {when} → {event} senden",
       "valueOrderTotal": "Bestellsumme",
+      "orderSourceWebshop": "Webshop",
+      "ordersFrom": "Bestellungen aus {sources}",
       "when": {
         "anyReply": "der Kunde eine Nachricht sendet",
         "contactInfo": "der Kunde seine {fields} angibt",
@@ -12066,6 +12069,7 @@
         "rejected": {
           "destinationNotFound": "Dieses Ziel gibt es nicht mehr.",
           "destinationNotConnected": "Dieses Ziel ist nicht verbunden.",
+          "audienceNotSupported": "Dieser Kanal akzeptiert nur Anzeigenkunden.",
           "templateNotInDestination": "Eine Vorlage dieser Regel gehört zu einem anderen Ziel.",
           "invalidRule": "Diese Regel kann hier nicht verwendet werden.",
           "currencyRequired": "Wählen Sie eine Währung für den festen Wert.",
@@ -12084,6 +12088,8 @@
           "templateSent": "Eine Vorlagennachricht wird gesendet"
         },
         "orderStatuses": "Bestellung wird",
+        "orderSource": "Bestellquelle",
+        "allOrderSources": "Alle Quellen",
         "contactFields": "Der Kunde gibt seine an",
         "event": "Dieses Ereignis senden",
         "valueSource": {
@@ -12099,7 +12105,10 @@
           "oncePerDay": "Einmal pro Tag und Kunde",
           "everyOccurrence": "Jedes Mal, wenn es passiert"
         },
-        "fixedValueInvalid": "Gib einen gültigen Betrag ein, z. B. 19.99."
+        "fixedValueInvalid": "Gib einen gültigen Betrag ein, z. B. 19.99.",
+        "audienceHeading": "Senden für",
+        "adCustomersOnly": "Nur Anzeigenkunden",
+        "adCustomersOnlyDescription": "Ausschalten, um für alle Kunden zu senden."
       },
       "test": {
         "title": "Test senden",
@@ -12419,7 +12428,8 @@
     },
     "autoSend": {
       "title": "Auto-Versand",
-      "eligibility": "Sendet nur für Kunden, die über eine Meta-Anzeige kamen.",
+      "eligibility": "Ereignisse an Meta senden, wenn etwas passiert. Jede Regel legt fest, für wen sie sendet.",
+      "everyCustomer": "alle Kunden",
       "allDestinations": "Alle Ziele",
       "filterLabel": "Regeln anzeigen für",
       "filteredEmpty": "Dieses Ziel hat noch keine Regeln",
@@ -13771,8 +13781,13 @@
     },
     "orderPurchase": {
       "title": "Inbox-Bestellungen",
-      "description": "Das Melden bestätigter, bezahlter Posteingang-Bestellungen an Google Ads wird zusammen mit den anderen Werbeplattformen in den Shop-Einstellungen aktiviert.",
-      "openAdSignals": "Bestellungen an Werbung melden öffnen"
+      "description": "Meldet jede bestätigte und bezahlte Inbox-Bestellung mit ihrem Gesamtbetrag an die gewählte Conversion-Aktion. Nur Kunden, die über eine Google-Anzeige kamen, werden gemeldet.",
+      "notReady": "Nicht verbunden",
+      "conversionAction": "Conversion-Aktion",
+      "conversionActionPlaceholder": "Conversion-Aktion wählen",
+      "hint": "Bestellsumme und Währung werden als Conversion-Wert gesendet.",
+      "saved": "Einstellungen gespeichert",
+      "saveError": "Die Einstellungen konnten nicht gespeichert werden"
     }
   },
   "minigames": {
@@ -15277,7 +15292,6 @@
       "payments": "Zahlungen",
       "shipping": "Versand",
       "checkout": "Kasse",
-      "adSignals": "Bestellungen an Werbung melden",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15641,48 +15655,6 @@
         "promotion": "Tag 3 – Werbung"
       },
       "znsTagHoursWarning": "Zalo sendet Vorlagen mit Tag 2 und Tag 3 nur von 7:00 bis 22:00 Uhr. Eine außerhalb dieser Zeit bestätigte Bestellung erhält stattdessen den Bestätigungstext. Wähle eine Vorlage mit Tag 1 – Transaktion."
-    },
-    "adSignals": {
-      "description": "Wähle, welche Werbeplattformen von einer bestätigten, bezahlten Bestellung aus dem Posteingang erfahren. Jede Bestellung wird pro Plattform einmal gemeldet.",
-      "connected": "Verbunden",
-      "notConnected": "Nicht verbunden",
-      "eventsHint": "Gesendete Ereignisse, Fehler und Wiederholungen findest du unter",
-      "eventsLink": "Conversions → Ereignisse",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "Sendet ein Purchase an das Dataset des Bestellkanals (Messenger, Instagram oder WhatsApp). Bestellungen aus anderen Kanälen werden nicht gesendet.",
-        "destinations": "{count, plural, one {# Ziel verbunden} other {# Ziele verbunden}}",
-        "connect": "Verbinde ein Dataset unter Conversions → Ziele",
-        "orderEvents": {
-          "title": "Nach Bestellstatus gesendete Ereignisse",
-          "description": "Kauf wird wie oben eingestellt gesendet. Die anderen werden automatisch gesendet, wenn eine Bestellung diesen Status erreicht – nur für Kunden, die über eine Meta-Anzeige kamen, mit dem Bestellwert.",
-          "purchase": "Kauf",
-          "events": {
-            "orderCreated": "Bestellung erstellt",
-            "orderShipped": "Bestellung versandt",
-            "orderDelivered": "Bestellung zugestellt",
-            "orderCanceled": "Bestellung storniert",
-            "orderReturned": "Bestellung zurückgegeben"
-          },
-          "partial": "{count, plural, one {nur auf # Kanal} other {nur auf # Kanälen}}",
-          "hint": "Jedes ausgewählte Ereignis wird zu einer automatischen Senderegel auf jedem verbundenen Kanal. Du kannst sie unter Conversions → Quellen ansehen und bearbeiten."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "Sendet die Bestellsumme an die gewählte Conversion-Aktion. Nur Kunden, die über eine Google-Anzeige kamen, werden gemeldet.",
-        "conversionAction": "Conversion-Aktion",
-        "conversionActionPlaceholder": "Conversion-Aktion wählen",
-        "hint": "Bestellsumme und Währung werden als Conversion-Wert gesendet."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "Sendet ein Purchase an dein TikTok-Pixel. TikTok ordnet Käufer über Telefonnummer oder E-Mail zu.",
-        "sendAllOrders": "Auch Bestellungen aus anderen Kanälen melden",
-        "connect": "Verbinde TikTok Events unter Einstellungen → Integrationen",
-        "reconnectNeeded": "Neu verbinden nötig",
-        "testMode": "Testmodus"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTok hat den Zugriffstoken abgelehnt",
     "reconnectDescription": "Der Token wurde widerrufen oder hat keinen Zugriff mehr auf dieses Pixel, daher werden keine Ereignisse gesendet. Erstelle im Events Manager einen neuen Token und füge ihn unten ein.",
     "tokenUnverified": "Gespeichert, aber TikTok war nicht erreichbar, um den Token zu prüfen. Sende ein Testereignis, um sicherzugehen.",
-    "ordersHint": "Bestellmeldungen schaltest du in den Shop-Einstellungen ein oder aus:",
-    "openAdSignals": "Bestellungen an Werbung melden öffnen"
+    "orders": {
+      "title": "Inbox-Bestellungen",
+      "description": "Sendet für jede bestätigte und bezahlte Inbox-Bestellung einen Kauf an dein TikTok-Pixel. TikTok ordnet Käufer anhand von Telefonnummer oder E-Mail zu.",
+      "sendAllOrders": "Auch Bestellungen aus anderen Kanälen melden"
+    },
+    "errors": {
+      "supportSession": "Einstellungen können in einer Support-Sitzung nicht geändert werden."
+    }
   },
   "inboxFilters": {
     "rail": {

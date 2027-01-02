@@ -28,6 +28,7 @@ export type RuleListItem = RuleItem & {
 type RuleEventType = AdsConversionRuleResource["eventType"]
 type RuleValueSource = AdsConversionRuleResource["valueSource"]
 type RuleFrequency = AdsConversionRuleResource["frequency"]
+type RuleAudience = AdsConversionRuleResource["audience"]
 type ContactInfoField = Extract<
   AnyAdsConversionRuleTrigger,
   { type: "contactInfoProvided" }
@@ -79,6 +80,7 @@ export type RuleDraft = {
   /** The currency of a fixed amount. */
   currency: string
   frequency: RuleFrequency
+  audience: RuleAudience
 }
 
 const defaultTriggerByType = {
@@ -147,6 +149,7 @@ export const newDraft = (currency: string): RuleDraft =>
     value: "",
     currency,
     frequency: "oncePerDay",
+    audience: "adAttributed",
   })
 
 export const draftOf = (rule: RuleItem): RuleDraft => ({
@@ -156,20 +159,27 @@ export const draftOf = (rule: RuleItem): RuleDraft => ({
   value: rule.value ?? "",
   currency: rule.currency ?? "",
   frequency: rule.frequency,
+  audience: rule.audience,
 })
 
-/** Choosing the order states of a rule with one state picks that state's usual event. */
+const singleOrderStatusOf = (trigger: AnyAdsConversionRuleTrigger) =>
+  trigger.type === "orderStatus" && trigger.statuses.length === 1
+    ? trigger.statuses[0]
+    : undefined
+
+/**
+ * Choosing the order states of a rule with one state picks that state's usual
+ * event; a change of anything else (the order sources) keeps the chosen one.
+ */
 export function withTrigger(
   draft: RuleDraft,
   trigger: AnyAdsConversionRuleTrigger,
 ): RuleDraft {
-  const onlyStatus =
-    trigger.type === "orderStatus" && trigger.statuses.length === 1
-      ? trigger.statuses[0]
-      : undefined
-  const suggested = onlyStatus
-    ? defaultEventTypeByOrderStatus[onlyStatus]
-    : null
+  const onlyStatus = singleOrderStatusOf(trigger)
+  const suggested =
+    onlyStatus && onlyStatus !== singleOrderStatusOf(draft.trigger)
+      ? defaultEventTypeByOrderStatus[onlyStatus]
+      : null
   let eventType = draft.eventType
   if (suggested) {
     eventType = suggested
@@ -245,6 +255,7 @@ export function ruleFieldsOf(draft: RuleDraft): RuleFields {
     eventType: draft.eventType,
     trigger: draft.trigger,
     valueSource: draft.valueSource,
+    audience: draft.audience,
     ...(draft.valueSource === "fixed" ? { value: draft.value.trim() } : {}),
     ...(draft.valueSource === "fixed" ? { currency: draft.currency } : {}),
     ...(hasFrequency(draft.trigger) ? { frequency: draft.frequency } : {}),

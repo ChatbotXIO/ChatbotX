@@ -9031,7 +9031,7 @@
       "confirmed": "Ordern bekräftad",
       "markPaid": "Markera som betald",
       "paidMarked": "Markerad som betald",
-      "paidAndPurchaseSent": "Markerad som betald och köpet skickades till Meta",
+      "paidAndPurchaseQueued": "Markerad som betald och köpet står i kö till Meta",
       "markPaidError": "Det gick inte att markera ordern som betald",
       "phoneRequired": "Ordern saknar mottagarens telefonnummer",
       "noPhone": "Inget telefonnummer",
@@ -9795,6 +9795,8 @@
       },
       "sentence": "När {when} → skicka {event}",
       "valueOrderTotal": "ordersumma",
+      "orderSourceWebshop": "Webbutik",
+      "ordersFrom": "ordrar från {sources}",
       "when": {
         "anyReply": "kunden skickar ett meddelande",
         "contactInfo": "kunden lämnar sin {fields}",
@@ -9829,6 +9831,7 @@
         "rejected": {
           "destinationNotFound": "Det här målet finns inte längre.",
           "destinationNotConnected": "Det här målet är inte anslutet.",
+          "audienceNotSupported": "Den här kanalen accepterar bara annonskunder.",
           "templateNotInDestination": "En mall i den här regeln tillhör ett annat mål.",
           "invalidRule": "Den här regeln kan inte användas här.",
           "currencyRequired": "Välj en valuta för det fasta värdet.",
@@ -9847,6 +9850,8 @@
           "templateSent": "Ett mallmeddelande skickas"
         },
         "orderStatuses": "Ordern blir",
+        "orderSource": "Orderkälla",
+        "allOrderSources": "Alla källor",
         "contactFields": "Kunden lämnar sin",
         "event": "Skicka den här händelsen",
         "valueSource": {
@@ -9862,7 +9867,10 @@
           "oncePerDay": "En gång per dag och kund",
           "everyOccurrence": "Varje gång det händer"
         },
-        "fixedValueInvalid": "Ange ett giltigt belopp, till exempel 19.99."
+        "fixedValueInvalid": "Ange ett giltigt belopp, till exempel 19.99.",
+        "audienceHeading": "Skicka för",
+        "adCustomersOnly": "Endast annonskunder",
+        "adCustomersOnlyDescription": "Stäng av för att skicka för alla kunder."
       },
       "test": {
         "title": "Skicka ett test",
@@ -10182,7 +10190,8 @@
     },
     "autoSend": {
       "title": "Automatisk sändning",
-      "eligibility": "Skickas bara för kunder som kom från en Meta-annons.",
+      "eligibility": "Skicka händelser till Meta när något händer. Varje regel anger vem den skickar för.",
+      "everyCustomer": "alla kunder",
       "allDestinations": "Alla mål",
       "filterLabel": "Visa regler för",
       "filteredEmpty": "Det här målet har inga regler ännu",
@@ -11443,7 +11452,8 @@
     "hour": "Timme",
     "minute": "Minut",
     "triggerGoesOff": "Utlösaren aktiveras",
-    "when": "När detta händer"
+    "when": "När detta händer",
+    "businessSuiteOrderHint": "Meta registrerar redan order som skapas i Business Suite. Skickas en igen räknas den två gånger."
   },
   "triggers": {
     "title": "Utlösare"
@@ -13771,8 +13781,13 @@
     },
     "orderPurchase": {
       "title": "Inbox-ordrar",
-      "description": "Rapportering av bekräftade, betalda inkorgsordrar till Google Ads slås på tillsammans med de andra annonsplattformarna i butiksinställningarna.",
-      "openAdSignals": "Öppna Rapportera ordrar till annonser"
+      "description": "Rapporterar varje bekräftad och betald order från inkorgen, med totalbeloppet, till den valda konverteringsåtgärden. Endast kunder som kom från en Google-annons rapporteras.",
+      "notReady": "Inte ansluten",
+      "conversionAction": "Konverteringsåtgärd",
+      "conversionActionPlaceholder": "Välj en konverteringsåtgärd",
+      "hint": "Orderns summa och valuta skickas som konverteringsvärde.",
+      "saved": "Inställningar sparade",
+      "saveError": "Kunde inte spara inställningarna"
     }
   },
   "minigames": {
@@ -15277,7 +15292,6 @@
       "payments": "Betalningar",
       "shipping": "Frakt",
       "checkout": "Kassa",
-      "adSignals": "Rapportera ordrar till annonser",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15641,48 +15655,6 @@
         "promotion": "Tagg 3 – Kampanj"
       },
       "znsTagHoursWarning": "Zalo skickar mallar med tagg 2 och tagg 3 bara mellan 7.00 och 22.00. En order som bekräftas utanför dessa tider får bekräftelsetexten i stället. Välj en mall med tagg 1 – Transaktion."
-    },
-    "adSignals": {
-      "description": "Välj vilka annonsplattformar som får veta om en bekräftad, betald order som skapats i inkorgen. Varje order rapporteras en gång per plattform.",
-      "connected": "Ansluten",
-      "notConnected": "Inte ansluten",
-      "eventsHint": "Skickade händelser, fel och nya försök finns i",
-      "eventsLink": "Konverteringar → Händelser",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "Skickar ett Purchase till datasetet för orderns kanal (Messenger, Instagram eller WhatsApp). Ordrar från andra kanaler skickas inte.",
-        "destinations": "{count, plural, one {# destination ansluten} other {# destinationer anslutna}}",
-        "connect": "Anslut ett dataset under Konverteringar → Destinationer",
-        "orderEvents": {
-          "title": "Händelser som skickas efter orderstatus",
-          "description": "Köp skickas enligt inställningen ovan. De andra skickas automatiskt när en order når den statusen, bara för kunder som kom från en Meta-annons, med orderns totalsumma.",
-          "purchase": "Köp",
-          "events": {
-            "orderCreated": "Order skapad",
-            "orderShipped": "Order skickad",
-            "orderDelivered": "Order levererad",
-            "orderCanceled": "Order avbruten",
-            "orderReturned": "Order returnerad"
-          },
-          "partial": "{count, plural, one {bara på # kanal} other {bara på # kanaler}}",
-          "hint": "Varje markerad händelse blir en regel för automatisk sändning på varje ansluten kanal. Du kan se och ändra dem under Conversions → Källor."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "Skickar orderns summa till den valda konverteringsåtgärden. Endast kunder som kom från en Google-annons rapporteras.",
-        "conversionAction": "Konverteringsåtgärd",
-        "conversionActionPlaceholder": "Välj en konverteringsåtgärd",
-        "hint": "Orderns summa och valuta skickas som konverteringsvärde."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "Skickar ett Purchase till din TikTok-pixel. TikTok matchar köpare via telefonnummer eller e-post.",
-        "sendAllOrders": "Rapportera även ordrar från andra kanaler",
-        "connect": "Anslut TikTok Events under Inställningar → Integrationer",
-        "reconnectNeeded": "Måste anslutas igen",
-        "testMode": "Testläge"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTok nekade åtkomsttoken",
     "reconnectDescription": "Token har återkallats eller har inte längre åtkomst till pixeln, så inga händelser skickas. Skapa ett nytt token i Events Manager och klistra in det nedan.",
     "tokenUnverified": "Sparat, men TikTok kunde inte nås för att kontrollera token. Skicka en testhändelse för att vara säker.",
-    "ordersHint": "Slå på eller av orderrapportering i butiksinställningarna:",
-    "openAdSignals": "Öppna Rapportera ordrar till annonser"
+    "orders": {
+      "title": "Inbox-ordrar",
+      "description": "Skickar ett köp till din TikTok-pixel för varje bekräftad och betald order från inkorgen. TikTok matchar köpare via telefonnummer eller e-post.",
+      "sendAllOrders": "Rapportera även ordrar från andra kanaler"
+    },
+    "errors": {
+      "supportSession": "Inställningar kan inte ändras från en supportsession."
+    }
   },
   "inboxFilters": {
     "rail": {

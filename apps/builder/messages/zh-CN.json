@@ -9031,7 +9031,7 @@
       "confirmed": "订单已确认",
       "markPaid": "标记为已付款",
       "paidMarked": "已标记为已付款",
-      "paidAndPurchaseSent": "已标记为已付款，并已将购买事件发送到 Meta",
+      "paidAndPurchaseQueued": "已标记为已付款，购买事件已排队发送到 Meta",
       "markPaidError": "无法将订单标记为已付款",
       "phoneRequired": "订单没有收件人电话号码",
       "noPhone": "无电话",
@@ -9795,6 +9795,8 @@
       },
       "sentence": "当{when}时 → 发送{event}",
       "valueOrderTotal": "订单总额",
+      "orderSourceWebshop": "网店",
+      "ordersFrom": "{sources} 订单",
       "when": {
         "anyReply": "客户发送消息",
         "contactInfo": "客户提供{fields}",
@@ -9829,6 +9831,7 @@
         "rejected": {
           "destinationNotFound": "此目标已不存在。",
           "destinationNotConnected": "此目标尚未连接。",
+          "audienceNotSupported": "此渠道仅接受广告客户。",
           "templateNotInDestination": "此规则的某个模板属于另一个目标。",
           "invalidRule": "此规则无法在这里使用。",
           "currencyRequired": "请为固定值选择币种。",
@@ -9847,6 +9850,8 @@
           "templateSent": "发送了模板消息"
         },
         "orderStatuses": "订单变为",
+        "orderSource": "订单来源",
+        "allOrderSources": "全部来源",
         "contactFields": "客户提供其",
         "event": "发送此事件",
         "valueSource": {
@@ -9862,7 +9867,10 @@
           "oncePerDay": "每位客户每天一次",
           "everyOccurrence": "每次发生都发送"
         },
-        "fixedValueInvalid": "请输入有效金额，例如 19.99。"
+        "fixedValueInvalid": "请输入有效金额，例如 19.99。",
+        "audienceHeading": "发送对象",
+        "adCustomersOnly": "仅广告客户",
+        "adCustomersOnlyDescription": "关闭后为所有客户发送。"
       },
       "test": {
         "title": "发送测试",
@@ -10182,7 +10190,8 @@
     },
     "autoSend": {
       "title": "自动发送",
-      "eligibility": "仅对来自 Meta 广告的客户发送。",
+      "eligibility": "当发生特定事件时向 Meta 发送事件。每条规则会说明针对哪些客户发送。",
+      "everyCustomer": "所有客户",
       "allDestinations": "所有目标",
       "filterLabel": "查看以下目标的规则",
       "filteredEmpty": "此目标还没有规则",
@@ -11443,7 +11452,8 @@
     "hour": "小时",
     "minute": "分钟",
     "triggerGoesOff": "触发器熄灭",
-    "when": "当发生这种情况时"
+    "when": "当发生这种情况时",
+    "businessSuiteOrderHint": "Meta 已记录在 Business Suite 中创建的订单。再次发送会被重复计算。"
   },
   "triggers": {
     "title": "触发器"
@@ -13474,8 +13484,13 @@
     },
     "orderPurchase": {
       "title": "收件箱订单",
-      "description": "将收件箱中已确认且已付款的订单报告给 Google Ads,需在商店设置中与其他广告平台一起开启。",
-      "openAdSignals": "打开 向广告报告订单"
+      "description": "将每个已确认且已付款的收件箱订单及其总金额上报到所选的转化操作。仅上报来自 Google 广告的客户。",
+      "notReady": "未连接",
+      "conversionAction": "转化操作",
+      "conversionActionPlaceholder": "选择转化操作",
+      "hint": "订单总额和币种作为转化价值发送。",
+      "saved": "设置已保存",
+      "saveError": "无法保存设置"
     }
   },
   "appointments": {
@@ -15277,7 +15292,6 @@
       "payments": "支付",
       "shipping": "配送",
       "checkout": "结账",
-      "adSignals": "向广告报告订单",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15641,48 +15655,6 @@
         "promotion": "标签 3 – 促销"
       },
       "znsTagHoursWarning": "Zalo 仅在 7:00 至 22:00 发送标签 2 和标签 3 的模板。在此时间以外确认的订单将改为收到确认文字。请选择标签 1 – 交易的模板。"
-    },
-    "adSignals": {
-      "description": "选择在收件箱中创建、已确认且已付款的订单要报告给哪些广告平台。每个订单在每个平台只报告一次。",
-      "connected": "已连接",
-      "notConnected": "未连接",
-      "eventsHint": "已发送的事件、错误和重试位于",
-      "eventsLink": "转化 → 事件",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "向订单所在渠道(Messenger、Instagram 或 WhatsApp)的数据集发送 Purchase。其他渠道的订单不会发送。",
-        "destinations": "{count, plural, one {已连接 # 个目标} other {已连接 # 个目标}}",
-        "connect": "在 转化 → 目标 中连接数据集",
-        "orderEvents": {
-          "title": "按订单状态发送的事件",
-          "description": "购买按上面的设置发送。其他事件在订单进入该状态时自动发送，仅针对来自 Meta 广告的客户，并附带订单总额。",
-          "purchase": "购买",
-          "events": {
-            "orderCreated": "订单已创建",
-            "orderShipped": "订单已发货",
-            "orderDelivered": "订单已送达",
-            "orderCanceled": "订单已取消",
-            "orderReturned": "订单已退货"
-          },
-          "partial": "{count, plural, one {仅在 # 个渠道} other {仅在 # 个渠道}}",
-          "hint": "每个勾选的事件都会在每个已连接渠道上成为一条自动发送规则。你可以在 Conversions → 来源 中查看和编辑。"
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "将订单总额发送到所选的转化操作。只报告来自 Google 广告的客户。",
-        "conversionAction": "转化操作",
-        "conversionActionPlaceholder": "选择转化操作",
-        "hint": "订单总额和币种作为转化价值发送。"
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "向你的 TikTok 像素发送 Purchase。TikTok 通过电话号码或邮箱匹配买家。",
-        "sendAllOrders": "同时报告其他渠道的订单",
-        "connect": "在 设置 → 集成 中连接 TikTok Events",
-        "reconnectNeeded": "需要重新连接",
-        "testMode": "测试模式"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTok 拒绝了访问令牌",
     "reconnectDescription": "令牌已被撤销或不再有权访问此像素,因此不会发送任何事件。请在 Events Manager 中生成新令牌并粘贴到下方。",
     "tokenUnverified": "已保存,但无法连接 TikTok 来检查令牌。请发送测试事件确认它可以使用。",
-    "ordersHint": "在商店设置中开启或关闭订单报告:",
-    "openAdSignals": "打开 向广告报告订单"
+    "orders": {
+      "title": "收件箱订单",
+      "description": "针对每个已确认且已付款的收件箱订单，向您的 TikTok 像素发送购买事件。TikTok 通过电话号码或邮箱匹配买家。",
+      "sendAllOrders": "同时报告其他渠道的订单"
+    },
+    "errors": {
+      "supportSession": "无法在支持会话中更改设置。"
+    }
   },
   "inboxFilters": {
     "rail": {

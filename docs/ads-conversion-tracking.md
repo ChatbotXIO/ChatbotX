@@ -205,9 +205,11 @@ available and is unaffected.)
 
 The rule engine:
 
-- **Attribution gate**: no `ctwaClid` (WhatsApp) or ad-referral (`adId` +
-  `source: "ADS"`, Messenger/Instagram) on the contact inbox → silent no-op. This is
-  the single mechanism that keeps organic conversations out of the funnel.
+- **Attribution gate**: for a rule with `audience: adAttributed` (the default),
+  no `ctwaClid` (WhatsApp) or ad-referral (`adId` + `source: "ADS"`,
+  Messenger/Instagram) on the contact inbox is a silent no-op. An `everyone` rule
+  also records organic conversations; ad reports leave those rows out (see "Rule
+  audience").
 - **Dedup and frequency**: `insertIgnoreDuplicate` on a deterministic `sourceEventId`.
   A rule on a tag, keyword, reply or template has a `frequency`: `oncePerDay` (default,
   the original behavior) is one conversion per contact-inbox per **UTC day of the
@@ -327,6 +329,47 @@ For rule values, only `valueSource: fixed` carries `value` and `currency` (both
 required). `none` and `orderTotal` carry neither. An `orderTotal` occurrence takes
 both fields from the order, so its rule must not pin a currency; PATCHing a rule
 to `orderTotal` clears any former fixed value and currency.
+
+### Rule audience
+
+Every Auto send rule has an `audience`, returned by list, get and suggestions
+and accepted by create, update and batch (public API, CLI, MCP):
+
+- `adAttributed` (default, and every rule that existed before the field): only
+  customers who came from an ad.
+- `everyone`: every customer of the destination, also people who messaged on
+  their own.
+
+In the rule dialog it is its own section, "Send for", with one switch, "Only ad
+customers": on is `adAttributed` (new rules), off is `everyone`. The rule's
+sentence ends with "every customer" for `everyone`.
+
+WhatsApp rules (business-messaging events need `ctwa_clid`) and Facebook lead ad
+rules only accept `adAttributed`; anything else answers `audienceNotSupported`
+(per destination in a batch). The dialog keeps the switch on and disabled there
+and says why.
+
+Saving an `everyone` rule is a plain save: no other rule changes. The Inbox
+order Purchase is itself such a rule, created by the release migration
+(`docs/conversions.md`, "Deploy notes"). An every-customer order rule records on
+the order's own conversation, an ad-only rule on the contact's chats an ad
+reached.
+
+### Order source
+
+An order-status rule can be narrowed to the orders of some sources (`trigger.sources`:
+`webshop`, `api`, `manual` for Inbox orders, `shopify`, `woocommerce`). Omitted
+or empty means every source, as every rule without the field. The dialog's "Order
+source" list sits with the order states (default "All sources"), and the rule's
+sentence names the sources it is narrowed to.
+
+**Ad reports count only ad-caused rows.** Because an `everyone` rule records
+organic customers too, reports about ads (results per ad and campaign, the funnel
+and its export, retargeting audiences and the "Ad conversion" contact filter)
+count a row only when it has an `adId` or belongs to a channel
+whose rows always come from an ad (`adCausedPredicate`,
+`packages/database/src/queries/ad-referral.ts`). The Conversions lists, rule
+figures, delivery and dedup keep counting every event.
 
 ## Separate from the `sendMetaCapiEvent` / `MetaCapiEvent` pipeline
 
@@ -597,15 +640,10 @@ reachable through `search_tools` / `call_tool`):
   is still consuming integration jobs: during a rolling worker deploy an old worker that
   re-enqueues the same event while a redrive runs could send it twice.
 
-- **Orders from the Inbox.** A member's order (`source = "manual"` on the
-  order) sends its own `Purchase` once it is confirmed and paid, for every
-  customer of the conversation, not only one who came from an ad
-  (`sendOrderPurchaseSignal`, `packages/business/src/order/purchase-signal.ts`).
-  It calls `sendManualEvent` with the order number and the idempotency key
-  `order-purchase:<orderId>`, so asking twice replays the first send, and the
-  one-event-per-order ledger keeps an Auto send rule and this send from both
-  reaching Meta. Any refusal (no dataset, not connected, unsupported channel)
-  is logged and answered `skipped`; the order change stands.
+- **Orders from the Inbox.** There is no separate order sender for Meta: an
+  Inbox order reaches Meta only through an Auto send rule (by default the
+  migrated "order accepted → Purchase" rule for `manual` orders, see "Order
+  source" and `docs/conversions.md`, "Deploy notes").
 
 ## TikTok Events API (Inbox orders)
 
@@ -633,10 +671,11 @@ pastes.
   `status` is `notConnected`, `connected`, `testMode` (a test event code is
   set) or `reconnectNeeded`.
 - **Settings page.** Settings → Integrations → TikTok Events holds the
-  connection only: status badge, pixel code, token (a refusal is shown under
+  connection and the order switches: status badge, pixel code, token (a refusal is shown under
   the field), test event code, a red alert while `reconnectNeeded`. Whether
-  orders are reported is switched in the store settings → Report orders to ads
-  (`orderPurchaseEnabled`, `sendAllOrders`; `ecommerceSettings.updateAdSignals`).
+  orders are reported is switched on the same page (`orderPurchaseEnabled`,
+  `sendAllOrders`; `tiktokEvents.update`). The switches need the `ads`
+  permission and are refused in a support session.
 - **What is sent.** When `sendOrderSignals` runs (a manual order confirmed and
   paid), `sendOrderTiktokPurchase` reports the order while
   `orderPurchaseEnabled` is on (else `skipped` / `disabled`), if it came from a

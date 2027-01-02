@@ -5,7 +5,10 @@ import {
   integrationMessengerRepository,
   integrationWhatsappRepository,
 } from "@chatbotx.io/database/repositories"
-import type { AdsConversionChannel } from "@chatbotx.io/database/schema"
+import type {
+  AdsConversionChannel,
+  AdsConversionRuleAudience,
+} from "@chatbotx.io/database/schema"
 import type { AdsConversionRuleModel } from "@chatbotx.io/database/types"
 import { ChatbotXException } from "../errors"
 import {
@@ -14,6 +17,7 @@ import {
 } from "./channel-fields"
 import { AdsConversionRuleError } from "./errors"
 import { isOccurrenceTrigger } from "./occurrence-triggers"
+import { supportedAudiencesByChannel } from "./rule-audience"
 import { ruleTemplateSources } from "./rule-template-sources"
 import { findRuleValueIssue, type RuleValueInput } from "./rule-value"
 import {
@@ -264,6 +268,18 @@ export function frequencyFor(
     throw new AdsConversionRuleError("frequencyNotSupported")
   }
   return "oncePerDay"
+}
+
+/** The audience a rule on `channel` is stored with; one the channel cannot serve is refused. */
+export function audienceFor(
+  channel: AdsConversionChannel,
+  requested: AdsConversionRuleAudience | undefined,
+): AdsConversionRuleAudience {
+  const audience = requested ?? "adAttributed"
+  if (!supportedAudiencesByChannel[channel].has(audience)) {
+    throw new AdsConversionRuleError("audienceNotSupported")
+  }
+  return audience
 }
 
 export function parseTrigger(trigger: unknown): AnyAdsConversionRuleTrigger {

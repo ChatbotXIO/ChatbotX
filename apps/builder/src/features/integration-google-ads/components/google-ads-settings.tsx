@@ -1,5 +1,6 @@
 "use client"
 
+import type { GoogleAdsOrderPurchaseView } from "@chatbotx.io/business"
 import type { ConnectErrorQueryCode } from "@chatbotx.io/utils/connection"
 import type { GoogleAdsSettingsView } from "../lib/to-settings-view"
 import type { GoogleAdsConsentView } from "../schema/integration"
@@ -9,7 +10,7 @@ import { ConnectionRow } from "./connection-row"
 import { ConsentSection } from "./consent-section"
 import { ConversionActionsSection } from "./conversion-actions-section"
 import { EventsHistorySection } from "./events-history-section"
-import { OrderReportingLink } from "./order-reporting-link"
+import { OrderPurchaseSection } from "./order-purchase-section"
 
 type GoogleAdsSettingsProps = {
   workspaceId: string
@@ -22,6 +23,10 @@ type GoogleAdsSettingsProps = {
   initialSession: { id: string; status: string } | null
   /** Why the connect attempt that just returned did not finish (`?connect_error=`), already validated. */
   connectError?: ConnectErrorQueryCode | null
+  /** The Inbox order setting, shown once an account is connected. */
+  orderPurchase: GoogleAdsOrderPurchaseView
+  /** False in a support session: the order setting is read only. */
+  canManageOrders: boolean
   /** See `EventsHistorySection`. */
   showStatisticsLink: boolean
 }
@@ -33,6 +38,8 @@ export const GoogleAdsSettings = ({
   consent,
   initialSession,
   connectError = null,
+  orderPurchase,
+  canManageOrders,
   showStatisticsLink,
 }: GoogleAdsSettingsProps) => {
   return (
@@ -57,7 +64,13 @@ export const GoogleAdsSettings = ({
       {setup ? (
         <ConversionActionsSection setup={setup} workspaceId={workspaceId} />
       ) : null}
-      {setup ? <OrderReportingLink workspaceId={workspaceId} /> : null}
+      {setup ? (
+        <OrderPurchaseSection
+          canManage={canManageOrders}
+          orderPurchase={orderPurchase}
+          workspaceId={workspaceId}
+        />
+      ) : null}
       <ConsentSection
         consent={consent}
         uploadMethod={setup?.uploadMethod ?? null}

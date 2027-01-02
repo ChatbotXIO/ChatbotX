@@ -22,9 +22,9 @@ vi.mock(
   }),
 )
 vi.mock(
-  "@/features/integration-google-ads/components/order-reporting-link",
+  "@/features/integration-google-ads/components/order-purchase-section",
   () => ({
-    OrderReportingLink: () => <div data-testid="order-reporting-link" />,
+    OrderPurchaseSection: () => <div data-testid="order-purchase-section" />,
   }),
 )
 vi.mock("@/features/integration-google-ads/components/consent-section", () => ({
@@ -79,10 +79,22 @@ const consent: GoogleAdsConsentView = {
   adPersonalization: { type: "notProvided", template: null },
 }
 
+const orderProps = {
+  canManageOrders: true,
+  orderPurchase: {
+    enabled: false,
+    conversionActionId: null,
+    conversionActions: [],
+    suggestedConversionActionId: null,
+    accountReady: true,
+  },
+}
+
 describe("GoogleAdsSettings", () => {
   test("connected: shows the connection, actions and the events history", () => {
     ui.render(
       <GoogleAdsSettings
+        {...orderProps}
         consent={consent}
         initialSession={null}
         isConfigured
@@ -96,9 +108,10 @@ describe("GoogleAdsSettings", () => {
     expect(has("events-history")).toBe(true)
   })
 
-  test("sections render in order: connection, picker, actions, order link, consent, history", () => {
+  test("sections render in order: connection, picker, actions, order setting, consent, history", () => {
     ui.render(
       <GoogleAdsSettings
+        {...orderProps}
         consent={consent}
         initialSession={null}
         isConfigured
@@ -114,7 +127,7 @@ describe("GoogleAdsSettings", () => {
       "connection-row",
       "account-picker",
       "actions-section",
-      "order-reporting-link",
+      "order-purchase-section",
       "consent-section",
       "events-history",
     ])
@@ -123,6 +136,7 @@ describe("GoogleAdsSettings", () => {
   test("consent is editable without a connection and gets the upload method when connected", () => {
     ui.render(
       <GoogleAdsSettings
+        {...orderProps}
         consent={consent}
         initialSession={null}
         isConfigured={false}
@@ -137,6 +151,7 @@ describe("GoogleAdsSettings", () => {
 
     ui.render(
       <GoogleAdsSettings
+        {...orderProps}
         consent={consent}
         initialSession={null}
         isConfigured
@@ -151,6 +166,7 @@ describe("GoogleAdsSettings", () => {
   test("disconnected: events history survives without any account setup", () => {
     ui.render(
       <GoogleAdsSettings
+        {...orderProps}
         consent={consent}
         initialSession={null}
         isConfigured
@@ -171,6 +187,7 @@ describe("GoogleAdsSettings", () => {
   test("not configured and not connected still renders history", () => {
     ui.render(
       <GoogleAdsSettings
+        {...orderProps}
         consent={consent}
         initialSession={null}
         isConfigured={false}
@@ -187,6 +204,7 @@ describe("GoogleAdsSettings", () => {
     ui.render(
       <GoogleAdsSettings
         connectError="developer_token_not_approved"
+        {...orderProps}
         consent={consent}
         initialSession={null}
         isConfigured
@@ -212,6 +230,7 @@ describe("GoogleAdsSettings", () => {
   test("no connect error, no alert", () => {
     ui.render(
       <GoogleAdsSettings
+        {...orderProps}
         consent={consent}
         initialSession={null}
         isConfigured

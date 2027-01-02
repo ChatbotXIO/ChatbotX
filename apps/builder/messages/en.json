@@ -4200,8 +4200,13 @@
     },
     "orderPurchase": {
       "title": "Inbox orders",
-      "description": "Reporting confirmed, paid Inbox orders to Google Ads is turned on with the other ad platforms in the store settings.",
-      "openAdSignals": "Open Report orders to ads"
+      "description": "Reports each confirmed, paid Inbox order, with its total, to the chosen conversion action. Only customers who came from a Google ad are reported.",
+      "notReady": "Not connected",
+      "conversionAction": "Conversion action",
+      "conversionActionPlaceholder": "Choose a conversion action",
+      "hint": "The order's total and currency are sent as the conversion value.",
+      "saved": "Settings saved",
+      "saveError": "Could not save the settings"
     }
   },
   "flows": {
@@ -9967,7 +9972,8 @@
     "day": "Day",
     "hour": "Hour",
     "minute": "Minute",
-    "at": "At"
+    "at": "At",
+    "businessSuiteOrderHint": "Meta already records orders created in Business Suite. Sending one again counts it twice."
   },
   "errorLogs": {
     "title": "Error Logs",
@@ -12507,7 +12513,7 @@
       "confirmed": "Order confirmed",
       "markPaid": "Mark as paid",
       "paidMarked": "Marked as paid",
-      "paidAndPurchaseSent": "Marked as paid and the purchase was sent to Meta",
+      "paidAndPurchaseQueued": "Marked as paid and the purchase is queued for Meta",
       "markPaidError": "Couldn't mark the order as paid",
       "phoneRequired": "The order has no recipient phone number",
       "noPhone": "No phone",
@@ -13083,6 +13089,8 @@
       },
       "sentence": "When {when} → send {event}",
       "valueOrderTotal": "order total",
+      "orderSourceWebshop": "Web shop",
+      "ordersFrom": "{sources} orders",
       "when": {
         "anyReply": "the customer sends a message",
         "contactInfo": "the customer gives their {fields}",
@@ -13117,6 +13125,7 @@
         "rejected": {
           "destinationNotFound": "This destination no longer exists.",
           "destinationNotConnected": "This destination isn't connected.",
+          "audienceNotSupported": "This channel only accepts ad customers.",
           "templateNotInDestination": "A template of this rule belongs to another destination.",
           "invalidRule": "This rule can't be used here.",
           "currencyRequired": "Choose a currency for the fixed value.",
@@ -13135,6 +13144,8 @@
           "templateSent": "A template message is sent"
         },
         "orderStatuses": "Order becomes",
+        "orderSource": "Order source",
+        "allOrderSources": "All sources",
         "contactFields": "Customer gives their",
         "event": "Send this event",
         "valueSource": {
@@ -13150,7 +13161,10 @@
           "oncePerDay": "Once a day per customer",
           "everyOccurrence": "Every time it happens"
         },
-        "fixedValueInvalid": "Enter a valid amount, such as 19.99."
+        "fixedValueInvalid": "Enter a valid amount, such as 19.99.",
+        "audienceHeading": "Send for",
+        "adCustomersOnly": "Only ad customers",
+        "adCustomersOnlyDescription": "Turn off to send for every customer."
       },
       "test": {
         "title": "Send a test",
@@ -13470,7 +13484,8 @@
     },
     "autoSend": {
       "title": "Auto send",
-      "eligibility": "Sends only for customers who came from a Meta ad.",
+      "eligibility": "Send events to Meta when something happens. Each rule says who it sends for.",
+      "everyCustomer": "every customer",
       "allDestinations": "All destinations",
       "filterLabel": "Show rules of",
       "filteredEmpty": "This destination has no rules yet",
@@ -15293,7 +15308,6 @@
       "payments": "Payments",
       "shipping": "Shipping",
       "checkout": "Checkout",
-      "adSignals": "Report orders to ads",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15657,48 +15671,6 @@
         "promotion": "Tag 3 – Promotion"
       },
       "znsTagHoursWarning": "Zalo sends Tag 2 and Tag 3 templates only from 7:00 to 22:00. An order confirmed outside these hours gets the confirmation text instead. Choose a Tag 1 – Transaction template."
-    },
-    "adSignals": {
-      "description": "Choose which ad platforms hear about a confirmed, paid order created in the Inbox. Each order is reported once per platform.",
-      "connected": "Connected",
-      "notConnected": "Not connected",
-      "eventsHint": "Sent events, errors and retries are in",
-      "eventsLink": "Conversions → Events",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "Sends a Purchase to the dataset of the order's channel (Messenger, Instagram or WhatsApp). Orders from other channels are not sent.",
-        "destinations": "{count, plural, one {# destination connected} other {# destinations connected}}",
-        "connect": "Connect a dataset in Conversions → Destinations",
-        "orderEvents": {
-          "title": "Events sent by order status",
-          "description": "Purchase is sent as set above. The others are sent on their own when an order reaches that status, only for customers who came from a Meta ad, with the order total.",
-          "purchase": "Purchase",
-          "events": {
-            "orderCreated": "Order created",
-            "orderShipped": "Order shipped",
-            "orderDelivered": "Order delivered",
-            "orderCanceled": "Order canceled",
-            "orderReturned": "Order returned"
-          },
-          "partial": "{count, plural, one {on # channel only} other {on # channels only}}",
-          "hint": "Each ticked event becomes an Auto send rule on every connected channel. You can see and edit them in Conversions → Sources."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "Sends the order's total to the chosen conversion action. Only customers who came from a Google ad are reported.",
-        "conversionAction": "Conversion action",
-        "conversionActionPlaceholder": "Choose a conversion action",
-        "hint": "The order's total and currency are sent as the conversion value."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "Sends a Purchase to your TikTok pixel. TikTok matches buyers by their phone number or email.",
-        "sendAllOrders": "Also report orders from other channels",
-        "connect": "Connect TikTok Events in Settings → Integrations",
-        "reconnectNeeded": "Reconnect needed",
-        "testMode": "Test mode"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTok refused the access token",
     "reconnectDescription": "The token was revoked or no longer has access to this pixel, so no events are sent. Generate a new token in Events Manager and paste it below.",
     "tokenUnverified": "Saved, but TikTok could not be reached to check the token. Send a test event to make sure it works.",
-    "ordersHint": "Turn order reporting on or off in the store settings:",
-    "openAdSignals": "Open Report orders to ads"
+    "orders": {
+      "title": "Inbox orders",
+      "description": "Sends a Purchase to your TikTok pixel for each confirmed, paid Inbox order. TikTok matches buyers by their phone number or email.",
+      "sendAllOrders": "Also report orders from other channels"
+    },
+    "errors": {
+      "supportSession": "Settings cannot be changed from a support session."
+    }
   },
   "inboxFilters": {
     "rail": {

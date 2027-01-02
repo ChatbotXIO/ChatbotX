@@ -4200,8 +4200,13 @@
     },
     "orderPurchase": {
       "title": "Inbox sifarişləri",
-      "description": "Təsdiqlənmiş və ödənilmiş Inbox sifarişlərinin Google Ads-ə bildirilməsi digər reklam platformaları ilə birlikdə mağaza parametrlərində aktivləşdirilir.",
-      "openAdSignals": "Sifarişləri reklama bildir bölməsini aç"
+      "description": "Təsdiqlənmiş və ödənilmiş hər Inbox sifarişini cəmi ilə birlikdə seçilmiş konversiya əməliyyatına bildirir. Yalnız Google reklamından gələn müştərilər bildirilir.",
+      "notReady": "Qoşulmayıb",
+      "conversionAction": "Konversiya əməliyyatı",
+      "conversionActionPlaceholder": "Konversiya əməliyyatı seçin",
+      "hint": "Sifarişin cəmi və valyutası konversiya dəyəri kimi göndərilir.",
+      "saved": "Ayarlar yadda saxlanıldı",
+      "saveError": "Ayarları yadda saxlamaq alınmadı"
     }
   },
   "flows": {
@@ -9967,7 +9972,8 @@
     "day": "Gün",
     "hour": "Saat",
     "minute": "Dəqiqə",
-    "at": "Saat"
+    "at": "Saat",
+    "businessSuiteOrderHint": "Meta Business Suite-də yaradılan sifarişləri artıq qeydə alır. Yenidən göndərmək onu iki dəfə sayır."
   },
   "errorLogs": {
     "title": "Xəta qeydləri",
@@ -12507,7 +12513,7 @@
       "confirmed": "Sifariş təsdiqləndi",
       "markPaid": "Ödənilmiş kimi qeyd et",
       "paidMarked": "Ödənilmiş kimi qeyd edildi",
-      "paidAndPurchaseSent": "Ödənilmiş kimi qeyd edildi və alış Meta-ya göndərildi",
+      "paidAndPurchaseQueued": "Ödənilmiş kimi qeyd edildi və alış Meta-ya göndərilmək üçün növbəyə qoyuldu",
       "markPaidError": "Sifariş ödənilmiş kimi qeyd edilə bilmədi",
       "phoneRequired": "Sifarişdə alıcının telefon nömrəsi yoxdur",
       "noPhone": "Telefon yoxdur",
@@ -13083,6 +13089,8 @@
       },
       "sentence": "{when} olduqda → {event} göndər",
       "valueOrderTotal": "sifariş cəmi",
+      "orderSourceWebshop": "Veb mağaza",
+      "ordersFrom": "{sources} sifarişləri",
       "when": {
         "anyReply": "müştəri mesaj göndərdikdə",
         "contactInfo": "müştəri {fields} verdikdə",
@@ -13117,6 +13125,7 @@
         "rejected": {
           "destinationNotFound": "Bu təyinat artıq mövcud deyil.",
           "destinationNotConnected": "Bu təyinat qoşulmayıb.",
+          "audienceNotSupported": "Bu kanal yalnız reklam müştərilərini qəbul edir.",
           "templateNotInDestination": "Bu qaydanın şablonlarından biri başqa təyinata aiddir.",
           "invalidRule": "Bu qaydanı burada istifadə etmək olmaz.",
           "currencyRequired": "Sabit dəyər üçün valyuta seçin.",
@@ -13135,6 +13144,8 @@
           "templateSent": "Şablon mesajı göndərilir"
         },
         "orderStatuses": "Sifariş olur",
+        "orderSource": "Sifariş mənbəyi",
+        "allOrderSources": "Bütün mənbələr",
         "contactFields": "Müştəri verir",
         "event": "Bu hadisəni göndər",
         "valueSource": {
@@ -13150,7 +13161,10 @@
           "oncePerDay": "Müştəri üçün gündə bir dəfə",
           "everyOccurrence": "Hər baş verəndə"
         },
-        "fixedValueInvalid": "19.99 kimi düzgün məbləğ daxil edin."
+        "fixedValueInvalid": "19.99 kimi düzgün məbləğ daxil edin.",
+        "audienceHeading": "Kimə göndərilsin",
+        "adCustomersOnly": "Yalnız reklam müştəriləri",
+        "adCustomersOnlyDescription": "Hər müştəriyə göndərmək üçün söndürün."
       },
       "test": {
         "title": "Test göndər",
@@ -13470,7 +13484,8 @@
     },
     "autoSend": {
       "title": "Avtomatik göndərmə",
-      "eligibility": "Yalnız Meta reklamından gələn müştərilər üçün göndərir.",
+      "eligibility": "Nəsə baş verəndə Meta-ya hadisələr göndərin. Hər qayda kimin üçün göndərdiyini göstərir.",
+      "everyCustomer": "hər müştəri",
       "allDestinations": "Bütün təyinatlar",
       "filterLabel": "Qaydalara bax:",
       "filteredEmpty": "Bu təyinatın hələ qaydası yoxdur",
@@ -15293,7 +15308,6 @@
       "payments": "Ödənişlər",
       "shipping": "Çatdırılma",
       "checkout": "Ödəniş səhifəsi",
-      "adSignals": "Sifarişləri reklama bildir",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15657,48 +15671,6 @@
         "promotion": "Teq 3 – Təşviqat"
       },
       "znsTagHoursWarning": "Zalo Teq 2 və Teq 3 şablonlarını yalnız 7:00-dan 22:00-a qədər göndərir. Bu saatlardan kənar təsdiqlənən sifariş əvəzinə təsdiq mətnini alır. Teq 1 – Əməliyyat şablonu seçin."
-    },
-    "adSignals": {
-      "description": "Inbox-da yaradılmış, təsdiqlənmiş və ödənilmiş sifariş barədə hansı reklam platformalarının bilməli olduğunu seçin. Hər sifariş hər platformaya bir dəfə bildirilir.",
-      "connected": "Qoşulub",
-      "notConnected": "Qoşulmayıb",
-      "eventsHint": "Göndərilmiş hadisələr, xətalar və təkrar cəhdlər burada:",
-      "eventsLink": "Konversiyalar → Hadisələr",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "Sifarişin kanalının datasetinə Purchase göndərir (Messenger, Instagram və ya WhatsApp). Digər kanalların sifarişləri göndərilmir.",
-        "destinations": "{count, plural, one {# təyinat qoşulub} other {# təyinat qoşulub}}",
-        "connect": "Konversiyalar → Təyinatlar bölməsində dataset qoşun",
-        "orderEvents": {
-          "title": "Sifariş statusuna görə göndərilən hadisələr",
-          "description": "Alış yuxarıdakı kimi göndərilir. Digərləri sifariş həmin statusa çatanda avtomatik göndərilir, yalnız Meta reklamından gələn müştərilər üçün, sifariş məbləği ilə.",
-          "purchase": "Alış",
-          "events": {
-            "orderCreated": "Sifariş yaradıldı",
-            "orderShipped": "Sifariş göndərildi",
-            "orderDelivered": "Sifariş çatdırıldı",
-            "orderCanceled": "Sifariş ləğv edildi",
-            "orderReturned": "Sifariş qaytarıldı"
-          },
-          "partial": "{count, plural, one {yalnız # kanalda} other {yalnız # kanalda}}",
-          "hint": "Seçilmiş hər hadisə hər qoşulmuş kanalda avtomatik göndərmə qaydasına çevrilir. Onlara Conversions → Mənbələr bölməsində baxa və dəyişə bilərsiniz."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "Sifarişin cəmini seçilmiş konversiya əməliyyatına göndərir. Yalnız Google reklamından gələn müştərilər bildirilir.",
-        "conversionAction": "Konversiya əməliyyatı",
-        "conversionActionPlaceholder": "Konversiya əməliyyatı seçin",
-        "hint": "Sifarişin cəmi və valyutası konversiya dəyəri kimi göndərilir."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "TikTok pikselinə Purchase göndərir. TikTok alıcıları telefon nömrəsi və ya e-poçt ilə uyğunlaşdırır.",
-        "sendAllOrders": "Digər kanalların sifarişlərini də bildir",
-        "connect": "TikTok Events-i Parametrlər → İnteqrasiyalar bölməsində qoşun",
-        "reconnectNeeded": "Yenidən qoşulmaq lazımdır",
-        "testMode": "Test rejimi"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTok giriş tokenini rədd etdi",
     "reconnectDescription": "Token ləğv edilib və ya artıq bu pikselə girişi yoxdur, buna görə hadisələr göndərilmir. Events Manager-də yeni token yaradın və aşağıya yapışdırın.",
     "tokenUnverified": "Yadda saxlanıldı, lakin tokeni yoxlamaq üçün TikTok-a qoşulmaq mümkün olmadı. İşlədiyinə əmin olmaq üçün test hadisəsi göndərin.",
-    "ordersHint": "Sifarişlərin bildirilməsini mağaza parametrlərində yandırın və ya söndürün:",
-    "openAdSignals": "Sifarişləri reklama bildir bölməsini aç"
+    "orders": {
+      "title": "Inbox sifarişləri",
+      "description": "Təsdiqlənmiş və ödənilmiş hər Inbox sifarişi üçün TikTok pikselinizə Purchase göndərir. TikTok alıcıları telefon nömrəsi və ya e-poçt ilə uyğunlaşdırır.",
+      "sendAllOrders": "Digər kanalların sifarişlərini də bildir"
+    },
+    "errors": {
+      "supportSession": "Parametrlər dəstək sessiyasından dəyişdirilə bilməz."
+    }
   },
   "inboxFilters": {
     "rail": {

@@ -136,7 +136,7 @@ export const ordersPublicRouter = {
     .handler(async ({ context, input }) => {
       const { contact, conversationId, ...order } = input
       // An order typed into a conversation is the Inbox's: confirmed on its
-      // channel when accepted, and sent to Meta as a Purchase once paid.
+      // channel when accepted, and reported to the ad platforms.
       const source = conversationId ? "manual" : "api"
       return await orderService.place({
         ...order,
@@ -178,12 +178,13 @@ export const ordersPublicRouter = {
       path: "/v1/orders/{id}/mark-paid",
       summary: "Mark order paid",
       description:
-        "Records that the customer paid a confirmed `cod` or `bankTransfer` order (the transfer came in, the cash was taken): `paymentStatus` becomes `paid` and `orderPaid` fires. A `pending` order is confirmed first (`orderNotConfirmed`). For an order created in a conversation that is already accepted, a Purchase with the order's value goes to the channel's Meta dataset once (`purchase`). An order paid online is settled by its payment (`orderPaymentNotManual`).",
+        "Records that the customer paid a confirmed `cod` or `bankTransfer` order (the transfer came in, the cash was taken): `paymentStatus` becomes `paid` and `orderPaid` fires. A `pending` order is confirmed first (`orderNotConfirmed`). For an order created in a conversation that is already accepted, the sale goes to Google Ads and TikTok (`googleAds`, `tiktok`). Meta Purchases come from Auto send conversion rules (`ads.listRules`, events in Conversions → Events), so `purchase` is `skipped` with `sentByRule`. An order paid online is settled by its payment (`orderPaymentNotManual`).",
       tags: ["Orders"],
     })
     .input(orderIdRequest)
     .output(markOrderPaidPublicResponse)
     .errors(possibleErrorsOnMarkingOrderPaid)
+    // The output schema drops `purchaseQueued`, which only the Inbox reads.
     .handler(
       async ({ context, input }) =>
         await orderService.markPaid({
@@ -219,7 +220,7 @@ export const ordersPublicRouter = {
       method: "POST",
       path: "/v1/orders/{id}/accept",
       summary: "Accept order",
-      description: `Accepts a pending order. An order paid online can only be accepted once paid (\`orderAwaitingPayment\`). An order created in a conversation needs a customer phone (\`orderPhoneRequired\`, set it with \`orders.updateDetails\`); accepting it sends the customer the order confirmation (a receipt card on Messenger) and, once paid, a Purchase to the channel's Meta dataset. ${STATUS_FLOW_DESCRIPTION}`,
+      description: `Accepts a pending order. An order paid online can only be accepted once paid (\`orderAwaitingPayment\`). An order created in a conversation needs a customer phone (\`orderPhoneRequired\`, set it with \`orders.updateDetails\`); accepting it sends the customer the order confirmation (a receipt card on Messenger) and, once paid, reports the sale to Google Ads and TikTok when set up. Meta events come from Auto send conversion rules (\`ads.listRules\`). ${STATUS_FLOW_DESCRIPTION}`,
       tags: ["Orders"],
     })
     .input(transitionOrderPublicRequest)

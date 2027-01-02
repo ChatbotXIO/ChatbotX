@@ -288,7 +288,12 @@ describe.skipIf(!databaseUrl)(
           .where(eq(adsConversionEventModel.workspaceId, s.workspaceId))
         await redriveStalePendingAdsConversionEvents()
 
-        expect(enqueueIntegrationJob).toHaveBeenCalledOnce()
+        // The redrive takes every stale row of the database, not only this one.
+        expect(
+          enqueueIntegrationJob.mock.calls.filter(
+            ([job]) => job.data.workspaceId === s.workspaceId,
+          ),
+        ).toHaveLength(1)
       })
 
       test("a phone that is set again after being cleared stores no second occurrence (duplicate delivery)", async () => {
@@ -743,6 +748,56 @@ describe.skipIf(!databaseUrl)(
         expect(await rowsOf(s)).toHaveLength(0)
       })
 
+      const everyonePurchase = (s: Seed, over: Record<string, unknown> = {}) =>
+        addRule(s, {
+          eventType: "purchase",
+          trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+          valueSource: "orderTotal",
+          currency: null,
+          audience: "everyone",
+          ...over,
+        })
+      const payOwnChat = async (s: Seed) =>
+        evaluateOrderStatusRules({
+          order: await placed(s, { contactInboxId: s.contactInboxId }),
+          event: "orderPaid",
+          loadDetail: detail(),
+        })
+
+      test("an organic contact's order stores one Purchase with no ad and no ad touch, once", async () => {
+        const s = await seed({ fromAd: false })
+        await everyonePurchase(s)
+
+        await payOwnChat(s)
+        await payOwnChat(s)
+
+        const rows = await rowsOf(s)
+        expect(rows).toHaveLength(1)
+        expect(rows[0]).toMatchObject({
+          contactInboxId: s.contactInboxId,
+          adId: null,
+          referralEventId: null,
+        })
+      })
+
+      test.each([
+        ["oncePerOrder" as const, 1],
+        ["perSource" as const, 2],
+      ])("overlapping ad and every-customer rules under %s store %i row(s)", async (orderEventDedup, expected) => {
+        const s = await seed()
+        await db
+          .update(workspaceModel)
+          .set({ orderEventDedup })
+          .where(eq(workspaceModel.id, s.workspaceId))
+        await everyonePurchase(s)
+        await everyonePurchase(s, { audience: "adAttributed" })
+
+        await payOwnChat(s)
+        await payOwnChat(s)
+
+        expect(await rowsOf(s)).toHaveLength(expected)
+      })
+
       test("the occurrence is stored in the order's transaction and nothing is queued there: a crash before the caller queues it is delivered by the redrive", async () => {
         const s = await seed()
         await shippedRule(s)
@@ -762,7 +817,12 @@ describe.skipIf(!databaseUrl)(
           .where(eq(adsConversionEventModel.workspaceId, s.workspaceId))
         await redriveStalePendingAdsConversionEvents()
 
-        expect(enqueueIntegrationJob).toHaveBeenCalledOnce()
+        // The redrive takes every stale row of the database, not only this one.
+        expect(
+          enqueueIntegrationJob.mock.calls.filter(
+            ([job]) => job.data.workspaceId === s.workspaceId,
+          ),
+        ).toHaveLength(1)
       })
 
       test("an order transaction that rolls back leaves no occurrence", async () => {

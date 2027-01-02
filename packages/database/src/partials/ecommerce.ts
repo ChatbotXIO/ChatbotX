@@ -680,17 +680,3 @@ export const orderMessageTemplatesSchema = z.object({
     ),
 })
 export type OrderMessageTemplates = z.infer<typeof orderMessageTemplatesSchema>
-
-/**
- * Which ad platforms hear of a member's confirmed, paid Inbox order, for the
- * platforms whose switch lives with the store (Meta). Google Ads keeps its
- * switch in its settings document, TikTok on its connection.
- */
-export const orderAdSignalsSchema = z.object({
-  /** The Meta `Purchase` (Conversions API for Business Messaging). */
-  meta: z.boolean(),
-})
-export type OrderAdSignals = z.infer<typeof orderAdSignalsSchema>
-
-/** Existing stores keep reporting to Meta, as before the switch existed. */
-export const ORDER_AD_SIGNALS_DEFAULTS: OrderAdSignals = { meta: true }

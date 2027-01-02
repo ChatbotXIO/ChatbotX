@@ -3,7 +3,8 @@ import {
   PAID_AD_REFERRAL_SOURCE,
   TIKTOK_REFERRAL_SOURCE,
 } from "@chatbotx.io/utils/referral"
-import { type SQL, sql } from "drizzle-orm"
+import { inArray, type SQL, type SQLWrapper, sql } from "drizzle-orm"
+import { AD_CLICK_ID_CHANNELS } from "../partials/conversion-event"
 import { contactInboxModel } from "../schema"
 
 // LEAF module by design: it imports only the schema and the shared source
@@ -106,4 +107,18 @@ export function anyChannelAdConversationPredicate(): SQL {
  */
 export function tiktokAdConversationPredicate(): SQL {
   return sql`(${contactInboxModel.referral}->>'source' = ${TIKTOK_REFERRAL_SOURCE.ad} AND COALESCE(${contactInboxModel.referral}->>'adId', '') <> '')`
+}
+
+/**
+ * "This conversion row was caused by an ad": its channel only takes ad
+ * customers, or the row names its ad. The one rule of every ad report
+ * and ad audience, since a rule for every customer also stores organic rows.
+ * Pass the store's table. No ad is NULL in the event stores and `''` in `ContactConversion`. The result is never
+ * NULL, so it negates safely.
+ */
+export function adCausedPredicate(row: {
+  channel: SQLWrapper
+  adId: SQLWrapper
+}): SQL {
+  return sql`(${inArray(row.channel, [...AD_CLICK_ID_CHANNELS])} OR NULLIF(${row.adId}, '') IS NOT NULL)`
 }

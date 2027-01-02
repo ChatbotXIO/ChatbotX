@@ -1,16 +1,7 @@
-import { describe, expect, test, vi } from "vitest"
-
-vi.mock("../src/meta-conversions/manual-event", () => ({
-  sendManualEvent: vi.fn(),
-}))
-vi.mock("../src/contact-inbox/service", () => ({ contactInboxService: {} }))
-vi.mock("../src/workspace/service", () => ({ workspaceService: {} }))
+import { describe, expect, test } from "vitest"
 
 import { buildOrderReceipt } from "../src/order/customer-messages"
-import {
-  isOrderPurchaseDue,
-  orderPurchaseIdempotencyKey,
-} from "../src/order/purchase-signal"
+import { isOrderPurchaseDue } from "../src/order/purchase-signal"
 
 const order = {
   number: 6742,
@@ -114,9 +105,5 @@ describe("isOrderPurchaseDue", () => {
     ["without a conversation", { contactInboxId: null }],
   ])("not when %s", (_label, change) => {
     expect(isOrderPurchaseDue({ ...sale, ...change } as never)).toBe(false)
-  })
-
-  test("one key per order", () => {
-    expect(orderPurchaseIdempotencyKey("7")).toBe("order-purchase:7")
   })
 })

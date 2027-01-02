@@ -182,46 +182,25 @@ conversation).
   sent even when the store's confirmation mode is a flow (that flow is for
   checkout orders); only mode `none` sends nothing. A manual order sends no
   message when it is created.
-- **Purchase to Meta.** Once a manual order is confirmed **and** paid (either
-  order), `sendOrderPurchaseSignal` sends one `Purchase` with the order's value
-  through `sendManualEvent` (see `docs/ads-conversion-tracking.md`, "Manual
-  signals"). Best effort: a channel without a dataset is logged as skipped.
-  Skipped as `disabled` while the store turned Meta off
-  (`EcommerceSettings.adSignals.meta`, default on).
-- **Report orders to ads.** Store settings → **Report orders to ads**
-  (`adSignals` section) holds the three switches side by side: Meta
-  (`EcommerceSettings.adSignals`, jsonb `{ meta }`, database default
-  `{"meta":true}`), Google Ads (`GoogleAdsSettings.settings.orderPurchase`, with
-  its conversion action) and TikTok (`TiktokEventsConnection.orderPurchaseEnabled`,
-  default on, and `sendAllOrders`). Each switch stays where its platform keeps
-  its settings; `getOrderAdSignals` / `updateOrderAdSignals`
-  (`packages/business/src/order/ad-signals.ts`) read and write them together,
-  checking Google's action and TikTok's connection before saving anything. A
-  platform that is not connected cannot be turned on and links to where it is
-  connected (Conversions → Destinations for Meta, Settings → Integrations for
-  Google Ads and TikTok). Public API `ecommerceSettings.getAdSignals` /
-  `updateAdSignals` (`ads` scope, like `googleAds.*` and `tiktokEvents.*`); the
-  older `googleAds.updateOrderSettings` and `tiktokEvents.update` still work.
-  `adSignals` is the installer's own in Templates (`drop`).
-- **Meta order milestones.** Under the Meta row, checkboxes turn on the other
-  order events: Order created (`newOrder`/`orderUnpaid`), Order shipped,
-  Order delivered (`orderConcluded`), Order canceled, Order returned
-  (`orderRefunded`). Nothing new is stored: each is an Auto send rule
-  (`orderStatus` trigger, `valueSource: orderTotal`) on every connected Meta
-  destination, and its state is derived from the rules
-  (`packages/business/src/ads-conversion/order-event-rules.ts`): `on` when every
-  connected destination has an enabled rule reporting that event (any statuses,
-  so a seller's own rule counts and is never doubled), `partial` for some (a
-  channel connected later; ticking again adds the rest), `off` for none.
-  Ticking creates the rule per destination under the destination's advisory
-  lock (`lockDestination`, as `batchCreate`), or re-enables the disabled rule
-  the page made; unticking disables every enabled rule for that event, kept so
-  it stays listed and editable in Conversions → Sources. Unlike the direct
-  `Purchase`, these reach Meta only for customers who came from a Meta ad (the
-  rule engine's `resolveRuleEventTargets`). `updateAdSignals` takes them as
-  `meta.orderEvents` (`{"orderShipped":true}`); turning one on with no connected
-  destination is 422. In the app the change needs the `conversions` permission.
-  Google Ads and TikTok stay `Purchase` only.
+- **Meta hears of an order only through Auto send rules** (Conversions →
+  Sources; `docs/ads-conversion-tracking.md`, "Order source" and "Rule
+  audience"). The Inbox Purchase is the rule "order accepted → Purchase", value =
+  order total, orders from `manual` (Inbox) only, created by the release
+  migration for stores that had the former Meta switch on and an Inbox order. A
+  workspace without it, or a destination connected later, adds the rule in
+  Conversions. `orders.markPaid` answers `purchase: skipped`, `reason:
+  sentByRule` for a confirmed, paid Inbox order (`notDue` otherwise).
+- **Google Ads and TikTok.** Once an Inbox order is confirmed **and** paid
+  (either order), `sendOrderSignals` reports the sale to both, each once per
+  order and best effort. The switches live with each platform: the Google Ads
+  page (`GoogleAdsSettings.settings.orderPurchase`, with its conversion action;
+  `googleAds.updateOrderSettings`) and Settings → Integrations → TikTok Events
+  (`TiktokEventsConnection.orderPurchaseEnabled`, default on, and
+  `sendAllOrders`; `tiktokEvents.update`). Both need the `ads` permission and are
+  refused in a support session; the TikTok switches also need a workspace super
+  admin. `EcommerceSettings.adSignals` is no longer read
+  or written and stays the installer's own in Templates (`drop`). The old
+  `ecommerce-settings/adSignals` address redirects to Conversions → Sources.
 - **Confirmation templates.** A member's order can be confirmed with a template
   chosen per channel inbox instead of the text (`EcommerceSettings.orderMessageTemplates`,
   `{ whatsapp?, zaloZns? }` keyed by inbox id; store settings → **Checkout** →
@@ -260,11 +239,11 @@ conversation).
   The column is the installer's own in Templates (`drop`).
 - **Conversion to Google Ads.** At the same moment `sendOrderSignals` reports
   the order to the Google Ads conversion action the workspace chose
-  (Report orders to ads, or `googleAds.updateOrderSettings`; off by default), only for customers who came
+  (the Google Ads page, or `googleAds.updateOrderSettings`; off by default), only for customers who came
   from a Google ad. See `docs/google-ads-conversion-tracking.md`, "Producers".
 - **Purchase to TikTok.** Also at that moment, while the workspace has
-  connected a pixel (`tiktokEvents.connect`) and kept TikTok on in Report orders
-  to ads, the order goes to TikTok's Events API as a
+  connected a pixel (`tiktokEvents.connect`) and kept reporting on in the
+  TikTok Events settings, the order goes to TikTok's Events API as a
   `Purchase`. See `docs/ads-conversion-tracking.md`, "TikTok Events API".
   `orders.markPaid` answers all three outcomes (`purchase`, `googleAds`,
   `tiktok`).
@@ -747,7 +726,6 @@ that method is the one place a plan check goes.
 | `productVendors.list` / `create` / `update` / `delete` | `/v1/product-vendors[/{id}]` (`list` takes `name`, `page`, `perPage`, all vendors when omitted; `update` is `PATCH`) |
 | `ecommerceSettings.get` / `update` | `GET` / `PATCH /v1/ecommerce/settings` |
 | `ecommerceSettings.getOrderMessageTemplates` / `updateOrderMessageTemplates` | `GET` / `PUT /v1/ecommerce/order-message-templates` |
-| `ecommerceSettings.getAdSignals` / `updateAdSignals` | `GET` / `PATCH /v1/ecommerce/ad-signals` (`ads` scope): which ad platforms a paid Inbox order is reported to — `meta` (with `orderEvents`, the order milestones as Auto send rules), `googleAds`, `tiktok`; send only the platforms to change |
 | `zaloChannels.listZnsTemplates` / `getZnsTemplate` | `GET /v1/zalo-channels/{id}/zns-templates[/{templateId}]` |
 | `webshop.getLink` | `GET /v1/webshop/link` (`contact`, `page=cart\|categories`, `productId`, `vendorId`, `categoryId`): `url` signed for the contact (a preview without one) and `buttonUrl` with `{{shop_token}}` for bot buttons |
 | `ecommerceAnalytics.get` | `GET /v1/ecommerce/analytics` (`from`, `to`, days of the workspace timezone; today by default) |

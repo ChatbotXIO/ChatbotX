@@ -10,6 +10,7 @@ import {
   text,
 } from "drizzle-orm/pg-core"
 import { z } from "zod"
+import type { OrderSource } from "../partials/ecommerce"
 import { bigintAsString, sharedColumns } from "../partials/shared"
 import { userModel } from "./auth-user"
 import { integrationFacebookAdsModel } from "./integration-facebook-ads"
@@ -51,6 +52,16 @@ export const adsConversionRuleFrequencyValues = [
 ] as const
 
 /**
+ * Who a rule may send for: only contacts attributed to an ad (the original
+ * behavior), or every contact. A channel that only accepts ad customers keeps
+ * `adAttributed`.
+ */
+export const adsConversionRuleAudienceValues = [
+  "adAttributed",
+  "everyone",
+] as const
+
+/**
  * How a rule was last saved: by a signed-in member (`updatedById` names them)
  * or with an API token. Null on rules that predate the audit, so a legacy rule
  * (or a deleted member) is never shown as an API change.
@@ -70,6 +81,13 @@ export const adsConversionRuleFrequencySchema = z.enum(
 )
 export type AdsConversionRuleFrequency = z.infer<
   typeof adsConversionRuleFrequencySchema
+>
+
+export const adsConversionRuleAudienceSchema = z.enum(
+  adsConversionRuleAudienceValues,
+)
+export type AdsConversionRuleAudience = z.infer<
+  typeof adsConversionRuleAudienceSchema
 >
 
 export const adsConversionRuleValueSourceSchema = z.enum(
@@ -110,7 +128,12 @@ export type AdsConversionRuleTrigger =
   | { type: "tagApplied"; tagIds: string[] }
   | { type: "keywordMatched"; automatedResponseIds: string[] }
   | { type: "contactReplied"; firstReplyOnly: boolean }
-  | { type: "orderStatus"; statuses: AdsConversionOrderStatus[] }
+  | {
+      type: "orderStatus"
+      statuses: AdsConversionOrderStatus[]
+      /** Only orders from these sources; absent or empty is every source. */
+      sources?: OrderSource[]
+    }
   | {
       type: "contactInfoProvided"
       fields: AdsConversionContactInfoField[]
@@ -134,6 +157,11 @@ export const adsConversionRuleValueSource = pgEnum(
 export const adsConversionRuleFrequency = pgEnum(
   "adsConversionRuleFrequency",
   adsConversionRuleFrequencyValues,
+)
+
+export const adsConversionRuleAudience = pgEnum(
+  "adsConversionRuleAudience",
+  adsConversionRuleAudienceValues,
 )
 
 export const adsConversionRuleUpdatedVia = pgEnum(
@@ -195,6 +223,8 @@ export const adsConversionRuleModel = pgTable(
     valueSource: adsConversionRuleValueSource().notNull().default("none"),
     // See `adsConversionRuleFrequencyValues`. Existing rows are `oncePerDay`.
     frequency: adsConversionRuleFrequency().notNull().default("oncePerDay"),
+    // See `adsConversionRuleAudienceValues`. Existing rows are `adAttributed`.
+    audience: adsConversionRuleAudience().notNull().default("adAttributed"),
     // Only for `valueSource = 'fixed'`.
     value: numeric(),
     currency: text(),

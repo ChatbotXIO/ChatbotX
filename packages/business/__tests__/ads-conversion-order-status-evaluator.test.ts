@@ -73,6 +73,8 @@ type RuleOverrides = {
   channel?: "messenger" | "whatsapp"
   valueSource?: "none" | "orderTotal" | "fixed"
   currency?: string | null
+  audience?: "adAttributed" | "everyone"
+  sources?: string[]
 }
 
 const rule = ({
@@ -82,6 +84,8 @@ const rule = ({
   channel = "messenger",
   valueSource = "none",
   currency = null,
+  audience = "adAttributed",
+  sources,
 }: RuleOverrides) =>
   ({
     id,
@@ -92,11 +96,12 @@ const rule = ({
     integrationInstagramId: null,
     integrationFacebookAdsId: null,
     eventType,
-    trigger: { type: "orderStatus", statuses },
+    trigger: { type: "orderStatus", statuses, ...(sources && { sources }) },
     enabled: true,
     valueSource,
     value: null,
     currency,
+    audience,
   }) as never
 
 const order = (overrides: Record<string, unknown> = {}) =>
@@ -108,6 +113,7 @@ const order = (overrides: Record<string, unknown> = {}) =>
     total: 120.5,
     currency: "usd",
     paymentStatus: "paid",
+    source: "manual",
     ...overrides,
   }) as never
 
@@ -767,5 +773,182 @@ describe("failures", () => {
     })
 
     expect(mocks.insertPendingConversionEvent).not.toHaveBeenCalled()
+  })
+})
+
+describe("audience", () => {
+  const SECOND_PAGE_INBOX = {
+    ...MESSENGER_INBOX,
+    contactInboxId: "ci-m2",
+    integrationId: "202",
+  }
+  const inboxes = [MESSENGER_INBOX, SECOND_PAGE_INBOX]
+  const onSecondPage = (stored: object) =>
+    ({ ...stored, integrationMessengerId: "202" }) as never
+
+  const purchase = (id: string, audience: "adAttributed" | "everyone") =>
+    rule({
+      id,
+      audience,
+      statuses: ["orderPaid"],
+      eventType: "purchase",
+      valueSource: "orderTotal",
+    })
+
+  const pay = (overrides: Record<string, unknown> = {}) =>
+    evaluateOrderStatusRules({
+      order: order(overrides),
+      event: "orderPaid",
+      loadDetail: detail(),
+    })
+
+  const insertedChats = () =>
+    insertedValues().map((values) => [values.contactInboxId, values.adId])
+
+  beforeEach(() => {
+    // Lists as the repository does: attributed chats, or every chat of an unfiltered channel.
+    mocks.listAdEligibleInboxesByContacts.mockImplementation(
+      ({ unfilteredChannels }: { unfilteredChannels: Set<string> }) =>
+        Promise.resolve(
+          unfilteredChannels.has("messenger") ? inboxes : [SECOND_PAGE_INBOX],
+        ),
+    )
+    // Only the chat of the second page came from an ad.
+    mocks.findAttributionsByAdReferral.mockResolvedValue([
+      { id: "ci-m2", referral: { adId: "ad-9" }, integrationId: "202" },
+    ])
+  })
+
+  test("an organic order stores one Purchase on the order's own chat", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([
+      purchase("e1", "everyone"),
+    ])
+
+    await pay({ contactInboxId: "ci-m" })
+
+    expect(insertedValues()).toEqual([
+      expect.objectContaining({
+        contactInboxId: "ci-m",
+        integrationMessengerId: "201",
+        adId: null,
+        ctwaClid: null,
+        wabaId: null,
+        eventType: "purchase",
+      }),
+    ])
+  })
+
+  test("a contact with chats on two pages gets one Purchase, not two", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([
+      purchase("e1", "everyone"),
+      onSecondPage(purchase("e2", "everyone")),
+    ])
+
+    await pay({ contactInboxId: "ci-m" })
+
+    expect(insertedChats()).toEqual([["ci-m", null]])
+  })
+
+  test("an ad rule on another chat still fires while every-customer rules are narrowed", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([
+      purchase("e1", "everyone"),
+      onSecondPage(purchase("a2", "adAttributed")),
+    ])
+
+    await pay({ contactInboxId: "ci-m" })
+
+    expect(insertedChats()).toEqual([
+      ["ci-m", null],
+      ["ci-m2", "ad-9"],
+    ])
+    // Both groups of rules share one read of the chats and of their attribution.
+    expect(mocks.listAdEligibleInboxesByContacts).toHaveBeenCalledOnce()
+    expect(mocks.findAttributionsByAdReferral).toHaveBeenCalledOnce()
+  })
+
+  test("an order with no chat of its own reaches every chat of the contact", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([
+      purchase("e1", "everyone"),
+      onSecondPage(purchase("e2", "everyone")),
+    ])
+
+    await pay({ contactInboxId: null })
+
+    expect(insertedChats()).toEqual([
+      ["ci-m", null],
+      ["ci-m2", "ad-9"],
+    ])
+  })
+
+  test("an order from a chat no rule serves stores nothing", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([
+      purchase("e1", "everyone"),
+    ])
+
+    await pay({ contactInboxId: "ci-webchat" })
+
+    expect(mocks.insertPendingConversionEvent).not.toHaveBeenCalled()
+  })
+
+  test("overlapping ad and every-customer rules each store under their own key; the ledger decides what passes", async () => {
+    mocks.listEnabledByTriggerType.mockResolvedValue([
+      onSecondPage(purchase("a2", "adAttributed")),
+      onSecondPage(purchase("e2", "everyone")),
+    ])
+
+    await pay({ contactInboxId: "ci-m2" })
+    await pay({ contactInboxId: "ci-m2" })
+
+    const delivery = [
+      "rule:a2:order:500:occurrence:orderPaid:event:purchase",
+      "rule:e2:order:500:occurrence:orderPaid:event:purchase",
+    ]
+    // A retried delivery repeats the same two keys, so the unique index drops them.
+    expect(insertedValues().map((values) => values.sourceEventId)).toEqual([
+      ...delivery,
+      ...delivery,
+    ])
+  })
+})
+
+describe("order sources", () => {
+  const allSources = [
+    "webshop",
+    "api",
+    "manual",
+    "shopify",
+    "woocommerce",
+  ] as const
+
+  const sentFor = async (sources: string[] | undefined) => {
+    const sent: string[] = []
+    for (const source of allSources) {
+      mocks.insertPendingConversionEvent.mockClear()
+      mocks.listEnabledByTriggerType.mockResolvedValue([
+        rule({ statuses: ["orderPaid"], sources }),
+      ])
+      await evaluateOrderStatusRules({
+        order: order({ source }),
+        event: "orderPaid",
+        loadDetail: detail(),
+      })
+      if (insertedValues().length > 0) {
+        sent.push(source)
+      }
+    }
+    return sent
+  }
+
+  test.each([
+    ["absent", undefined],
+    ["empty", []],
+  ])("a rule with %s sources sends for every source", async (_name, sources) => {
+    expect(await sentFor(sources)).toEqual([...allSources])
+  })
+
+  test.each(
+    allSources,
+  )("a rule for %s sends for that source only", async (source) => {
+    expect(await sentFor([source])).toEqual([source])
   })
 })

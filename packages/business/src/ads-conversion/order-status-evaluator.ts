@@ -87,13 +87,17 @@ const isFirstOccurrence = (
   )
 }
 
+/** The statuses a rule listens to on `order`: none when the rule is narrowed to other order sources. */
 const listedStatuses = (
   rule: AdsConversionRuleModel,
+  order: OrderModel,
 ): readonly AdsConversionOrderStatus[] => {
   const trigger = adsConversionRuleAnyTriggerSchema.safeParse(rule.trigger)
-  return trigger.success && trigger.data.type === "orderStatus"
-    ? trigger.data.statuses
-    : []
+  if (!trigger.success || trigger.data.type !== "orderStatus") {
+    return []
+  }
+  const { sources, statuses } = trigger.data
+  return !sources?.length || sources.includes(order.source) ? statuses : []
 }
 
 /** What an order rule snapshots onto its event. */
@@ -178,8 +182,10 @@ async function storeOrderEvent(
  * order event happen (placing, a status move, a payment, a live store sync), so the
  * occurrence is stored with it or not at all: a crash or a failed enqueue after the
  * commit loses nothing, the pending redrive delivers the rows. A pending conversion is
- * stored for every enabled order rule listening to an event, for each ad-attributed chat
- * of the order's contact that the rule's destination serves. Only for orders with a
+ * stored for every enabled order rule listening to an event, for each chat of the order's
+ * contact that the rule's destination serves: an `adAttributed` rule reaches every chat an
+ * ad reached, an `everyone` rule only the order's own chat when it has one (one order,
+ * one conversation, one event per rule). Only for orders with a
  * contact, exactly like the order's own triggers and webhooks (the callers already skip
  * history syncs and never-paid cancels).
  *
@@ -215,7 +221,7 @@ export async function recordOrderOccurrences(
     AdsConversionOrderStatus[]
   >()
   for (const rule of rules) {
-    const listened = listedStatuses(rule)
+    const listened = listedStatuses(rule, order)
     const statuses = fired.filter((status) => listened.includes(status))
     if (statuses.length > 0) {
       listening.set(rule, statuses)
@@ -249,11 +255,13 @@ export async function recordOrderOccurrences(
     return []
   }
 
+  const matched = [...keysByRule.keys()]
   const targets = await resolveRuleEventTargets(
     {
       workspaceId: order.workspaceId,
       contactId: order.contactId,
-      rules: [...keysByRule.keys()],
+      rules: matched,
+      everyoneContactInboxId: order.contactInboxId ?? undefined,
     },
     tx,
   )
@@ -264,9 +272,9 @@ export async function recordOrderOccurrences(
         orderId: order.id,
         workspaceId: order.workspaceId,
         events: fired,
-        ruleIds: [...keysByRule.keys()].map((rule) => rule.id),
+        ruleIds: matched.map((rule) => rule.id),
       },
-      "ads conversion: order rules listen, but the contact has no chat from a Meta ad on their destination; nothing stored",
+      "ads conversion: order rules listen, but the contact has no chat they can send for on their destination; nothing stored",
     )
   }
 

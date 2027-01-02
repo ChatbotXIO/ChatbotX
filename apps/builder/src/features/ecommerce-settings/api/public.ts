@@ -1,23 +1,16 @@
 import {
   ecommerceSettingsService,
-  getOrderAdSignals,
   getOrderMessageTemplates,
-  updateOrderAdSignals,
   updateOrderMessageTemplates,
 } from "@chatbotx.io/business"
 import { orderMessageTemplatesSchema } from "@chatbotx.io/database/partials"
 import {
   possibleErrorsOnFindingResource,
-  possibleErrorsOnMutatingResource,
   possibleErrorsOnSettingOrderMessageTemplates,
   possibleErrorsOnUpdatingEcommerceSettings,
 } from "@/lib/orpc/orpc-error-helper"
 import { workspaceTokenAuthAPIForScope } from "@/orpc"
 import { getEcommerceSettings } from "../lib/get-ecommerce-settings"
-import {
-  orderAdSignalsResponse,
-  updateOrderAdSignalsRequest,
-} from "../schema/ad-signals"
 import {
   ecommerceSettingsPublicResource,
   toEcommerceSettingsPatch,
@@ -25,8 +18,6 @@ import {
 } from "../schema/public"
 
 const workspaceTokenAuthAPI = workspaceTokenAuthAPIForScope("ecommerce")
-// What reaches the ad platforms is the `ads` scope's, as on `googleAds.*` and `tiktokEvents.*`.
-const adsTokenAuthAPI = workspaceTokenAuthAPIForScope("ads")
 
 export const ecommerceSettingsPublicRouter = {
   get: workspaceTokenAuthAPI
@@ -91,34 +82,5 @@ export const ecommerceSettingsPublicRouter = {
     .errors(possibleErrorsOnSettingOrderMessageTemplates)
     .handler(({ context, input }) =>
       updateOrderMessageTemplates(context.workspace.id, input),
-    ),
-
-  getAdSignals: adsTokenAuthAPI
-    .route({
-      method: "GET",
-      path: "/v1/ecommerce/ad-signals",
-      summary: "Get order ad signals",
-      description:
-        "Which ad platforms a confirmed, paid Inbox order (`orders.create` with `conversationId`) is reported to, each once per order: `meta` (a `Purchase` to the Meta dataset of the order's channel), `googleAds` (the conversion action, only customers who came from a Google ad) and `tiktok` (a `Purchase` to the TikTok pixel). Shows whether each platform is connected.",
-      tags: ["Ecommerce Settings"],
-    })
-    .output(orderAdSignalsResponse)
-    .errors(possibleErrorsOnFindingResource)
-    .handler(({ context }) => getOrderAdSignals(context.workspace.id)),
-
-  updateAdSignals: adsTokenAuthAPI
-    .route({
-      method: "PATCH",
-      path: "/v1/ecommerce/ad-signals",
-      summary: "Update order ad signals",
-      description:
-        'Send only the platforms to change, e.g. `{"meta":{"enabled":false}}`. `meta.orderEvents` turns order milestones (`orderCreated`, `orderShipped`, `orderDelivered`, `orderCanceled`, `orderReturned`) on or off as Auto send rules on every connected Meta destination; turning one on with no connected destination is 422. `googleAds` is the same as `googleAds.updateOrderSettings` (turning it on needs a `conversionActionId` from `conversionActions`). `tiktok` needs a TikTok Events connection (`tiktokEvents.connect`), else 422. Nothing is saved when one platform is refused. Applies to orders confirmed or paid from now on.',
-      tags: ["Ecommerce Settings"],
-    })
-    .input(updateOrderAdSignalsRequest)
-    .output(orderAdSignalsResponse)
-    .errors(possibleErrorsOnMutatingResource)
-    .handler(({ context, input }) =>
-      updateOrderAdSignals(context.workspace.id, input, { kind: "api" }),
     ),
 }

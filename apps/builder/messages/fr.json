@@ -9229,7 +9229,8 @@
     "day": "Jour",
     "hour": "Heure",
     "minute": "Minute",
-    "at": "À"
+    "at": "À",
+    "businessSuiteOrderHint": "Meta enregistre déjà les commandes créées dans Business Suite. En renvoyer une la compte deux fois."
   },
   "errorLogs": {
     "title": "Journaux des erreurs",
@@ -11456,7 +11457,7 @@
       "confirmed": "Commande confirmée",
       "markPaid": "Marquer comme payée",
       "paidMarked": "Marquée comme payée",
-      "paidAndPurchaseSent": "Marquée comme payée et l'achat a été envoyé à Meta",
+      "paidAndPurchaseQueued": "Marquée comme payée et l'achat est en file d'attente pour Meta",
       "markPaidError": "Impossible de marquer la commande comme payée",
       "phoneRequired": "La commande n'a pas de numéro de téléphone du destinataire",
       "noPhone": "Pas de téléphone",
@@ -12032,6 +12033,8 @@
       },
       "sentence": "Quand {when} → envoyer {event}",
       "valueOrderTotal": "total de la commande",
+      "orderSourceWebshop": "Boutique en ligne",
+      "ordersFrom": "commandes de : {sources}",
       "when": {
         "anyReply": "le client envoie un message",
         "contactInfo": "le client donne son {fields}",
@@ -12066,6 +12069,7 @@
         "rejected": {
           "destinationNotFound": "Cette destination n'existe plus.",
           "destinationNotConnected": "Cette destination n'est pas connectée.",
+          "audienceNotSupported": "Ce canal accepte uniquement les clients issus de publicités.",
           "templateNotInDestination": "Un modèle de cette règle appartient à une autre destination.",
           "invalidRule": "Cette règle ne peut pas être utilisée ici.",
           "currencyRequired": "Choisissez une devise pour la valeur fixe.",
@@ -12084,6 +12088,8 @@
           "templateSent": "Un message modèle est envoyé"
         },
         "orderStatuses": "La commande devient",
+        "orderSource": "Source de la commande",
+        "allOrderSources": "Toutes les sources",
         "contactFields": "Le client donne son",
         "event": "Envoyer cet événement",
         "valueSource": {
@@ -12099,7 +12105,10 @@
           "oncePerDay": "Une fois par jour et par client",
           "everyOccurrence": "À chaque fois que cela arrive"
         },
-        "fixedValueInvalid": "Saisissez un montant valide, par exemple 19.99."
+        "fixedValueInvalid": "Saisissez un montant valide, par exemple 19.99.",
+        "audienceHeading": "Envoyer pour",
+        "adCustomersOnly": "Clients issus de publicités uniquement",
+        "adCustomersOnlyDescription": "Désactivez pour envoyer pour tous les clients."
       },
       "test": {
         "title": "Envoyer un test",
@@ -12419,7 +12428,8 @@
     },
     "autoSend": {
       "title": "Envoi auto",
-      "eligibility": "N'envoie que pour les clients venus d'une publicité Meta.",
+      "eligibility": "Envoyez des événements à Meta quand quelque chose se produit. Chaque règle indique pour qui elle envoie.",
+      "everyCustomer": "tous les clients",
       "allDestinations": "Toutes les destinations",
       "filterLabel": "Afficher les règles de",
       "filteredEmpty": "Cette destination n'a pas encore de règle",
@@ -13771,8 +13781,13 @@
     },
     "orderPurchase": {
       "title": "Commandes de l'Inbox",
-      "description": "Le signalement des commandes confirmées et payées de la boîte de réception à Google Ads s'active avec les autres plateformes dans les paramètres de la boutique.",
-      "openAdSignals": "Ouvrir Signaler les commandes aux annonces"
+      "description": "Déclare chaque commande de la boîte de réception confirmée et payée, avec son total, à l'action de conversion choisie. Seuls les clients venus d'une annonce Google sont déclarés.",
+      "notReady": "Non connecté",
+      "conversionAction": "Action de conversion",
+      "conversionActionPlaceholder": "Choisissez une action de conversion",
+      "hint": "Le total et la devise de la commande sont envoyés comme valeur de conversion.",
+      "saved": "Paramètres enregistrés",
+      "saveError": "Impossible d'enregistrer les paramètres"
     }
   },
   "minigames": {
@@ -15277,7 +15292,6 @@
       "payments": "Paiements",
       "shipping": "Livraison",
       "checkout": "Paiement",
-      "adSignals": "Signaler les commandes aux annonces",
       "shopify": "Shopify",
       "woocommerce": "WooCommerce"
     },
@@ -15641,48 +15655,6 @@
         "promotion": "Tag 3 – Promotion"
       },
       "znsTagHoursWarning": "Zalo n'envoie les modèles Tag 2 et Tag 3 que de 7 h à 22 h. Une commande confirmée en dehors de ces heures reçoit le texte de confirmation à la place. Choisissez un modèle Tag 1 – Transaction."
-    },
-    "adSignals": {
-      "description": "Choisissez les plateformes publicitaires informées d'une commande confirmée et payée créée dans la boîte de réception. Chaque commande est signalée une fois par plateforme.",
-      "connected": "Connecté",
-      "notConnected": "Non connecté",
-      "eventsHint": "Les événements envoyés, erreurs et nouvelles tentatives sont dans",
-      "eventsLink": "Conversions → Événements",
-      "meta": {
-        "title": "Facebook / Instagram / WhatsApp (Meta)",
-        "description": "Envoie un Purchase au jeu de données du canal de la commande (Messenger, Instagram ou WhatsApp). Les commandes des autres canaux ne sont pas envoyées.",
-        "destinations": "{count, plural, one {# destination connectée} other {# destinations connectées}}",
-        "connect": "Connectez un jeu de données dans Conversions → Destinations",
-        "orderEvents": {
-          "title": "Événements envoyés selon le statut de la commande",
-          "description": "L'achat est envoyé selon le réglage ci-dessus. Les autres sont envoyés automatiquement quand une commande atteint ce statut, uniquement pour les clients venus d'une publicité Meta, avec le total de la commande.",
-          "purchase": "Achat",
-          "events": {
-            "orderCreated": "Commande créée",
-            "orderShipped": "Commande expédiée",
-            "orderDelivered": "Commande livrée",
-            "orderCanceled": "Commande annulée",
-            "orderReturned": "Commande retournée"
-          },
-          "partial": "{count, plural, one {sur # canal seulement} other {sur # canaux seulement}}",
-          "hint": "Chaque événement coché devient une règle d'envoi automatique sur chaque canal connecté. Vous pouvez les voir et les modifier dans Conversions → Sources."
-        }
-      },
-      "googleAds": {
-        "title": "Google Ads",
-        "description": "Envoie le total de la commande à l'action de conversion choisie. Seuls les clients venus d'une annonce Google sont signalés.",
-        "conversionAction": "Action de conversion",
-        "conversionActionPlaceholder": "Choisissez une action de conversion",
-        "hint": "Le total et la devise de la commande sont envoyés comme valeur de conversion."
-      },
-      "tiktok": {
-        "title": "TikTok",
-        "description": "Envoie un Purchase à votre pixel TikTok. TikTok identifie les acheteurs par leur téléphone ou e-mail.",
-        "sendAllOrders": "Signaler aussi les commandes des autres canaux",
-        "connect": "Connectez TikTok Events dans Paramètres → Intégrations",
-        "reconnectNeeded": "Reconnexion requise",
-        "testMode": "Mode test"
-      }
     }
   },
   "openHours": {
@@ -19184,8 +19156,14 @@
     "reconnectTitle": "TikTok a refusé le jeton d'accès",
     "reconnectDescription": "Le jeton a été révoqué ou n'a plus accès à ce pixel : aucun événement n'est envoyé. Générez un nouveau jeton dans Events Manager et collez-le ci-dessous.",
     "tokenUnverified": "Enregistré, mais TikTok était injoignable pour vérifier le jeton. Envoyez un événement test pour vous en assurer.",
-    "ordersHint": "Activez ou désactivez le signalement des commandes dans les paramètres de la boutique :",
-    "openAdSignals": "Ouvrir Signaler les commandes aux annonces"
+    "orders": {
+      "title": "Commandes de l'Inbox",
+      "description": "Envoie un achat à votre pixel TikTok pour chaque commande de la boîte de réception confirmée et payée. TikTok associe les acheteurs par leur téléphone ou leur e-mail.",
+      "sendAllOrders": "Signaler aussi les commandes des autres canaux"
+    },
+    "errors": {
+      "supportSession": "Les paramètres ne peuvent pas être modifiés depuis une session d'assistance."
+    }
   },
   "inboxFilters": {
     "rail": {

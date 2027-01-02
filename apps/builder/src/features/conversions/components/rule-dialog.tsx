@@ -1,5 +1,6 @@
 "use client"
 
+import { supportedAudiencesByChannel } from "@chatbotx.io/business/ads-conversion/rule-audience"
 import { MAX_BATCH_RULE_DESTINATIONS } from "@chatbotx.io/business/ads-conversion/schema"
 import { Badge } from "@chatbotx.io/ui/components/ui/badge"
 import { Button } from "@chatbotx.io/ui/components/ui/button"
@@ -55,6 +56,7 @@ import { useConversionsAccess } from "./conversions-access-provider"
 import { DestinationMultiSelect } from "./destination-multi-select"
 import type { DestinationPick } from "./destination-search-list"
 import { DisabledReasonHint } from "./disabled-reason-hint"
+import { RuleAudienceField } from "./rule-audience-field"
 import { RuleTriggerFields } from "./rule-trigger-fields"
 import { RuleValueFields } from "./rule-value-fields"
 
@@ -128,6 +130,15 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
       ? { ...pick, label: describeDestination(t, preset) }
       : pick,
   )
+  // An edit keeps the rule's channel; a new rule takes the one destination's.
+  const channel = rule ? rule.channel : single?.channel
+  const adCustomersOnlyLocked = channel
+    ? !supportedAudiencesByChannel[channel].has("everyone")
+    : false
+  // A destination that takes only ad customers overrides an unticked box.
+  const submitted: RuleDraft = adCustomersOnlyLocked
+    ? { ...draft, audience: "adAttributed" }
+    : draft
   const issue = draftIssue(draft)
   // An edit keeps the rule's own destination; only a new rule needs one picked.
   const ready =
@@ -136,7 +147,10 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
   const changeDestinations = (next: DestinationPick[]) => {
     // A template belongs to one destination: picking several drops it.
     if (next.length > 1 && draft.trigger.type === "templateSent") {
-      setDraft(newDraft(access.defaultCurrency.chat))
+      setDraft((current) => ({
+        ...newDraft(access.defaultCurrency.chat),
+        audience: current.audience,
+      }))
     }
     setChosen(next)
   }
@@ -204,13 +218,16 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
         id: rule.id,
         // A rule someone else changed meanwhile is refused instead of overwritten.
         expectedUpdatedAt: rule.updatedAt,
-        ...updateFieldsOf(draft),
+        ...updateFieldsOf(submitted),
       })
     } else if (singleKey) {
-      create.execute({ destinationKey: singleKey, ...ruleFieldsOf(draft) })
+      create.execute({
+        destinationKey: singleKey,
+        ...ruleFieldsOf(submitted),
+      })
     } else {
       preview.execute({
-        rule: ruleFieldsOf(draft),
+        rule: ruleFieldsOf(submitted),
         destinationKeys: chosen.map(({ key }) => key),
         dryRun: true,
       })
@@ -219,7 +236,7 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
 
   const triggerNames = useRuleTriggerLabels([draft.trigger])
   const sentence = describeRule(t, format, {
-    ...draft,
+    ...submitted,
     value: draft.value === "" ? null : draft.value,
     currency: draft.currency === "" ? null : draft.currency,
   })
@@ -279,6 +296,17 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
           trigger={draft.trigger}
         />
         <RuleValueFields disabled={isBusy} draft={draft} onChange={setDraft} />
+        <RuleAudienceField
+          adCustomersOnly={draft.audience === "adAttributed"}
+          disabled={isBusy}
+          locked={adCustomersOnlyLocked}
+          onAdCustomersOnlyChange={(adCustomersOnly) =>
+            setDraft((current) => ({
+              ...current,
+              audience: adCustomersOnly ? "adAttributed" : "everyone",
+            }))
+          }
+        />
         <p className="rounded-lg bg-muted/50 p-3 text-sm">
           {sentence}
           <span className="block truncate text-muted-foreground text-xs">
@@ -345,7 +373,7 @@ export function RuleDialog({ rule, presetDestinationKey, onClose }: Props) {
               disabled={wouldCreate === 0 || apply.isPending}
               onClick={() =>
                 apply.execute({
-                  rule: ruleFieldsOf(draft),
+                  rule: ruleFieldsOf(submitted),
                   destinationKeys: chosen.map(({ key }) => key),
                 })
               }

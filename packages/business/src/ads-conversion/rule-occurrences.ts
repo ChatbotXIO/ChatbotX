@@ -22,7 +22,7 @@ import { type AdsInsertValues, insertPendingConversionEvents } from "./shared"
 /** One thing that happened to a contact that tag, keyword, reply or template rules listen to. */
 export type OccurrenceSubject = {
   contactId: string
-  /** Credit only this chat (the occurrence happened in one conversation); omit to credit every ad-attributed chat of the contact. */
+  /** Credit only this chat (the occurrence happened in one conversation); omit to credit every chat of the contact the rule can send for. */
   contactInboxId?: string
   /** The occurrence's own time, which decides the UTC day of an `oncePerDay` rule. */
   occurredAt: Date
@@ -77,10 +77,10 @@ const keyOccurrenceId = (
  * persisted inbound message, the delivered template), so the occurrence is stored
  * with it or not at all: a crash or a failed enqueue after the commit loses
  * nothing, the pending redrive delivers the rows. A pending conversion is stored
- * for every enabled rule that listens to the occurrence, for each ad-attributed
- * chat of the contact the rule's destination serves; the key follows the rule's
- * `frequency` (see `occurrenceRuleSourceEventId`). The rows are returned so the
- * caller can enqueue them after the commit.
+ * for every enabled rule that listens to the occurrence, for each chat of the
+ * contact the rule can send for (`resolveRuleEventTargetsByContact`); the key
+ * follows the rule's `frequency` (see `occurrenceRuleSourceEventId`). The rows
+ * are returned so the caller can enqueue them after the commit.
  *
  * Nothing is cached: a stale "no rule" would commit the occurrence without its
  * row (the contact-info evaluator's rule). The cost with no rule listening is one

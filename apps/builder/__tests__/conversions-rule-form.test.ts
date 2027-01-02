@@ -37,6 +37,24 @@ describe("rule form", () => {
     expect(next.eventType).toBe("orderShipped")
   })
 
+  test("changing only the order sources keeps the chosen event", () => {
+    const draft = normalizeDraft({
+      ...newDraft("USD"),
+      trigger: { type: "orderStatus", statuses: ["orderShipped"] },
+      eventType: "purchase",
+    })
+    const next = withTrigger(draft, {
+      type: "orderStatus",
+      statuses: ["orderShipped"],
+      sources: ["manual", "shopify"],
+    })
+    expect(next).toMatchObject({
+      eventType: "purchase",
+      valueSource: "orderTotal",
+      trigger: { sources: ["manual", "shopify"] },
+    })
+  })
+
   test("leaving order states for a tag falls back to a lead with no value", () => {
     const next = withTrigger(newDraft("USD"), defaultTriggerOf("tagApplied"))
     expect(next).toMatchObject({
@@ -106,4 +124,13 @@ describe("rule form", () => {
       currency: null,
     })
   })
+})
+
+test("a new rule is for ad customers, and the audience is always sent", () => {
+  expect(ruleFieldsOf(newDraft("USD"))).toMatchObject({
+    audience: "adAttributed",
+  })
+  expect(
+    updateFieldsOf({ ...newDraft("USD"), audience: "everyone" }),
+  ).toMatchObject({ audience: "everyone" })
 })

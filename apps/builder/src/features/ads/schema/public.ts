@@ -18,6 +18,7 @@ import {
   adsConversionChannelSchema,
   adsConversionEventSourceSchema,
   adsConversionEventTypeSchema,
+  adsConversionRuleAudienceSchema,
   adsConversionRuleFrequencySchema,
   adsConversionRuleValueSourceSchema,
   contactReferralEventProviderSchema,
@@ -209,6 +210,9 @@ export const suggestAdsConversionRulesPublicResponse = z.object({
         value: z.string().nullable(),
         currency: z.string().nullable(),
         frequency: adsConversionRuleFrequencySchema,
+        audience: adsConversionRuleAudienceSchema.describe(
+          "Who the suggested rule sends for.",
+        ),
         usedByCount: z
           .number()
           .int()

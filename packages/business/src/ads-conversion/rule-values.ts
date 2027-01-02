@@ -8,6 +8,7 @@ import { isOccurrenceTrigger } from "./occurrence-triggers"
 import {
   assertRuleValue,
   assertSupportedTrigger,
+  audienceFor,
   frequencyFor,
   mustCheckRuleValue,
   parseTrigger,
@@ -61,6 +62,7 @@ export function toInsertValues(
   return {
     ...value,
     frequency: frequencyFor(trigger, input.frequency),
+    audience: audienceFor(input.channel, input.audience),
     workspaceId: input.workspaceId,
     channel: input.channel,
     integrationWhatsappId: input.integrationWhatsappId ?? null,
@@ -92,6 +94,22 @@ function updatedFrequency(
     ? input.frequency
     : frequencyFor(effectiveTrigger, input.frequency)
   return frequency === existing.frequency ? undefined : frequency
+}
+
+/**
+ * The audience an edit stores, or undefined to keep it. The stored one is
+ * checked too: a rule cannot move to a channel that cannot serve it.
+ */
+function updatedAudience(
+  input: UpdateAdsConversionRuleInput,
+  effectiveChannel: AdsConversionChannel,
+  existing: AdsConversionRuleModel,
+): AdsConversionRuleModel["audience"] | undefined {
+  const audience = audienceFor(
+    effectiveChannel,
+    input.audience ?? existing.audience,
+  )
+  return audience === existing.audience ? undefined : audience
 }
 
 export function toUpdateValues(
@@ -145,6 +163,7 @@ export function toUpdateValues(
         ? effectiveCurrency
         : undefined,
     frequency: updatedFrequency(input, effectiveTrigger, existing),
+    audience: updatedAudience(input, effectiveChannel, existing),
     channel: input.channel,
     integrationWhatsappId: input.integrationWhatsappId,
     integrationFacebookAdsId: input.integrationFacebookAdsId,

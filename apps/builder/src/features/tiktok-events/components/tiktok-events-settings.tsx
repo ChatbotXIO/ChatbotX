@@ -27,7 +27,6 @@ import {
   TableRow,
 } from "@chatbotx.io/ui/components/ui/table"
 import { Loader2Icon, TriangleAlertIcon } from "lucide-react"
-import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
 import { useAction } from "next-safe-action/hooks"
@@ -39,11 +38,14 @@ import {
   sendTiktokTestEventAction,
   updateTiktokEventsAction,
 } from "../actions/tiktok-events.action"
+import { OrderPurchaseSwitches } from "./order-purchase-switches"
 
 type TiktokEventsSettingsProps = {
   workspaceId: string
   connection: TiktokEventsConnectionView
   events: TiktokConversionEventModel[]
+  /** False in a support session: the order switches are read only. */
+  canManageOrders: boolean
 }
 
 const CONNECTION_BADGE_VARIANT = {
@@ -60,14 +62,12 @@ const STATUS_VARIANT = {
   skipped: "outline",
 } as const
 
-/**
- * TikTok Events: the pixel and token only. Whether paid Inbox orders are
- * reported is switched in the store settings (Report orders to ads).
- */
+/** TikTok Events: the pixel and token, and whether paid Inbox orders are reported. */
 export function TiktokEventsSettings({
   workspaceId,
   connection,
   events,
+  canManageOrders,
 }: TiktokEventsSettingsProps) {
   const t = useTranslations("tiktokEvents")
   const router = useRouter()
@@ -230,15 +230,11 @@ export function TiktokEventsSettings({
             </p>
           </div>
           <p className="text-muted-foreground text-xs">{t("matchingNote")}</p>
-          <p className="text-muted-foreground text-sm">
-            {t("ordersHint")}{" "}
-            <Link
-              className="text-primary underline"
-              href={`/space/${workspaceId}/ecommerce-settings/adSignals`}
-            >
-              {t("openAdSignals")}
-            </Link>
-          </p>
+          <OrderPurchaseSwitches
+            canManage={canManageOrders}
+            connection={connection}
+            workspaceId={workspaceId}
+          />
           <div className="flex flex-wrap gap-2">
             <Button
               disabled={

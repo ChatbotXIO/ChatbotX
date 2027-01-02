@@ -4,6 +4,8 @@ import {
   contactInfoOptionLabelKey,
   describeRule,
   orderStatusOptionLabelKey,
+  ruleOf,
+  suggestionKey,
 } from "@/features/conversions/lib/rule-sentence"
 import en from "../messages/en.json"
 
@@ -110,4 +112,60 @@ test("an order-total sentence never prints a stored legacy currency", () => {
   expect(sentence).toContain("order total")
   expect(sentence).not.toContain("A$")
   expect(sentence).not.toContain("AUD")
+})
+
+test.each([
+  ["everyone", true],
+  ["adAttributed", false],
+] as const)("the %s audience is named in the sentence: %s", (audience, named) => {
+  const sentence = describeRule(t, format, {
+    eventType: "purchase",
+    trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+    valueSource: "orderTotal",
+    value: null,
+    currency: null,
+    audience,
+  })
+
+  expect(sentence.endsWith("· every customer")).toBe(named)
+})
+
+test("two suggestions that differ only by audience are not the same rule, and applying keeps it", () => {
+  const suggestion = {
+    eventType: "purchase",
+    trigger: { type: "orderStatus", statuses: ["orderPaid"] },
+    valueSource: "orderTotal",
+    value: null,
+    currency: null,
+    frequency: "oncePerDay",
+    audience: "everyone",
+  } as const satisfies Parameters<typeof ruleOf>[0]
+
+  expect(suggestionKey(suggestion)).not.toBe(
+    suggestionKey({ ...suggestion, audience: "adAttributed" }),
+  )
+  expect(ruleOf(suggestion)).toMatchObject({ audience: "everyone" })
+})
+
+describe("describeRule order sources", () => {
+  const sentenceOf = (sources?: ("manual" | "webshop")[]) =>
+    describeRule(t, format, {
+      eventType: "purchase",
+      trigger: { type: "orderStatus", statuses: ["orderPaid"], sources },
+      valueSource: "orderTotal",
+      value: null,
+      currency: null,
+    })
+
+  test("names the sources a rule is narrowed to", () => {
+    expect(sentenceOf(["manual"])).toContain("· Inbox orders")
+    expect(sentenceOf(["webshop", "manual"])).toContain(
+      "· Web shop and Inbox orders",
+    )
+  })
+
+  test("says nothing when the rule sends for every source", () => {
+    expect(sentenceOf()).not.toContain(" orders")
+    expect(sentenceOf([])).toBe(sentenceOf())
+  })
 })
