@@ -12,6 +12,7 @@ import {
   oauthAccessTokenRepository,
   oauthConsentRepository,
   oauthRefreshTokenRepository,
+  platformAdminRepository,
   sessionRepository,
   tenantRepository,
   userDeviceTokenRepository,
@@ -19,12 +20,21 @@ import {
   workspaceRepository,
 } from "@chatbotx.io/database/repositories"
 import { QuotaJobAction, quotaQueue } from "@chatbotx.io/worker-config"
-import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from "vitest"
 import { accountApiTokenService } from "../src/account-api-token/service"
 import { tenantService } from "../src/enterprise/tenant/service"
 import { resourceDeletionLogService } from "../src/resource-deletion-log/service"
 import { isBillingEnabled } from "../src/user/entitlements"
 import { userService } from "../src/user/service"
+import { userQuotaService } from "../src/user-quota/service"
 import { releaseSubAccountSlot } from "../src/user-quota/sub-accounts"
 import { workspaceService } from "../src/workspace/service"
 import { workspaceMemberService } from "../src/workspace-member/service"
@@ -635,6 +645,210 @@ const stubScheduleSideEffects = () => {
   vi.spyOn(authAccountRepository, "clearTokensByUserId").mockResolvedValue()
   vi.spyOn(userRepository, "clearConnectionAuthorizations").mockResolvedValue()
 }
+
+describe("userService.requestUserDeletionByAdmin", () => {
+  const transaction = {}
+
+  beforeEach(() => {
+    // With billing on, a request that goes through also enqueues a job.
+    vi.mocked(isBillingEnabled).mockResolvedValue(true)
+    stubScheduleSideEffects()
+    vi.spyOn(quotaQueue, "add").mockResolvedValue("" as never)
+    vi.spyOn(tenantRepository, "findByOwner").mockResolvedValue(undefined)
+    vi.spyOn(platformAdminRepository, "findForAuth").mockResolvedValue(
+      undefined,
+    )
+    mockTransaction(transaction)
+  })
+
+  const request = (userId = "user-1") =>
+    userService.requestUserDeletionByAdmin({ actorId: "admin-1", userId })
+
+  const stubTenantOwner = () =>
+    vi.mocked(tenantRepository.findByOwner).mockResolvedValue({
+      id: "tenant-1",
+      ownerId: "user-1",
+      status: "active",
+    })
+
+  const stubPlatformAdmin = () =>
+    vi.mocked(platformAdminRepository.findForAuth).mockResolvedValue({
+      role: "support",
+      userId: "user-1",
+    } as never)
+
+  const stubLockedUser = (user: Record<string, unknown>) =>
+    vi.mocked(userRepository.findForAccountDeletion).mockResolvedValue({
+      ...dueUser,
+      ...user,
+    } as never)
+
+  const expectNothingChanged = () => {
+    expect(tenantRepository.setStatusByOwner).not.toHaveBeenCalled()
+    expect(userRepository.markDeletionRequested).not.toHaveBeenCalled()
+    expect(resourceDeletionLogService.recordRequest).not.toHaveBeenCalled()
+    expect(sessionRepository.deleteByUserId).not.toHaveBeenCalled()
+    expect(quotaQueue.add).not.toHaveBeenCalled()
+  }
+
+  test("refuses a reseller tenant owner", async () => {
+    stubTenantOwner()
+
+    await expect(request()).rejects.toMatchObject({
+      code: "accountOwnsTenant",
+      httpStatusCode: 409,
+    })
+    expect(tenantRepository.findByOwner).toHaveBeenCalledWith(
+      "user-1",
+      transaction,
+    )
+    expectNothingChanged()
+  })
+
+  test("refuses a platform admin", async () => {
+    stubPlatformAdmin()
+
+    await expect(request()).rejects.toMatchObject({
+      code: "accountIsPlatformAdmin",
+      httpStatusCode: 409,
+    })
+    expect(platformAdminRepository.findForAuth).toHaveBeenCalledWith(
+      "user-1",
+      transaction,
+    )
+    expectNothingChanged()
+  })
+
+  test("refuses a user already pending deletion", async () => {
+    stubLockedUser({})
+
+    await expect(request()).rejects.toMatchObject({
+      code: "accountDeletionPending",
+      httpStatusCode: 409,
+    })
+    expectNothingChanged()
+  })
+
+  test("reports tenant ownership, then admin role, before pending deletion", async () => {
+    stubLockedUser({})
+    stubPlatformAdmin()
+    await expect(request()).rejects.toMatchObject({
+      code: "accountIsPlatformAdmin",
+    })
+
+    stubTenantOwner()
+    await expect(request()).rejects.toMatchObject({ code: "accountOwnsTenant" })
+  })
+
+  test("404s for a user of another tenant", async () => {
+    stubLockedUser({
+      deletionRequestedAt: null,
+      scheduledDeletionAt: null,
+      tenantId: "tenant-2",
+    })
+
+    await expect(request()).rejects.toMatchObject({
+      code: "notFound",
+      httpStatusCode: 404,
+    })
+    expectNothingChanged()
+  })
+
+  test("refuses the actor themself", async () => {
+    await expect(request("admin-1")).rejects.toMatchObject({
+      code: "forbidden",
+      httpStatusCode: 403,
+    })
+    expectNothingChanged()
+  })
+
+  test("schedules an ordinary user with the admin as the requester", async () => {
+    // Billing off but a published plan: the gate reads the target's own quota.
+    vi.stubEnv("NEXT_PUBLIC_EDITION", "enterprise")
+    onTestFinished(() => {
+      vi.unstubAllEnvs()
+    })
+    vi.mocked(isBillingEnabled).mockResolvedValue(false)
+    vi.spyOn(userQuotaService, "getPlanStatus").mockResolvedValue("active")
+    vi.mocked(workspaceRepository.listByOwner).mockResolvedValue([
+      { id: "workspace-1", scheduledDeletionAt: null },
+    ])
+    vi.spyOn(workspaceService, "scheduleDeletion").mockResolvedValue(
+      {} as never,
+    )
+    vi.spyOn(workspaceService, "finalizeScheduledDeletion").mockResolvedValue()
+
+    await expect(request()).resolves.toEqual({
+      scheduledDeletionAt: expect.any(Date),
+    })
+
+    expect(resourceDeletionLogService.recordRequest).toHaveBeenCalledWith({
+      requestedByUserId: "admin-1",
+      resource: { id: "user-1", type: "user" },
+      status: "pending",
+      tx: transaction,
+    })
+    expect(workspaceService.scheduleDeletion).toHaveBeenCalledWith({
+      actorId: "admin-1",
+      id: "workspace-1",
+      tx: transaction,
+    })
+    expect(workspaceService.finalizeScheduledDeletion).toHaveBeenCalledWith({
+      actorId: "admin-1",
+      id: "workspace-1",
+    })
+    // Everything deleted or revoked is the target's, never the admin's.
+    expect(tenantRepository.setStatusByOwner).toHaveBeenCalledWith(
+      "user-1",
+      "suspended",
+      transaction,
+    )
+    expect(workspaceRepository.listByOwner).toHaveBeenCalledWith(
+      { ownerId: "user-1" },
+      transaction,
+    )
+    expect(
+      workspaceMemberService.removeForAccountDeletion,
+    ).toHaveBeenCalledWith({ tx: transaction, userId: "user-1" })
+    for (const revoke of [
+      accountApiTokenRepository.deleteAllForUser,
+      oauthConsentRepository.deleteByUserId,
+      oauthRefreshTokenRepository.deleteByUserId,
+      oauthAccessTokenRepository.deleteByUserId,
+      sessionRepository.deleteByUserId,
+      userDeviceTokenRepository.deleteByUserId,
+      authAccountRepository.clearTokensByUserId,
+      userRepository.clearConnectionAuthorizations,
+    ]) {
+      expect(revoke).toHaveBeenCalledWith("user-1", transaction)
+    }
+    expect(mobileRefreshTokenRepository.revokeAllForUser).toHaveBeenCalledWith(
+      "user-1",
+      expect.any(Date),
+      transaction,
+    )
+    expect(connectLinkBundleRepository.revokeByIssuerUser).toHaveBeenCalledWith(
+      { issuerUserId: "user-1" },
+      transaction,
+    )
+    expect(accountApiTokenService.invalidateForUser).toHaveBeenCalledWith(
+      "user-1",
+    )
+    expect(userRepository.markDeletionRequested).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "user-1" }),
+      transaction,
+    )
+    expect(userQuotaService.getPlanStatus).toHaveBeenCalledWith("user-1")
+    expect(quotaQueue.add).toHaveBeenCalledExactlyOnceWith(
+      QuotaJobAction.closeBillingForDeletedUser,
+      {
+        type: QuotaJobAction.closeBillingForDeletedUser,
+        data: { userId: "user-1" },
+      },
+      expect.objectContaining({ jobId: "closeBilling-user-1" }),
+    )
+  })
+})
 
 const tenantTransaction = (tenant: unknown) => ({
   query: { tenantModel: { findFirst: vi.fn().mockResolvedValue(tenant) } },
