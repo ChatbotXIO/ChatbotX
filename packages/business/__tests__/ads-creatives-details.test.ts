@@ -1,4 +1,6 @@
+import { distributedStore } from "@chatbotx.io/redis"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
+import { logger } from "../src/logger"
 import {
   live,
   mocks,
@@ -83,7 +85,7 @@ type LookupArgs = {
   accessToken: string
   adAccountId: string
   adIds: string[]
-  withCreativeDetails?: boolean
+  creative?: "identity" | "details"
   attempts?: {
     onAttempt?: () => Promise<void>
     retryTransient?: boolean
@@ -174,7 +176,7 @@ describe("the request to Meta", () => {
     expect(args).toMatchObject({
       adAccountId: "act_1",
       adIds: ["1", "2", "3"],
-      withCreativeDetails: true,
+      creative: "details",
       accessToken: "token-1",
     })
     expect(args.attempts?.retryTransient).toBe(false)
@@ -224,6 +226,23 @@ describe("the request to Meta", () => {
       creativeId: "cr-2",
     })
     expect(live(cachedKey)).toBeNull()
+  })
+})
+
+describe("a page with nothing to ask about", () => {
+  test("a page of creatives with only deleted ads has no requests: no cache read, no lock, no Meta call, no warning logged", async () => {
+    const getAll = vi.spyOn(distributedStore, "getAll")
+    const claim = vi.spyOn(distributedStore, "claimKey")
+
+    const result = await read([])
+
+    expect(result).toEqual({ byCreativeId: new Map(), warning: null })
+    expect(getAll).not.toHaveBeenCalled()
+    expect(claim).not.toHaveBeenCalled()
+    expect(mocks.lookup).not.toHaveBeenCalled()
+    expect(logger.warn).not.toHaveBeenCalled()
+    getAll.mockRestore()
+    claim.mockRestore()
   })
 })
 

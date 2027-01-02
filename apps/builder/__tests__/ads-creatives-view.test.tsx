@@ -358,6 +358,9 @@ describe("AdsCreativesView", () => {
       render(`${BASE_URL}&account=act_1&sort=revenue`)
       await vi.waitFor(() => expect(lastInput().sortBy).toBe("revenue"))
       await settle()
+      await vi.waitFor(() =>
+        expect(lastQuery().get("sortCurrency")).toBe("USD"),
+      )
 
       const inputs = mocks.listCreatives.mock.calls.map(([input]) => input)
       expect(inputs.map((input) => [input.sortBy, input.sortCurrency])).toEqual(
@@ -921,17 +924,6 @@ describe("AdsCreativesView", () => {
       await vi.waitFor(() =>
         expect(lastQuery().get("sortCurrency")).toBe("VND"),
       )
-    })
-
-    test("a revenue sort without a currency ranks by spend until the totals give one, then settles in the URL", async () => {
-      render(`${BASE_URL}&sort=revenue`)
-
-      await vi.waitFor(() =>
-        expect(lastQuery().get("sortCurrency")).toBe("USD"),
-      )
-      expect(mocks.listCreatives.mock.calls[0]?.[0].sortBy).toBe("spend")
-      await vi.waitFor(() => expect(lastInput().sortBy).toBe("revenue"))
-      expect(lastInput().sortCurrency).toBe("USD")
     })
 
     test("a currency the totals lack is replaced by the first they have", async () => {

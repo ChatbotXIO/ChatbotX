@@ -249,7 +249,7 @@ export async function readAdAccountPart(
               // returned (`ID_LOOKUP_EFFECTIVE_STATUSES`): live, its row keeps the insights' name and ids;
               // stored, only its id and metrics, with names and parents null.
               withParents: provenance.delivery === "stored",
-              withPageIdentity: true,
+              creative: "identity",
               shouldStop,
             }),
         })

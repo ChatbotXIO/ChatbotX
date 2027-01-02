@@ -277,7 +277,7 @@ describe("Page identity and cache versions", () => {
 
     expect(mocks.lookup.mock.calls[0][0]).toMatchObject({
       adIds: expect.arrayContaining(["gone", "kept"]),
-      withPageIdentity: true,
+      creative: "identity",
     })
     expect(report.rows.map((row) => row.adId).sort()).toEqual([
       "1",

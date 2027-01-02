@@ -15,7 +15,7 @@ import type {
 } from "./schema"
 
 /** A Meta ad row of the report: it has its ad id. */
-export type AdRow = AttributedAdsRow & { adKey: string }
+type AdRow = AttributedAdsRow & { adKey: string }
 
 const isMetaAdRow = (row: AttributedAdsRow): row is AdRow =>
   row.network === "meta" && row.adKey !== null

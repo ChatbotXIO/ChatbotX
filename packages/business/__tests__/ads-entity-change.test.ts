@@ -349,7 +349,7 @@ describe("rename", () => {
 
     expect(mocks.lookup).toHaveBeenCalled()
     for (const [lookup] of mocks.lookup.mock.calls) {
-      expect(lookup).not.toHaveProperty("withPageIdentity")
+      expect(lookup).not.toHaveProperty("creative")
       expect(lookup).not.toHaveProperty("withParents")
     }
   })

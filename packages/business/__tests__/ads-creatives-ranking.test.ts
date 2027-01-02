@@ -99,28 +99,23 @@ describe("rankCreatives", () => {
     expect(ranked[1]?.rankReason).toBe("notEnoughData")
   })
 
-  test("nulls come last in both directions, after the under-threshold creatives, and ties are broken by creative id", () => {
+  test("creatives with the same value are ordered by creative id, in both directions", () => {
     const creatives = [
-      creativeOf({ creativeId: "9", ctr: null }),
       creativeOf({ creativeId: "3", ctr: 1 }),
       creativeOf({ creativeId: "1", ctr: 1 }),
       creativeOf({ creativeId: "2", ctr: 4 }),
-      creativeOf({ creativeId: "5", ctr: 9, impressions: 10 }),
     ]
+    const rank = (sortDirection: "asc" | "desc") =>
+      ids(
+        rankCreatives(creatives, {
+          sortBy: "ctr",
+          sortDirection,
+          sortCurrency: undefined,
+        }),
+      )
 
-    const desc = rankCreatives(creatives, {
-      sortBy: "ctr",
-      sortDirection: "desc",
-      sortCurrency: undefined,
-    })
-    const asc = rankCreatives(creatives, {
-      sortBy: "ctr",
-      sortDirection: "asc",
-      sortCurrency: undefined,
-    })
-
-    expect(ids(desc)).toEqual(["2", "1", "3", "5", "9"])
-    expect(ids(asc)).toEqual(["1", "3", "2", "5", "9"])
+    expect(rank("desc")).toEqual(["2", "1", "3"])
+    expect(rank("asc")).toEqual(["1", "3", "2"])
   })
 
   test("a creative with no value is never ranked, whatever its impressions: noValue, after the too-few-impressions ones, in both directions", () => {
@@ -174,25 +169,6 @@ describe("rankCreatives", () => {
       null,
       "noValue",
     ])
-
-    const byRevenue = rankCreatives(
-      [
-        creativeOf({
-          creativeId: "vnd",
-          revenue: [{ currency: "VND", amount: "5" }],
-        }),
-        creativeOf({
-          creativeId: "usd",
-          revenue: [{ currency: "USD", amount: "1" }],
-        }),
-      ],
-      { sortBy: "revenue", sortDirection: "desc", sortCurrency: "USD" },
-    )
-    expect(ids(byRevenue)).toEqual(["usd", "vnd"])
-    expect(byRevenue[1]).toMatchObject({
-      rankEligible: false,
-      rankReason: "noValue",
-    })
   })
 
   test("cost per conversation ranks the cheapest first and leaves out the ones without a value", () => {
@@ -235,21 +211,5 @@ describe("rankCreatives", () => {
     )
 
     expect(ids(ranked)).toEqual(["both", "usd", "vnd"])
-  })
-
-  test("conversations not counted (null) rank last", () => {
-    const ranked = rankCreatives(
-      [
-        creativeOf({ creativeId: "1", conversations: null }),
-        creativeOf({ creativeId: "2", conversations: 0 }),
-      ],
-      {
-        sortBy: "conversations",
-        sortDirection: "desc",
-        sortCurrency: undefined,
-      },
-    )
-
-    expect(ids(ranked)).toEqual(["2", "1"])
   })
 })

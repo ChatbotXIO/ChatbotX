@@ -30,7 +30,7 @@ export {
 } from "./ranking"
 
 /** Creatives per page: each one is looked up on Meta once, so a page is one 50-ad read at most. */
-export const MAX_CREATIVES_PER_PAGE = 48
+const MAX_CREATIVES_PER_PAGE = 48
 const DEFAULT_CREATIVES_PER_PAGE = 24
 /** The ads listed on a creative card; `ads.count` is the whole number. */
 export const MAX_CREATIVE_ADS_LISTED = 20
@@ -41,7 +41,7 @@ export const CREATIVE_STATUS_FILTERS = [
   "off",
   "all",
 ] as const
-export const creativeStatusFilters = z.enum(CREATIVE_STATUS_FILTERS)
+const creativeStatusFilters = z.enum(CREATIVE_STATUS_FILTERS)
 export type CreativeStatusFilter = z.infer<typeof creativeStatusFilters>
 
 const creativeSortKeys = z.enum(CREATIVE_SORT_KEYS)
@@ -128,7 +128,6 @@ export const adsCreativesInputSchema = adsCreativesQuerySchema.safeExtend({
   workspaceId: zodBigintAsString(),
 })
 export type AdsCreativesInput = z.input<typeof adsCreativesInputSchema>
-export type ParsedAdsCreativesInput = z.output<typeof adsCreativesInputSchema>
 
 const formatSchema = z
   .enum(["dynamic", "carousel", "video", "image", "text", "unknown"])
@@ -178,14 +177,13 @@ const costPerConversationSchema = z
 const creativeOursSchema = ownMetricsSchema.extend({
   costPerConversation: costPerConversationSchema,
 })
-export type AdsCreativeOurs = z.infer<typeof creativeOursSchema>
 
 const fatigueWindowSchema = z.object({
   from: z.string().describe("First day, `YYYY-MM-DD` in the account timezone."),
   to: z.string().describe("Last day (included), same zone."),
 })
 
-export const fatigueSchema = z
+const fatigueSchema = z
   .object({
     state: z.enum(["wearingOut", "steady", "unknown"]),
     reason: z

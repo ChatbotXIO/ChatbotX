@@ -42,9 +42,9 @@ export type CreativeDetails = {
 }
 
 /** One creative of the page and the ad that stands for it (the ad whose creative Meta is asked for). */
-export type DetailsRequest = { creativeId: string; adId: string }
+type DetailsRequest = { creativeId: string; adId: string }
 
-export type DetailsRead = {
+type DetailsRead = {
   byCreativeId: Map<string, CreativeDetails>
   warning: DetailsWarning | null
 }
@@ -154,7 +154,7 @@ function attemptControlOf(input: {
   }
 }
 
-export const NOT_LOADED: CreativeDetails = {
+const NOT_LOADED: CreativeDetails = {
   status: "notLoaded",
   content: NO_CREATIVE_CONTENT,
 }
@@ -217,7 +217,7 @@ async function readMisses(input: {
         accessToken: ctx.auth.accessToken,
         adAccountId,
         adIds: misses.map((miss) => miss.adId),
-        withCreativeDetails: true,
+        creative: "details",
         attempts: control,
       }),
   })
@@ -266,6 +266,10 @@ export async function readCreativeDetails(input: {
   requests: DetailsRequest[]
 }): Promise<DetailsRead> {
   const { workspaceId, adAccountId, sources, requests } = input
+  // Nothing to read (a page of creatives with only deleted ads): no cache read, no lock.
+  if (requests.length === 0) {
+    return { byCreativeId: new Map(), warning: null }
+  }
   const keyOf = (creativeId: string) =>
     creativeDetailsKeyOf({
       workspaceId,

@@ -552,12 +552,12 @@ describe("listAdsByIds", () => {
     ],
     [
       "the Page identity for a report",
-      { withPageIdentity: true },
+      { creative: "identity" as const },
       "id,name,status,effective_status,creative{id,name,actor_id}",
     ],
     [
       "parents and the Page identity",
-      { withParents: true, withPageIdentity: true },
+      { withParents: true, creative: "identity" as const },
       "id,name,status,effective_status,campaign{id,name},adset{id,name},creative{id,name,actor_id}",
     ],
   ])("requests %s", async (_name, options, fields) => {
@@ -582,7 +582,7 @@ describe("listAdsByIds", () => {
   test("parses the creative's id, name and Page when present and leaves it absent otherwise", async () => {
     captureRequest()
 
-    const ads = await listAdsByIds({ ...lookup, withPageIdentity: true })
+    const ads = await listAdsByIds({ ...lookup, creative: "identity" })
 
     expect(ads[0]?.creative).toEqual({
       id: "cr-1",
@@ -595,7 +595,7 @@ describe("listAdsByIds", () => {
   test("asks for the creative's content with the thumbnail size on the creative field itself, in this exact form", async () => {
     const seen = captureRequest()
 
-    await listAdsByIds({ ...lookup, withCreativeDetails: true })
+    await listAdsByIds({ ...lookup, creative: "details" })
 
     // Meta accepts a thumbnail size as params of the edge or as `thumbnail_url.width()` and silently ignores both:
     // only the modifiers on `creative` change the image, so the string is pinned.
@@ -603,19 +603,6 @@ describe("listAdsByIds", () => {
       "id,name,status,effective_status,creative.thumbnail_width(320).thumbnail_height(320){id,name,body,title,image_url,thumbnail_url,video_id,object_type,object_story_spec,asset_feed_spec}",
     )
     expect(CREATIVE_DETAILS_FIELD).toContain("thumbnail_width(320)")
-  })
-
-  test("does not ask for the creative twice when the identity and the content are both wanted", async () => {
-    const seen = captureRequest()
-
-    await listAdsByIds({
-      ...lookup,
-      withPageIdentity: true,
-      withCreativeDetails: true,
-    })
-
-    expect(seen.fields?.match(/creative/g)).toHaveLength(1)
-    expect(seen.fields).toContain("creative.thumbnail_width(320)")
   })
 
   test("parses a creative's content and drops a spec in a shape it does not read instead of failing the lookup", async () => {
@@ -653,7 +640,7 @@ describe("listAdsByIds", () => {
       ),
     )
 
-    const ads = await listAdsByIds({ ...lookup, withCreativeDetails: true })
+    const ads = await listAdsByIds({ ...lookup, creative: "details" })
 
     expect(ads[0]?.creative).toMatchObject({
       body: "Hello",

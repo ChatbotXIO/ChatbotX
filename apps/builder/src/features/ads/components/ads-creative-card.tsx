@@ -87,15 +87,13 @@ function CreativeThumbnail({
   url: string | null
 }) {
   const t = useTranslations()
-  // The server only returns https URLs (`thumbnailUrl` of the API).
-  const safeUrl = url
   const [failedUrl, setFailedUrl] = useState<string | null>(null)
   const [smallSize, setSmallSize] = useState<{
     url: string
     width: number
     height: number
   } | null>(null)
-  if (safeUrl === null || failedUrl === safeUrl) {
+  if (url === null || failedUrl === url) {
     return (
       <div
         className="flex size-full flex-col items-center justify-center gap-1 text-muted-foreground"
@@ -106,7 +104,7 @@ function CreativeThumbnail({
       </div>
     )
   }
-  const small = smallSize?.url === safeUrl ? smallSize : null
+  const small = smallSize?.url === url ? smallSize : null
   return (
     // biome-ignore lint/performance/noImgElement: Meta's image URLs are transient and of many hosts
     // biome-ignore lint/a11y/noNoninteractiveElementInteractions: load and error are the image's lifecycle, not interactions
@@ -120,22 +118,22 @@ function CreativeThumbnail({
       )}
       height={THUMBNAIL_SIDE}
       loading="lazy"
-      onError={() => setFailedUrl(safeUrl)}
+      onError={() => setFailedUrl(url)}
       onLoad={(event) => {
         const { naturalWidth, naturalHeight } = event.currentTarget
         // Too small to be a picture (a 21x21 share thumbnail): the placeholder, as for a failed image.
         if (isTinyImage({ naturalWidth, naturalHeight })) {
-          setFailedUrl(safeUrl)
+          setFailedUrl(url)
         } else if (isSmallImage({ naturalWidth, naturalHeight })) {
           setSmallSize({
-            url: safeUrl,
+            url,
             width: naturalWidth,
             height: naturalHeight,
           })
         }
       }}
       referrerPolicy="no-referrer"
-      src={safeUrl}
+      src={url}
       style={small ? { width: small.width, height: small.height } : undefined}
       width={THUMBNAIL_SIDE}
     />
@@ -149,7 +147,7 @@ function useMetricText() {
       return "-"
     }
     if (metric.format === "money") {
-      return formatMoney(locale, metric.value, metric.currency || null)
+      return formatMoney(locale, metric.value, metric.currency)
     }
     if (metric.format === "percent") {
       return formatMetaPercent(metric.value)

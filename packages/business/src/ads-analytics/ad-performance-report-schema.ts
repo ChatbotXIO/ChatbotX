@@ -581,7 +581,7 @@ export const reconnectRequiredReportSchema = z.object({
 export const adAccountNotFoundReportSchema = z.object({
   state: z.literal("adAccountNotFound"),
 })
-export const tooLargeReportSchema = z.object({
+const tooLargeReportSchema = z.object({
   state: z.literal("tooLarge"),
   reason: tooLargeReasonSchema,
 })

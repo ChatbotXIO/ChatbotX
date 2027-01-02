@@ -509,13 +509,38 @@ describe("grouping ads by creative", () => {
     expect(result.creatives).toEqual([])
     expect(result.totalCount).toBe(0)
     expect(result.pageCount).toBe(0)
-    expect(mocks.details).not.toHaveBeenCalled()
-    expect(mocks.fatigue).not.toHaveBeenCalled()
+    // Nothing on the page: the readers are asked for nothing (they return at once).
+    expect(
+      (mocks.details.mock.calls[0]?.[0] as { requests: unknown[] }).requests,
+    ).toEqual([])
+    expect(
+      (
+        mocks.fatigue.mock.calls[0]?.[0] as {
+          adKeysByCreative: Map<string, unknown>
+        }
+      ).adKeysByCreative.size,
+    ).toBe(0)
   })
 
   test("a page of content that could not be read keeps the numbers, with the reason", async () => {
+    // Like the real reader: every request has an entry, `notLoaded` when it was not read.
     mocks.details.mockResolvedValue({
-      byCreativeId: new Map(),
+      byCreativeId: new Map([
+        [
+          "cr-A",
+          {
+            status: "notLoaded",
+            content: {
+              format: "unknown",
+              text: null,
+              title: null,
+              thumbnailUrl: null,
+              videoId: null,
+              assetCounts: null,
+            },
+          },
+        ],
+      ]),
       warning: { reason: "accountThrottled", retryAfterSeconds: 30 },
     })
     useReport([adRow({ adKey: "1", creativeId: "cr-A", spend: 12 })])

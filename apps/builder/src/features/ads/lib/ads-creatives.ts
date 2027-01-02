@@ -38,10 +38,10 @@ export const revenueCurrenciesOf = (
   ].sort()
 
 /** Below this side a source image is shown at its own size, not stretched to the card. */
-export const SMALL_IMAGE_SIDE = 200
+const SMALL_IMAGE_SIDE = 200
 
 /** Below this side an image is not a picture (a 21x21 share thumbnail): it gets the placeholder. */
-export const TINY_IMAGE_SIDE = 64
+const TINY_IMAGE_SIDE = 64
 
 export const isTinyImage = (image: {
   naturalWidth: number
@@ -121,8 +121,8 @@ export const CREATIVE_MISSING_REASON_KEYS = {
 
 /** One number of a card: how to write it, and why it is missing when it is. */
 export interface CreativeMetric {
-  /** The ad account's currency for a money value. */
-  currency: string
+  /** The currency of a money value; null when there is none (a revenue sort with no currency). */
+  currency: string | null
   format: "money" | "count" | "percent"
   reason: CreativeMissingReason | null
   value: number | null
@@ -131,7 +131,7 @@ export interface CreativeMetric {
 const metric = (
   format: CreativeMetric["format"],
   value: number | null,
-  currency: string,
+  currency: string | null,
   reason: CreativeMissingReason = "noValue",
 ): CreativeMetric => ({
   format,
@@ -180,7 +180,7 @@ export function creativeMetricOf(
       return metric("count", ours.closedOrders, accountCurrency, "notCounted")
     case "revenue": {
       if (ours.revenueByCurrency === null) {
-        return metric("money", null, revenueCurrency ?? "", "notCounted")
+        return metric("money", null, revenueCurrency, "notCounted")
       }
       const entry = ours.revenueByCurrency.find(
         (revenue) => revenue.currency === revenueCurrency,
@@ -188,7 +188,7 @@ export function creativeMetricOf(
       return metric(
         "money",
         entry ? Number(entry.amount) : null,
-        revenueCurrency ?? "",
+        revenueCurrency,
       )
     }
     case "messagingConversationsStarted":

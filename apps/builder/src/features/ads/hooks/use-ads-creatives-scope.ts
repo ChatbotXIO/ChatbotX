@@ -57,6 +57,11 @@ export function useAdsCreativesScope(
     [setParams],
   )
 
+  const setPage = useCallback(
+    (page: number) => setParams({ page }),
+    [setParams],
+  )
+
   return {
     params,
     range,
@@ -87,7 +92,7 @@ export function useAdsCreativesScope(
           : undefined,
       page: params.page,
     },
-    setPage: (page: number) => setParams({ page }),
+    setPage,
     /** A new day range drops the hours a link brought: the page picks whole days. */
     setRange: (next: { from: string; to: string }) =>
       setTable({ ...next, ...WHOLE_DAY_HOURS }),

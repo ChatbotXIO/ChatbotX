@@ -45,6 +45,12 @@ const CREATIVE_DETAIL_FIELDS =
  */
 export const CREATIVE_DETAILS_FIELD = `creative.thumbnail_width(${CREATIVE_THUMBNAIL_SIZE}).thumbnail_height(${CREATIVE_THUMBNAIL_SIZE}){${CREATIVE_DETAIL_FIELDS}}`
 
+/** The creative field of an ad lookup, by what the caller wants of it. */
+const CREATIVE_FIELDS = {
+  identity: CREATIVE_IDENTITY_FIELD,
+  details: CREATIVE_DETAILS_FIELD,
+} as const
+
 const storyAttachmentSchema = z.object({
   picture: z.string().optional(),
   image_hash: z.string().optional(),
@@ -82,7 +88,6 @@ const objectStorySpecSchema = z.object({
     .optional(),
   text_data: z.object({ message: z.string().optional() }).optional(),
 })
-export type CreativeObjectStorySpec = z.infer<typeof objectStorySpecSchema>
 
 /** A dynamic creative's assets (Meta combines them per impression). */
 const assetFeedSpecSchema = z.object({
@@ -102,7 +107,6 @@ const assetFeedSpecSchema = z.object({
   bodies: z.array(z.object({ text: z.string().optional() })).optional(),
   titles: z.array(z.object({ text: z.string().optional() })).optional(),
 })
-export type CreativeAssetFeedSpec = z.infer<typeof assetFeedSpecSchema>
 
 /**
  * `creative` is absent when the field was not asked for or Meta did not
@@ -194,26 +198,26 @@ export function listAdsByIds(input: {
   adIds: string[]
   /** Also read each ad's campaign and ad set (id and name): a report that has no insights row to take them from (its numbers are stored) needs them. */
   withParents?: boolean
-  /** Also read each ad's creative (`id`, `name` and `actor_id`, the Page that runs it): the reporting lookups ask for it; management and status reads keep their minimal fields. */
-  withPageIdentity?: boolean
-  /** Also read each ad's creative content (`CREATIVE_DETAILS_FIELD`, which has the creative's `id` and `name` too): the Creatives page reads it for the ads it shows. Replaces `withPageIdentity`. */
-  withCreativeDetails?: boolean
+  /** Also read each ad's creative: `identity` (`id`, `name` and `actor_id`, the Page that runs it; the reporting lookups) or `details` (`CREATIVE_DETAILS_FIELD`, its content, with `id` and `name` too; the Creatives page). Management and status reads keep their minimal fields. */
+  creative?: "identity" | "details"
   /** Asked before every request (each chunk and page); true aborts the lookup with `GraphReadStoppedError`. */
   shouldStop?: () => Promise<boolean>
   /** Asked before every physical request (the first, each chunk, each page); a throw refuses it. Turns off the client's own retries. */
   attempts?: GraphAttemptControl
 }): Promise<AdWithParents[]> {
-  const { accessToken, adAccountId, adIds, shouldStop, attempts, withParents } =
-    input
-  const creativeField = input.withCreativeDetails
-    ? CREATIVE_DETAILS_FIELD
-    : CREATIVE_IDENTITY_FIELD
+  const {
+    accessToken,
+    adAccountId,
+    adIds,
+    shouldStop,
+    attempts,
+    creative,
+    withParents,
+  } = input
   const fields = [
     AD_FIELDS,
     ...(withParents ? [PARENT_FIELDS] : []),
-    ...(input.withCreativeDetails || input.withPageIdentity
-      ? [creativeField]
-      : []),
+    ...(creative ? [CREATIVE_FIELDS[creative]] : []),
   ].join(",")
   if (adIds.length === 0) {
     return Promise.resolve([])

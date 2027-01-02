@@ -182,6 +182,10 @@ export async function readCreativeFatigue(input: {
   adKeysByCreative: ReadonlyMap<string, readonly string[]>
   now?: Date
 }): Promise<Map<string, CreativeFatigue>> {
+  // No creative on the page: nothing to read.
+  if (input.adKeysByCreative.size === 0) {
+    return new Map()
+  }
   const now = input.now ?? new Date()
   const creativeIds = [...input.adKeysByCreative.keys()]
   const fallback = (

@@ -4,12 +4,7 @@ import { buildAdsAttributedAdsWithSources } from "../ads-attribution/attributed-
 import { statusGroupOfRow } from "../ads-attribution/attributed-ads-rows"
 import type { AttributedAdsNetworkCoverage } from "../ads-attribution/attributed-ads-schema"
 import { ConversionsRequestError } from "../conversions/errors"
-import {
-  type CreativeDetails,
-  NOT_FOUND,
-  NOT_LOADED,
-  readCreativeDetails,
-} from "./details"
+import { type CreativeDetails, NOT_FOUND, readCreativeDetails } from "./details"
 import { readCreativeFatigue } from "./fatigue"
 import {
   type CreativeGroup,
@@ -192,37 +187,28 @@ export async function listAdsCreatives(
   const page = ranked.slice(start, start + input.perPage)
 
   const [details, fatigues] = await Promise.all([
-    page.length === 0
-      ? { byCreativeId: new Map(), warning: null }
-      : readCreativeDetails({
-          workspaceId,
-          adAccountId,
-          sources,
-          requests: page.flatMap(({ group }) => {
-            const representative = representativeAdOf(group)
-            return representative
-              ? [
-                  {
-                    creativeId: group.creativeId,
-                    adId: representative.adKey,
-                  },
-                ]
-              : []
-          }),
-        }),
-    page.length === 0
-      ? new Map()
-      : readCreativeFatigue({
-          workspaceId,
-          adAccountId,
-          accountTimezone,
-          adKeysByCreative: new Map(
-            page.map(({ group }) => [
-              group.creativeId,
-              group.rows.map((row) => row.adKey),
-            ]),
-          ),
-        }),
+    readCreativeDetails({
+      workspaceId,
+      adAccountId,
+      sources,
+      requests: page.flatMap(({ group }) => {
+        const representative = representativeAdOf(group)
+        return representative
+          ? [{ creativeId: group.creativeId, adId: representative.adKey }]
+          : []
+      }),
+    }),
+    readCreativeFatigue({
+      workspaceId,
+      adAccountId,
+      accountTimezone,
+      adKeysByCreative: new Map(
+        page.map(({ group }) => [
+          group.creativeId,
+          group.rows.map((row) => row.adKey),
+        ]),
+      ),
+    }),
   ])
 
   const creatives = page.map((item) => {
@@ -232,9 +218,8 @@ export async function listAdsCreatives(
     }
     return creativeOf({
       item,
-      details:
-        details.byCreativeId.get(item.creativeId) ??
-        (representativeAdOf(item.group) ? NOT_LOADED : NOT_FOUND),
+      // A creative with no request (only deleted ads) is never asked about.
+      details: details.byCreativeId.get(item.creativeId) ?? NOT_FOUND,
       fatigue,
     })
   })
