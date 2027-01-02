@@ -1,13 +1,13 @@
-import type { CreativeSortKey } from "@chatbotx.io/business/ads-creatives/schema"
+import {
+  type CreativeSortKey,
+  DEFAULT_CREATIVE_SORT,
+  DEFAULT_CREATIVE_STATUS,
+} from "@chatbotx.io/business/ads-creatives/schema"
 import { useQueryStates } from "nuqs"
 import { useCallback } from "react"
 import { bestFirstOf } from "../lib/ads-creatives"
 import { WHOLE_DAY_HOURS } from "../lib/ads-time-report"
-import {
-  adsCreativesParsers,
-  CREATIVES_DEFAULT_SORT,
-  CREATIVES_DEFAULT_STATUS,
-} from "../schema/ads-creatives-search-params"
+import { adsCreativesParsers } from "../schema/ads-creatives-search-params"
 import {
   type AdsFactReportInboxOption,
   useAdsFactReportRange,
@@ -52,7 +52,7 @@ export function useAdsCreativesScope(
         page: 1,
         ...(currency
           ? { sortCurrency: currency }
-          : { sort: CREATIVES_DEFAULT_SORT, dir: null, sortCurrency: null }),
+          : { sort: DEFAULT_CREATIVE_SORT, dir: null, sortCurrency: null }),
       }),
     [setParams],
   )
@@ -73,7 +73,7 @@ export function useAdsCreativesScope(
     hasFilters:
       filterCount > 0 ||
       Boolean(params.q) ||
-      params.status !== CREATIVES_DEFAULT_STATUS,
+      params.status !== DEFAULT_CREATIVE_STATUS,
     /** False until an account is known: the query stays off (its input then names no account). */
     canQuery: adAccountId !== null,
     input: {
@@ -84,7 +84,7 @@ export function useAdsCreativesScope(
       inboxIds: inboxIds.length > 0 ? inboxIds : undefined,
       status: params.status,
       search: params.q ?? undefined,
-      sortBy: isRevenueReady ? params.sort : CREATIVES_DEFAULT_SORT,
+      sortBy: isRevenueReady ? params.sort : DEFAULT_CREATIVE_SORT,
       sortDirection: isRevenueReady ? (params.dir ?? undefined) : undefined,
       sortCurrency:
         params.sort === "revenue"
@@ -122,7 +122,7 @@ export function useAdsCreativesScope(
         channel: null,
         inboxIds: [],
         q: null,
-        status: CREATIVES_DEFAULT_STATUS,
+        status: DEFAULT_CREATIVE_STATUS,
       }),
     clearMoreFilters: () => setTable({ channel: null, inboxIds: [] }),
   }

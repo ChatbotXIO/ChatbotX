@@ -43,8 +43,14 @@ export const CREATIVE_STATUS_FILTERS = [
 ] as const
 const creativeStatusFilters = z.enum(CREATIVE_STATUS_FILTERS)
 export type CreativeStatusFilter = z.infer<typeof creativeStatusFilters>
+/** The status filter when none is given (the page keeps it out of its URL). */
+export const DEFAULT_CREATIVE_STATUS =
+  "allButDeleted" satisfies CreativeStatusFilter
 
 const creativeSortKeys = z.enum(CREATIVE_SORT_KEYS)
+/** What creatives are ranked by when no sort is given (the page keeps it out of its URL). */
+export const DEFAULT_CREATIVE_SORT =
+  "spend" satisfies (typeof CREATIVE_SORT_KEYS)[number]
 
 const timeFilters = adsTimeReportQuerySchema.shape
 
@@ -74,7 +80,7 @@ export const adsCreativesQuerySchema = z
     ),
     phoneCountMode: timeFilters.phoneCountMode,
     status: creativeStatusFilters
-      .default("allButDeleted")
+      .default(DEFAULT_CREATIVE_STATUS)
       .describe(
         "Only creatives in this state (`state`): `on` (at least one of its ads is switched on), `off` (every ad is paused, archived or deleted), `allButDeleted` (every creative except those whose ads are all deleted; the default) or `all`. A creative whose ads' state Meta did not say has state `unknown` and is in `allButDeleted` and `all` only. `statusCounts` counts the creatives of every filter but this one.",
       ),
@@ -87,7 +93,7 @@ export const adsCreativesQuerySchema = z
         "Only creatives whose name or id, or the name or id (`adKey`) of one of their ads, contains this text (case-insensitive). The creative's text is not searched. Applied before paging, over every creative.",
       ),
     sortBy: creativeSortKeys
-      .default("spend")
+      .default(DEFAULT_CREATIVE_SORT)
       .describe(
         "What to rank by, over every creative before paging. Ratio keys (`ctr`, `linkCtr`, `cpc`, `cpm`, `costPerConversation`) rank only creatives with at least `rankRule.minImpressions` impressions in the range: the others follow with `rankEligible: false` (`rankReason: notEnoughData`). Creatives with no value for the key are never ranked (`rankReason: noValue`) and come last in either direction; ties are broken by `creativeId`. `revenue` needs `sortCurrency`. `costPerConversation` is null unless our conversations are fully counted for the range and the workspace timezone equals the ad account's.",
       ),
