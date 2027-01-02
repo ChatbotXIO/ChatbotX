@@ -4,6 +4,7 @@ import enMessages from "../messages/en.json"
 const mocks = vi.hoisted(() => ({
   mockEnsureConnectTargetForOwner: vi.fn(),
   mockEnsureFirstForOwner: vi.fn(),
+  mockFindUserById: vi.fn(),
   mockResolveRequestTenantId: vi.fn(async () => "tenant-host"),
   mockRedirect: vi.fn((path: string) => {
     throw new Error(`redirect:${path}`)
@@ -12,6 +13,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@chatbotx.io/business", () => ({
   templateInstallIntentService: { clear: vi.fn(async () => undefined) },
+  userService: { findById: mocks.mockFindUserById },
   workspaceService: {
     ensureConnectTargetForOwner: mocks.mockEnsureConnectTargetForOwner,
     ensureFirstForOwner: mocks.mockEnsureFirstForOwner,
@@ -28,6 +30,7 @@ const { ChatbotXException, workspaceLimitReachedException } = await import(
 const {
   CREATE_CHANNEL_ERROR_MESSAGE_KEYS,
   createFirstWorkspace,
+  ensureConnectWorkspace,
   ensureFirstWorkspace,
   isCreateChannelErrorCode,
 } = await import("../src/lib/workspace/create-first-workspace")
@@ -46,6 +49,10 @@ function hasKey(key: string): boolean {
 describe("create-first-workspace", () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.mockFindUserById.mockResolvedValue({
+      id: "user-1",
+      deletionRequestedAt: null,
+    })
   })
 
   test("every error code maps to a message key that exists in en.json", () => {
@@ -109,6 +116,24 @@ describe("create-first-workspace", () => {
     mocks.mockEnsureFirstForOwner.mockRejectedValue(new Error("db down"))
 
     await expect(ensureFirstWorkspace("user-1")).rejects.toThrow("db down")
+  })
+
+  test.each([
+    ["createFirstWorkspace", createFirstWorkspace],
+    ["ensureFirstWorkspace", ensureFirstWorkspace],
+    ["ensureConnectWorkspace", ensureConnectWorkspace],
+  ])("%s creates nothing for an account pending deletion and redirects to the requested page", async (_name, create) => {
+    mocks.mockFindUserById.mockResolvedValue({
+      id: "user-1",
+      deletionRequestedAt: new Date(),
+    })
+
+    await expect(create("user-1")).rejects.toThrow(
+      "redirect:/account/delete?requested=1",
+    )
+    expect(mocks.mockFindUserById).toHaveBeenCalledWith("user-1")
+    expect(mocks.mockEnsureConnectTargetForOwner).not.toHaveBeenCalled()
+    expect(mocks.mockEnsureFirstForOwner).not.toHaveBeenCalled()
   })
 
   test("redirects to /channels/create?error=… on a plan-limit failure", async () => {

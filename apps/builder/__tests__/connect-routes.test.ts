@@ -40,6 +40,11 @@ vi.mock("@/lib/auth/auth", () => ({
   },
 }))
 
+vi.mock("@chatbotx.io/business", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@chatbotx.io/business")>()),
+  userService: { findById: vi.fn(async () => ({ id: "user-1" })) },
+}))
+
 vi.mock("@chatbotx.io/logger", () => ({
   getChildLogger: () => ({
     error: vi.fn(),

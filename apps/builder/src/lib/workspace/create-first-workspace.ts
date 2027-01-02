@@ -1,5 +1,6 @@
 import {
   templateInstallIntentService,
+  userService,
   type WorkspaceQuotaConsumption,
   workspaceService,
 } from "@chatbotx.io/business"
@@ -89,6 +90,13 @@ interface FirstWorkspaceOptions {
   tx?: DatabaseClient
 }
 
+/**
+ * Shared by the exported helpers below. The `/` page, the channel start routes
+ * and the OAuth callback reach it with only a session, which the cookie cache
+ * keeps readable for up to 5 minutes after the account asked for deletion. So
+ * that is checked in the database here, and such an account is redirected to
+ * the deletion-requested page.
+ */
 async function callEnsureWorkspace(
   userId: string,
   method: "ensureFirstForOwner" | "ensureConnectTargetForOwner",
@@ -98,6 +106,10 @@ async function callEnsureWorkspace(
     name = DEFAULT_WORKSPACE_NAME,
   }: FirstWorkspaceOptions,
 ): Promise<WorkspaceModel> {
+  const user = await userService.findById(userId)
+  if (user?.deletionRequestedAt) {
+    redirect("/account/delete?requested=1")
+  }
   return await workspaceService[method]({
     ownerId: userId,
     name,
@@ -109,7 +121,7 @@ async function callEnsureWorkspace(
 }
 
 /**
- * `createFirstWorkspace` without its redirect: a plan-limit failure keeps
+ * `createFirstWorkspace` without its plan-limit redirect: that failure keeps
  * propagating as its `ChatbotXException`, for a caller (the WhatsApp start
  * route) that returns it to its own page.
  */
@@ -125,9 +137,9 @@ export async function ensureConnectWorkspace(
 }
 
 /**
- * Same as `createFirstWorkspace` but for callers that cannot redirect (the
- * `/` page): any known create failure (workspace limit, trial expired, MAC
- * limit) yields `null` instead. Unknown errors keep propagating.
+ * Same as `createFirstWorkspace`, but any known create failure (workspace
+ * limit, trial expired, MAC limit) yields `null` instead of a redirect to
+ * `/channels/create`. Unknown errors keep propagating.
  */
 export async function ensureFirstWorkspace(
   userId: string,

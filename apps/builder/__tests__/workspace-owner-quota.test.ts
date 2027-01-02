@@ -210,7 +210,7 @@ describe("workspace action quota gates", () => {
       workspaceActionClient as unknown as {
         middlewares: Array<(args: unknown) => Promise<unknown>>
       }
-    ).middlewares[2]
+    ).middlewares.at(-1)
 
     await actionGate?.({ ctx: { user, workspace }, next })
 
@@ -226,7 +226,7 @@ describe("workspace action quota gates", () => {
       workspaceActionClient as unknown as {
         middlewares: Array<(args: unknown) => Promise<unknown>>
       }
-    ).middlewares[2]
+    ).middlewares.at(-1)
 
     await expect(
       actionGate?.({ ctx: { user, workspace }, next: vi.fn() }),
@@ -242,7 +242,7 @@ describe("workspace action quota gates", () => {
       workspaceActionClient as unknown as {
         middlewares: Array<(args: unknown) => Promise<unknown>>
       }
-    ).middlewares[2]
+    ).middlewares.at(-1)
 
     await expect(
       actionGate?.({ ctx: { user, workspace }, next: vi.fn() }),
@@ -259,7 +259,7 @@ describe("workspace action quota gates", () => {
       workspaceActionClientAllowScheduledDeletion as unknown as {
         middlewares: Array<(args: unknown) => Promise<unknown>>
       }
-    ).middlewares[2]
+    ).middlewares.at(-1)
 
     await actionGate?.({ ctx: { user, workspace }, next })
 

@@ -9,7 +9,7 @@ vi.mock("@chatbotx.io/business", () => ({
 }))
 
 vi.mock("@/lib/safe-action", () => ({
-  authActionClient: {
+  authActionClientAllowPendingDeletion: {
     inputSchema: () => ({ action: (handler: unknown) => handler }),
   },
 }))
