@@ -425,7 +425,7 @@
         "range": "第 {from}–{to} 个，共 {total, plural, one {# 个素材} other {# 个素材}}"
       },
       "summedNote": "素材的数据是其广告在所选范围内的数据之和。",
-      "withoutCreativeNote": "{count, plural, one {有 # 条广告没有来自 Meta 的素材，不计入此处。} other {有 # 条广告没有来自 Meta 的素材，不计入此处。}}"
+      "withoutCreativeNote": "{count, plural, one {有 # 条广告没有来自 Meta 的素材（花费 {spend}），不计入此处。} other {有 # 条广告没有来自 Meta 的素材（花费 {spend}），不计入此处。}}"
     },
     "conversionEvents": {
       "dedupeNote": "每个会话对每条规则每天最多发送 1 个事件。",

@@ -4209,7 +4209,7 @@
         "range": "{from}–{to} af {total, plural, one {# kreativ} other {# kreativer}}"
       },
       "summedNote": "En kreativs tal er summen af dens annoncer inden for det valgte område.",
-      "withoutCreativeNote": "{count, plural, one {# annonce har ingen kreativ fra Meta og tælles ikke med her.} other {# annoncer har ingen kreativ fra Meta og tælles ikke med her.}}"
+      "withoutCreativeNote": "{count, plural, one {# annonce har ingen kreativ fra Meta (forbrug {spend}) og tælles ikke med her.} other {# annoncer har ingen kreativ fra Meta (forbrug {spend}) og tælles ikke med her.}}"
     },
     "connectAccounts": {
       "adAccountName": "Annoncekontonavn",

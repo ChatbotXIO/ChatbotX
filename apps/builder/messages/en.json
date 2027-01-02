@@ -5195,7 +5195,7 @@
         "range": "{from}–{to} of {total, plural, one {# creative} other {# creatives}}"
       },
       "summedNote": "A creative's numbers are the sum of its ads in the chosen scope.",
-      "withoutCreativeNote": "{count, plural, one {# ad has no creative from Meta and is not counted here.} other {# ads have no creative from Meta and are not counted here.}}"
+      "withoutCreativeNote": "{count, plural, one {# ad has no creative from Meta (spend {spend}) and is not counted here.} other {# ads have no creative from Meta (spend {spend}) and are not counted here.}}"
     },
     "connectAccounts": {
       "adAccountName": "Ad Account Name",

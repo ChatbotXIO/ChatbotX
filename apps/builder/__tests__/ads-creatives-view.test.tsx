@@ -317,6 +317,46 @@ describe("AdsCreativesView", () => {
     })
   })
 
+  describe("one request per load", () => {
+    // Each request does Meta reads behind throttle gates: the query starts once, with its final input.
+    const settle = () => act(async () => undefined)
+
+    test.each([
+      [
+        "a full URL",
+        `${BASE_URL}&account=act_2&status=on&channel=messenger&inboxIds=11&q=sum&sort=cpc&dir=desc&page=2`,
+      ],
+      ["a URL without an account", BASE_URL],
+      ["no URL at all", ""],
+      [
+        "a revenue sort with its currency",
+        `${BASE_URL}&account=act_1&sort=revenue&sortCurrency=USD`,
+      ],
+    ])("%s asks once", async (_label, url) => {
+      render(url)
+      await waitForCards()
+      await settle()
+
+      expect(
+        mocks.listCreatives.mock.calls.map(([input]) => input),
+      ).toHaveLength(1)
+    })
+
+    test("a revenue sort without a currency asks twice, the second with the settled currency", async () => {
+      render(`${BASE_URL}&account=act_1&sort=revenue`)
+      await vi.waitFor(() => expect(lastInput().sortBy).toBe("revenue"))
+      await settle()
+
+      const inputs = mocks.listCreatives.mock.calls.map(([input]) => input)
+      expect(inputs.map((input) => [input.sortBy, input.sortCurrency])).toEqual(
+        [
+          ["spend", undefined],
+          ["revenue", "USD"],
+        ],
+      )
+    })
+  })
+
   describe("filters", () => {
     test("the status choices show the counts of on and off, and the choice is sent at page 1", async () => {
       render(`${BASE_URL}&page=2`)
@@ -392,6 +432,34 @@ describe("AdsCreativesView", () => {
         from: "2026-12-10",
         to: "2026-12-12",
       })
+    })
+
+    test("a metric value is never cut or split: it stays on one line, and the clamped text keeps its full text in a title", async () => {
+      mocks.listCreatives.mockResolvedValue(
+        creativesReport({
+          creatives: [
+            creative({
+              metrics: { ...creative().metrics, spend: 30_000_000 },
+              text: "A long text that the card cuts after two lines",
+            }),
+          ],
+        }),
+      )
+      render()
+      await waitForCards()
+
+      const values = Array.from(card("cr_1")?.querySelectorAll("dd") ?? [])
+      expect(values.length).toBeGreaterThan(0)
+      for (const value of values) {
+        expect(value.className).not.toContain("truncate")
+        expect(value.className).toContain("whitespace-nowrap")
+      }
+      expect(
+        card("cr_1")?.querySelector("p.line-clamp-2")?.getAttribute("title"),
+      ).toBe("A long text that the card cuts after two lines")
+      expect(card("cr_1")?.querySelector("h3")?.getAttribute("title")).toBe(
+        "Summer banner",
+      )
     })
 
     test("the text is clamped to two lines and rendered as text, not markup", async () => {
@@ -1329,7 +1397,7 @@ describe("AdsCreativesView", () => {
 
       expect(container.textContent).toContain("ads.creatives.summedNote")
       expect(container.textContent).toContain(
-        'ads.creatives.withoutCreativeNote {"count":3}',
+        'ads.creatives.withoutCreativeNote {"count":3,"spend":"$10.00"}',
       )
     })
 

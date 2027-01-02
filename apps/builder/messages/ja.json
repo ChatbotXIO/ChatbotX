@@ -4209,7 +4209,7 @@
         "range": "{total, plural, one {#件} other {#件}}中 {from}～{to}"
       },
       "summedNote": "クリエイティブの数値は、選択した範囲内のその広告の合計です。",
-      "withoutCreativeNote": "{count, plural, one {Metaからクリエイティブが返されない広告が#件あり、ここではカウントされません。} other {Metaからクリエイティブが返されない広告が#件あり、ここではカウントされません。}}"
+      "withoutCreativeNote": "{count, plural, one {Metaからクリエイティブが返されない広告が#件あり（支出 {spend}）、ここではカウントされません。} other {Metaからクリエイティブが返されない広告が#件あり（支出 {spend}）、ここではカウントされません。}}"
     },
     "connectAccounts": {
       "adAccountName": "広告アカウント名",

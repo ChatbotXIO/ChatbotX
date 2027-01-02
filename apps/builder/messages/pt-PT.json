@@ -4209,7 +4209,7 @@
         "range": "{from}–{to} de {total, plural, one {# criativo} other {# criativos}}"
       },
       "summedNote": "Os números de um criativo são a soma dos seus anúncios no âmbito escolhido.",
-      "withoutCreativeNote": "{count, plural, one {# anúncio não tem criativo da Meta e não é contado aqui.} other {# anúncios não têm criativo da Meta e não são contados aqui.}}"
+      "withoutCreativeNote": "{count, plural, one {# anúncio não tem criativo da Meta (gasto {spend}) e não é contado aqui.} other {# anúncios não têm criativo da Meta (gasto {spend}) e não são contados aqui.}}"
     },
     "connectAccounts": {
       "adAccountName": "Nome da conta de anúncios",

@@ -5195,7 +5195,7 @@
         "range": "{from}–{to} / {total, plural, one {# kreativ} other {# kreativ}}"
       },
       "summedNote": "Kreativin rəqəmləri onun seçilmiş əhatə daxilindəki reklamlarının cəmidir.",
-      "withoutCreativeNote": "{count, plural, one {# reklamın Meta-dan kreativi yoxdur və burada hesablanmır.} other {# reklamın Meta-dan kreativi yoxdur və burada hesablanmır.}}"
+      "withoutCreativeNote": "{count, plural, one {# reklamın Meta-dan kreativi yoxdur (xərc {spend}) və burada hesablanmır.} other {# reklamın Meta-dan kreativi yoxdur (xərc {spend}) və burada hesablanmır.}}"
     },
     "connectAccounts": {
       "adAccountName": "Reklam hesabının adı",

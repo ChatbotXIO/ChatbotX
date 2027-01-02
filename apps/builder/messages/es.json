@@ -4457,7 +4457,7 @@
         "range": "{from}–{to} de {total, plural, one {# creatividad} other {# creatividades}}"
       },
       "summedNote": "Las cifras de una creatividad son la suma de sus anuncios en el ámbito elegido.",
-      "withoutCreativeNote": "{count, plural, one {# anuncio no tiene creatividad de Meta y no se cuenta aquí.} other {# anuncios no tienen creatividad de Meta y no se cuentan aquí.}}"
+      "withoutCreativeNote": "{count, plural, one {# anuncio no tiene creatividad de Meta (gasto {spend}) y no se cuenta aquí.} other {# anuncios no tienen creatividad de Meta (gasto {spend}) y no se cuentan aquí.}}"
     },
     "connectAccounts": {
       "adAccountName": "Nombre de la cuenta publicitaria",

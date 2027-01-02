@@ -990,7 +990,7 @@
         "range": "{from}–{to} din {total, plural, one {# material creativ} other {# materiale creative}}"
       },
       "summedNote": "Cifrele unui material creativ sunt suma reclamelor sale din domeniul ales.",
-      "withoutCreativeNote": "{count, plural, one {# reclamă nu are material creativ de la Meta și nu este numărată aici.} other {# reclame nu au material creativ de la Meta și nu sunt numărate aici.}}"
+      "withoutCreativeNote": "{count, plural, one {# reclamă nu are material creativ de la Meta (cheltuială {spend}) și nu este numărată aici.} other {# reclame nu au material creativ de la Meta (cheltuială {spend}) și nu sunt numărate aici.}}"
     },
     "connectAccounts": {
       "adAccountName": "Numele contului de anunțuri",

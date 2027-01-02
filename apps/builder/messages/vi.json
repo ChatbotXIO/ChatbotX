@@ -4499,7 +4499,7 @@
         "range": "{from}–{to} trên {total, plural, one {# mẫu} other {# mẫu}}"
       },
       "summedNote": "Số liệu của một mẫu là tổng số liệu của các quảng cáo dùng mẫu đó trong phạm vi đã chọn.",
-      "withoutCreativeNote": "{count, plural, one {# quảng cáo chưa có mẫu từ Meta và không được tính ở đây.} other {# quảng cáo chưa có mẫu từ Meta và không được tính ở đây.}}"
+      "withoutCreativeNote": "{count, plural, one {# quảng cáo chưa có mẫu từ Meta (chi tiêu {spend}) và không được tính ở đây.} other {# quảng cáo chưa có mẫu từ Meta (chi tiêu {spend}) và không được tính ở đây.}}"
     },
     "connectAccounts": {
       "adAccountName": "Tên tài khoản quảng cáo",

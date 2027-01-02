@@ -1575,7 +1575,7 @@
         "range": "{from}–{to} מתוך {total, plural, one {קריאייטיב #} other {# קריאייטיבים}}"
       },
       "summedNote": "המספרים של קריאייטיב הם סכום המודעות שלו בהיקף שנבחר.",
-      "withoutCreativeNote": "{count, plural, one {למודעה # אין קריאייטיב מ-Meta והיא לא נספרת כאן.} other {ל-# מודעות אין קריאייטיב מ-Meta והן לא נספרות כאן.}}"
+      "withoutCreativeNote": "{count, plural, one {למודעה # אין קריאייטיב מ-Meta (הוצאה {spend}) והיא לא נספרת כאן.} other {ל-# מודעות אין קריאייטיב מ-Meta (הוצאה {spend}) והן לא נספרות כאן.}}"
     },
     "connectAccounts": {
       "adAccountName": "שם חשבון המודעות",

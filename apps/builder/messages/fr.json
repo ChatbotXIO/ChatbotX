@@ -4209,7 +4209,7 @@
         "range": "{from}–{to} sur {total, plural, one {# création} other {# créations}}"
       },
       "summedNote": "Les chiffres d'une création sont la somme de ses publicités dans le périmètre choisi.",
-      "withoutCreativeNote": "{count, plural, one {# publicité n'a pas de création fournie par Meta et n'est pas comptée ici.} other {# publicités n'ont pas de création fournie par Meta et ne sont pas comptées ici.}}"
+      "withoutCreativeNote": "{count, plural, one {# publicité n'a pas de création fournie par Meta (dépense {spend}) et n'est pas comptée ici.} other {# publicités n'ont pas de création fournie par Meta (dépense {spend}) et ne sont pas comptées ici.}}"
     },
     "connectAccounts": {
       "adAccountName": "Nom du compte publicitaire",

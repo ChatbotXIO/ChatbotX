@@ -176,7 +176,7 @@ function MetricCell({
       </dt>
       <dd
         className={cn(
-          "truncate text-sm tabular-nums",
+          "whitespace-nowrap text-sm tabular-nums",
           isSorted && "font-semibold",
         )}
         data-sorted={isSorted || undefined}
@@ -329,7 +329,7 @@ export function AdsCreativeCard({
           {t(FORMAT_LABEL_KEYS[creative.format])}
         </Badge>
       </div>
-      <div className="flex flex-1 flex-col gap-3 p-4">
+      <div className="@container flex flex-1 flex-col gap-3 p-4">
         <div className="flex min-w-0 flex-col gap-1">
           <h3
             className="line-clamp-1 font-medium"
@@ -338,7 +338,10 @@ export function AdsCreativeCard({
             {creative.name ?? creative.creativeId}
           </h3>
           {creative.text ? (
-            <p className="line-clamp-2 text-muted-foreground text-sm">
+            <p
+              className="line-clamp-2 text-muted-foreground text-sm"
+              title={creative.text}
+            >
               {creative.text}
             </p>
           ) : null}
@@ -352,7 +355,8 @@ export function AdsCreativeCard({
           </Badge>
           <FatigueIndicator fatigue={creative.fatigue} />
         </div>
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-2">
+        {/* Two columns only when each fits a long amount on one line: a number is never cut or split. */}
+        <dl className="grid @min-[15rem]:grid-cols-2 grid-cols-1 gap-x-3 gap-y-2">
           {keys.map((key) => (
             <MetricCell
               isSorted={key === sortKey}

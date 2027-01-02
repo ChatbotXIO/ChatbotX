@@ -19,6 +19,7 @@ import {
   revenueCurrenciesOf,
   splitByRank,
 } from "../lib/ads-creatives"
+import { formatMoney } from "../lib/format-ads-metric"
 import {
   type AdsReportBlock,
   blockOfAccounts,
@@ -307,6 +308,7 @@ function ReadyCreatives({
   workspaceId: string
 }) {
   const t = useTranslations()
+  const locale = useLocale()
   const { params } = scope
   if (report.totalCount === 0) {
     return scope.hasFilters ? (
@@ -378,6 +380,11 @@ function ReadyCreatives({
         <p className="text-muted-foreground text-xs">
           {t("ads.creatives.withoutCreativeNote", {
             count: report.adsWithoutCreative.count,
+            spend: formatMoney(
+              locale,
+              report.adsWithoutCreative.spend,
+              report.adAccount.currency,
+            ),
           })}
         </p>
       ) : null}

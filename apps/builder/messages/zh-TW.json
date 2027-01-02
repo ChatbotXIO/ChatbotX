@@ -4813,7 +4813,7 @@
         "range": "第 {from}–{to} 個，共 {total, plural, one {# 個素材} other {# 個素材}}"
       },
       "summedNote": "素材的數據是其廣告在所選範圍內的數據總和。",
-      "withoutCreativeNote": "{count, plural, one {有 # 則廣告沒有來自 Meta 的素材，不計入此處。} other {有 # 則廣告沒有來自 Meta 的素材，不計入此處。}}"
+      "withoutCreativeNote": "{count, plural, one {有 # 則廣告沒有來自 Meta 的素材（花費 {spend}），不計入此處。} other {有 # 則廣告沒有來自 Meta 的素材（花費 {spend}），不計入此處。}}"
     },
     "connectAccounts": {
       "adAccountName": "廣告帳戶名稱",

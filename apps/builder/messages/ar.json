@@ -4457,7 +4457,7 @@
         "range": "{from}–{to} من {total, plural, one {# مادة إعلانية} other {# مواد إعلانية}}"
       },
       "summedNote": "أرقام المادة الإعلانية هي مجموع أرقام إعلاناتها ضمن النطاق المحدد.",
-      "withoutCreativeNote": "{count, plural, one {# إعلان بلا مادة إعلانية من Meta ولا يُحسب هنا.} other {# إعلانات بلا مادة إعلانية من Meta ولا تُحسب هنا.}}"
+      "withoutCreativeNote": "{count, plural, one {# إعلان بلا مادة إعلانية من Meta (الإنفاق {spend}) ولا يُحسب هنا.} other {# إعلانات بلا مادة إعلانية من Meta (الإنفاق {spend}) ولا تُحسب هنا.}}"
     },
     "connectAccounts": {
       "adAccountName": "اسم الحساب الإعلاني",

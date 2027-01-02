@@ -4209,7 +4209,7 @@
         "range": "{from}–{to} van {total, plural, one {# creative} other {# creatives}}"
       },
       "summedNote": "De cijfers van een creative zijn de som van zijn advertenties in het gekozen bereik.",
-      "withoutCreativeNote": "{count, plural, one {# advertentie heeft geen creative van Meta en wordt hier niet meegeteld.} other {# advertenties hebben geen creative van Meta en worden hier niet meegeteld.}}"
+      "withoutCreativeNote": "{count, plural, one {# advertentie heeft geen creative van Meta (uitgaven {spend}) en wordt hier niet meegeteld.} other {# advertenties hebben geen creative van Meta (uitgaven {spend}) en worden hier niet meegeteld.}}"
     },
     "connectAccounts": {
       "adAccountName": "Naam advertentieaccount",

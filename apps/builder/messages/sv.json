@@ -2515,7 +2515,7 @@
         "range": "{from}–{to} av {total, plural, one {# kreativ} other {# kreativ}}"
       },
       "summedNote": "Siffrorna för en kreativ är summan av dess annonser inom det valda området.",
-      "withoutCreativeNote": "{count, plural, one {# annons har ingen kreativ från Meta och räknas inte här.} other {# annonser har ingen kreativ från Meta och räknas inte här.}}"
+      "withoutCreativeNote": "{count, plural, one {# annons har ingen kreativ från Meta (utgifter {spend}) och räknas inte här.} other {# annonser har ingen kreativ från Meta (utgifter {spend}) och räknas inte här.}}"
     },
     "connectAccounts": {
       "adAccountName": "Namn på annonskonto",

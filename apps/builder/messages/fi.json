@@ -4209,7 +4209,7 @@
         "range": "{from}–{to} / {total, plural, one {# luova} other {# luovaa}}"
       },
       "summedNote": "Luovan luvut ovat sen mainosten summa valitulla rajauksella.",
-      "withoutCreativeNote": "{count, plural, one {# mainoksella ei ole Metalta luovaa, eikä sitä lasketa tässä.} other {# mainoksella ei ole Metalta luovaa, eikä niitä lasketa tässä.}}"
+      "withoutCreativeNote": "{count, plural, one {# mainoksella ei ole Metalta luovaa (kulutus {spend}), eikä sitä lasketa tässä.} other {# mainoksella ei ole Metalta luovaa (kulutus {spend}), eikä niitä lasketa tässä.}}"
     },
     "connectAccounts": {
       "adAccountName": "Mainostilin nimi",

@@ -4457,7 +4457,7 @@
         "range": "{from}–{to} / {total, plural, one {# kreatif} other {# kreatif}}"
       },
       "summedNote": "Bir kreatifin rakamları, seçilen kapsamdaki reklamlarının toplamıdır.",
-      "withoutCreativeNote": "{count, plural, one {# reklamın Meta'dan kreatifi yok ve burada sayılmıyor.} other {# reklamın Meta'dan kreatifi yok ve burada sayılmıyor.}}"
+      "withoutCreativeNote": "{count, plural, one {# reklamın Meta'dan kreatifi yok (harcama {spend}) ve burada sayılmıyor.} other {# reklamın Meta'dan kreatifi yok (harcama {spend}) ve burada sayılmıyor.}}"
     },
     "connectAccounts": {
       "adAccountName": "Reklam Hesabı Adı",

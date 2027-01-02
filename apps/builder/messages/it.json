@@ -4209,7 +4209,7 @@
         "range": "{from}–{to} di {total, plural, one {# creatività} other {# creatività}}"
       },
       "summedNote": "I numeri di una creatività sono la somma dei suoi annunci nell'ambito scelto.",
-      "withoutCreativeNote": "{count, plural, one {# annuncio non ha una creatività da Meta e non è conteggiato qui.} other {# annunci non hanno una creatività da Meta e non sono conteggiati qui.}}"
+      "withoutCreativeNote": "{count, plural, one {# annuncio non ha una creatività da Meta (spesa {spend}) e non è conteggiato qui.} other {# annunci non hanno una creatività da Meta (spesa {spend}) e non sono conteggiati qui.}}"
     },
     "connectAccounts": {
       "adAccountName": "Nome account pubblicitario",

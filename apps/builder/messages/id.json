@@ -4209,7 +4209,7 @@
         "range": "{from}–{to} dari {total, plural, one {# materi} other {# materi}}"
       },
       "summedNote": "Angka sebuah materi iklan adalah jumlah angka iklannya dalam cakupan yang dipilih.",
-      "withoutCreativeNote": "{count, plural, one {# iklan tidak punya materi dari Meta dan tidak dihitung di sini.} other {# iklan tidak punya materi dari Meta dan tidak dihitung di sini.}}"
+      "withoutCreativeNote": "{count, plural, one {# iklan tidak punya materi dari Meta (pengeluaran {spend}) dan tidak dihitung di sini.} other {# iklan tidak punya materi dari Meta (pengeluaran {spend}) dan tidak dihitung di sini.}}"
     },
     "connectAccounts": {
       "adAccountName": "Nama Akun Iklan",

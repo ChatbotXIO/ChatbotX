@@ -4209,7 +4209,7 @@
         "range": "{from}–{to} von {total, plural, one {# Creative} other {# Creatives}}"
       },
       "summedNote": "Die Zahlen eines Creatives sind die Summe seiner Anzeigen im gewählten Umfang.",
-      "withoutCreativeNote": "{count, plural, one {# Anzeige hat kein Creative von Meta und wird hier nicht gezählt.} other {# Anzeigen haben kein Creative von Meta und werden hier nicht gezählt.}}"
+      "withoutCreativeNote": "{count, plural, one {# Anzeige hat kein Creative von Meta (Ausgaben {spend}) und wird hier nicht gezählt.} other {# Anzeigen haben kein Creative von Meta (Ausgaben {spend}) und werden hier nicht gezählt.}}"
     },
     "connectAccounts": {
       "adAccountName": "Name des Werbekontos",
