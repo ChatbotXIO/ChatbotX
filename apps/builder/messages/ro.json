@@ -891,9 +891,106 @@
       "trackingLinks": "Linkuri de urmărire"
     },
     "soon": {
-      "creatives": "O bibliotecă de imagini, videoclipuri și creații, cu previzualizare pentru fiecare plasament.",
       "audiences": "Gestionează audiențele și creează audiențe similare, de site web și de interacțiune.",
       "automationRules": "Pune anunțuri pe pauză sau schimbă bugetele când o metrică depășește o limită și primește alerte când un anunț este respins sau rămâne fără buget."
+    },
+    "creatives": {
+      "hint": "Materialele creative pe care le folosesc acum reclamele acestui cont de reclame, cu rezultatele acelor reclame în datele alese. Materialele creative nefolosite și reclamele șterse nu sunt listate.",
+      "search": "Caută materiale creative, reclame sau ID-uri",
+      "filters": {
+        "accountPlaceholder": "Alege un cont de reclame"
+      },
+      "sort": {
+        "label": "Sortează după",
+        "linkCtr": "CTR (link)",
+        "closedOrders": "Comenzi finalizate",
+        "revenue": "Venituri",
+        "ascending": "Sortat crescător. Apasă pentru a inversa",
+        "descending": "Sortat descrescător. Apasă pentru a inversa",
+        "noRevenue": "Sortarea după venituri este dezactivată: aceste materiale creative nu au venituri din comenzi."
+      },
+      "format": {
+        "dynamic": "Dinamic",
+        "carousel": "Carusel",
+        "video": "Video",
+        "image": "Imagine",
+        "text": "Doar text",
+        "unknown": "Necunoscut"
+      },
+      "state": {
+        "on": "Activ",
+        "off": "Dezactivat",
+        "unknown": "Necunoscut"
+      },
+      "assets": {
+        "images": "{count, plural, one {# imagine} other {# imagini}}",
+        "videos": "{count, plural, one {# videoclip} other {# videoclipuri}}",
+        "bodies": "{count, plural, one {# text} other {# texte}}",
+        "titles": "{count, plural, one {# titlu} other {# titluri}}"
+      },
+      "card": {
+        "noImage": "Fără imagine",
+        "imageAlt": "Material creativ",
+        "ads": "{count, plural, one {# reclamă} other {# reclame}}"
+      },
+      "fatigue": {
+        "wearingOut": "Pierde din eficiență",
+        "title": "CTR din ultimele 7 zile față de cele 7 zile dinainte",
+        "detail": "{last} față de {previous} ({lastImpressions, number} și {previousImpressions, number} afișări). Ultima perioadă: {lastFrom} – {lastTo}. Înainte: {previousFrom} – {previousTo}.",
+        "unknown": "Tendința CTR este necunoscută",
+        "reasons": {
+          "notCovered": "Cifrele noastre zilnice salvate nu acoperă ambele săptămâni pentru acest cont de reclame.",
+          "notEnoughImpressions": "Prea puține afișări într-una dintre cele două săptămâni.",
+          "noBaselineClicks": "Săptămâna anterioară nu a avut clicuri, deci nu există un CTR de comparat.",
+          "stale": "Cifrele noastre zilnice salvate întârzie, deci încă nu există o concluzie.",
+          "missingMetrics": "O zi salvată nu are clicuri sau afișări, deci un CTR ar fi greșit.",
+          "unknown": "Nu sunt suficiente date pentru a evalua tendința."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Conversațiile nu sunt numărate pentru tot intervalul.",
+        "timezoneMismatch": "Zilele noastre și ale Meta sunt tăiate în fusuri orare diferite, deci cele două cifre acoperă zile diferite.",
+        "noConversations": "Nicio conversație în acest interval.",
+        "notEnoughData": "Prea puține afișări pentru a clasifica acest material creativ.",
+        "notCounted": "Nenumărat în acest interval.",
+        "noValue": "Nicio valoare în acest interval."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Date insuficiente",
+          "body": "Sub {count, number} afișări în aceste date, deci aceste materiale creative nu sunt clasificate după {sort}."
+        }
+      },
+      "notices": {
+        "stale": "Meta nu a putut fi contactată. Se afișează cifrele citite la {time}."
+      },
+      "detailsWarning": {
+        "title": "Imaginile și textele materialelor creative nu au putut fi încărcate",
+        "accountThrottled": "Meta limitează accesul la acest cont de reclame. Cifrele sunt afișate; încearcă din nou în aproximativ {minutes} minute.",
+        "appThrottled": "Meta limitează cererile. Cifrele sunt afișate; încearcă din nou în aproximativ {minutes} minute.",
+        "rateLimited": "Acest spațiu de lucru a făcut prea multe cereri. Cifrele sunt afișate; încearcă din nou peste câteva minute.",
+        "providerUnavailable": "Meta nu a putut fi contactată. Cifrele sunt afișate; încearcă din nou în scurt timp.",
+        "reconnectRequired": "Conexiunea Meta a expirat. Reconectează-te pentru a vedea imaginile și textele.",
+        "adAccountNotFound": "Meta nu mai oferă acces la acest cont de reclame.",
+        "busy": "O altă cerere citește materialele creative ale acestui cont de reclame. Încearcă din nou într-un moment."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Niciun cont de reclame selectat",
+          "body": "Alege conturile de reclame Meta cu care lucrează Reclame pentru a vedea materialele lor creative.",
+          "action": "Alege conturi de reclame"
+        },
+        "noMatch": "Niciun material creativ nu se potrivește filtrelor",
+        "empty": {
+          "title": "Încă nu există materiale creative",
+          "body": "Reclamele acestui cont de reclame nu au materiale creative de afișat în aceste date."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} din {total, plural, one {# material creativ} other {# materiale creative}}"
+      },
+      "summedNote": "Cifrele unui material creativ sunt suma reclamelor sale din domeniul ales.",
+      "withoutCreativeNote": "{count, plural, one {# reclamă nu are material creativ de la Meta și nu este numărată aici.} other {# reclame nu au material creativ de la Meta și nu sunt numărate aici.}}"
     },
     "connectAccounts": {
       "adAccountName": "Numele contului de anunțuri",

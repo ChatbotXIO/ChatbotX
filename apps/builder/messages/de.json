@@ -4110,9 +4110,106 @@
       "trackingLinks": "Tracking-Links"
     },
     "soon": {
-      "creatives": "Eine Bibliothek für Bilder, Videos und Werbemittel mit Vorschau für jede Platzierung.",
       "audiences": "Zielgruppen verwalten sowie Lookalike-, Website- und Interaktions-Zielgruppen erstellen.",
       "automationRules": "Anzeigen pausieren oder Budgets ändern, wenn eine Kennzahl einen Grenzwert überschreitet, und gewarnt werden, wenn eine Anzeige abgelehnt wird oder das Budget aufgebraucht ist."
+    },
+    "creatives": {
+      "hint": "Creatives, die die Anzeigen dieses Werbekontos aktuell verwenden, mit den Ergebnissen dieser Anzeigen im gewählten Zeitraum. Nicht genutzte Creatives und gelöschte Anzeigen werden nicht aufgeführt.",
+      "search": "Creatives, Anzeigen oder IDs suchen",
+      "filters": {
+        "accountPlaceholder": "Werbekonto wählen"
+      },
+      "sort": {
+        "label": "Sortieren nach",
+        "linkCtr": "CTR (Link)",
+        "closedOrders": "Abgeschlossene Bestellungen",
+        "revenue": "Umsatz",
+        "ascending": "Aufsteigend sortiert. Zum Umkehren drücken",
+        "descending": "Absteigend sortiert. Zum Umkehren drücken",
+        "noRevenue": "Die Umsatzsortierung ist aus: Zu diesen Creatives gibt es keinen Bestellumsatz."
+      },
+      "format": {
+        "dynamic": "Dynamisch",
+        "carousel": "Karussell",
+        "video": "Video",
+        "image": "Bild",
+        "text": "Nur Text",
+        "unknown": "Unbekannt"
+      },
+      "state": {
+        "on": "An",
+        "off": "Aus",
+        "unknown": "Unbekannt"
+      },
+      "assets": {
+        "images": "{count, plural, one {# Bild} other {# Bilder}}",
+        "videos": "{count, plural, one {# Video} other {# Videos}}",
+        "bodies": "{count, plural, one {# Text} other {# Texte}}",
+        "titles": "{count, plural, one {# Überschrift} other {# Überschriften}}"
+      },
+      "card": {
+        "noImage": "Kein Bild",
+        "imageAlt": "Creative",
+        "ads": "{count, plural, one {# Anzeige} other {# Anzeigen}}"
+      },
+      "fatigue": {
+        "wearingOut": "Lässt nach",
+        "title": "CTR der letzten 7 Tage im Vergleich zu den 7 Tagen davor",
+        "detail": "{last} gegenüber {previous} ({lastImpressions, number} und {previousImpressions, number} Impressionen). Zuletzt: {lastFrom} – {lastTo}. Davor: {previousFrom} – {previousTo}.",
+        "unknown": "CTR-Trend unbekannt",
+        "reasons": {
+          "notCovered": "Unsere gespeicherten Tageswerte decken beide Wochen für dieses Werbekonto nicht ab.",
+          "notEnoughImpressions": "Zu wenige Impressionen in einer der beiden Wochen.",
+          "noBaselineClicks": "In der früheren Woche gab es keine Klicks, daher gibt es keine CTR zum Vergleich.",
+          "stale": "Unsere gespeicherten Tageswerte sind verspätet, daher gibt es noch kein Urteil.",
+          "missingMetrics": "Ein gespeicherter Tag hat keine Klicks oder Impressionen, eine CTR wäre daher falsch.",
+          "unknown": "Es gibt nicht genug Daten, um den Trend zu beurteilen."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Unterhaltungen werden nicht für den gesamten Zeitraum gezählt.",
+        "timezoneMismatch": "Unsere Tage und die von Meta werden in unterschiedlichen Zeitzonen geschnitten, daher decken beide Zahlen verschiedene Tage ab.",
+        "noConversations": "Keine Unterhaltungen in diesem Zeitraum.",
+        "notEnoughData": "Zu wenige Impressionen, um dieses Creative zu ranken.",
+        "notCounted": "In diesem Zeitraum nicht gezählt.",
+        "noValue": "Kein Wert in diesem Zeitraum."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Nicht genug Daten",
+          "body": "Weniger als {count, number} Impressionen in diesem Zeitraum, daher werden diese Creatives nicht nach {sort} gerankt."
+        }
+      },
+      "notices": {
+        "stale": "Meta war nicht erreichbar. Angezeigt werden die um {time} gelesenen Zahlen."
+      },
+      "detailsWarning": {
+        "title": "Bilder und Texte der Creatives konnten nicht geladen werden",
+        "accountThrottled": "Meta begrenzt den Zugriff auf dieses Werbekonto. Die Zahlen werden angezeigt; versuche es in etwa {minutes} Minuten erneut.",
+        "appThrottled": "Meta begrenzt Anfragen. Die Zahlen werden angezeigt; versuche es in etwa {minutes} Minuten erneut.",
+        "rateLimited": "Dieser Workspace hat zu viele Anfragen gestellt. Die Zahlen werden angezeigt; versuche es in einigen Minuten erneut.",
+        "providerUnavailable": "Meta war nicht erreichbar. Die Zahlen werden angezeigt; versuche es gleich noch einmal.",
+        "reconnectRequired": "Die Meta-Verbindung ist abgelaufen. Verbinde sie neu, um Bilder und Texte zu sehen.",
+        "adAccountNotFound": "Meta gewährt keinen Zugriff mehr auf dieses Werbekonto.",
+        "busy": "Eine andere Anfrage liest gerade die Creatives dieses Werbekontos. Versuche es gleich noch einmal."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Keine Werbekonten ausgewählt",
+          "body": "Wähle die Meta-Werbekonten, mit denen Anzeigen arbeitet, um ihre Creatives zu sehen.",
+          "action": "Werbekonten wählen"
+        },
+        "noMatch": "Keine Creatives passen zu den Filtern",
+        "empty": {
+          "title": "Noch keine Creatives",
+          "body": "Die Anzeigen dieses Werbekontos haben in diesem Zeitraum keine Creatives zum Anzeigen."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} von {total, plural, one {# Creative} other {# Creatives}}"
+      },
+      "summedNote": "Die Zahlen eines Creatives sind die Summe seiner Anzeigen im gewählten Umfang.",
+      "withoutCreativeNote": "{count, plural, one {# Anzeige hat kein Creative von Meta und wird hier nicht gezählt.} other {# Anzeigen haben kein Creative von Meta und werden hier nicht gezählt.}}"
     },
     "connectAccounts": {
       "adAccountName": "Name des Werbekontos",

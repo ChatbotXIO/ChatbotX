@@ -22,13 +22,17 @@ export function formatCount(locale: string, value: number | null): string {
   return value === null ? "-" : value.toLocaleString(locale)
 }
 
+/** A percentage Meta already gives as one (2.5 = 2.5%), or "-" when it has none. */
+export const formatMetaPercent = (value: number | null): string =>
+  value === null ? "-" : `${value.toFixed(2)}%`
+
 type MetricFormatContext = { currency: string | null; locale: string }
 
 const METRIC_FORMATTERS = {
   money: (value, { currency, locale }) => formatMoney(locale, value, currency),
   count: (value, { locale }) => formatCount(locale, value),
   // Meta reports CTR as a percentage already (2.5 = 2.5%).
-  metaPercent: (value) => (value === null ? "-" : `${value.toFixed(2)}%`),
+  metaPercent: formatMetaPercent,
 } as const satisfies Record<
   string,
   (value: number | null, context: MetricFormatContext) => string

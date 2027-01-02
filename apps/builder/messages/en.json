@@ -5096,9 +5096,106 @@
       "trackingLinks": "Tracking links"
     },
     "soon": {
-      "creatives": "A library of images, videos and creatives, with a preview for each placement.",
       "audiences": "Manage audiences and create lookalike, website and engagement audiences.",
       "automationRules": "Pause ads or change budgets when a metric crosses a limit, and get alerts when an ad is rejected or out of budget."
+    },
+    "creatives": {
+      "hint": "Creatives that this ad account's ads use now, with the results of those ads in the chosen dates. Unused creatives and deleted ads are not listed.",
+      "search": "Search creatives, ads or IDs",
+      "filters": {
+        "accountPlaceholder": "Choose an ad account"
+      },
+      "sort": {
+        "label": "Sort by",
+        "linkCtr": "CTR (link)",
+        "closedOrders": "Closed orders",
+        "revenue": "Revenue",
+        "ascending": "Sorted ascending. Press to reverse",
+        "descending": "Sorted descending. Press to reverse",
+        "noRevenue": "Revenue sorting is off: these creatives have no order revenue."
+      },
+      "format": {
+        "dynamic": "Dynamic",
+        "carousel": "Carousel",
+        "video": "Video",
+        "image": "Image",
+        "text": "Text only",
+        "unknown": "Unknown"
+      },
+      "state": {
+        "on": "On",
+        "off": "Off",
+        "unknown": "Unknown"
+      },
+      "assets": {
+        "images": "{count, plural, one {# image} other {# images}}",
+        "videos": "{count, plural, one {# video} other {# videos}}",
+        "bodies": "{count, plural, one {# text} other {# texts}}",
+        "titles": "{count, plural, one {# headline} other {# headlines}}"
+      },
+      "card": {
+        "noImage": "No image",
+        "imageAlt": "Creative",
+        "ads": "{count, plural, one {# ad} other {# ads}}"
+      },
+      "fatigue": {
+        "wearingOut": "Losing effectiveness",
+        "title": "CTR of the last 7 days vs the 7 days before",
+        "detail": "{last} vs {previous} ({lastImpressions, number} and {previousImpressions, number} impressions). Last: {lastFrom} – {lastTo}. Before: {previousFrom} – {previousTo}.",
+        "unknown": "CTR trend unknown",
+        "reasons": {
+          "notCovered": "Our stored daily numbers do not cover both weeks for this ad account.",
+          "notEnoughImpressions": "Too few impressions in one of the two weeks.",
+          "noBaselineClicks": "The earlier week had no clicks, so there is no CTR to compare with.",
+          "stale": "Our stored daily numbers are late, so there is no verdict yet.",
+          "missingMetrics": "A stored day has no clicks or impressions, so a CTR would be wrong.",
+          "unknown": "There is not enough data to judge the trend."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Conversations are not counted for the whole range.",
+        "timezoneMismatch": "Our days and Meta's are cut in different time zones, so the two numbers cover different days.",
+        "noConversations": "No conversations in this range.",
+        "notEnoughData": "Too few impressions to rank this creative.",
+        "notCounted": "Not counted in this range.",
+        "noValue": "No value in this range."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Not enough data",
+          "body": "Fewer than {count, number} impressions in these dates, so these creatives are not ranked by {sort}."
+        }
+      },
+      "notices": {
+        "stale": "Meta could not be reached. Showing numbers read at {time}."
+      },
+      "detailsWarning": {
+        "title": "Creative images and texts could not be loaded",
+        "accountThrottled": "Meta is limiting access to this ad account. The numbers are shown; try again in about {minutes} minutes.",
+        "appThrottled": "Meta is limiting requests. The numbers are shown; try again in about {minutes} minutes.",
+        "rateLimited": "This workspace made too many requests. The numbers are shown; try again in a few minutes.",
+        "providerUnavailable": "Meta could not be reached. The numbers are shown; try again shortly.",
+        "reconnectRequired": "The Meta connection has expired. Reconnect it to see images and texts.",
+        "adAccountNotFound": "Meta no longer gives access to this ad account.",
+        "busy": "Another request is reading this ad account's creatives. Try again in a moment."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "No ad accounts selected",
+          "body": "Choose the Meta ad accounts that Ads works with to see their creatives.",
+          "action": "Choose ad accounts"
+        },
+        "noMatch": "No creatives match the filters",
+        "empty": {
+          "title": "No creatives yet",
+          "body": "This ad account's ads have no creatives to show in these dates."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} of {total, plural, one {# creative} other {# creatives}}"
+      },
+      "summedNote": "A creative's numbers are the sum of its ads in the chosen scope.",
+      "withoutCreativeNote": "{count, plural, one {# ad has no creative from Meta and is not counted here.} other {# ads have no creative from Meta and are not counted here.}}"
     },
     "connectAccounts": {
       "adAccountName": "Ad Account Name",

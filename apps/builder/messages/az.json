@@ -5096,9 +5096,106 @@
       "trackingLinks": "İzləmə linkləri"
     },
     "soon": {
-      "creatives": "Şəkil, video və reklam kreativləri kitabxanası, hər yerləşdirmə üçün önbaxışla.",
       "audiences": "Auditoriyaları idarə edin, oxşar, veb-sayt və qarşılıqlı əlaqə auditoriyaları yaradın.",
       "automationRules": "Göstərici həddi keçəndə reklamları dayandırın və ya büdcəni dəyişin, reklam rədd edildikdə və ya büdcəsi bitdikdə xəbərdarlıq alın."
+    },
+    "creatives": {
+      "hint": "Bu reklam hesabının reklamlarının hazırda istifadə etdiyi kreativlər və həmin reklamların seçilmiş tarixlərdəki nəticələri. İstifadə olunmayan kreativlər və silinmiş reklamlar göstərilmir.",
+      "search": "Kreativ, reklam və ya ID axtar",
+      "filters": {
+        "accountPlaceholder": "Reklam hesabı seçin"
+      },
+      "sort": {
+        "label": "Sıralama",
+        "linkCtr": "CTR (keçid)",
+        "closedOrders": "Bağlanmış sifarişlər",
+        "revenue": "Gəlir",
+        "ascending": "Artan sıralama. Dəyişmək üçün basın",
+        "descending": "Azalan sıralama. Dəyişmək üçün basın",
+        "noRevenue": "Gəlirə görə sıralama söndürülüb: bu kreativlərin sifariş gəliri yoxdur."
+      },
+      "format": {
+        "dynamic": "Dinamik",
+        "carousel": "Karusel",
+        "video": "Video",
+        "image": "Şəkil",
+        "text": "Yalnız mətn",
+        "unknown": "Naməlum"
+      },
+      "state": {
+        "on": "Aktiv",
+        "off": "Söndürülüb",
+        "unknown": "Naməlum"
+      },
+      "assets": {
+        "images": "{count, plural, one {# şəkil} other {# şəkil}}",
+        "videos": "{count, plural, one {# video} other {# video}}",
+        "bodies": "{count, plural, one {# mətn} other {# mətn}}",
+        "titles": "{count, plural, one {# başlıq} other {# başlıq}}"
+      },
+      "card": {
+        "noImage": "Şəkil yoxdur",
+        "imageAlt": "Kreativ",
+        "ads": "{count, plural, one {# reklam} other {# reklam}}"
+      },
+      "fatigue": {
+        "wearingOut": "Effektivliyi azalır",
+        "title": "Son 7 günün CTR-i və ondan əvvəlki 7 gün",
+        "detail": "{last} ilə {previous} ({lastImpressions, number} və {previousImpressions, number} göstəriş). Son dövr: {lastFrom} – {lastTo}. Əvvəl: {previousFrom} – {previousTo}.",
+        "unknown": "CTR meyli naməlumdur",
+        "reasons": {
+          "notCovered": "Saxlanmış gündəlik rəqəmlərimiz bu reklam hesabı üçün hər iki həftəni əhatə etmir.",
+          "notEnoughImpressions": "İki həftədən birində göstəriş çox azdır.",
+          "noBaselineClicks": "Əvvəlki həftədə klik olmayıb, müqayisə üçün CTR yoxdur.",
+          "stale": "Saxlanmış gündəlik rəqəmlərimiz gecikir, hələlik qərar yoxdur.",
+          "missingMetrics": "Saxlanmış bir gündə klik və ya göstəriş yoxdur, CTR yanlış olardı.",
+          "unknown": "Meyli qiymətləndirmək üçün kifayət qədər məlumat yoxdur."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Söhbətlər bütün aralıq üçün hesablanmır.",
+        "timezoneMismatch": "Bizim günlərimiz və Meta-nın günləri fərqli saat qurşaqlarında kəsilir, ona görə iki rəqəm fərqli günləri əhatə edir.",
+        "noConversations": "Bu aralıqda söhbət yoxdur.",
+        "notEnoughData": "Bu kreativi sıralamaq üçün göstəriş çox azdır.",
+        "notCounted": "Bu aralıqda hesablanmayıb.",
+        "noValue": "Bu aralıqda dəyər yoxdur."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Kifayət qədər məlumat yoxdur",
+          "body": "Bu tarixlərdə {count, number} göstərişdən azdır, ona görə bu kreativlər {sort} üzrə sıralanmır."
+        }
+      },
+      "notices": {
+        "stale": "Meta ilə əlaqə qurulmadı. {time} vaxtında oxunan rəqəmlər göstərilir."
+      },
+      "detailsWarning": {
+        "title": "Kreativlərin şəkilləri və mətnləri yüklənmədi",
+        "accountThrottled": "Meta bu reklam hesabına girişi məhdudlaşdırır. Rəqəmlər göstərilir; təxminən {minutes} dəqiqə sonra yenidən cəhd edin.",
+        "appThrottled": "Meta sorğuları məhdudlaşdırır. Rəqəmlər göstərilir; təxminən {minutes} dəqiqə sonra yenidən cəhd edin.",
+        "rateLimited": "Bu iş sahəsi çox sorğu göndərdi. Rəqəmlər göstərilir; bir neçə dəqiqə sonra yenidən cəhd edin.",
+        "providerUnavailable": "Meta ilə əlaqə qurulmadı. Rəqəmlər göstərilir; bir azdan yenidən cəhd edin.",
+        "reconnectRequired": "Meta bağlantısının müddəti bitib. Şəkilləri və mətnləri görmək üçün yenidən qoşun.",
+        "adAccountNotFound": "Meta artıq bu reklam hesabına giriş vermir.",
+        "busy": "Başqa sorğu bu reklam hesabının kreativlərini oxuyur. Bir azdan yenidən cəhd edin."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Reklam hesabı seçilməyib",
+          "body": "Kreativlərini görmək üçün Reklamların işlədiyi Meta reklam hesablarını seçin.",
+          "action": "Reklam hesablarını seçin"
+        },
+        "noMatch": "Filtrlərə uyğun kreativ yoxdur",
+        "empty": {
+          "title": "Hələ kreativ yoxdur",
+          "body": "Bu reklam hesabının reklamlarında bu tarixlər üçün göstəriləcək kreativ yoxdur."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} / {total, plural, one {# kreativ} other {# kreativ}}"
+      },
+      "summedNote": "Kreativin rəqəmləri onun seçilmiş əhatə daxilindəki reklamlarının cəmidir.",
+      "withoutCreativeNote": "{count, plural, one {# reklamın Meta-dan kreativi yoxdur və burada hesablanmır.} other {# reklamın Meta-dan kreativi yoxdur və burada hesablanmır.}}"
     },
     "connectAccounts": {
       "adAccountName": "Reklam hesabının adı",

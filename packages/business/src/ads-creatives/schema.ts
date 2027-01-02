@@ -19,6 +19,13 @@ import {
 } from "../ads-attribution/time-report-schema"
 import { CREATIVE_SORT_KEYS, RANK_REASON_NOT_ENOUGH_DATA } from "./ranking"
 
+/** The sort keys and their best-first direction, for the builder's sort control (one table, never copied). */
+export {
+  CREATIVE_RANKING_RULES,
+  CREATIVE_SORT_KEYS,
+  type CreativeSortKey,
+} from "./ranking"
+
 /** Creatives per page: each one is looked up on Meta once, so a page is one 50-ad read at most. */
 export const MAX_CREATIVES_PER_PAGE = 48
 const DEFAULT_CREATIVES_PER_PAGE = 24

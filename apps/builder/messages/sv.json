@@ -2416,9 +2416,106 @@
       "trackingLinks": "Spårningslänkar"
     },
     "soon": {
-      "creatives": "Ett bibliotek med bilder, videor och annonsmaterial med förhandsvisning för varje placering.",
       "audiences": "Hantera målgrupper och skapa lookalike-, webbplats- och engagemangsmålgrupper.",
       "automationRules": "Pausa annonser eller ändra budgetar när ett mätvärde passerar en gräns, och få en avisering när en annons avvisas eller får slut på budget."
+    },
+    "creatives": {
+      "hint": "De kreativ som annonserna i det här annonskontot använder nu, med resultaten för de annonserna under de valda datumen. Oanvända kreativ och borttagna annonser listas inte.",
+      "search": "Sök kreativ, annonser eller ID",
+      "filters": {
+        "accountPlaceholder": "Välj ett annonskonto"
+      },
+      "sort": {
+        "label": "Sortera efter",
+        "linkCtr": "CTR (länk)",
+        "closedOrders": "Avslutade beställningar",
+        "revenue": "Intäkter",
+        "ascending": "Sorterat stigande. Tryck för att vända",
+        "descending": "Sorterat fallande. Tryck för att vända",
+        "noRevenue": "Sortering efter intäkter är avstängd: de här kreativen har inga orderintäkter."
+      },
+      "format": {
+        "dynamic": "Dynamisk",
+        "carousel": "Karusell",
+        "video": "Video",
+        "image": "Bild",
+        "text": "Endast text",
+        "unknown": "Okänd"
+      },
+      "state": {
+        "on": "På",
+        "off": "Av",
+        "unknown": "Okänd"
+      },
+      "assets": {
+        "images": "{count, plural, one {# bild} other {# bilder}}",
+        "videos": "{count, plural, one {# video} other {# videor}}",
+        "bodies": "{count, plural, one {# text} other {# texter}}",
+        "titles": "{count, plural, one {# rubrik} other {# rubriker}}"
+      },
+      "card": {
+        "noImage": "Ingen bild",
+        "imageAlt": "Kreativ",
+        "ads": "{count, plural, one {# annons} other {# annonser}}"
+      },
+      "fatigue": {
+        "wearingOut": "Tappar effekt",
+        "title": "CTR för de senaste 7 dagarna jämfört med de 7 dagarna före",
+        "detail": "{last} mot {previous} ({lastImpressions, number} och {previousImpressions, number} visningar). Senast: {lastFrom} – {lastTo}. Före: {previousFrom} – {previousTo}.",
+        "unknown": "CTR-trenden är okänd",
+        "reasons": {
+          "notCovered": "Våra sparade dagssiffror täcker inte båda veckorna för det här annonskontot.",
+          "notEnoughImpressions": "För få visningar under en av de två veckorna.",
+          "noBaselineClicks": "Veckan före hade inga klick, så det finns ingen CTR att jämföra med.",
+          "stale": "Våra sparade dagssiffror är försenade, så det finns ännu inget utlåtande.",
+          "missingMetrics": "En sparad dag saknar klick eller visningar, så en CTR skulle bli fel.",
+          "unknown": "Det finns inte tillräckligt med data för att bedöma trenden."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Konversationer räknas inte för hela intervallet.",
+        "timezoneMismatch": "Våra dagar och Metas skärs i olika tidszoner, så de två talen gäller olika dagar.",
+        "noConversations": "Inga konversationer i det här intervallet.",
+        "notEnoughData": "För få visningar för att rangordna den här kreativen.",
+        "notCounted": "Räknas inte i det här intervallet.",
+        "noValue": "Inget värde i det här intervallet."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Otillräckligt med data",
+          "body": "Färre än {count, number} visningar under de här datumen, så de här kreativen rangordnas inte efter {sort}."
+        }
+      },
+      "notices": {
+        "stale": "Det gick inte att nå Meta. Visar siffror som lästes {time}."
+      },
+      "detailsWarning": {
+        "title": "Bilder och texter för kreativen kunde inte laddas",
+        "accountThrottled": "Meta begränsar åtkomsten till det här annonskontot. Siffrorna visas; försök igen om cirka {minutes} minuter.",
+        "appThrottled": "Meta begränsar förfrågningar. Siffrorna visas; försök igen om cirka {minutes} minuter.",
+        "rateLimited": "Den här arbetsytan gjorde för många förfrågningar. Siffrorna visas; försök igen om några minuter.",
+        "providerUnavailable": "Det gick inte att nå Meta. Siffrorna visas; försök igen om en stund.",
+        "reconnectRequired": "Meta-anslutningen har gått ut. Anslut igen för att se bilder och texter.",
+        "adAccountNotFound": "Meta ger inte längre åtkomst till det här annonskontot.",
+        "busy": "En annan förfrågan läser det här annonskontots kreativ. Försök igen om en stund."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Inga annonskonton valda",
+          "body": "Välj de Meta-annonskonton som Annonser arbetar med för att se deras kreativ.",
+          "action": "Välj annonskonton"
+        },
+        "noMatch": "Inga kreativ matchar filtren",
+        "empty": {
+          "title": "Inga kreativ ännu",
+          "body": "Annonserna i det här annonskontot har inga kreativ att visa under de här datumen."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} av {total, plural, one {# kreativ} other {# kreativ}}"
+      },
+      "summedNote": "Siffrorna för en kreativ är summan av dess annonser inom det valda området.",
+      "withoutCreativeNote": "{count, plural, one {# annons har ingen kreativ från Meta och räknas inte här.} other {# annonser har ingen kreativ från Meta och räknas inte här.}}"
     },
     "connectAccounts": {
       "adAccountName": "Namn på annonskonto",

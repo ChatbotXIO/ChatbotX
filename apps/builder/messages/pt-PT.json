@@ -4110,9 +4110,106 @@
       "trackingLinks": "Links de rastreio"
     },
     "soon": {
-      "creatives": "Uma biblioteca de imagens, vídeos e criativos, com pré-visualização para cada posicionamento.",
       "audiences": "Giria públicos e crie públicos semelhantes, do site e de interação.",
       "automationRules": "Pause anúncios ou altere orçamentos quando uma métrica ultrapassar um limite, e receba alertas quando um anúncio for rejeitado ou ficar sem orçamento."
+    },
+    "creatives": {
+      "hint": "Os criativos que os anúncios desta conta de anúncios usam agora, com os resultados desses anúncios nas datas escolhidas. Os criativos sem uso e os anúncios eliminados não aparecem.",
+      "search": "Pesquisar criativos, anúncios ou IDs",
+      "filters": {
+        "accountPlaceholder": "Escolha uma conta de anúncios"
+      },
+      "sort": {
+        "label": "Ordenar por",
+        "linkCtr": "CTR (ligação)",
+        "closedOrders": "Encomendas fechadas",
+        "revenue": "Receita",
+        "ascending": "Ordem crescente. Prima para inverter",
+        "descending": "Ordem decrescente. Prima para inverter",
+        "noRevenue": "A ordenação por receita está desativada: estes criativos não têm receita de encomendas."
+      },
+      "format": {
+        "dynamic": "Dinâmico",
+        "carousel": "Carrossel",
+        "video": "Vídeo",
+        "image": "Imagem",
+        "text": "Só texto",
+        "unknown": "Desconhecido"
+      },
+      "state": {
+        "on": "Ativo",
+        "off": "Desativado",
+        "unknown": "Desconhecido"
+      },
+      "assets": {
+        "images": "{count, plural, one {# imagem} other {# imagens}}",
+        "videos": "{count, plural, one {# vídeo} other {# vídeos}}",
+        "bodies": "{count, plural, one {# texto} other {# textos}}",
+        "titles": "{count, plural, one {# título} other {# títulos}}"
+      },
+      "card": {
+        "noImage": "Sem imagem",
+        "imageAlt": "Criativo",
+        "ads": "{count, plural, one {# anúncio} other {# anúncios}}"
+      },
+      "fatigue": {
+        "wearingOut": "A perder eficácia",
+        "title": "CTR dos últimos 7 dias em comparação com os 7 dias anteriores",
+        "detail": "{last} contra {previous} ({lastImpressions, number} e {previousImpressions, number} impressões). Último período: {lastFrom} – {lastTo}. Anterior: {previousFrom} – {previousTo}.",
+        "unknown": "Tendência do CTR desconhecida",
+        "reasons": {
+          "notCovered": "Os nossos números diários guardados não cobrem as duas semanas desta conta de anúncios.",
+          "notEnoughImpressions": "Impressões insuficientes numa das duas semanas.",
+          "noBaselineClicks": "A semana anterior não teve cliques, pelo que não há CTR para comparar.",
+          "stale": "Os nossos números diários guardados estão atrasados, pelo que ainda não há veredicto.",
+          "missingMetrics": "Um dia guardado não tem cliques ou impressões, pelo que o CTR estaria errado.",
+          "unknown": "Não há dados suficientes para avaliar a tendência."
+        }
+      },
+      "missing": {
+        "partlyCounted": "As conversas não são contadas em todo o intervalo.",
+        "timezoneMismatch": "Os nossos dias e os da Meta são cortados em fusos horários diferentes, pelo que os dois números cobrem dias diferentes.",
+        "noConversations": "Nenhuma conversa neste intervalo.",
+        "notEnoughData": "Impressões insuficientes para classificar este criativo.",
+        "notCounted": "Não contado neste intervalo.",
+        "noValue": "Sem valor neste intervalo."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Dados insuficientes",
+          "body": "Menos de {count, number} impressões nestas datas, pelo que estes criativos não são classificados por {sort}."
+        }
+      },
+      "notices": {
+        "stale": "Não foi possível contactar a Meta. A mostrar os números lidos às {time}."
+      },
+      "detailsWarning": {
+        "title": "Não foi possível carregar as imagens e os textos dos criativos",
+        "accountThrottled": "A Meta está a limitar o acesso a esta conta de anúncios. Os números são apresentados; tente novamente dentro de cerca de {minutes} minutos.",
+        "appThrottled": "A Meta está a limitar os pedidos. Os números são apresentados; tente novamente dentro de cerca de {minutes} minutos.",
+        "rateLimited": "Este espaço de trabalho fez demasiados pedidos. Os números são apresentados; tente novamente dentro de alguns minutos.",
+        "providerUnavailable": "Não foi possível contactar a Meta. Os números são apresentados; tente novamente daqui a pouco.",
+        "reconnectRequired": "A ligação à Meta expirou. Volte a ligá-la para ver imagens e textos.",
+        "adAccountNotFound": "A Meta já não dá acesso a esta conta de anúncios.",
+        "busy": "Outro pedido está a ler os criativos desta conta de anúncios. Tente novamente daqui a pouco."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Nenhuma conta de anúncios selecionada",
+          "body": "Escolha as contas de anúncios da Meta com que Anúncios trabalha para ver os respetivos criativos.",
+          "action": "Escolher contas de anúncios"
+        },
+        "noMatch": "Nenhum criativo corresponde aos filtros",
+        "empty": {
+          "title": "Ainda não há criativos",
+          "body": "Os anúncios desta conta de anúncios não têm criativos para mostrar nestas datas."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} de {total, plural, one {# criativo} other {# criativos}}"
+      },
+      "summedNote": "Os números de um criativo são a soma dos seus anúncios no âmbito escolhido.",
+      "withoutCreativeNote": "{count, plural, one {# anúncio não tem criativo da Meta e não é contado aqui.} other {# anúncios não têm criativo da Meta e não são contados aqui.}}"
     },
     "connectAccounts": {
       "adAccountName": "Nome da conta de anúncios",

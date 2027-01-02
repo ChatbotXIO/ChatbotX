@@ -1,7 +1,10 @@
 // @vitest-environment node
 
 import { describe, expect, test } from "vitest"
-import { formatAdMetric } from "@/features/ads/lib/format-ads-metric"
+import {
+  formatAdMetric,
+  formatMetaPercent,
+} from "@/features/ads/lib/format-ads-metric"
 import {
   adsPageParsers,
   resolveAdsRange,
@@ -87,5 +90,13 @@ describe("adsPageParsers from/to", () => {
       expect(adsPageParsers.from.parse(value)).toBeNull()
       expect(adsPageParsers.to.parse(value)).toBeNull()
     }
+  })
+})
+
+describe("formatMetaPercent", () => {
+  test("writes Meta's percentage with two decimals, and a dash when there is none", () => {
+    expect(formatMetaPercent(2.5)).toBe("2.50%")
+    expect(formatMetaPercent(0)).toBe("0.00%")
+    expect(formatMetaPercent(null)).toBe("-")
   })
 })

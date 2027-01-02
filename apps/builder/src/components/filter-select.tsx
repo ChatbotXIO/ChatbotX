@@ -20,7 +20,7 @@ export function FilterSelect<Value extends string>({
   placeholder,
 }: {
   label: string
-  options: readonly { value: Value; label: string }[]
+  options: readonly { value: Value; label: string; disabled?: boolean }[]
   value: Value
   onChange: (value: Value) => void
   /** Classes of the trigger. */
@@ -47,7 +47,11 @@ export function FilterSelect<Value extends string>({
       </SelectTrigger>
       <SelectContent>
         {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
+          <SelectItem
+            disabled={option.disabled}
+            key={option.value}
+            value={option.value}
+          >
             {option.label}
           </SelectItem>
         ))}

@@ -4110,9 +4110,106 @@
       "trackingLinks": "Sporingslinks"
     },
     "soon": {
-      "creatives": "Et bibliotek med billeder, videoer og annoncematerialer med forhåndsvisning for hver placering.",
       "audiences": "Administrer målgrupper og opret lookalike-, website- og engagementmålgrupper.",
       "automationRules": "Sæt annoncer på pause eller ændr budgetter, når et nøgletal overskrider en grænse, og få besked, når en annonce afvises eller løber tør for budget."
+    },
+    "creatives": {
+      "hint": "De kreativer, som annoncerne på denne annoncekonto bruger nu, med resultaterne for de annoncer i de valgte datoer. Ubrugte kreativer og slettede annoncer vises ikke.",
+      "search": "Søg efter kreativer, annoncer eller ID'er",
+      "filters": {
+        "accountPlaceholder": "Vælg en annoncekonto"
+      },
+      "sort": {
+        "label": "Sortér efter",
+        "linkCtr": "CTR (link)",
+        "closedOrders": "Afsluttede ordrer",
+        "revenue": "Omsætning",
+        "ascending": "Sorteret stigende. Tryk for at vende",
+        "descending": "Sorteret faldende. Tryk for at vende",
+        "noRevenue": "Sortering efter omsætning er slået fra: disse kreativer har ingen ordreomsætning."
+      },
+      "format": {
+        "dynamic": "Dynamisk",
+        "carousel": "Karrusel",
+        "video": "Video",
+        "image": "Billede",
+        "text": "Kun tekst",
+        "unknown": "Ukendt"
+      },
+      "state": {
+        "on": "Tændt",
+        "off": "Slukket",
+        "unknown": "Ukendt"
+      },
+      "assets": {
+        "images": "{count, plural, one {# billede} other {# billeder}}",
+        "videos": "{count, plural, one {# video} other {# videoer}}",
+        "bodies": "{count, plural, one {# tekst} other {# tekster}}",
+        "titles": "{count, plural, one {# overskrift} other {# overskrifter}}"
+      },
+      "card": {
+        "noImage": "Intet billede",
+        "imageAlt": "Kreativ",
+        "ads": "{count, plural, one {# annonce} other {# annoncer}}"
+      },
+      "fatigue": {
+        "wearingOut": "Mister effekt",
+        "title": "CTR for de seneste 7 dage sammenlignet med de 7 dage før",
+        "detail": "{last} mod {previous} ({lastImpressions, number} og {previousImpressions, number} visninger). Seneste: {lastFrom} – {lastTo}. Før: {previousFrom} – {previousTo}.",
+        "unknown": "CTR-tendensen er ukendt",
+        "reasons": {
+          "notCovered": "Vores gemte dagstal dækker ikke begge uger for denne annoncekonto.",
+          "notEnoughImpressions": "For få visninger i en af de to uger.",
+          "noBaselineClicks": "Ugen før havde ingen klik, så der er ingen CTR at sammenligne med.",
+          "stale": "Vores gemte dagstal er forsinkede, så der er endnu ingen dom.",
+          "missingMetrics": "En gemt dag mangler klik eller visninger, så en CTR ville være forkert.",
+          "unknown": "Der er ikke nok data til at bedømme tendensen."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Samtaler tælles ikke for hele intervallet.",
+        "timezoneMismatch": "Vores dage og Metas opdeles i forskellige tidszoner, så de to tal dækker forskellige dage.",
+        "noConversations": "Ingen samtaler i dette interval.",
+        "notEnoughData": "For få visninger til at rangere denne kreativ.",
+        "notCounted": "Tælles ikke i dette interval.",
+        "noValue": "Ingen værdi i dette interval."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Ikke nok data",
+          "body": "Færre end {count, number} visninger i disse datoer, så disse kreativer rangeres ikke efter {sort}."
+        }
+      },
+      "notices": {
+        "stale": "Meta kunne ikke nås. Viser tal læst kl. {time}."
+      },
+      "detailsWarning": {
+        "title": "Billeder og tekster til kreativerne kunne ikke indlæses",
+        "accountThrottled": "Meta begrænser adgangen til denne annoncekonto. Tallene vises; prøv igen om cirka {minutes} minutter.",
+        "appThrottled": "Meta begrænser forespørgsler. Tallene vises; prøv igen om cirka {minutes} minutter.",
+        "rateLimited": "Dette workspace har sendt for mange forespørgsler. Tallene vises; prøv igen om nogle minutter.",
+        "providerUnavailable": "Meta kunne ikke nås. Tallene vises; prøv igen om lidt.",
+        "reconnectRequired": "Meta-forbindelsen er udløbet. Tilslut igen for at se billeder og tekster.",
+        "adAccountNotFound": "Meta giver ikke længere adgang til denne annoncekonto.",
+        "busy": "En anden forespørgsel læser denne annoncekontos kreativer. Prøv igen om lidt."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Ingen annoncekonti valgt",
+          "body": "Vælg de Meta-annoncekonti, som Annoncer arbejder med, for at se deres kreativer.",
+          "action": "Vælg annoncekonti"
+        },
+        "noMatch": "Ingen kreativer matcher filtrene",
+        "empty": {
+          "title": "Ingen kreativer endnu",
+          "body": "Annoncerne på denne annoncekonto har ingen kreativer at vise i disse datoer."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} af {total, plural, one {# kreativ} other {# kreativer}}"
+      },
+      "summedNote": "En kreativs tal er summen af dens annoncer inden for det valgte område.",
+      "withoutCreativeNote": "{count, plural, one {# annonce har ingen kreativ fra Meta og tælles ikke med her.} other {# annoncer har ingen kreativ fra Meta og tælles ikke med her.}}"
     },
     "connectAccounts": {
       "adAccountName": "Annoncekontonavn",

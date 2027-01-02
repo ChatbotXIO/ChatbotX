@@ -6,6 +6,7 @@ import {
   ChartNoAxesColumnIcon,
   ClockIcon,
   CrosshairIcon,
+  ImageIcon,
   LayersIcon,
   Link2Icon,
   type LucideIcon,
@@ -31,6 +32,7 @@ type AdsNavLabelKey =
   | "ads.nav.connections"
   | "ads.nav.trackingLinks"
   | "ads.nav.campaigns"
+  | "ads.nav.creatives"
   | (typeof ADS_SOON_PAGES)[AdsSoonSlug]["labelKey"]
 
 type AdsNavGroupKey =
@@ -175,7 +177,16 @@ const ADS_MENU_GROUPS = [
   },
   {
     labelKey: "ads.nav.groupResources",
-    items: [soonItem("creatives"), soonItem("audiences")],
+    items: [
+      {
+        labelKey: "ads.nav.creatives",
+        path: "creatives",
+        icon: ImageIcon,
+        // Read from Meta: the report read rule and `ads.meta`.
+        isVisible: isMetaReportVisible,
+      },
+      soonItem("audiences"),
+    ],
   },
   {
     labelKey: "ads.nav.groupTracking",
