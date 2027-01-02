@@ -25,6 +25,8 @@ import {
 } from "../src/steps/send-card"
 import { sendCarouselStepDefaultFn } from "../src/steps/send-carousel"
 import { sendTextStepDefaultFn } from "../src/steps/send-text"
+import { sendWaTemplateMessageStepDefaultFn } from "../src/steps/send-wa-message-template"
+import { WA_TEMPLATE_QUICK_REPLY_MAX } from "../src/steps/wa-template-utils"
 
 const buttons = (count: number) =>
   Array.from({ length: count }, () => buttonStepDefaultFn({ label: "Option" }))
@@ -181,6 +183,72 @@ describe("button limits", () => {
     expect(
       sendCardStepSchema.safeParse(card(CARD_BUTTON_MAX + 1)).success,
     ).toBe(false)
+  })
+})
+
+describe("WhatsApp template button limit", () => {
+  const templateStep = (quickReplyCount: number) => {
+    const step = sendWaTemplateMessageStepDefaultFn({
+      template: {
+        id: "tmpl-1",
+        name: "order_update",
+        language: "en",
+        inboxId: null,
+        params: {},
+      },
+    })
+    return { ...step, buttons: [...step.buttons, ...buttons(quickReplyCount)] }
+  }
+
+  test("allows 2, 3 and up to 10 quick replies after the Delivered/Failed branches", () => {
+    for (const channel of ["whatsapp", "omnichannel"]) {
+      for (const count of [0, 2, 3, WA_TEMPLATE_QUICK_REPLY_MAX]) {
+        expect(collectIssues(node(channel, [templateStep(count)]))).toEqual([])
+      }
+    }
+  })
+
+  test("rejects more quick replies than a template can have, not counting the status branches", () => {
+    expect(
+      collectIssues(
+        node("whatsapp", [templateStep(WA_TEMPLATE_QUICK_REPLY_MAX + 1)]),
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        message:
+          "sendWaTemplateMessage exceeds the whatsapp maximum of 10 buttons.",
+        path: [0, "data", "details", "steps", 0, "buttons"],
+        params: {
+          capability: expect.objectContaining({
+            actual: 11,
+            allowed: 10,
+            code: "constraintExceeded",
+            constraintId: "maxButtonCount",
+          }),
+        },
+      }),
+    ])
+  })
+
+  test("a regular WhatsApp text step still rejects a fourth button", () => {
+    const textNode = (count: number) =>
+      node("whatsapp", [
+        sendTextStepDefaultFn({ text: "Choose", buttons: buttons(count) }),
+      ])
+    expect(collectIssues(textNode(3))).toEqual([])
+    expect(collectIssues(textNode(4))).toContainEqual(
+      expect.objectContaining({
+        message: "sendText exceeds the whatsapp maximum of 3 buttons.",
+        params: {
+          capability: expect.objectContaining({
+            actual: 4,
+            allowed: 3,
+            code: "constraintExceeded",
+            constraintId: "maxButtonCount",
+          }),
+        },
+      }),
+    )
   })
 })
 
