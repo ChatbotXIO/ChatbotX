@@ -75,9 +75,7 @@ export const assertWorkspaceInboxes = async (
  * run from (`Inbox.sourceId`, a Messenger inbox's Facebook Page id). Instagram
  * stays facts-only until its ad identity is verified.
  */
-export const AD_PAGE_IDENTITY_CHANNELS: ReadonlySet<string> = new Set([
-  "messenger",
-])
+const AD_PAGE_IDENTITY_CHANNELS: ReadonlySet<string> = new Set(["messenger"])
 
 /**
  * The Page ids a narrowed report also lists the ads of: those of the
@@ -90,15 +88,20 @@ export const adPageIdsOf = async (input: {
   channel: ChannelType | undefined
   inboxes: readonly InboxSourceIdentity[] | undefined
 }): Promise<ReadonlySet<string>> => {
-  const { workspaceId, channel } = input
-  const inboxes =
-    input.inboxes ??
-    (channel !== undefined && AD_PAGE_IDENTITY_CHANNELS.has(channel)
-      ? await inboxRepository.listIdentitiesByChannel({ workspaceId, channel })
-      : [])
-  return new Set(
-    inboxes
-      .filter((inbox) => AD_PAGE_IDENTITY_CHANNELS.has(inbox.channel))
-      .map((inbox) => inbox.sourceId),
-  )
+  const { workspaceId, channel, inboxes } = input
+  if (inboxes !== undefined) {
+    return new Set(
+      inboxes
+        .filter((inbox) => AD_PAGE_IDENTITY_CHANNELS.has(inbox.channel))
+        .map((inbox) => inbox.sourceId),
+    )
+  }
+  if (channel === undefined || !AD_PAGE_IDENTITY_CHANNELS.has(channel)) {
+    return new Set()
+  }
+  const ofChannel = await inboxRepository.listIdentitiesByChannel({
+    workspaceId,
+    channel,
+  })
+  return new Set(ofChannel.map((inbox) => inbox.sourceId))
 }

@@ -35,7 +35,10 @@ export function AdsAttributedFilters({
   workspaceTimezone,
 }: {
   /** The workspace's Meta ad accounts (the picker's choices). */
-  accounts: Pick<UseQueryResult<ReportingAdAccounts>, "data" | "isError">
+  accounts: Pick<
+    UseQueryResult<ReportingAdAccounts>,
+    "data" | "isError" | "isPending"
+  >
   inboxOptions: readonly AdsFactReportInboxOption[]
   scope: AdsAttributedScope
   /** The ready report's counts; null until one is there: the choices then show no count. */
@@ -109,7 +112,7 @@ export function AdsAttributedFilters({
 }
 
 /**
- * The Meta ad account picker. Shown when the workspace has a Meta account or
+ * The Meta ad account picker. Shown while the list loads, when the workspace has a Meta account or
  * the URL names one. Choosing waits for a complete list and is off for another
  * network; clearing a selection is always possible. A saved id the list no
  * longer has shows as its id.
@@ -120,22 +123,27 @@ function AdAccountFilter({
   onChange,
   selected,
 }: {
-  accounts: Pick<UseQueryResult<ReportingAdAccounts>, "data" | "isError">
+  accounts: Pick<
+    UseQueryResult<ReportingAdAccounts>,
+    "data" | "isError" | "isPending"
+  >
   isApplicable: boolean
   onChange: (adAccountId: string | null) => void
   selected: string | null
 }) {
   const t = useTranslations()
   const listed = accounts.data?.data ?? []
-  if (listed.length === 0 && selected === null) {
+  // While the list loads the picker stays (disabled) so the row does not shift.
+  if (!accounts.isPending && listed.length === 0 && selected === null) {
     return null
   }
   const canChoose =
     isApplicable && !accounts.isError && accounts.data?.complete === true
-  const items = adAccountItems(listed)
-  if (selected !== null && !items.some((item) => item.value === selected)) {
-    items.push({ value: selected, label: selected })
-  }
+  const listedItems = adAccountItems(listed)
+  const items =
+    selected !== null && !listedItems.some((item) => item.value === selected)
+      ? [...listedItems, { value: selected, label: selected }]
+      : listedItems
   return (
     <>
       <FilterSelect

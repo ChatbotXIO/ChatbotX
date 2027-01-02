@@ -64,7 +64,7 @@ export function useAdsAttributedScope(
   const { range, rangeClamped, instants, inboxIds } = factRange
   const filterCount = factRange.filterCount + (params.onlyConversations ? 1 : 0)
   const sort = effectiveSortOf(params)
-  // Meta accounts only: another network's rows have none, so the account is dropped, also from a link.
+  // Meta accounts only: another network's rows have none, so the account is dropped (here and, by the effect, from the URL), also from a link.
   const isAccountApplicable = hasAdAccounts(params.network)
   const adAccountId = isAccountApplicable ? params.account : null
   const hasStaleAccount = !isAccountApplicable && params.account !== null
@@ -149,12 +149,7 @@ export function useAdsAttributedScope(
     /** Back to the whole level, keeping the other filters. */
     clearDrill: () =>
       navigate({ level: params.level, campaignId: null, adSetId: null }),
-    /** Only Meta has ad accounts: another network starts with none. */
-    setNetwork: (network: Params["network"]) =>
-      setTable({
-        network,
-        ...(hasAdAccounts(network) ? {} : { account: null }),
-      }),
+    setNetwork: (network: Params["network"]) => setTable({ network }),
     /** The drilled campaign and ad set may belong to the old account: they go. */
     setAdAccount: (account: Params["account"]) =>
       setTable({ account, campaignId: null, adSetId: null }),

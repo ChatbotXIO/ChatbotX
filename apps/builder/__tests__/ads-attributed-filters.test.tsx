@@ -453,11 +453,13 @@ describe("Ads tab filters: status, ad account, counted-from notices", () => {
       await waitForSelect(ACCOUNT)
       await waitForTable()
 
-      expect(optionTexts(ACCOUNT)).toEqual([
-        "ads.campaigns.filters.allAccounts",
-        "Rio",
-        "Rio 2",
-      ])
+      await vi.waitFor(() =>
+        expect(optionTexts(ACCOUNT)).toEqual([
+          "ads.campaigns.filters.allAccounts",
+          "Rio",
+          "Rio 2",
+        ]),
+      )
       expect(lastInput().adAccountId).toBeUndefined()
 
       choose(ACCOUNT, "act_2")
@@ -501,6 +503,17 @@ describe("Ads tab filters: status, ad account, counted-from notices", () => {
       await vi.waitFor(() => expect(lastQuery().get("adSetId")).toBeNull())
     })
 
+    test("while the list loads the picker is there, disabled, so the filter row does not shift", async () => {
+      mocks.listReportingAdAccounts.mockReturnValue(
+        new Promise(() => undefined),
+      )
+
+      render()
+      await waitForSelect(ACCOUNT)
+
+      expect(select(ACCOUNT)?.disabled).toBe(true)
+    })
+
     test("while the list loads a chosen account shows as its id, choosing is off and clearing works", async () => {
       mocks.listReportingAdAccounts.mockReturnValue(
         new Promise(() => undefined),
@@ -537,9 +550,9 @@ describe("Ads tab filters: status, ad account, counted-from notices", () => {
 
       render("from=2026-12-10&to=2026-12-12")
       await waitForSelect(ACCOUNT)
+      await vi.waitFor(() => expect(optionTexts(ACCOUNT)).toContain("Rio"))
 
       expect(select(ACCOUNT)?.disabled).toBe(true)
-      expect(optionTexts(ACCOUNT)).toContain("Rio")
       expect(button("ads.attributed.accountFilter.clear")).toBeUndefined()
     })
 
