@@ -432,6 +432,30 @@ describe("Ads tab filters: status, ad account, counted-from notices", () => {
     })
   })
 
+  test("the export gets the creative the table is narrowed to (ad level only)", async () => {
+    mocks.exportReport.mockResolvedValue({
+      state: "ready",
+      csv: "",
+      mimeType: "text/csv",
+      fileName: "a.csv",
+    })
+    render("from=2026-12-10&to=2026-12-12&level=ad&account=act_1&creative=cr_1")
+    await waitForTable()
+    expect(mocks.getAttributedAds.mock.calls.at(-1)?.[0].creativeId).toBe(
+      "cr_1",
+    )
+
+    await act(async () => button("ads.output.download")?.click())
+
+    await vi.waitFor(() => expect(mocks.exportReport).toHaveBeenCalled())
+    expect(mocks.exportReport.mock.calls[0]?.[0]).toMatchObject({
+      tab: "attributed",
+      level: "ad",
+      adAccountId: "act_1",
+      creativeId: "cr_1",
+    })
+  })
+
   describe("ad account picker", () => {
     test("is left out when the workspace has no Meta account and none is chosen", async () => {
       mocks.listReportingAdAccounts.mockResolvedValue({

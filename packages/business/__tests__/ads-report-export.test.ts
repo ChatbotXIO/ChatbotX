@@ -512,6 +512,26 @@ describe("exportAdsReport — Ads tab", () => {
     ).toBeUndefined()
   })
 
+  test("the creative filter of the Ads tab reaches the report build (the file holds that creative's ads and totals only) and is a note", async () => {
+    mocks.buildAdsAttributedAds.mockResolvedValue(
+      built({ rows: [row({ creativeId: "cr_1", creativeName: "Banner" })] }),
+    )
+
+    const file = await ready({ ...ATTRIBUTED, creativeId: "cr_1" })
+
+    expect(mocks.buildAdsAttributedAds.mock.calls[0]?.[0]).toMatchObject({
+      creativeId: "cr_1",
+    })
+    expect(file.rowCount).toBe(1)
+    expect(notesOf(file.csv)).toEqual(
+      expect.arrayContaining(['"creativeId","cr_1"']),
+    )
+    await ready(ATTRIBUTED)
+    expect(
+      mocks.buildAdsAttributedAds.mock.calls[1]?.[0].creativeId,
+    ).toBeUndefined()
+  })
+
   test("neutralizes formulas and quotes every cell, names and ids included", async () => {
     const names = [
       '=HYPERLINK("http://x","y")',
@@ -757,6 +777,13 @@ describe("adsReportExportInputSchema", () => {
     ])
     expect(issuesOf({ ...ATTRIBUTED, bucket: "day" })).toEqual([
       "bucket: bucket is only for tab time",
+    ])
+  })
+
+  test("the creative filter is an Ads tab field", () => {
+    expect(issuesOf({ ...ATTRIBUTED, creativeId: "cr_1" })).toBeUndefined()
+    expect(issuesOf({ ...TIME, creativeId: "cr_1" })).toEqual([
+      "creativeId: creativeId is only for tab attributed",
     ])
   })
 

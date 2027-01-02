@@ -194,6 +194,7 @@ function filterNotes(input: AdsReportExportQuery): Row[] {
     ["inboxIds", input.inboxIds?.join(" ")],
     ["campaignId", input.campaignId],
     ["adSetId", input.adSetId],
+    ["creativeId", input.creativeId],
     ["search", input.search],
     ["withConversationsOnly", input.withConversationsOnly],
   ]
