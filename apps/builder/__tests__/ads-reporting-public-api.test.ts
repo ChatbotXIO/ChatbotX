@@ -705,6 +705,15 @@ describe("ads attributed ads input", () => {
     expect(mocks.getAdsAttributedAds).not.toHaveBeenCalled()
   })
 
+  test("a failed ownership write (the report build throws) propagates unmapped (the transport answers 500), never a ready report", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    mocks.getAdsAttributedAds.mockRejectedValue(new Error("db down"))
+
+    await expect(
+      invoke(adsReportingPublicRouter.getAttributedAds, range),
+    ).rejects.toThrow("db down")
+  })
+
   test("defaults the level, sort and page for the token's workspace", async () => {
     mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
     mocks.getAdsAttributedAds.mockResolvedValue({

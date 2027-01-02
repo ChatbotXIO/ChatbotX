@@ -16,8 +16,8 @@ const mocks = vi.hoisted(() => ({
   listInboxes: vi.fn(),
   readNetworkData: vi.fn(),
   upsertOwnership: vi.fn(),
-  claimKey: vi.fn(),
-  releaseKeyIfOwner: vi.fn(),
+  markerExists: vi.fn(),
+  markerPut: vi.fn(),
 }))
 
 vi.mock(
@@ -38,13 +38,19 @@ vi.mock("@chatbotx.io/database/repositories/instance-setting", () => ({
 vi.mock("@chatbotx.io/redis", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@chatbotx.io/redis")>()),
   distributedStore: {
-    claimKey: mocks.claimKey,
-    releaseKeyIfOwner: mocks.releaseKeyIfOwner,
+    exists: mocks.markerExists,
+    put: mocks.markerPut,
   },
 }))
-vi.mock("@chatbotx.io/database/repositories/ads-ad-ownership", () => ({
-  adsAdOwnershipRepository: { upsertMany: mocks.upsertOwnership },
-}))
+vi.mock(
+  "@chatbotx.io/database/repositories/ads-ad-ownership",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@chatbotx.io/database/repositories/ads-ad-ownership")
+    >()),
+    adsAdOwnershipRepository: { upsertMany: mocks.upsertOwnership },
+  }),
+)
 vi.mock("@chatbotx.io/database/repositories/ads-settings", () => ({
   adsSettingsRepository: { findSettings: mocks.findSettings },
 }))
@@ -62,7 +68,7 @@ vi.mock(
   }),
 )
 
-const { getAdsAttributedAds } = await import(
+const { buildAdsAttributedAds, getAdsAttributedAds } = await import(
   "../src/ads-attribution/attributed-ads"
 )
 
@@ -247,8 +253,8 @@ beforeEach(() => {
   mocks.countDistinctPhones.mockResolvedValue(0)
   mocks.readNetworkData.mockResolvedValue(network())
   mocks.upsertOwnership.mockResolvedValue(undefined)
-  mocks.claimKey.mockResolvedValue(true)
-  mocks.releaseKeyIfOwner.mockResolvedValue(true)
+  mocks.markerExists.mockResolvedValue(false)
+  mocks.markerPut.mockResolvedValue(undefined)
 })
 
 const ready = async (input: Record<string, unknown> = {}) => {
@@ -1103,13 +1109,13 @@ describe("getAdsAttributedAds", () => {
       expect(mocks.upsertOwnership.mock.calls[0]?.[0].ads).toEqual([
         {
           network: "tiktok",
-          adKey: "v2-1",
+          adKey: "c1",
           adAccountId: "700",
           campaignId: "tc1",
         },
         {
           network: "tiktok",
-          adKey: "c1",
+          adKey: "v2-1",
           adAccountId: "700",
           campaignId: "tc1",
         },
@@ -1123,39 +1129,240 @@ describe("getAdsAttributedAds", () => {
       await ready()
 
       expect(mocks.upsertOwnership).not.toHaveBeenCalled()
-      expect(mocks.claimKey).not.toHaveBeenCalled()
+      expect(mocks.markerExists).not.toHaveBeenCalled()
     })
 
-    test("a snapshot already recorded (served from cache) writes nothing; a new build or selection records again", async () => {
+    /** A Meta inventory of `count` ads in act_1, each with its own id. */
+    const manyAds = (count: number, dataAsOf = "2026-12-01T10:00:00.000Z") =>
+      network({
+        ads: Array.from({ length: count }, (_, index) =>
+          metaAd({
+            adId: `a${String(index).padStart(6, "0")}`,
+            adAccountId: "act_1",
+            campaignId: "mc1",
+          }),
+        ),
+        coverage: connected(dataAsOf),
+      })
+
+    const pending = () => {
+      let release: () => void = () => undefined
+      const gate = new Promise<void>((resolve) => {
+        release = resolve
+      })
+      return { gate, release }
+    }
+
+    test("a recorded ownership list (marker present) writes nothing; a changed selection or list records again", async () => {
       selected()
       mocks.readNetworkData.mockResolvedValue(inventory())
-      mocks.claimKey.mockResolvedValue(false)
+      mocks.markerExists.mockResolvedValue(true)
 
       await ready()
 
       expect(mocks.upsertOwnership).not.toHaveBeenCalled()
+      expect(mocks.markerPut).not.toHaveBeenCalled()
 
-      mocks.claimKey.mockResolvedValue(true)
+      mocks.markerExists.mockResolvedValue(false)
       await ready()
       selected(["act_1", "act_9"])
       await ready()
       mocks.readNetworkData.mockResolvedValue(
-        inventory("2026-12-01T10:15:00.000Z"),
+        network({
+          ads: [
+            metaAd({ adId: "a1", adAccountId: "act_1", campaignId: "mc1" }),
+            metaAd({ adId: "a2", adAccountId: "act_1", campaignId: "mc1" }),
+          ],
+          coverage: connected(),
+        }),
       )
       await ready()
 
-      const keys = mocks.claimKey.mock.calls.map(([key]) => key)
+      const keys = mocks.markerExists.mock.calls.map(([key]) => key)
       expect(new Set(keys).size).toBe(3)
+      expect(
+        keys.every((key) => key.startsWith("ads:ad-ownership:done:v2:")),
+      ).toBe(true)
       expect(mocks.upsertOwnership).toHaveBeenCalledTimes(3)
     })
 
-    test("a failed ownership write gives the claim back and never fails the report", async () => {
+    test("the marker is put only after the upsert resolved, under the key that was checked", async () => {
+      selected()
+      const write = pending()
+      const order: string[] = []
+      mocks.upsertOwnership.mockImplementation(async () => {
+        order.push("upsert start")
+        await write.gate
+        order.push("upsert done")
+      })
+      mocks.markerPut.mockImplementation(() => {
+        order.push("put")
+        return Promise.resolve()
+      })
+      mocks.readNetworkData.mockResolvedValue(inventory())
+
+      const report = ready()
+      await vi.waitFor(() => expect(order).toEqual(["upsert start"]))
+      expect(mocks.markerPut).not.toHaveBeenCalled()
+      write.release()
+      await report
+
+      expect(order).toEqual(["upsert start", "upsert done", "put"])
+      expect(mocks.markerPut).toHaveBeenCalledWith(
+        mocks.markerExists.mock.calls[0]?.[0],
+        "1",
+        3600,
+      )
+    })
+
+    test("a report whose upsert is still running does not read facts until it resolves", async () => {
+      selected()
+      const write = pending()
+      mocks.upsertOwnership.mockImplementation(() => write.gate)
+      mocks.readNetworkData.mockResolvedValue(manyAds(2500))
+
+      const report = ready()
+      await vi.waitFor(() => expect(mocks.upsertOwnership).toHaveBeenCalled())
+      expect(mocks.countConversations).not.toHaveBeenCalled()
+      write.release()
+      await report
+
+      expect(mocks.countConversations).toHaveBeenCalledTimes(1)
+    })
+
+    test("ten concurrent reports (page and export at once) each read facts only after an upsert", async () => {
+      selected()
+      // An alias-expanded TikTok inventory: 11,000 ownership keys, more than ten batches.
+      mocks.findSettings.mockResolvedValue({
+        phoneCountMode: "perMessage",
+        metaAdAccountIds: null,
+        tiktokAdvertiserIds: ["700"],
+      })
+      mocks.readNetworkData.mockResolvedValue(
+        network({
+          tiktokAdRefs: Array.from({ length: 5500 }, (_, index) => ({
+            id: `v2-${index}`,
+            clickedIds: [`v2-${index}`, `c-${index}`],
+            campaignId: "tc1",
+            adSetId: "tg1",
+            adAccountId: "700",
+          })),
+          coverage: [
+            {
+              network: "tiktok",
+              state: "connected",
+              dataAsOf: "2026-12-01T10:00:00.000Z",
+            } as never,
+          ],
+        }),
+      )
+      const gates: (() => void)[] = []
+      mocks.upsertOwnership.mockImplementation(
+        () =>
+          new Promise<void>((resolve) => {
+            gates.push(resolve)
+          }),
+      )
+
+      const callers = Promise.all([
+        ...Array.from({ length: 9 }, () => ready()),
+        buildAdsAttributedAds({ ...request }),
+      ])
+      await vi.waitFor(() => expect(gates).toHaveLength(10))
+      expect(mocks.countConversations).not.toHaveBeenCalled()
+
+      // Each caller reads facts only once its own upsert resolved: one release, one more fact read.
+      for (const [released, release] of gates.entries()) {
+        release()
+        await vi.waitFor(() =>
+          expect(mocks.countConversations).toHaveBeenCalledTimes(released + 1),
+        )
+      }
+      await callers
+
+      expect(mocks.upsertOwnership.mock.calls[0]?.[0].ads).toHaveLength(11_000)
+      expect(mocks.countConversations).toHaveBeenCalledTimes(10)
+    })
+
+    test("a failed ownership write fails the report before any fact read and leaves no marker; the next call retries", async () => {
+      selected()
+      mocks.upsertOwnership.mockRejectedValueOnce(new Error("db down"))
+      mocks.readNetworkData.mockResolvedValue(manyAds(2500))
+
+      await expect(ready()).rejects.toThrow("db down")
+      expect(mocks.countConversations).not.toHaveBeenCalled()
+      expect(mocks.countOrders).not.toHaveBeenCalled()
+      expect(mocks.countPhonesByRow).not.toHaveBeenCalled()
+      expect(mocks.markerPut).not.toHaveBeenCalled()
+
+      await expect(ready()).resolves.toMatchObject({ state: "ready" })
+      expect(mocks.upsertOwnership).toHaveBeenCalledTimes(2)
+      expect(mocks.markerPut).toHaveBeenCalledTimes(1)
+    })
+
+    test("the export's build fails the same way when the ownership write fails", async () => {
       selected()
       mocks.upsertOwnership.mockRejectedValue(new Error("db down"))
       mocks.readNetworkData.mockResolvedValue(inventory())
 
+      await expect(buildAdsAttributedAds({ ...request })).rejects.toThrow(
+        "db down",
+      )
+      expect(mocks.countConversations).not.toHaveBeenCalled()
+    })
+
+    test("a marker of the earlier claim version does not stand in for a finished write", async () => {
+      selected()
+      mocks.readNetworkData.mockResolvedValue(inventory())
+      // Only the old namespace holds a key: the new writer checks its own namespace.
+      mocks.markerExists.mockImplementation((key: string) =>
+        Promise.resolve(!key.startsWith("ads:ad-ownership:done:v2:")),
+      )
+
+      await ready()
+
+      expect(mocks.upsertOwnership).toHaveBeenCalledTimes(1)
+    })
+
+    test("an unchanged dataAsOf with a changed inventory records under a new key; the same ads with new metrics do not", async () => {
+      selected()
+      const sameSnapshot = "2026-12-01T10:00:00.000Z"
+      mocks.readNetworkData.mockResolvedValue(inventory(sameSnapshot))
+      await ready()
+      mocks.readNetworkData.mockResolvedValue(
+        network({
+          ads: [
+            metaAd({ adId: "a1", adAccountId: "act_1", campaignId: "mc1" }),
+            metaAd({ adId: "a2", adAccountId: "act_1", campaignId: "mc1" }),
+          ],
+          coverage: connected(sameSnapshot),
+        }),
+      )
+      await ready()
+      const [first, second] = mocks.markerExists.mock.calls.map(([key]) => key)
+      expect(first).not.toBe(second)
+
+      mocks.readNetworkData.mockResolvedValue(
+        inventory("2026-12-01T10:15:00.000Z"),
+      )
+      await ready()
+      const [, , third] = mocks.markerExists.mock.calls.map(([key]) => key)
+      expect(third).toBe(first)
+    })
+
+    test("a Redis failure on the marker read still records; on the marker write it is logged and the report continues", async () => {
+      selected()
+      mocks.readNetworkData.mockResolvedValue(inventory())
+      mocks.markerExists.mockRejectedValue(new Error("redis down"))
+
       await expect(ready()).resolves.toMatchObject({ state: "ready" })
-      expect(mocks.releaseKeyIfOwner).toHaveBeenCalledTimes(1)
+      expect(mocks.upsertOwnership).toHaveBeenCalledTimes(1)
+
+      mocks.markerExists.mockResolvedValue(false)
+      mocks.markerPut.mockRejectedValue(new Error("redis down"))
+      await expect(ready()).resolves.toMatchObject({ state: "ready" })
+      expect(mocks.upsertOwnership).toHaveBeenCalledTimes(2)
+      expect(mocks.countConversations).toHaveBeenCalledTimes(2)
     })
 
     test("a campaign whose ads are in no chosen account (the read lists only chosen ones) stays out", async () => {
