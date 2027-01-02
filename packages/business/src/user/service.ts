@@ -646,10 +646,14 @@ class UserService extends BaseService {
     })
   }
 
-  /** Accounts left by the removed anonymous sign-in, for the cleanup script. */
+  /**
+   * Accounts left by the removed anonymous sign-in, for the cleanup script.
+   * `userId` narrows the list to that account; an empty string does not filter.
+   */
   async listAnonymousAccounts(input: {
     afterUserId: string | null
     limit: number
+    userId?: string
   }): Promise<AnonymousUser[]> {
     return await userRepository.listAnonymous(input)
   }
@@ -661,9 +665,9 @@ class UserService extends BaseService {
    * `AnonymousAccountKeptError` with nothing changed otherwise.
    *
    * The lock (`FOR UPDATE`) conflicts with the key-share lock a foreign key
-   * takes, so a transaction that adds a workspace, membership, `Account`,
-   * `UserQuota` or `Tenant` for this user either commits first and is seen
-   * here, or waits for this one. It does not stop such a row from being added
+   * takes, so a transaction that adds a workspace, membership, `Account` or
+   * `Tenant` for this user either commits first and is seen here, or waits for
+   * this one. It does not stop such a row from being added
    * after the request commits (the purge handles those), nor writes without a
    * foreign key to the user (Redis, the billing database).
    */

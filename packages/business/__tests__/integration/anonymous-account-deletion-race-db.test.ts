@@ -10,6 +10,7 @@ import { db, eq, sql } from "@chatbotx.io/database/client"
 import {
   tenantModel,
   userModel,
+  userQuotaModel,
   workspaceModel,
 } from "@chatbotx.io/database/schema"
 import { createId } from "@chatbotx.io/utils"
@@ -83,6 +84,27 @@ describe.skipIf(!hasDatabase)("requestAnonymousAccountDeletion", () => {
     expect(await deletionRequestedAt(userId)).toBeInstanceOf(Date)
     // A second request finds it awaiting deletion already.
     await expect(request(userId)).rejects.toMatchObject({ use: undefined })
+  })
+
+  test("requests the deletion of the one listed account that only has a quota row", async () => {
+    vi.spyOn(accountApiTokenService, "invalidateForUser").mockResolvedValue()
+    const otherUserId = await seedUser()
+    const userId = await seedUser()
+    await db.insert(userQuotaModel).values({ userId })
+
+    await expect(
+      userService.listAnonymousAccounts({
+        afterUserId: null,
+        limit: 100,
+        userId,
+      }),
+    ).resolves.toEqual([
+      expect.objectContaining({ id: userId, hasQuota: true }),
+    ])
+    await request(userId)
+
+    expect(await deletionRequestedAt(userId)).toBeInstanceOf(Date)
+    expect(await deletionRequestedAt(otherUserId)).toBeNull()
   })
 
   test("waits for a workspace being created and then keeps the account", async () => {

@@ -2,7 +2,11 @@ import type { AnonymousUser } from "@chatbotx.io/database/repositories"
 
 export type AnonymousAccountUse = "tenantOwner" | "used" | "empty"
 
-/** What the cleanup may do with an account left by the anonymous sign-in. */
+/**
+ * What the cleanup may do with an account left by the anonymous sign-in.
+ * `hasQuota` does not count as use: a `UserQuota` row can be given to every
+ * user by a backfill, so it says nothing about this one.
+ */
 export const anonymousAccountUse = (
   account: AnonymousUser,
 ): AnonymousAccountUse => {
@@ -11,8 +15,7 @@ export const anonymousAccountUse = (
   }
   return account.ownedWorkspaces > 0 ||
     account.memberships > 0 ||
-    account.linkedAccounts > 0 ||
-    account.hasQuota
+    account.linkedAccounts > 0
     ? "used"
     : "empty"
 }
