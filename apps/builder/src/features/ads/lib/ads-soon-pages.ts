@@ -1,17 +1,7 @@
-import {
-  ImageIcon,
-  type LucideIcon,
-  UsersRoundIcon,
-  ZapIcon,
-} from "lucide-react"
+import { type LucideIcon, UsersRoundIcon, ZapIcon } from "lucide-react"
 
 /** The Ads features announced in the menu with a "Soon" badge: one shared page each, keyed by its URL segment. The menu takes its label and icon from here. */
 export const ADS_SOON_PAGES = {
-  creatives: {
-    labelKey: "ads.nav.creatives",
-    descriptionKey: "ads.soon.creatives",
-    icon: ImageIcon,
-  },
   audiences: {
     labelKey: "ads.nav.audiences",
     descriptionKey: "ads.soon.audiences",

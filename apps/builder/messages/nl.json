@@ -4110,9 +4110,107 @@
       "trackingLinks": "Trackinglinks"
     },
     "soon": {
-      "creatives": "Een bibliotheek met afbeeldingen, video's en advertentiemateriaal, met een voorbeeld voor elke plaatsing.",
       "audiences": "Beheer doelgroepen en maak lookalike-, website- en betrokkenheidsdoelgroepen.",
       "automationRules": "Pauzeer advertenties of wijzig budgetten wanneer een waarde een grens overschrijdt, en krijg een melding wanneer een advertentie wordt afgewezen of geen budget meer heeft."
+    },
+    "creatives": {
+      "hint": "De creatives die de advertenties van dit advertentieaccount nu gebruiken, met de resultaten van die advertenties in de gekozen periode. Ongebruikte creatives en verwijderde advertenties staan er niet bij.",
+      "search": "Zoek creatives, advertenties of ID's",
+      "filters": {
+        "accountPlaceholder": "Kies een advertentieaccount"
+      },
+      "sort": {
+        "label": "Sorteren op",
+        "linkCtr": "CTR (link)",
+        "closedOrders": "Afgesloten bestellingen",
+        "revenue": "Omzet",
+        "ascending": "Oplopend gesorteerd. Druk om om te keren",
+        "descending": "Aflopend gesorteerd. Druk om om te keren",
+        "noRevenue": "Sorteren op omzet staat uit: deze creatives hebben geen bestelomzet."
+      },
+      "format": {
+        "dynamic": "Dynamisch",
+        "carousel": "Carrousel",
+        "video": "Video",
+        "image": "Afbeelding",
+        "text": "Alleen tekst",
+        "unknown": "Onbekend"
+      },
+      "state": {
+        "on": "Aan",
+        "off": "Uit",
+        "unknown": "Onbekend"
+      },
+      "assets": {
+        "images": "{count, plural, one {# afbeelding} other {# afbeeldingen}}",
+        "videos": "{count, plural, one {# video} other {# video's}}",
+        "bodies": "{count, plural, one {# tekst} other {# teksten}}",
+        "titles": "{count, plural, one {# kop} other {# koppen}}"
+      },
+      "card": {
+        "noImage": "Geen afbeelding",
+        "imageAlt": "Creative",
+        "ads": "{count, plural, one {# advertentie} other {# advertenties}}"
+      },
+      "fatigue": {
+        "wearingOut": "Verliest effectiviteit",
+        "title": "CTR van de laatste 7 dagen ten opzichte van de 7 dagen daarvoor",
+        "detail": "{last} tegenover {previous} ({lastImpressions, number} en {previousImpressions, number} vertoningen). Laatste: {lastFrom} – {lastTo}. Daarvoor: {previousFrom} – {previousTo}.",
+        "unknown": "CTR-trend onbekend",
+        "reasons": {
+          "notCovered": "Onze opgeslagen dagcijfers dekken beide weken van dit advertentieaccount niet.",
+          "notEnoughImpressions": "Te weinig vertoningen in een van de twee weken.",
+          "noBaselineClicks": "De eerdere week had geen klikken, dus er is geen CTR om mee te vergelijken.",
+          "stale": "Onze opgeslagen dagcijfers lopen achter, dus er is nog geen oordeel.",
+          "missingMetrics": "Een opgeslagen dag heeft geen klikken of vertoningen, dus een CTR zou onjuist zijn.",
+          "unknown": "Er zijn niet genoeg gegevens om de trend te beoordelen."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Gesprekken worden niet voor het hele bereik geteld.",
+        "timezoneMismatch": "Onze dagen en die van Meta worden in verschillende tijdzones afgekapt, dus de twee cijfers dekken verschillende dagen.",
+        "noConversations": "Geen gesprekken in dit bereik.",
+        "notEnoughData": "Te weinig vertoningen om deze creative te rangschikken.",
+        "notCounted": "Niet geteld in dit bereik.",
+        "noValue": "Geen waarde in dit bereik."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Niet genoeg gegevens",
+          "body": "Niet gerangschikt op {sort}: minder dan {count, number} vertoningen in deze periode of geen waarde voor deze maatstaf.",
+          "bodyNoValue": "Niet gerangschikt op {sort}: geen waarde voor deze maatstaf."
+        }
+      },
+      "notices": {
+        "stale": "Meta was niet bereikbaar. De cijfers van {time} worden getoond."
+      },
+      "detailsWarning": {
+        "title": "Afbeeldingen en teksten van de creatives konden niet worden geladen",
+        "accountThrottled": "Meta beperkt de toegang tot dit advertentieaccount. De cijfers worden getoond; probeer het over ongeveer {minutes} minuten opnieuw.",
+        "appThrottled": "Meta beperkt verzoeken. De cijfers worden getoond; probeer het over ongeveer {minutes} minuten opnieuw.",
+        "rateLimited": "Deze workspace deed te veel verzoeken. De cijfers worden getoond; probeer het over een paar minuten opnieuw.",
+        "providerUnavailable": "Meta was niet bereikbaar. De cijfers worden getoond; probeer het zo opnieuw.",
+        "reconnectRequired": "De Meta-koppeling is verlopen. Koppel opnieuw om afbeeldingen en teksten te zien.",
+        "adAccountNotFound": "Meta geeft geen toegang meer tot dit advertentieaccount.",
+        "busy": "Een ander verzoek leest de creatives van dit advertentieaccount. Probeer het zo opnieuw."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Geen advertentieaccounts geselecteerd",
+          "body": "Kies de Meta-advertentieaccounts waarmee Advertenties werkt om hun creatives te zien.",
+          "action": "Advertentieaccounts kiezen"
+        },
+        "noMatch": "Geen creatives voldoen aan de filters",
+        "empty": {
+          "title": "Nog geen creatives",
+          "body": "De advertenties van dit advertentieaccount hebben in deze periode geen creatives om te tonen."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} van {total, plural, one {# creative} other {# creatives}}"
+      },
+      "summedNote": "De cijfers van een creative zijn de som van zijn advertenties in het gekozen bereik.",
+      "withoutCreativeNote": "{count, plural, one {# advertentie heeft geen creative van Meta (uitgaven {spend}) en wordt hier niet meegeteld.} other {# advertenties hebben geen creative van Meta (uitgaven {spend}) en worden hier niet meegeteld.}}"
     },
     "connectAccounts": {
       "adAccountName": "Naam advertentieaccount",
@@ -4765,6 +4863,8 @@
         "label": "Gefilterd op",
         "clear": "Wissen"
       },
+      "creativeChip": "Advertentiemateriaal: {name}",
+      "creativeChipClear": "Verwijderen",
       "summedAdsNote": "Met een kanaal- of inboxfilter zijn de netwerkgetallen van een campagne of advertentieset de som van de passende advertenties, dus bereik en frequentie zijn niet beschikbaar.",
       "performanceMaxNote": "Performance Max-campagnes van Google ({count}) hebben geen advertentiegroepen of advertenties, dus dit tabblad telt op tot minder dan Campagnes.",
       "tiktokNote": "TikTok: GMV Max-campagnes zijn niet inbegrepen (TikTok rapporteert ze apart) en aankopen tellen alleen websiteaankopen.",

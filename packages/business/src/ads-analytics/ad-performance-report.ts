@@ -49,8 +49,8 @@ import {
   storedReadPlanOf,
 } from "./stored-insights/stored-ad-insights"
 
-/** Bump when a snapshot's shape or its metric fields change: old snapshots become unreachable. (9: rows carry `pageId`.) */
-const FIELDS_VERSION = 9
+/** Bump when a snapshot's shape or its metric fields change: old snapshots become unreachable. (9: rows carry `pageId`. 10: and `creativeId`, `creativeName`.) */
+const FIELDS_VERSION = 10
 
 type Failure = AdPerformanceReportFailure
 type Outcome = BuildOutcome<Snapshot, Failure>

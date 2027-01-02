@@ -40,8 +40,8 @@ const DETAILS_TTL_SECONDS = 60 * 60
 // One entry per account of up to 10k ads; a refresh may page for longer than the default lock wait.
 const INVENTORY_TTL_SECONDS = 10 * 60
 const INVENTORY_LOCK_WAIT_SECONDS = 60
-/** Bump when the inventory read's fields change: an entry cached under the old fields is never read. (2: ads carry `creative.actor_id`.) */
-const INVENTORY_FIELDS_VERSION = 2
+/** Bump when the inventory read's fields change: an entry cached under the old fields is never read. (2: ads carry `creative.actor_id`. 3: and `creative.id`, `creative.name`.) */
+const INVENTORY_FIELDS_VERSION = 3
 // Range reach of a stored report: one shared read per account and range for every report and page of the range.
 const REACH_TTL_SECONDS = 10 * 60
 

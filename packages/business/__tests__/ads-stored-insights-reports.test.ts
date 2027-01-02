@@ -318,7 +318,7 @@ describe("a range the stored days cover", () => {
       expect.objectContaining({
         adIds: expect.arrayContaining(["8", "9"]),
         withParents: true,
-        withPageIdentity: true,
+        creative: "identity",
       }),
     )
     const omitted = report.rows.find((row) => row.adId === "9")

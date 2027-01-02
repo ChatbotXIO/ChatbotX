@@ -156,6 +156,8 @@ const metaAdOf = (
   adSetId: "s1",
   adSetName: "Ad set",
   pageId: "page1",
+  creativeId: null,
+  creativeName: null,
   status: "active",
   hadDelivery: true,
   currency: "USD",
@@ -949,6 +951,113 @@ describe("Messenger inbox filter is that inbox's Page", () => {
     expect(mocks.countDistinctPhones).toHaveBeenCalledWith(
       expect.objectContaining({ rows: [] }),
     )
+  })
+})
+
+describe("creative identity and filter", () => {
+  beforeEach(() => {
+    mocks.readNetworkData.mockResolvedValue(
+      network({
+        ads: [
+          metaAdOf("a1", { creativeId: "cr-1", creativeName: "Summer" }),
+          metaAdOf("a2", {
+            creativeId: "cr-1",
+            creativeName: "Summer",
+            status: "paused",
+            metrics: { spend: 5 },
+          }),
+          metaAdOf("a3", { creativeId: "cr-2", creativeName: "Winter" }),
+          metaAdOf("a4"),
+        ],
+      }),
+    )
+    mocks.countConversations.mockResolvedValue([
+      { ...fact("a1"), count: 2 },
+      { ...fact("a2"), count: 3 },
+      { ...fact("a3"), count: 7 },
+    ])
+  })
+
+  test("an ad row carries its creative's id and name; an ad with none has null", async () => {
+    const report = await ready({ perPage: 100 })
+
+    const creativeOf = Object.fromEntries(
+      report.rows.map((row) => [row.adKey, [row.creativeId, row.creativeName]]),
+    )
+    expect(creativeOf).toEqual({
+      a1: ["cr-1", "Summer"],
+      a2: ["cr-1", "Summer"],
+      a3: ["cr-2", "Winter"],
+      a4: [null, null],
+    })
+  })
+
+  test("campaign and ad set rows carry no creative", async () => {
+    for (const level of ["campaign", "adSet"] as const) {
+      const report = await ready({ level })
+      expect(report.rows.length).toBeGreaterThan(0)
+      expect(
+        report.rows.every(
+          (row) => row.creativeId === null && row.creativeName === null,
+        ),
+      ).toBe(true)
+    }
+  })
+
+  test("the creativeId filter keeps that creative's ads; totals and status counts cover only them", async () => {
+    const report = await ready({ creativeId: "cr-1", perPage: 100 })
+
+    expect(report.rows.map((row) => row.adKey).sort()).toEqual(["a1", "a2"])
+    expect(report.totals.conversations).toBe(5)
+    expect(report.totalCount).toBe(2)
+    // a1 is on, a2 is paused: the counts ignore the status filter but not the creative.
+    expect(report.statusCounts).toEqual({
+      on: 1,
+      off: 1,
+      deleted: 0,
+      unknown: 0,
+    })
+  })
+
+  test("the status filter narrows within the creative", async () => {
+    const report = await ready({
+      creativeId: "cr-1",
+      status: "on",
+      perPage: 100,
+    })
+
+    expect(report.rows.map((row) => row.adKey)).toEqual(["a1"])
+    expect(report.statusCounts).toEqual({
+      on: 1,
+      off: 1,
+      deleted: 0,
+      unknown: 0,
+    })
+  })
+
+  test("an unknown creative matches nothing, and an ad with no creative never matches one", async () => {
+    const report = await ready({ creativeId: "nope", perPage: 100 })
+
+    expect(report.rows).toEqual([])
+    expect(report.totalCount).toBe(0)
+  })
+
+  test("the input takes an id like the campaign and ad set ones: trimmed, not empty, up to 256 characters", () => {
+    const parse = (creativeId: string) =>
+      adsAttributedAdsQuerySchema.safeParse({ ...request, creativeId })
+
+    expect(parse("").success).toBe(false)
+    expect(parse("   ").success).toBe(false)
+    expect(parse("x".repeat(256)).success).toBe(true)
+    expect(parse("x".repeat(257)).success).toBe(false)
+    const trimmed = parse(" cr-1 ")
+    expect(trimmed.success && trimmed.data.creativeId).toBe("cr-1")
+  })
+
+  test("the filter is optional: without it every ad is listed", async () => {
+    const report = await ready({ perPage: 100 })
+
+    expect(report.totalCount).toBe(4)
   })
 })
 

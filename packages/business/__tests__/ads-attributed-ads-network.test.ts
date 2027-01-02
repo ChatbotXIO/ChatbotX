@@ -68,11 +68,17 @@ const METRICS = {
   comments: null,
 }
 
-const adRow = (adId: string, pageId: string | null = null) => ({
+const adRow = (
+  adId: string,
+  pageId: string | null = null,
+  creative: { id: string; name: string } | null = null,
+) => ({
   adId,
   adName: adId,
   adAccountId: "act_1",
   pageId,
+  creativeId: creative?.id ?? null,
+  creativeName: creative?.name ?? null,
   campaignId: "c1",
   campaignName: "C1",
   adSetId: "s1",
@@ -150,6 +156,7 @@ const read = (
     network?: "meta" | "google" | "tiktok" | "zalo" | "line" | "telegram"
     level?: "ad" | "adSet" | "campaign"
     isNarrowed?: boolean
+    adAccountId?: string
   } = {},
 ) =>
   readNetworkData({
@@ -159,6 +166,9 @@ const read = (
     level: input.level ?? "ad",
     isNarrowed: input.isNarrowed ?? false,
     timezone: "Asia/Ho_Chi_Minh",
+    ...(input.adAccountId === undefined
+      ? {}
+      : { adAccountId: input.adAccountId }),
   })
 
 beforeEach(() => {
@@ -188,6 +198,40 @@ const googleLevel = (overrides: Record<string, unknown> = {}) => ({
 })
 
 describe("readNetworkData", () => {
+  test("reads only the asked Meta ad account, and without one sends no account at all", async () => {
+    await read({ network: "meta", adAccountId: "act_2" })
+    await read({ network: "meta" })
+
+    expect(mocks.readMetaNetworkLevel.mock.calls[0]?.[0]).toMatchObject({
+      adAccountId: "act_2",
+    })
+    expect(mocks.readMetaNetworkLevel.mock.calls[1]?.[0]).not.toHaveProperty(
+      "adAccountId",
+    )
+  })
+
+  test("carries the reporting sources the one Meta read resolved, so a caller never resolves them again", async () => {
+    const sources = sourcesOf(["connected", "reconnectRequired"])
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      sources,
+      groups: [groupOf({})],
+    })
+
+    const data = await read({ network: "meta", adAccountId: "act_1" })
+
+    expect(data.metaSources).toBe(sources)
+    expect(mocks.readMetaNetworkLevel).toHaveBeenCalledTimes(1)
+  })
+
+  test("has no sources when Meta was not read or its read failed", async () => {
+    expect((await read({ network: "google" })).metaSources).toBeUndefined()
+
+    mocks.readMetaNetworkLevel.mockResolvedValue({
+      failure: { state: "notConnected" },
+    })
+    expect((await read({ network: "meta" })).metaSources).toBeUndefined()
+  })
+
   test("reads Meta, Google and TikTok at the level over the whole days", async () => {
     const data = await read({ level: "campaign" })
 
@@ -394,7 +438,10 @@ describe("readNetworkData", () => {
       sources: sourcesOf(),
       groups: [
         groupOf({
-          ads: { rows: [adRow("usd-ad", "page-1")], builtAt: 2000 },
+          ads: {
+            rows: [adRow("usd-ad", "page-1", { id: "cr-1", name: "Summer" })],
+            builtAt: 2000,
+          },
           level: { builtAt: 3000 },
         }),
         groupOf({
@@ -414,9 +461,15 @@ describe("readNetworkData", () => {
       campaignId: "c1",
       adSetId: "s1",
       pageId: "page-1",
+      creativeId: "cr-1",
+      creativeName: "Summer",
       metrics: METRICS,
     })
     expect(data.metaAds[1]?.pageId).toBeNull()
+    expect(data.metaAds[1]).toMatchObject({
+      creativeId: null,
+      creativeName: null,
+    })
     expect(data.metaAds[0]?.metrics).not.toHaveProperty("conversations")
     expect(data.metaRows.map((row) => row.id)).toEqual(["row-USD", "row-VND"])
     expect(data.coverage[0]).toMatchObject({

@@ -4358,9 +4358,107 @@
       "trackingLinks": "İzleme bağlantıları"
     },
     "soon": {
-      "creatives": "Görsel, video ve kreatiflerden oluşan bir kitaplık; her yerleşim için önizleme ile.",
       "audiences": "Hedef kitleleri yönetin; lookalike, web sitesi ve etkileşim hedef kitleleri oluşturun.",
       "automationRules": "Bir metrik sınırı aştığında reklamları duraklatın veya bütçeleri değiştirin; bir reklam reddedildiğinde ya da bütçesi bittiğinde uyarı alın."
+    },
+    "creatives": {
+      "hint": "Bu reklam hesabının reklamlarının şu anda kullandığı kreatifler ve bu reklamların seçilen tarihlerdeki sonuçları. Kullanılmayan kreatifler ve silinmiş reklamlar listelenmez.",
+      "search": "Kreatif, reklam veya kimlik ara",
+      "filters": {
+        "accountPlaceholder": "Bir reklam hesabı seç"
+      },
+      "sort": {
+        "label": "Sırala",
+        "linkCtr": "TO (bağlantı)",
+        "closedOrders": "Kapanan siparişler",
+        "revenue": "Gelir",
+        "ascending": "Artan sırada. Tersine çevirmek için bas",
+        "descending": "Azalan sırada. Tersine çevirmek için bas",
+        "noRevenue": "Gelire göre sıralama kapalı: bu kreatiflerin sipariş geliri yok."
+      },
+      "format": {
+        "dynamic": "Dinamik",
+        "carousel": "Carousel",
+        "video": "Video",
+        "image": "Görsel",
+        "text": "Yalnızca metin",
+        "unknown": "Bilinmiyor"
+      },
+      "state": {
+        "on": "Açık",
+        "off": "Kapalı",
+        "unknown": "Bilinmiyor"
+      },
+      "assets": {
+        "images": "{count, plural, one {# görsel} other {# görsel}}",
+        "videos": "{count, plural, one {# video} other {# video}}",
+        "bodies": "{count, plural, one {# metin} other {# metin}}",
+        "titles": "{count, plural, one {# başlık} other {# başlık}}"
+      },
+      "card": {
+        "noImage": "Görsel yok",
+        "imageAlt": "Kreatif",
+        "ads": "{count, plural, one {# reklam} other {# reklam}}"
+      },
+      "fatigue": {
+        "wearingOut": "Etkisini kaybediyor",
+        "title": "Son 7 günün TO değeri ve öncesindeki 7 gün",
+        "detail": "{last} ile {previous} ({lastImpressions, number} ve {previousImpressions, number} gösterim). Son dönem: {lastFrom} – {lastTo}. Öncesi: {previousFrom} – {previousTo}.",
+        "unknown": "TO eğilimi bilinmiyor",
+        "reasons": {
+          "notCovered": "Kayıtlı günlük rakamlarımız bu reklam hesabı için iki haftayı da kapsamıyor.",
+          "notEnoughImpressions": "İki haftadan birinde gösterim çok az.",
+          "noBaselineClicks": "Önceki haftada tıklama yoktu, karşılaştırılacak bir TO yok.",
+          "stale": "Kayıtlı günlük rakamlarımız gecikmeli, henüz bir karar yok.",
+          "missingMetrics": "Kayıtlı bir günde tıklama veya gösterim yok, TO yanlış olurdu.",
+          "unknown": "Eğilimi değerlendirmek için yeterli veri yok."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Görüşmeler aralığın tamamı için sayılmıyor.",
+        "timezoneMismatch": "Bizim günlerimiz ile Meta'nın günleri farklı saat dilimlerinde kesiliyor, bu yüzden iki rakam farklı günleri kapsıyor.",
+        "noConversations": "Bu aralıkta görüşme yok.",
+        "notEnoughData": "Bu kreatifi sıralamak için gösterim çok az.",
+        "notCounted": "Bu aralıkta sayılmadı.",
+        "noValue": "Bu aralıkta değer yok."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Yeterli veri yok",
+          "body": "{sort} ölçütüne göre sıralanmadı: bu tarihlerde {count, number} gösterimden az veya bu ölçüt için değer yok.",
+          "bodyNoValue": "{sort} ölçütüne göre sıralanmadı: bu ölçüt için değer yok."
+        }
+      },
+      "notices": {
+        "stale": "Meta'ya ulaşılamadı. {time} saatinde okunan rakamlar gösteriliyor."
+      },
+      "detailsWarning": {
+        "title": "Kreatiflerin görselleri ve metinleri yüklenemedi",
+        "accountThrottled": "Meta bu reklam hesabına erişimi sınırlıyor. Rakamlar gösteriliyor; yaklaşık {minutes} dakika sonra tekrar dene.",
+        "appThrottled": "Meta istekleri sınırlıyor. Rakamlar gösteriliyor; yaklaşık {minutes} dakika sonra tekrar dene.",
+        "rateLimited": "Bu çalışma alanı çok fazla istek gönderdi. Rakamlar gösteriliyor; birkaç dakika sonra tekrar dene.",
+        "providerUnavailable": "Meta'ya ulaşılamadı. Rakamlar gösteriliyor; birazdan tekrar dene.",
+        "reconnectRequired": "Meta bağlantısının süresi doldu. Görselleri ve metinleri görmek için yeniden bağla.",
+        "adAccountNotFound": "Meta artık bu reklam hesabına erişim vermiyor.",
+        "busy": "Başka bir istek bu reklam hesabının kreatiflerini okuyor. Birazdan tekrar dene."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Seçili reklam hesabı yok",
+          "body": "Kreatiflerini görmek için Reklamlar'ın çalıştığı Meta reklam hesaplarını seç.",
+          "action": "Reklam hesaplarını seç"
+        },
+        "noMatch": "Filtrelerle eşleşen kreatif yok",
+        "empty": {
+          "title": "Henüz kreatif yok",
+          "body": "Bu reklam hesabının reklamlarında bu tarihlerde gösterilecek kreatif yok."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} / {total, plural, one {# kreatif} other {# kreatif}}"
+      },
+      "summedNote": "Bir kreatifin rakamları, seçilen kapsamdaki reklamlarının toplamıdır.",
+      "withoutCreativeNote": "{count, plural, one {# reklamın Meta'dan kreatifi yok (harcama {spend}) ve burada sayılmıyor.} other {# reklamın Meta'dan kreatifi yok (harcama {spend}) ve burada sayılmıyor.}}"
     },
     "connectAccounts": {
       "adAccountName": "Reklam Hesabı Adı",
@@ -5013,6 +5111,8 @@
         "label": "Filtre",
         "clear": "Temizle"
       },
+      "creativeChip": "Kreatif: {name}",
+      "creativeChipClear": "Kaldır",
       "summedAdsNote": "Kanal veya gelen kutusu filtresiyle, bir kampanyanın veya reklam setinin ağ sayıları eşleşen reklamlarının toplamıdır, bu yüzden erişim ve sıklık kullanılamaz.",
       "performanceMaxNote": "Google Maksimum Performans kampanyalarının ({count}) reklam grubu veya reklamı yok, bu yüzden bu sekmenin toplamı Kampanyalar'dan azdır.",
       "tiktokNote": "TikTok: GMV Max kampanyaları dahil değildir (TikTok bunları ayrı raporlar) ve satın almalar yalnızca web sitesi satın almalarını sayar.",

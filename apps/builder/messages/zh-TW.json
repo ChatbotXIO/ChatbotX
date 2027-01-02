@@ -4714,9 +4714,107 @@
       "trackingLinks": "追蹤連結"
     },
     "soon": {
-      "creatives": "圖片、影片和廣告素材庫，可依版位預覽。",
       "audiences": "管理目標對象，並建立 lookalike 對象、網站對象和互動對象。",
       "automationRules": "當指標超過上限時暫停廣告或調整預算，並在廣告被拒或預算用盡時收到提醒。"
+    },
+    "creatives": {
+      "hint": "此廣告帳號的廣告目前使用的素材，以及這些廣告在所選日期內的成效。未使用的素材和已刪除的廣告不會列出。",
+      "search": "搜尋素材、廣告或 ID",
+      "filters": {
+        "accountPlaceholder": "選擇廣告帳號"
+      },
+      "sort": {
+        "label": "排序方式",
+        "linkCtr": "CTR（連結）",
+        "closedOrders": "已成交訂單",
+        "revenue": "營收",
+        "ascending": "目前為升序。點擊反轉",
+        "descending": "目前為降序。點擊反轉",
+        "noRevenue": "營收排序已關閉：這些素材沒有訂單營收。"
+      },
+      "format": {
+        "dynamic": "動態",
+        "carousel": "輪播",
+        "video": "影片",
+        "image": "圖片",
+        "text": "僅文字",
+        "unknown": "未知"
+      },
+      "state": {
+        "on": "開啟",
+        "off": "關閉",
+        "unknown": "未知"
+      },
+      "assets": {
+        "images": "{count, plural, one {# 張圖片} other {# 張圖片}}",
+        "videos": "{count, plural, one {# 支影片} other {# 支影片}}",
+        "bodies": "{count, plural, one {# 段文字} other {# 段文字}}",
+        "titles": "{count, plural, one {# 個標題} other {# 個標題}}"
+      },
+      "card": {
+        "noImage": "無圖片",
+        "imageAlt": "素材",
+        "ads": "{count, plural, one {# 則廣告} other {# 則廣告}}"
+      },
+      "fatigue": {
+        "wearingOut": "成效下滑中",
+        "title": "最近 7 天的 CTR 與之前 7 天的比較",
+        "detail": "{last} 對比 {previous}（{lastImpressions, number} 次和 {previousImpressions, number} 次曝光）。最近：{lastFrom} – {lastTo}。之前：{previousFrom} – {previousTo}。",
+        "unknown": "CTR 趨勢未知",
+        "reasons": {
+          "notCovered": "我們儲存的每日數據未涵蓋此廣告帳號的這兩週。",
+          "notEnoughImpressions": "兩週中有一週的曝光次數過少。",
+          "noBaselineClicks": "前一週沒有點擊，因此沒有可比較的 CTR。",
+          "stale": "我們儲存的每日數據有延遲，暫時無法判斷。",
+          "missingMetrics": "某個已儲存的日期缺少點擊或曝光數據，CTR 會不準確。",
+          "unknown": "資料不足，無法判斷趨勢。"
+        }
+      },
+      "missing": {
+        "partlyCounted": "對話並未計入整個時間範圍。",
+        "timezoneMismatch": "我們的日期與 Meta 的日期依不同時區劃分，因此兩個數字對應的日期不同。",
+        "noConversations": "此時間範圍內沒有對話。",
+        "notEnoughData": "曝光次數過少，無法為此素材排名。",
+        "notCounted": "此時間範圍內未計入。",
+        "noValue": "此時間範圍內沒有數值。"
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "資料不足",
+          "body": "不依{sort}排名：在這些日期內曝光次數少於 {count, number}，或此指標沒有數值。",
+          "bodyNoValue": "不依{sort}排名：此指標沒有數值。"
+        }
+      },
+      "notices": {
+        "stale": "無法連線至 Meta。顯示的是 {time} 讀取的數據。"
+      },
+      "detailsWarning": {
+        "title": "無法載入素材的圖片和文字",
+        "accountThrottled": "Meta 正在限制對此廣告帳號的存取。數據仍會顯示；請於約 {minutes} 分鐘後重試。",
+        "appThrottled": "Meta 正在限制請求。數據仍會顯示；請於約 {minutes} 分鐘後重試。",
+        "rateLimited": "此工作區發出的請求過多。數據仍會顯示；請幾分鐘後重試。",
+        "providerUnavailable": "無法連線至 Meta。數據仍會顯示；請稍後重試。",
+        "reconnectRequired": "Meta 連線已過期。請重新連線以查看圖片和文字。",
+        "adAccountNotFound": "Meta 不再允許存取此廣告帳號。",
+        "busy": "另一個請求正在讀取此廣告帳號的素材。請稍後重試。"
+      },
+      "states": {
+        "noAccounts": {
+          "title": "未選擇廣告帳號",
+          "body": "請選擇廣告所使用的 Meta 廣告帳號，以查看其素材。",
+          "action": "選擇廣告帳號"
+        },
+        "noMatch": "沒有符合篩選條件的素材",
+        "empty": {
+          "title": "尚無素材",
+          "body": "此廣告帳號的廣告在這些日期內沒有可顯示的素材。"
+        }
+      },
+      "pager": {
+        "range": "第 {from}–{to} 個，共 {total, plural, one {# 個素材} other {# 個素材}}"
+      },
+      "summedNote": "素材的數據是其廣告在所選範圍內的數據總和。",
+      "withoutCreativeNote": "{count, plural, one {有 # 則廣告沒有來自 Meta 的素材（花費 {spend}），不計入此處。} other {有 # 則廣告沒有來自 Meta 的素材（花費 {spend}），不計入此處。}}"
     },
     "connectAccounts": {
       "adAccountName": "廣告帳戶名稱",
@@ -5369,6 +5467,8 @@
         "label": "篩選條件",
         "clear": "清除"
       },
+      "creativeChip": "廣告素材：{name}",
+      "creativeChipClear": "移除",
       "summedAdsNote": "依管道或收件匣篩選時，廣告活動或廣告組合的聯播網數字是其符合廣告的合計，因此無法顯示觸及人數和頻次。",
       "performanceMaxNote": "Google 的最高成效廣告活動（{count}）沒有廣告群組或廣告，所以此分頁的總計少於「廣告活動」。",
       "tiktokNote": "TikTok：不包括 GMV Max 廣告活動（TikTok 單獨回報），購買只統計網站購買。",

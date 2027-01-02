@@ -4110,9 +4110,107 @@
       "trackingLinks": "Seurantalinkit"
     },
     "soon": {
-      "creatives": "Kuvien, videoiden ja mainosmateriaalien kirjasto, jossa on esikatselu jokaiselle sijoittelulle.",
       "audiences": "Hallinnoi kohderyhmiä ja luo samankaltaisia, verkkosivusto- ja sitoutumiskohderyhmiä.",
       "automationRules": "Keskeytä mainoksia tai muuta budjetteja, kun mittari ylittää rajan, ja saa varoitus, kun mainos hylätään tai sen budjetti loppuu."
+    },
+    "creatives": {
+      "hint": "Luovat, joita tämän mainostilin mainokset käyttävät nyt, sekä näiden mainosten tulokset valitulta ajalta. Käyttämättömiä luovia ja poistettuja mainoksia ei listata.",
+      "search": "Hae luovia, mainoksia tai tunnuksia",
+      "filters": {
+        "accountPlaceholder": "Valitse mainostili"
+      },
+      "sort": {
+        "label": "Lajittelu",
+        "linkCtr": "CTR (linkki)",
+        "closedOrders": "Suljetut tilaukset",
+        "revenue": "Liikevaihto",
+        "ascending": "Lajiteltu nousevasti. Käännä painamalla",
+        "descending": "Lajiteltu laskevasti. Käännä painamalla",
+        "noRevenue": "Lajittelu liikevaihdon mukaan on pois käytöstä: näillä luovilla ei ole tilausliikevaihtoa."
+      },
+      "format": {
+        "dynamic": "Dynaaminen",
+        "carousel": "Karuselli",
+        "video": "Video",
+        "image": "Kuva",
+        "text": "Vain teksti",
+        "unknown": "Tuntematon"
+      },
+      "state": {
+        "on": "Päällä",
+        "off": "Pois",
+        "unknown": "Tuntematon"
+      },
+      "assets": {
+        "images": "{count, plural, one {# kuva} other {# kuvaa}}",
+        "videos": "{count, plural, one {# video} other {# videota}}",
+        "bodies": "{count, plural, one {# teksti} other {# tekstiä}}",
+        "titles": "{count, plural, one {# otsikko} other {# otsikkoa}}"
+      },
+      "card": {
+        "noImage": "Ei kuvaa",
+        "imageAlt": "Luova",
+        "ads": "{count, plural, one {# mainos} other {# mainosta}}"
+      },
+      "fatigue": {
+        "wearingOut": "Tehokkuus laskee",
+        "title": "Viimeisen 7 päivän CTR verrattuna sitä edeltäviin 7 päivään",
+        "detail": "{last} vs. {previous} ({lastImpressions, number} ja {previousImpressions, number} näyttökertaa). Viimeisin: {lastFrom} – {lastTo}. Sitä ennen: {previousFrom} – {previousTo}.",
+        "unknown": "CTR:n kehitys tuntematon",
+        "reasons": {
+          "notCovered": "Tallennetut päiväkohtaiset lukumme eivät kata molempia viikkoja tälle mainostilille.",
+          "notEnoughImpressions": "Liian vähän näyttökertoja toisella viikolla.",
+          "noBaselineClicks": "Aiemmalla viikolla ei ollut klikkauksia, joten vertailtavaa CTR:ää ei ole.",
+          "stale": "Tallennetut päiväkohtaiset lukumme ovat myöhässä, joten arviota ei vielä ole.",
+          "missingMetrics": "Tallennetulta päivältä puuttuu klikkauksia tai näyttökertoja, joten CTR olisi väärä.",
+          "unknown": "Dataa ei ole tarpeeksi kehityksen arviointiin."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Keskusteluja ei lasketa koko aikavälille.",
+        "timezoneMismatch": "Meidän päivämme ja Metan päivät rajataan eri aikavyöhykkeissä, joten luvut kattavat eri päiviä.",
+        "noConversations": "Ei keskusteluja tällä aikavälillä.",
+        "notEnoughData": "Liian vähän näyttökertoja tämän luovan järjestämiseen.",
+        "notCounted": "Ei laskettu tällä aikavälillä.",
+        "noValue": "Ei arvoa tällä aikavälillä."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Ei tarpeeksi dataa",
+          "body": "Ei järjestetty mittarilla {sort}: alle {count, number} näyttökertaa näinä päivinä tai mittarille ei ole arvoa.",
+          "bodyNoValue": "Ei järjestetty mittarilla {sort}: mittarille ei ole arvoa."
+        }
+      },
+      "notices": {
+        "stale": "Metaan ei saatu yhteyttä. Näytetään kello {time} luetut luvut."
+      },
+      "detailsWarning": {
+        "title": "Luovien kuvia ja tekstejä ei voitu ladata",
+        "accountThrottled": "Meta rajoittaa pääsyä tähän mainostiliin. Luvut näytetään; yritä uudelleen noin {minutes} minuutin kuluttua.",
+        "appThrottled": "Meta rajoittaa pyyntöjä. Luvut näytetään; yritä uudelleen noin {minutes} minuutin kuluttua.",
+        "rateLimited": "Tämä työtila teki liian monta pyyntöä. Luvut näytetään; yritä uudelleen muutaman minuutin kuluttua.",
+        "providerUnavailable": "Metaan ei saatu yhteyttä. Luvut näytetään; yritä hetken kuluttua uudelleen.",
+        "reconnectRequired": "Meta-yhteys on vanhentunut. Yhdistä uudelleen nähdäksesi kuvat ja tekstit.",
+        "adAccountNotFound": "Meta ei enää anna pääsyä tähän mainostiliin.",
+        "busy": "Toinen pyyntö lukee tämän mainostilin luovia. Yritä hetken kuluttua uudelleen."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Mainostilejä ei ole valittu",
+          "body": "Valitse Meta-mainostilit, joiden kanssa Mainokset toimii, nähdäksesi niiden luovat.",
+          "action": "Valitse mainostilit"
+        },
+        "noMatch": "Mikään luova ei vastaa suodattimia",
+        "empty": {
+          "title": "Ei vielä luovia",
+          "body": "Tämän mainostilin mainoksilla ei ole näytettäviä luovia näinä päivinä."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} / {total, plural, one {# luova} other {# luovaa}}"
+      },
+      "summedNote": "Luovan luvut ovat sen mainosten summa valitulla rajauksella.",
+      "withoutCreativeNote": "{count, plural, one {# mainoksella ei ole Metalta luovaa (kulutus {spend}), eikä sitä lasketa tässä.} other {# mainoksella ei ole Metalta luovaa (kulutus {spend}), eikä niitä lasketa tässä.}}"
     },
     "connectAccounts": {
       "adAccountName": "Mainostilin nimi",
@@ -4765,6 +4863,8 @@
         "label": "Suodatus",
         "clear": "Tyhjennä"
       },
+      "creativeChip": "Mainosmateriaali: {name}",
+      "creativeChipClear": "Poista",
       "summedAdsNote": "Kanava- tai saapuneet-suodattimen kanssa kampanjan tai mainossarjan verkon luvut ovat vastaavien mainosten summa, joten kattavuutta ja toistuvuutta ei näytetä.",
       "performanceMaxNote": "Googlen Performance Max -kampanjoilla ({count}) ei ole mainosryhmiä eikä mainoksia, joten tämän välilehden summa on pienempi kuin Kampanjoiden.",
       "tiktokNote": "TikTok: GMV Max -kampanjat eivät ole mukana (TikTok raportoi ne erikseen), ja ostot ovat vain verkkosivuston ostoja.",

@@ -121,6 +121,9 @@ function buildRetryOptions(input: {
   }
 }
 
+/** ky's per-attempt time to the response headers; reading the body is not bounded by it. */
+export const GRAPH_REQUEST_TIMEOUT_MS = 30_000
+
 class FacebookAdsHttpClient {
   private readonly client: KyInstance
 
@@ -128,7 +131,7 @@ class FacebookAdsHttpClient {
     this.client = ky.create({
       baseUrl: GRAPH_API_URL,
       fetch: nextSafeFetch,
-      timeout: 30_000,
+      timeout: GRAPH_REQUEST_TIMEOUT_MS,
       retry: {
         limit: 3,
         methods: ["get"],

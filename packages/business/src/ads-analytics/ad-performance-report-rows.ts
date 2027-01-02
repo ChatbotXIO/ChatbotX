@@ -24,6 +24,9 @@ export type SnapshotRow = AdPerformanceRow & {
   adAccountId: string
   /** The Facebook Page that runs the ad (its creative's `actor_id`, from the inventory or the lookup); null when Meta did not return it. */
   pageId: string | null
+  /** The ad's creative (its `creative.id` and `creative.name`, from the inventory or the lookup); null when Meta did not return them. */
+  creativeId: string | null
+  creativeName: string | null
 }
 
 export type Snapshot = SnapshotMeta & {
@@ -117,7 +120,7 @@ export type LookedAd = {
   /** Only read when the numbers come from stored days (which do not carry them). */
   campaign?: { id: string; name?: string }
   adset?: { id: string; name?: string }
-  creative?: { actor_id?: string }
+  creative?: { id?: string; name?: string; actor_id?: string }
 }
 
 type RowSources = {
@@ -159,6 +162,8 @@ export function rowOf(adId: string, from: RowSources): SnapshotRow {
     hadDelivery: insight !== undefined,
     adAccountId,
     pageId: inventory?.creative?.actor_id ?? looked?.creative?.actor_id ?? null,
+    creativeId: inventory?.creative?.id ?? looked?.creative?.id ?? null,
+    creativeName: inventory?.creative?.name ?? looked?.creative?.name ?? null,
     ...metricsOf(insight, conversations),
   }
 }

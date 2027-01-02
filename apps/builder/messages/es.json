@@ -4358,9 +4358,107 @@
       "trackingLinks": "Enlaces de seguimiento"
     },
     "soon": {
-      "creatives": "Una biblioteca de imágenes, vídeos y creatividades, con vista previa para cada ubicación.",
       "audiences": "Gestiona audiencias y crea audiencias similares, de sitio web y de interacción.",
       "automationRules": "Pausa anuncios o cambia presupuestos cuando una métrica supere un límite, y recibe alertas cuando un anuncio sea rechazado o se quede sin presupuesto."
+    },
+    "creatives": {
+      "hint": "Creatividades que usan ahora los anuncios de esta cuenta publicitaria, con los resultados de esos anuncios en las fechas elegidas. Las creatividades sin uso y los anuncios eliminados no aparecen.",
+      "search": "Buscar creatividades, anuncios o ID",
+      "filters": {
+        "accountPlaceholder": "Elige una cuenta publicitaria"
+      },
+      "sort": {
+        "label": "Ordenar por",
+        "linkCtr": "CTR (enlace)",
+        "closedOrders": "Pedidos cerrados",
+        "revenue": "Ingresos",
+        "ascending": "Orden ascendente. Pulsa para invertir",
+        "descending": "Orden descendente. Pulsa para invertir",
+        "noRevenue": "La ordenación por ingresos está desactivada: estas creatividades no tienen ingresos de pedidos."
+      },
+      "format": {
+        "dynamic": "Dinámica",
+        "carousel": "Carrusel",
+        "video": "Vídeo",
+        "image": "Imagen",
+        "text": "Solo texto",
+        "unknown": "Desconocido"
+      },
+      "state": {
+        "on": "Activo",
+        "off": "Desactivado",
+        "unknown": "Desconocido"
+      },
+      "assets": {
+        "images": "{count, plural, one {# imagen} other {# imágenes}}",
+        "videos": "{count, plural, one {# vídeo} other {# vídeos}}",
+        "bodies": "{count, plural, one {# texto} other {# textos}}",
+        "titles": "{count, plural, one {# titular} other {# titulares}}"
+      },
+      "card": {
+        "noImage": "Sin imagen",
+        "imageAlt": "Creatividad",
+        "ads": "{count, plural, one {# anuncio} other {# anuncios}}"
+      },
+      "fatigue": {
+        "wearingOut": "Perdiendo eficacia",
+        "title": "CTR de los últimos 7 días frente a los 7 días anteriores",
+        "detail": "{last} frente a {previous} ({lastImpressions, number} y {previousImpressions, number} impresiones). Último periodo: {lastFrom} – {lastTo}. Anterior: {previousFrom} – {previousTo}.",
+        "unknown": "Tendencia del CTR desconocida",
+        "reasons": {
+          "notCovered": "Nuestros datos diarios guardados no cubren las dos semanas de esta cuenta publicitaria.",
+          "notEnoughImpressions": "Muy pocas impresiones en una de las dos semanas.",
+          "noBaselineClicks": "La semana anterior no tuvo clics, así que no hay CTR con el que comparar.",
+          "stale": "Nuestros datos diarios guardados van con retraso, así que aún no hay veredicto.",
+          "missingMetrics": "Un día guardado no tiene clics o impresiones, así que el CTR sería incorrecto.",
+          "unknown": "No hay datos suficientes para juzgar la tendencia."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Las conversaciones no se cuentan en todo el rango.",
+        "timezoneMismatch": "Nuestros días y los de Meta se cortan en zonas horarias distintas, así que las dos cifras cubren días diferentes.",
+        "noConversations": "No hay conversaciones en este rango.",
+        "notEnoughData": "Muy pocas impresiones para clasificar esta creatividad.",
+        "notCounted": "No contado en este rango.",
+        "noValue": "Sin valor en este rango."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Datos insuficientes",
+          "body": "Sin clasificar por {sort}: menos de {count, number} impresiones en estas fechas o sin valor para esta métrica.",
+          "bodyNoValue": "Sin clasificar por {sort}: sin valor para esta métrica."
+        }
+      },
+      "notices": {
+        "stale": "No se pudo conectar con Meta. Se muestran las cifras leídas a las {time}."
+      },
+      "detailsWarning": {
+        "title": "No se pudieron cargar las imágenes y los textos de las creatividades",
+        "accountThrottled": "Meta está limitando el acceso a esta cuenta publicitaria. Se muestran las cifras; vuelve a intentarlo en unos {minutes} minutos.",
+        "appThrottled": "Meta está limitando las solicitudes. Se muestran las cifras; vuelve a intentarlo en unos {minutes} minutos.",
+        "rateLimited": "Este espacio de trabajo hizo demasiadas solicitudes. Se muestran las cifras; vuelve a intentarlo en unos minutos.",
+        "providerUnavailable": "No se pudo conectar con Meta. Se muestran las cifras; vuelve a intentarlo en breve.",
+        "reconnectRequired": "La conexión con Meta ha caducado. Vuelve a conectarla para ver imágenes y textos.",
+        "adAccountNotFound": "Meta ya no da acceso a esta cuenta publicitaria.",
+        "busy": "Otra solicitud está leyendo las creatividades de esta cuenta publicitaria. Vuelve a intentarlo en un momento."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "No hay cuentas publicitarias seleccionadas",
+          "body": "Elige las cuentas publicitarias de Meta con las que trabaja Anuncios para ver sus creatividades.",
+          "action": "Elegir cuentas publicitarias"
+        },
+        "noMatch": "Ninguna creatividad coincide con los filtros",
+        "empty": {
+          "title": "Aún no hay creatividades",
+          "body": "Los anuncios de esta cuenta publicitaria no tienen creatividades que mostrar en estas fechas."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} de {total, plural, one {# creatividad} other {# creatividades}}"
+      },
+      "summedNote": "Las cifras de una creatividad son la suma de sus anuncios en el ámbito elegido.",
+      "withoutCreativeNote": "{count, plural, one {# anuncio no tiene creatividad de Meta (gasto {spend}) y no se cuenta aquí.} other {# anuncios no tienen creatividad de Meta (gasto {spend}) y no se cuentan aquí.}}"
     },
     "connectAccounts": {
       "adAccountName": "Nombre de la cuenta publicitaria",
@@ -5013,6 +5111,8 @@
         "label": "Filtrado por",
         "clear": "Borrar"
       },
+      "creativeChip": "Creatividad: {name}",
+      "creativeChipClear": "Quitar",
       "summedAdsNote": "Con un filtro de canal o bandeja de entrada, las cifras de la red de una campaña o conjunto de anuncios son la suma de sus anuncios coincidentes, así que el alcance y la frecuencia no están disponibles.",
       "performanceMaxNote": "Las campañas Performance Max de Google ({count}) no tienen grupos de anuncios ni anuncios, así que esta pestaña suma menos que Campañas.",
       "tiktokNote": "TikTok: las campañas GMV Max no se incluyen (TikTok las informa por separado) y las compras cuentan solo compras en el sitio web.",

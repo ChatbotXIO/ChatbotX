@@ -4400,9 +4400,107 @@
       "trackingLinks": "Link theo dõi"
     },
     "soon": {
-      "creatives": "Thư viện ảnh, video và creative, xem trước theo từng vị trí hiển thị.",
       "audiences": "Quản lý tệp đối tượng, tạo tệp tương tự (lookalike), theo website và theo tương tác.",
       "automationRules": "Tự tạm dừng quảng cáo hoặc đổi ngân sách khi chỉ số vượt ngưỡng, và cảnh báo khi quảng cáo bị từ chối hoặc hết ngân sách."
+    },
+    "creatives": {
+      "hint": "Các mẫu quảng cáo mà quảng cáo của tài khoản này đang dùng, kèm kết quả của các quảng cáo đó trong khoảng ngày đã chọn. Mẫu không còn dùng và quảng cáo đã xóa không được liệt kê.",
+      "search": "Tìm mẫu quảng cáo, quảng cáo hoặc ID",
+      "filters": {
+        "accountPlaceholder": "Chọn tài khoản quảng cáo"
+      },
+      "sort": {
+        "label": "Sắp xếp theo",
+        "linkCtr": "CTR (liên kết)",
+        "closedOrders": "Đơn đã chốt",
+        "revenue": "Doanh thu",
+        "ascending": "Thứ tự: tăng dần. Bấm để đảo",
+        "descending": "Thứ tự: giảm dần. Bấm để đảo",
+        "noRevenue": "Không sắp xếp theo doanh thu được: các mẫu này chưa có doanh thu từ đơn hàng."
+      },
+      "format": {
+        "dynamic": "Dynamic",
+        "carousel": "Carousel",
+        "video": "Video",
+        "image": "Ảnh",
+        "text": "Chỉ văn bản",
+        "unknown": "Không rõ"
+      },
+      "state": {
+        "on": "Đang bật",
+        "off": "Đã tắt",
+        "unknown": "Không rõ"
+      },
+      "assets": {
+        "images": "{count, plural, one {# ảnh} other {# ảnh}}",
+        "videos": "{count, plural, one {# video} other {# video}}",
+        "bodies": "{count, plural, one {# văn bản} other {# văn bản}}",
+        "titles": "{count, plural, one {# tiêu đề} other {# tiêu đề}}"
+      },
+      "card": {
+        "noImage": "Không có ảnh",
+        "imageAlt": "Mẫu quảng cáo",
+        "ads": "{count, plural, one {# quảng cáo} other {# quảng cáo}}"
+      },
+      "fatigue": {
+        "wearingOut": "Đang giảm hiệu quả",
+        "title": "CTR 7 ngày gần nhất so với 7 ngày trước đó",
+        "detail": "{last} so với {previous} ({lastImpressions, number} và {previousImpressions, number} lượt hiển thị). Gần nhất: {lastFrom} – {lastTo}. Trước đó: {previousFrom} – {previousTo}.",
+        "unknown": "Chưa rõ xu hướng CTR",
+        "reasons": {
+          "notCovered": "Số liệu theo ngày mà ChatbotX đã lưu chưa phủ đủ hai tuần này của tài khoản quảng cáo.",
+          "notEnoughImpressions": "Một trong hai tuần có quá ít lượt hiển thị.",
+          "noBaselineClicks": "Tuần trước đó không có lượt click nên không có CTR để so sánh.",
+          "stale": "Số liệu theo ngày đã lưu đang chậm nên chưa thể kết luận.",
+          "missingMetrics": "Có ngày đã lưu thiếu lượt click hoặc lượt hiển thị nên CTR sẽ không chính xác.",
+          "unknown": "Chưa đủ dữ liệu để đánh giá xu hướng."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Hội thoại chưa được đếm cho toàn bộ khoảng ngày.",
+        "timezoneMismatch": "Ngày của ChatbotX và của Meta được tính theo múi giờ khác nhau nên hai số liệu không cùng ngày.",
+        "noConversations": "Không có hội thoại trong khoảng này.",
+        "notEnoughData": "Quá ít lượt hiển thị để xếp hạng mẫu này.",
+        "notCounted": "Chưa đếm trong khoảng này.",
+        "noValue": "Không có giá trị trong khoảng này."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Chưa đủ dữ liệu",
+          "body": "Không xếp hạng theo {sort}: dưới {count, number} lượt hiển thị trong khoảng ngày này hoặc chưa có số liệu cho chỉ số này.",
+          "bodyNoValue": "Không xếp hạng theo {sort}: chưa có số liệu cho chỉ số này."
+        }
+      },
+      "notices": {
+        "stale": "Không kết nối được Meta. Đang hiển thị số liệu đọc lúc {time}."
+      },
+      "detailsWarning": {
+        "title": "Chưa tải được ảnh và nội dung của các mẫu",
+        "accountThrottled": "Meta đang giới hạn truy cập tài khoản quảng cáo này. Số liệu vẫn hiển thị; thử lại sau khoảng {minutes} phút.",
+        "appThrottled": "Meta đang giới hạn số yêu cầu. Số liệu vẫn hiển thị; thử lại sau khoảng {minutes} phút.",
+        "rateLimited": "Workspace này đã gửi quá nhiều yêu cầu. Số liệu vẫn hiển thị; thử lại sau vài phút.",
+        "providerUnavailable": "Không kết nối được Meta. Số liệu vẫn hiển thị; hãy thử lại sau ít phút.",
+        "reconnectRequired": "Kết nối Meta đã hết hạn. Hãy kết nối lại để xem ảnh và nội dung.",
+        "adAccountNotFound": "Meta không còn cho truy cập tài khoản quảng cáo này.",
+        "busy": "Một yêu cầu khác đang đọc các mẫu của tài khoản quảng cáo này. Hãy thử lại sau giây lát."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Chưa chọn tài khoản quảng cáo nào",
+          "body": "Hãy chọn các tài khoản quảng cáo Meta mà mục Quảng cáo làm việc để xem mẫu quảng cáo của chúng.",
+          "action": "Chọn tài khoản quảng cáo"
+        },
+        "noMatch": "Không có mẫu quảng cáo nào khớp với bộ lọc",
+        "empty": {
+          "title": "Chưa có mẫu quảng cáo",
+          "body": "Quảng cáo của tài khoản này chưa có mẫu nào để hiển thị trong khoảng ngày này."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} trên {total, plural, one {# mẫu} other {# mẫu}}"
+      },
+      "summedNote": "Số liệu của một mẫu là tổng số liệu của các quảng cáo dùng mẫu đó trong phạm vi đã chọn.",
+      "withoutCreativeNote": "{count, plural, one {# quảng cáo chưa có mẫu từ Meta (chi tiêu {spend}) và không được tính ở đây.} other {# quảng cáo chưa có mẫu từ Meta (chi tiêu {spend}) và không được tính ở đây.}}"
     },
     "connectAccounts": {
       "adAccountName": "Tên tài khoản quảng cáo",
@@ -5055,6 +5153,8 @@
         "label": "Đang lọc theo",
         "clear": "Bỏ lọc"
       },
+      "creativeChip": "Mẫu quảng cáo: {name}",
+      "creativeChipClear": "Bỏ lọc",
       "summedAdsNote": "Khi lọc theo kênh hoặc hộp thư, số liệu mạng ở chiến dịch và nhóm quảng cáo là tổng các quảng cáo khớp, nên không có số người tiếp cận và tần suất.",
       "performanceMaxNote": "Chiến dịch Performance Max của Google ({count}) không có nhóm quảng cáo hay quảng cáo, nên tổng ở tab này nhỏ hơn tab Chiến dịch.",
       "tiktokNote": "TikTok: chưa gồm chiến dịch GMV Max (TikTok báo cáo riêng), và lượt mua chỉ tính trên website.",

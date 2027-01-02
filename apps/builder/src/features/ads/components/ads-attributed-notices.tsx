@@ -1,5 +1,6 @@
 "use client"
 
+import type { InsightProvenance } from "@chatbotx.io/business/ads-analytics/ad-performance-report-schema"
 import type { ReadyAdsAttributedAds } from "@chatbotx.io/business/ads-attribution/attributed-ads-schema"
 import { useLocale, useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
@@ -79,7 +80,10 @@ export function AdsAttributedInfoTip({
 export function AdsWholeDaysNotice({
   report,
 }: {
-  report: ReadyAdsAttributedAds
+  report: Pick<
+    ReadyAdsAttributedAds,
+    "effectiveRange" | "expandedToWholeDays" | "timezone"
+  >
 }) {
   const t = useTranslations()
   const locale = useLocale()
@@ -102,7 +106,7 @@ export function AdsWholeDaysNotice({
 export function AdsCountedFromNotice({
   report,
 }: {
-  report: ReadyAdsAttributedAds
+  report: Pick<ReadyAdsAttributedAds, "coverage" | "orderCoverage" | "timezone">
 }) {
   const t = useTranslations()
   const locale = useLocale()
@@ -270,13 +274,26 @@ export function AdsMetaInsightsNotice({
 }: {
   report: ReadyAdsAttributedAds
 }) {
+  const meta = report.networkCoverage.find((entry) => entry.network === "meta")
+  return meta?.insights ? (
+    <AdsInsightsDelayedNotice insights={meta.insights} />
+  ) : null
+}
+
+/** The late-numbers line of any report built from our stored daily copy: from when they are, or that the time is unknown. */
+export function AdsInsightsDelayedNotice({
+  insights,
+}: {
+  insights: Pick<InsightProvenance, "isDelayed"> & {
+    delivery: Pick<InsightProvenance["delivery"], "dataAsOf">
+  }
+}) {
   const t = useTranslations()
   const locale = useLocale()
-  const meta = report.networkCoverage.find((entry) => entry.network === "meta")
-  if (!meta?.insights?.isDelayed) {
+  if (!insights.isDelayed) {
     return null
   }
-  const updatedAt = meta.insights.delivery.dataAsOf
+  const updatedAt = insights.delivery.dataAsOf
   return (
     <p className="text-muted-foreground text-sm" role="status">
       {updatedAt === null

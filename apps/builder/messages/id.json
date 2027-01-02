@@ -4110,9 +4110,107 @@
       "trackingLinks": "Tautan pelacakan"
     },
     "soon": {
-      "creatives": "Pustaka gambar, video, dan materi kreatif, dengan pratinjau untuk setiap penempatan.",
       "audiences": "Kelola audiens dan buat audiens serupa, audiens situs web, dan audiens interaksi.",
       "automationRules": "Jeda iklan atau ubah anggaran saat sebuah metrik melewati batas, dan dapatkan peringatan saat iklan ditolak atau anggarannya habis."
+    },
+    "creatives": {
+      "hint": "Materi iklan yang dipakai iklan akun iklan ini sekarang, beserta hasil iklan tersebut pada tanggal yang dipilih. Materi yang tidak dipakai dan iklan yang dihapus tidak ditampilkan.",
+      "search": "Cari materi iklan, iklan, atau ID",
+      "filters": {
+        "accountPlaceholder": "Pilih akun iklan"
+      },
+      "sort": {
+        "label": "Urutkan berdasarkan",
+        "linkCtr": "CTR (tautan)",
+        "closedOrders": "Pesanan selesai",
+        "revenue": "Pendapatan",
+        "ascending": "Urut naik. Tekan untuk membalik",
+        "descending": "Urut turun. Tekan untuk membalik",
+        "noRevenue": "Pengurutan pendapatan nonaktif: materi iklan ini belum punya pendapatan pesanan."
+      },
+      "format": {
+        "dynamic": "Dinamis",
+        "carousel": "Carousel",
+        "video": "Video",
+        "image": "Gambar",
+        "text": "Hanya teks",
+        "unknown": "Tidak diketahui"
+      },
+      "state": {
+        "on": "Aktif",
+        "off": "Nonaktif",
+        "unknown": "Tidak diketahui"
+      },
+      "assets": {
+        "images": "{count, plural, one {# gambar} other {# gambar}}",
+        "videos": "{count, plural, one {# video} other {# video}}",
+        "bodies": "{count, plural, one {# teks} other {# teks}}",
+        "titles": "{count, plural, one {# judul} other {# judul}}"
+      },
+      "card": {
+        "noImage": "Tidak ada gambar",
+        "imageAlt": "Materi iklan",
+        "ads": "{count, plural, one {# iklan} other {# iklan}}"
+      },
+      "fatigue": {
+        "wearingOut": "Efektivitas menurun",
+        "title": "CTR 7 hari terakhir dibanding 7 hari sebelumnya",
+        "detail": "{last} dibanding {previous} ({lastImpressions, number} dan {previousImpressions, number} tayangan). Terakhir: {lastFrom} – {lastTo}. Sebelumnya: {previousFrom} – {previousTo}.",
+        "unknown": "Tren CTR belum diketahui",
+        "reasons": {
+          "notCovered": "Angka harian tersimpan kami tidak mencakup kedua minggu untuk akun iklan ini.",
+          "notEnoughImpressions": "Tayangan terlalu sedikit pada salah satu dari dua minggu.",
+          "noBaselineClicks": "Minggu sebelumnya tidak punya klik, jadi tidak ada CTR pembanding.",
+          "stale": "Angka harian tersimpan kami terlambat, jadi belum ada kesimpulan.",
+          "missingMetrics": "Ada hari tersimpan tanpa klik atau tayangan, sehingga CTR akan salah.",
+          "unknown": "Data belum cukup untuk menilai tren."
+        }
+      },
+      "missing": {
+        "partlyCounted": "Percakapan tidak dihitung untuk seluruh rentang.",
+        "timezoneMismatch": "Hari kami dan hari Meta dipotong di zona waktu berbeda, sehingga kedua angka mencakup hari yang berbeda.",
+        "noConversations": "Tidak ada percakapan pada rentang ini.",
+        "notEnoughData": "Tayangan terlalu sedikit untuk memeringkat materi iklan ini.",
+        "notCounted": "Tidak dihitung pada rentang ini.",
+        "noValue": "Tidak ada nilai pada rentang ini."
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "Data belum cukup",
+          "body": "Tidak diperingkat berdasarkan {sort}: kurang dari {count, number} tayangan pada tanggal ini atau tidak ada nilai untuk metrik ini.",
+          "bodyNoValue": "Tidak diperingkat berdasarkan {sort}: tidak ada nilai untuk metrik ini."
+        }
+      },
+      "notices": {
+        "stale": "Meta tidak dapat dijangkau. Menampilkan angka yang dibaca pada {time}."
+      },
+      "detailsWarning": {
+        "title": "Gambar dan teks materi iklan tidak dapat dimuat",
+        "accountThrottled": "Meta membatasi akses ke akun iklan ini. Angka tetap ditampilkan; coba lagi sekitar {minutes} menit lagi.",
+        "appThrottled": "Meta membatasi permintaan. Angka tetap ditampilkan; coba lagi sekitar {minutes} menit lagi.",
+        "rateLimited": "Workspace ini mengirim terlalu banyak permintaan. Angka tetap ditampilkan; coba lagi dalam beberapa menit.",
+        "providerUnavailable": "Meta tidak dapat dijangkau. Angka tetap ditampilkan; coba lagi sebentar lagi.",
+        "reconnectRequired": "Koneksi Meta telah kedaluwarsa. Hubungkan kembali untuk melihat gambar dan teks.",
+        "adAccountNotFound": "Meta tidak lagi memberi akses ke akun iklan ini.",
+        "busy": "Permintaan lain sedang membaca materi iklan akun iklan ini. Coba lagi sebentar lagi."
+      },
+      "states": {
+        "noAccounts": {
+          "title": "Belum ada akun iklan yang dipilih",
+          "body": "Pilih akun iklan Meta yang dipakai Iklan untuk melihat materi iklannya.",
+          "action": "Pilih akun iklan"
+        },
+        "noMatch": "Tidak ada materi iklan yang cocok dengan filter",
+        "empty": {
+          "title": "Belum ada materi iklan",
+          "body": "Iklan akun iklan ini tidak punya materi iklan untuk ditampilkan pada tanggal ini."
+        }
+      },
+      "pager": {
+        "range": "{from}–{to} dari {total, plural, one {# materi} other {# materi}}"
+      },
+      "summedNote": "Angka sebuah materi iklan adalah jumlah angka iklannya dalam cakupan yang dipilih.",
+      "withoutCreativeNote": "{count, plural, one {# iklan tidak punya materi dari Meta (pengeluaran {spend}) dan tidak dihitung di sini.} other {# iklan tidak punya materi dari Meta (pengeluaran {spend}) dan tidak dihitung di sini.}}"
     },
     "connectAccounts": {
       "adAccountName": "Nama Akun Iklan",
@@ -4765,6 +4863,8 @@
         "label": "Difilter berdasarkan",
         "clear": "Hapus"
       },
+      "creativeChip": "Materi iklan: {name}",
+      "creativeChipClear": "Hapus",
       "summedAdsNote": "Dengan filter kanal atau kotak masuk, angka jaringan untuk kampanye atau set iklan adalah jumlah iklan yang cocok, jadi jangkauan dan frekuensi tidak tersedia.",
       "performanceMaxNote": "Kampanye Performa Maksimal Google ({count}) tidak punya grup iklan atau iklan, jadi total tab ini lebih kecil dari Kampanye.",
       "tiktokNote": "TikTok: kampanye GMV Max tidak termasuk (TikTok melaporkannya terpisah), dan hanya pembelian di situs web yang dihitung.",

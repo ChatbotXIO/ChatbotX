@@ -5,11 +5,7 @@ import {
   REPORTING_MAX_ROWS,
 } from "../constants"
 import { rescue } from "../exception"
-import {
-  type BoundedPages,
-  fetchAllPages,
-  fetchGraphPages,
-} from "../lib/graph-pagination"
+import { type BoundedPages, fetchGraphPages } from "../lib/graph-pagination"
 import {
   facebookAdsGraphClient,
   type GraphAttemptControl,
@@ -24,8 +20,8 @@ import { adReviewFeedbackSchema, issuesInfoSchema } from "./ad-entities"
 
 const AD_FIELDS = "id,name,status,effective_status"
 const PARENT_FIELDS = "campaign{id,name},adset{id,name}"
-/** The Page that runs the ad: Ad Creative `actor_id` ("The actor ID (Page ID) of this creative"). */
-const PAGE_IDENTITY_FIELD = "creative{actor_id}"
+/** The ad's creative: its `id` and `name` (what the ads share) and `actor_id`, the Page that runs it ("The actor ID (Page ID) of this creative"). */
+const CREATIVE_IDENTITY_FIELD = "creative{id,name,actor_id}"
 
 const adSchema = z.object({
   id: z.string().trim().min(1),
@@ -36,8 +32,101 @@ const adSchema = z.object({
 
 const idNameSchema = z.object({ id: z.string(), name: z.string().optional() })
 
-/** `creative` is absent when the field was not asked for or Meta did not return it. */
-const creativeSchema = z.object({ actor_id: z.string().optional() })
+/** Side of the thumbnail Meta renders for `thumbnail_url` (pixels; it never enlarges past the source image). */
+export const CREATIVE_THUMBNAIL_SIZE = 320
+
+const CREATIVE_DETAIL_FIELDS =
+  "id,name,body,title,image_url,thumbnail_url,video_id,object_type,object_story_spec,asset_feed_spec"
+/**
+ * The creative with its content. The size modifiers go on the `creative` field
+ * itself (checked on two live accounts: as params of the edge, or as
+ * `thumbnail_url.width()`, Meta accepts them and silently keeps the default
+ * 64x64); a test pins this exact string.
+ */
+export const CREATIVE_DETAILS_FIELD = `creative.thumbnail_width(${CREATIVE_THUMBNAIL_SIZE}).thumbnail_height(${CREATIVE_THUMBNAIL_SIZE}){${CREATIVE_DETAIL_FIELDS}}`
+
+/** The creative field of an ad lookup, by what the caller wants of it. */
+const CREATIVE_FIELDS = {
+  identity: CREATIVE_IDENTITY_FIELD,
+  details: CREATIVE_DETAILS_FIELD,
+} as const
+
+const storyAttachmentSchema = z.object({
+  picture: z.string().optional(),
+  image_hash: z.string().optional(),
+  name: z.string().optional(),
+  description: z.string().optional(),
+  video_id: z.string().optional(),
+})
+
+/** What Meta's `object_story_spec` holds for the formats the page shows; the rest of the spec is not read. */
+const objectStorySpecSchema = z.object({
+  link_data: z
+    .object({
+      message: z.string().optional(),
+      name: z.string().optional(),
+      picture: z.string().optional(),
+      image_hash: z.string().optional(),
+      child_attachments: z.array(storyAttachmentSchema).optional(),
+    })
+    .optional(),
+  photo_data: z
+    .object({
+      caption: z.string().optional(),
+      url: z.string().optional(),
+      image_hash: z.string().optional(),
+    })
+    .optional(),
+  video_data: z
+    .object({
+      video_id: z.string().optional(),
+      title: z.string().optional(),
+      message: z.string().optional(),
+      image_url: z.string().optional(),
+      image_hash: z.string().optional(),
+    })
+    .optional(),
+  text_data: z.object({ message: z.string().optional() }).optional(),
+})
+
+/** A dynamic creative's assets (Meta combines them per impression). */
+const assetFeedSpecSchema = z.object({
+  images: z
+    .array(
+      z.object({ url: z.string().optional(), hash: z.string().optional() }),
+    )
+    .optional(),
+  videos: z
+    .array(
+      z.object({
+        video_id: z.string().optional(),
+        thumbnail_url: z.string().optional(),
+      }),
+    )
+    .optional(),
+  bodies: z.array(z.object({ text: z.string().optional() })).optional(),
+  titles: z.array(z.object({ text: z.string().optional() })).optional(),
+})
+
+/**
+ * `creative` is absent when the field was not asked for or Meta did not
+ * return it. A spec Meta sends in a shape we do not read is left out (the
+ * creative then shows what its other fields give), never a failed read.
+ */
+const creativeSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().optional(),
+  actor_id: z.string().optional(),
+  body: z.string().optional(),
+  title: z.string().optional(),
+  image_url: z.string().optional(),
+  thumbnail_url: z.string().optional(),
+  video_id: z.string().optional(),
+  object_type: z.string().optional(),
+  object_story_spec: objectStorySpecSchema.optional().catch(undefined),
+  asset_feed_spec: assetFeedSpecSchema.optional().catch(undefined),
+})
+export type AdCreative = z.infer<typeof creativeSchema>
 
 const adWithParentsSchema = adSchema.extend({
   campaign: idNameSchema.optional(),
@@ -109,16 +198,26 @@ export function listAdsByIds(input: {
   adIds: string[]
   /** Also read each ad's campaign and ad set (id and name): a report that has no insights row to take them from (its numbers are stored) needs them. */
   withParents?: boolean
-  /** Also read each ad's creative `actor_id` (the Page that runs it): the reporting lookups ask for it; management and status reads keep their minimal fields. */
-  withPageIdentity?: boolean
+  /** Also read each ad's creative: `identity` (`id`, `name` and `actor_id`, the Page that runs it; the reporting lookups) or `details` (`CREATIVE_DETAILS_FIELD`, its content, with `id` and `name` too; the Creatives page). Management and status reads keep their minimal fields. */
+  creative?: "identity" | "details"
   /** Asked before every request (each chunk and page); true aborts the lookup with `GraphReadStoppedError`. */
   shouldStop?: () => Promise<boolean>
+  /** Asked before every physical request (the first, each chunk, each page); a throw refuses it. Turns off the client's own retries. */
+  attempts?: GraphAttemptControl
 }): Promise<AdWithParents[]> {
-  const { accessToken, adAccountId, adIds, shouldStop, withParents } = input
+  const {
+    accessToken,
+    adAccountId,
+    adIds,
+    shouldStop,
+    attempts,
+    creative,
+    withParents,
+  } = input
   const fields = [
     AD_FIELDS,
     ...(withParents ? [PARENT_FIELDS] : []),
-    ...(input.withPageIdentity ? [PAGE_IDENTITY_FIELD] : []),
+    ...(creative ? [CREATIVE_FIELDS[creative]] : []),
   ].join(",")
   if (adIds.length === 0) {
     return Promise.resolve([])
@@ -129,7 +228,7 @@ export function listAdsByIds(input: {
     const ads: AdWithParents[] = []
     for (let i = 0; i < adIds.length; i += ID_FILTER_CHUNK) {
       const chunk = adIds.slice(i, i + ID_FILTER_CHUNK)
-      const rows = await fetchAllPages<unknown>(
+      const { data: rows } = await fetchGraphPages<unknown>(
         endpoint,
         {
           fields,
@@ -140,7 +239,7 @@ export function listAdsByIds(input: {
           limit: String(ADS_PAGE_LIMIT),
           access_token: accessToken,
         },
-        { shouldStop },
+        { shouldStop, ...(attempts ? { attempts } : {}) },
       )
       ads.push(...rows.map((row) => adWithParentsSchema.parse(row)))
     }
@@ -148,7 +247,7 @@ export function listAdsByIds(input: {
   })
 }
 
-const ACCOUNT_AD_FIELDS = `id,name,status,effective_status,issues_info,ad_review_feedback,${PARENT_FIELDS},${PAGE_IDENTITY_FIELD}`
+const ACCOUNT_AD_FIELDS = `id,name,status,effective_status,issues_info,ad_review_feedback,${PARENT_FIELDS},${CREATIVE_IDENTITY_FIELD}`
 
 const accountAdSchema = adSchema.extend({
   campaign: idNameSchema.optional(),

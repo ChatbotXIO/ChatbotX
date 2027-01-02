@@ -432,6 +432,30 @@ describe("Ads tab filters: status, ad account, counted-from notices", () => {
     })
   })
 
+  test("the export gets the creative the table is narrowed to (ad level only)", async () => {
+    mocks.exportReport.mockResolvedValue({
+      state: "ready",
+      csv: "",
+      mimeType: "text/csv",
+      fileName: "a.csv",
+    })
+    render("from=2026-12-10&to=2026-12-12&level=ad&account=act_1&creative=cr_1")
+    await waitForTable()
+    expect(mocks.getAttributedAds.mock.calls.at(-1)?.[0].creativeId).toBe(
+      "cr_1",
+    )
+
+    await act(async () => button("ads.output.download")?.click())
+
+    await vi.waitFor(() => expect(mocks.exportReport).toHaveBeenCalled())
+    expect(mocks.exportReport.mock.calls[0]?.[0]).toMatchObject({
+      tab: "attributed",
+      level: "ad",
+      adAccountId: "act_1",
+      creativeId: "cr_1",
+    })
+  })
+
   describe("ad account picker", () => {
     test("is left out when the workspace has no Meta account and none is chosen", async () => {
       mocks.listReportingAdAccounts.mockResolvedValue({
@@ -610,6 +634,113 @@ describe("Ads tab filters: status, ad account, counted-from notices", () => {
       choose("ads.time.filters.network", "tiktok")
       await vi.waitFor(() => expect(lastQuery().get("network")).toBe("tiktok"))
       await vi.waitFor(() => expect(lastQuery().get("account")).toBeNull())
+    })
+  })
+
+  describe("creative", () => {
+    const CHIP = "ads.attributed.creativeChip"
+    const chipText = () =>
+      Array.from(container.querySelectorAll("span"))
+        .map((node) => node.textContent ?? "")
+        .find((text) => text.startsWith(CHIP))
+
+    test("the URL's creative is sent as creativeId to the ads level", async () => {
+      render("from=2026-12-10&to=2026-12-12&creative=1234567")
+      await waitForTable()
+
+      expect(lastInput().creativeId).toBe("1234567")
+    })
+
+    test("no creative in the URL sends none, and an empty one reads as absent", async () => {
+      render("from=2026-12-10&to=2026-12-12&creative=")
+      await waitForTable()
+
+      expect(lastInput().creativeId).toBeUndefined()
+      expect(chipText()).toBeUndefined()
+    })
+
+    test("another level ignores the creative: it is not sent and no chip shows", async () => {
+      render("from=2026-12-10&to=2026-12-12&creative=1234567&level=campaign")
+      await waitForTable()
+
+      expect(lastInput().creativeId).toBeUndefined()
+      expect(chipText()).toBeUndefined()
+    })
+
+    test("the chip names the creative from the rows, falls back to its id, and removing it drops the filter", async () => {
+      mocks.getAttributedAds.mockResolvedValue(
+        attributedReport({
+          rows: [
+            attributedRow({ creativeId: "1234567", creativeName: "Summer" }),
+          ],
+        }),
+      )
+      render("from=2026-12-10&to=2026-12-12&creative=1234567")
+      await vi.waitFor(() =>
+        expect(chipText()).toBe(`${CHIP} {"name":"Summer"}`),
+      )
+
+      await act(async () => button("ads.attributed.creativeChipClear")?.click())
+
+      await vi.waitFor(() => expect(lastInput().creativeId).toBeUndefined())
+      await vi.waitFor(() => expect(lastQuery().get("creative")).toBeNull())
+      expect(chipText()).toBeUndefined()
+    })
+
+    test("changing the account drops the creative, which belongs to one account", async () => {
+      render("from=2026-12-10&to=2026-12-12&account=act_1&creative=1234567")
+      await waitForSelect(ACCOUNT)
+      await waitForTable()
+      expect(lastInput().creativeId).toBe("1234567")
+
+      choose(ACCOUNT, "act_2")
+
+      await vi.waitFor(() => expect(lastInput().adAccountId).toBe("act_2"))
+      expect(lastInput().creativeId).toBeUndefined()
+      await vi.waitFor(() => expect(lastQuery().get("creative")).toBeNull())
+    })
+
+    test("picking another network drops the creative; picking Meta keeps it", async () => {
+      render("from=2026-12-10&to=2026-12-12&creative=1234567")
+      await waitForTable()
+
+      choose("ads.time.filters.network", "meta")
+      await vi.waitFor(() => expect(lastQuery().get("network")).toBe("meta"))
+      expect(lastQuery().get("creative")).toBe("1234567")
+
+      choose("ads.time.filters.network", "tiktok")
+      await vi.waitFor(() => expect(lastQuery().get("network")).toBe("tiktok"))
+      await vi.waitFor(() => expect(lastQuery().get("creative")).toBeNull())
+      expect(lastInput().creativeId).toBeUndefined()
+    })
+
+    test("with no row to name it the chip shows the id", async () => {
+      mocks.getAttributedAds.mockResolvedValue(attributedReport({ rows: [] }))
+      render("from=2026-12-10&to=2026-12-12&creative=1234567")
+
+      await vi.waitFor(() =>
+        expect(chipText()).toBe(`${CHIP} {"name":"1234567"}`),
+      )
+    })
+
+    test("the creative counts as a filter and Clear filters removes it", async () => {
+      mocks.getAttributedAds.mockResolvedValue(
+        attributedReport({
+          rows: [],
+          totalCount: 0,
+          pageCount: 0,
+          statusCounts: { on: 0, off: 0, deleted: 0, unknown: 0 },
+        }),
+      )
+      render("from=2026-12-10&to=2026-12-12&creative=1234567")
+      await vi.waitFor(() =>
+        expect(button("ads.performance.clearFilters")).toBeDefined(),
+      )
+
+      await act(async () => button("ads.performance.clearFilters")?.click())
+
+      await vi.waitFor(() => expect(lastQuery().get("creative")).toBeNull())
+      expect(lastInput().creativeId).toBeUndefined()
     })
   })
 

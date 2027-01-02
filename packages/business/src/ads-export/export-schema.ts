@@ -45,6 +45,7 @@ const ATTRIBUTED_ONLY_FIELDS = [
   "status",
   "campaignId",
   "adSetId",
+  "creativeId",
   "search",
   "withConversationsOnly",
   "sortBy",
@@ -90,6 +91,7 @@ const exportQueryObject = z.object({
   status: attributed.status,
   campaignId: attributed.campaignId,
   adSetId: attributed.adSetId,
+  creativeId: attributed.creativeId,
   search: attributed.search,
   withConversationsOnly: z
     .boolean()
@@ -148,6 +150,7 @@ export const attributedReportInputOf = (input: ExportQueryObject) => ({
   phoneCountMode: input.phoneCountMode,
   campaignId: input.campaignId,
   adSetId: input.adSetId,
+  creativeId: input.creativeId,
   search: input.search,
   withConversationsOnly: input.withConversationsOnly,
   sortBy: input.sortBy,

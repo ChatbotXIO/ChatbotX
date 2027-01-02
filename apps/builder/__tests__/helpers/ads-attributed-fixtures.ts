@@ -75,6 +75,8 @@ export const attributedRow = (
   adSetId: "s1",
   adSetName: "Women 25-34",
   adAccountId: "act_9",
+  creativeId: null,
+  creativeName: null,
   unnamedAd: null,
   entityStatus: {
     status: "active",

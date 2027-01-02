@@ -71,6 +71,26 @@ vi.mock("@/features/ads/components/ads-campaigns-view", () => ({
     />
   ),
 }))
+vi.mock("@/features/ads/components/ads-creatives-view", () => ({
+  AdsCreativesView: ({
+    canManage,
+    inboxOptions,
+    workspaceId,
+    workspaceTimezone,
+  }: {
+    canManage: boolean
+    inboxOptions: { id: string }[]
+    workspaceId: string
+    workspaceTimezone: string
+  }) => (
+    <span
+      data-can-manage={String(canManage)}
+      data-creatives-view={workspaceId}
+      data-inboxes={inboxOptions.map((option) => option.id).join(",")}
+      data-timezone={workspaceTimezone}
+    />
+  ),
+}))
 vi.mock("@/features/ads/components/ads-attributed-view", () => ({
   AdsAttributedView: ({
     adsInboxOptions,
@@ -192,6 +212,8 @@ const { default: OverviewPage } = await import(
 const { default: AdsPage } = await import(
   "../src/app/space/[workspaceId]/ads/(section)/ad-performance/page"
 )
+const { default: CreativesPage, generateMetadata: creativesMetadata } =
+  await import("../src/app/space/[workspaceId]/ads/(section)/creatives/page")
 const { default: CampaignsPage } = await import(
   "../src/app/space/[workspaceId]/ads/(section)/campaigns/page"
 )
@@ -498,7 +520,6 @@ describe("Soon pages", () => {
     html(await SoonPage({ params: Promise.resolve({ ...params, slug }) }))
 
   test.each([
-    "creatives",
     "audiences",
     "automation-rules",
   ])("%s opens its page with the title and the card for a member who can read Ads", async (slug) => {
@@ -523,6 +544,12 @@ describe("Soon pages", () => {
 
     asMember({ superAdmin: true })
     mocks.hiddenFeatures.mockResolvedValueOnce(new Set(["ads.meta"]))
+    await expect(open("audiences")).rejects.toThrow("notFound")
+  })
+
+  test("creatives is no longer announced: its own static page serves it", async () => {
+    asMember({ analytics: true })
+
     await expect(open("creatives")).rejects.toThrow("notFound")
   })
 
@@ -530,6 +557,48 @@ describe("Soon pages", () => {
     asMember({ analytics: true })
 
     await expect(open("campaigns")).rejects.toThrow("notFound")
+  })
+})
+
+describe("Creatives page", () => {
+  const open = async () =>
+    html(
+      (await CreativesPage({
+        params: Promise.resolve(params),
+      })) as ReactElement,
+    )
+
+  test("the view gets every inbox of the workspace, its timezone and the manage right", async () => {
+    asMember({ ads: true }, "Asia/Tokyo")
+
+    const markup = await open()
+
+    expect(markup).toContain('data-creatives-view="1"')
+    expect(markup).toContain('data-inboxes="11,12"')
+    expect(markup).toContain('data-timezone="Asia/Tokyo"')
+    expect(markup).toContain('data-can-manage="true"')
+    expect(markup).toContain("data-error-alert")
+    expect(mocks.listAnalyticsFilterOptions).toHaveBeenCalledWith("1")
+  })
+
+  test("an analytics member reads the page without the manage right", async () => {
+    asMember({ analytics: true })
+
+    expect(await open()).toContain('data-can-manage="false"')
+  })
+
+  test("a member without ads or analytics, and ads.meta hidden, get a 404 and no inbox query runs", async () => {
+    asMember({ contacts: true })
+    await expect(open()).rejects.toThrow("notFound")
+
+    asMember({ superAdmin: true })
+    mocks.hiddenFeatures.mockResolvedValueOnce(new Set(["ads.meta"]))
+    await expect(open()).rejects.toThrow("notFound")
+    expect(mocks.listAnalyticsFilterOptions).not.toHaveBeenCalled()
+  })
+
+  test("the tab title is the page name", async () => {
+    expect(await creativesMetadata()).toEqual({ title: "ads.nav.creatives" })
   })
 })
 

@@ -4110,9 +4110,107 @@
       "trackingLinks": "トラッキングリンク"
     },
     "soon": {
-      "creatives": "画像、動画、クリエイティブのライブラリ。配置ごとのプレビュー付きです。",
       "audiences": "オーディエンスを管理し、類似、ウェブサイト、エンゲージメントのオーディエンスを作成できます。",
       "automationRules": "指標が上限を超えたら広告を停止したり予算を変更したりでき、広告が却下されたり予算が尽きたりするとアラートを受け取れます。"
+    },
+    "creatives": {
+      "hint": "このアカウントの広告が現在使っているクリエイティブと、選択した期間におけるその広告の成果です。使われていないクリエイティブと削除済みの広告は表示されません。",
+      "search": "クリエイティブ、広告、IDを検索",
+      "filters": {
+        "accountPlaceholder": "広告アカウントを選択"
+      },
+      "sort": {
+        "label": "並べ替え",
+        "linkCtr": "CTR（リンク）",
+        "closedOrders": "成約した注文",
+        "revenue": "売上",
+        "ascending": "昇順で並べ替え中。押すと反転します",
+        "descending": "降順で並べ替え中。押すと反転します",
+        "noRevenue": "売上での並べ替えは無効です。これらのクリエイティブには注文の売上がありません。"
+      },
+      "format": {
+        "dynamic": "ダイナミック",
+        "carousel": "カルーセル",
+        "video": "動画",
+        "image": "画像",
+        "text": "テキストのみ",
+        "unknown": "不明"
+      },
+      "state": {
+        "on": "オン",
+        "off": "オフ",
+        "unknown": "不明"
+      },
+      "assets": {
+        "images": "{count, plural, one {画像#件} other {画像#件}}",
+        "videos": "{count, plural, one {動画#件} other {動画#件}}",
+        "bodies": "{count, plural, one {テキスト#件} other {テキスト#件}}",
+        "titles": "{count, plural, one {見出し#件} other {見出し#件}}"
+      },
+      "card": {
+        "noImage": "画像なし",
+        "imageAlt": "クリエイティブ",
+        "ads": "{count, plural, one {広告#件} other {広告#件}}"
+      },
+      "fatigue": {
+        "wearingOut": "効果が低下中",
+        "title": "直近7日間のCTRと、その前の7日間との比較",
+        "detail": "{last} と {previous}（インプレッション {lastImpressions, number} 件と {previousImpressions, number} 件）。直近：{lastFrom}～{lastTo}。その前：{previousFrom}～{previousTo}。",
+        "unknown": "CTRの傾向は不明",
+        "reasons": {
+          "notCovered": "保存済みの日別数値が、この広告アカウントの2週間分をカバーしていません。",
+          "notEnoughImpressions": "2週間のうち一方のインプレッションが少なすぎます。",
+          "noBaselineClicks": "前の週にクリックがないため、比較できるCTRがありません。",
+          "stale": "保存済みの日別数値が遅れているため、まだ判定できません。",
+          "missingMetrics": "保存済みの日にクリックまたはインプレッションがないため、CTRが正しくなくなります。",
+          "unknown": "傾向を判断するデータが足りません。"
+        }
+      },
+      "missing": {
+        "partlyCounted": "会話は期間全体ではカウントされていません。",
+        "timezoneMismatch": "当社の日付とMetaの日付は異なるタイムゾーンで区切られるため、2つの数値は異なる日を対象にしています。",
+        "noConversations": "この期間に会話はありません。",
+        "notEnoughData": "インプレッションが少なすぎて、このクリエイティブを順位付けできません。",
+        "notCounted": "この期間はカウントされていません。",
+        "noValue": "この期間の値はありません。"
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "データ不足",
+          "body": "{sort}では順位付けされません：この期間のインプレッションが{count, number}件未満、またはこの指標の値がありません。",
+          "bodyNoValue": "{sort}では順位付けされません：この指標の値がありません。"
+        }
+      },
+      "notices": {
+        "stale": "Metaに接続できませんでした。{time}に取得した数値を表示しています。"
+      },
+      "detailsWarning": {
+        "title": "クリエイティブの画像とテキストを読み込めませんでした",
+        "accountThrottled": "Metaがこの広告アカウントへのアクセスを制限しています。数値は表示されています。約{minutes}分後にもう一度お試しください。",
+        "appThrottled": "Metaがリクエストを制限しています。数値は表示されています。約{minutes}分後にもう一度お試しください。",
+        "rateLimited": "このワークスペースのリクエストが多すぎます。数値は表示されています。数分後にもう一度お試しください。",
+        "providerUnavailable": "Metaに接続できませんでした。数値は表示されています。しばらくしてからもう一度お試しください。",
+        "reconnectRequired": "Meta連携の有効期限が切れました。画像とテキストを表示するには再接続してください。",
+        "adAccountNotFound": "Metaはこの広告アカウントへのアクセスを許可しなくなりました。",
+        "busy": "別のリクエストがこの広告アカウントのクリエイティブを読み込み中です。しばらくしてからもう一度お試しください。"
+      },
+      "states": {
+        "noAccounts": {
+          "title": "広告アカウントが選択されていません",
+          "body": "クリエイティブを表示するには、広告で使うMeta広告アカウントを選択してください。",
+          "action": "広告アカウントを選択"
+        },
+        "noMatch": "フィルターに一致するクリエイティブはありません",
+        "empty": {
+          "title": "クリエイティブはまだありません",
+          "body": "この広告アカウントの広告には、この期間に表示できるクリエイティブがありません。"
+        }
+      },
+      "pager": {
+        "range": "{total, plural, one {#件} other {#件}}中 {from}～{to}"
+      },
+      "summedNote": "クリエイティブの数値は、選択した範囲内のその広告の合計です。",
+      "withoutCreativeNote": "{count, plural, one {Metaからクリエイティブが返されない広告が#件あり（支出 {spend}）、ここではカウントされません。} other {Metaからクリエイティブが返されない広告が#件あり（支出 {spend}）、ここではカウントされません。}}"
     },
     "connectAccounts": {
       "adAccountName": "広告アカウント名",
@@ -4765,6 +4863,8 @@
         "label": "絞り込み",
         "clear": "クリア"
       },
+      "creativeChip": "クリエイティブ: {name}",
+      "creativeChipClear": "解除",
       "summedAdsNote": "チャネルや受信トレイで絞り込むと、キャンペーンや広告セットのネットワーク数値は該当する広告の合計になるため、リーチとフリークエンシーは利用できません。",
       "performanceMaxNote": "Google の P-MAX キャンペーン（{count}）には広告グループや広告がないため、このタブの合計はキャンペーンより少なくなります。",
       "tiktokNote": "TikTok：GMV Maxキャンペーンは含まれません（TikTokが別途レポート）。購入にはウェブサイトでの購入のみが含まれます。",

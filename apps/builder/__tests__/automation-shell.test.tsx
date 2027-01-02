@@ -252,7 +252,7 @@ describe("WorkspaceSectionShell on Automation", () => {
   test("names a rail item, with its Soon badge, in a tooltip", async () => {
     render({ pathname: "/space/w1/ads/overview", defaultAdsOpen: false })
     const item = panel()?.querySelector<HTMLAnchorElement>(
-      'a[href="/space/w1/ads/creatives"]',
+      'a[href="/space/w1/ads/audiences"]',
     )
     expect(item?.querySelector("span")?.classList).toContain("sr-only")
 
@@ -260,7 +260,7 @@ describe("WorkspaceSectionShell on Automation", () => {
 
     await vi.waitFor(() =>
       expect(document.body.textContent).toContain(
-        "ads.nav.creatives · ads.nav.soon",
+        "ads.nav.audiences · ads.nav.soon",
       ),
     )
   })
@@ -303,8 +303,12 @@ describe("WorkspaceSectionShell on Automation", () => {
       "ads.nav.adPerformance",
     )
     expect(
+      panel()?.querySelector('a[href="/space/w1/ads/audiences"]')?.textContent,
+    ).toBe("ads.nav.audiencesads.nav.soon")
+    // Creatives is a page of its own now: no Soon badge.
+    expect(
       panel()?.querySelector('a[href="/space/w1/ads/creatives"]')?.textContent,
-    ).toBe("ads.nav.creativesads.nav.soon")
+    ).toBe("ads.nav.creatives")
     expect(phoneRow()?.querySelectorAll("a")).toHaveLength(11)
   })
 

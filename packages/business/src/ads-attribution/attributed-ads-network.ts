@@ -49,6 +49,9 @@ export type MetaAd = {
   adSetName: string | null
   /** The Facebook Page that runs the ad; null when Meta did not return it. */
   pageId: string | null
+  /** The ad's creative (Meta `creative.id` and `creative.name`); null when Meta did not return them. */
+  creativeId: string | null
+  creativeName: string | null
   /** The ad's status and whether it delivered in the range: what `isListedRow` judges. */
   status: AdsNetworkRow["status"]
   hadDelivery: boolean
@@ -62,6 +65,8 @@ export type NetworkData = {
   metaAds: MetaAd[]
   /** Meta's rows of the report's level, with Meta's own numbers at that level. */
   metaRows: AdsNetworkRow[]
+  /** The reporting sources the Meta read resolved; absent when Meta was not read or the read failed. */
+  metaSources?: ReportingSources
   /** Google's rows of the report's level (ad set = ad group), with Google's own numbers at that level. */
   googleRows: GoogleNetworkRow[]
   /** Google's ads, read only for a campaign or ad group report narrowed by a channel or inboxes: the rows sum the matching ones. */
@@ -298,8 +303,9 @@ async function readMeta(
   days: WholeLocalDays,
   level: AdsLevel,
   isNarrowed: boolean,
+  adAccountId: string | undefined,
 ): Promise<{
-  value: Pick<NetworkData, "metaAds" | "metaRows">
+  value: Pick<NetworkData, "metaAds" | "metaRows" | "metaSources">
   coverage: Coverage
 }> {
   const read = await ADS_REPORTING_ADAPTERS.meta.readLevel({
@@ -308,6 +314,7 @@ async function readMeta(
     to: days.lastDay,
     level,
     withLevelInsights: !isNarrowed,
+    ...(adAccountId === undefined ? {} : { adAccountId }),
   })
   if ("failure" in read) {
     return {
@@ -332,6 +339,8 @@ async function readMeta(
         adSetId: row.adSetId,
         adSetName: row.adSetName,
         pageId: row.pageId,
+        creativeId: row.creativeId,
+        creativeName: row.creativeName,
         status: row.status,
         hadDelivery: row.hadDelivery,
         currency: ads.snapshot.currency,
@@ -342,7 +351,7 @@ async function readMeta(
   }
   const isSummed = isNarrowed && level !== "ad"
   return {
-    value: { metaAds, metaRows },
+    value: { metaAds, metaRows, metaSources: read.sources },
     coverage: metaCoverageOf(
       read.groups,
       read.sources,
@@ -552,6 +561,8 @@ export async function readNetworkData(input: {
   isNarrowed: boolean
   /** The workspace timezone: the days of tracking-link cost entries. */
   timezone: string
+  /** Meta only: read just this ad account (the others are never read). */
+  adAccountId?: string
 }): Promise<NetworkData> {
   const { workspaceId, days, level, isNarrowed } = input
   const wants = (network: ContactActivityAdProvider): boolean =>
@@ -561,7 +572,8 @@ export async function readNetworkData(input: {
       ? readSafely(
           "meta",
           workspaceId,
-          () => readMeta(workspaceId, days, level, isNarrowed),
+          () =>
+            readMeta(workspaceId, days, level, isNarrowed, input.adAccountId),
           { metaAds: [], metaRows: [] },
         )
       : null,
@@ -592,6 +604,7 @@ export async function readNetworkData(input: {
   return {
     metaAds: meta?.value.metaAds ?? [],
     metaRows: meta?.value.metaRows ?? [],
+    metaSources: meta?.value.metaSources,
     googleRows: google?.value.googleRows ?? [],
     googleAds: google?.value.googleAds ?? [],
     ...(tiktok?.value ?? NO_TIKTOK),

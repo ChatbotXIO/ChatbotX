@@ -572,18 +572,32 @@ const readyReportSchema = z.object({
 })
 
 /** Every outcome besides `ready`: normal results an agent branches on. */
+export const notConnectedReportSchema = z.object({
+  state: z.literal("notConnected"),
+})
+export const reconnectRequiredReportSchema = z.object({
+  state: z.literal("reconnectRequired"),
+})
+export const adAccountNotFoundReportSchema = z.object({
+  state: z.literal("adAccountNotFound"),
+})
+const tooLargeReportSchema = z.object({
+  state: z.literal("tooLarge"),
+  reason: tooLargeReasonSchema,
+})
+export const unavailableReportSchema = z.object({
+  state: z.literal("unavailable"),
+  reason: unavailableReasonSchema.describe(
+    "`rateLimited`: this workspace built too many reports in the last minute.",
+  ),
+  retryAfterSeconds: z.number().optional(),
+})
 export const reportFailureSchemas = [
-  z.object({ state: z.literal("notConnected") }),
-  z.object({ state: z.literal("reconnectRequired") }),
-  z.object({ state: z.literal("adAccountNotFound") }),
-  z.object({ state: z.literal("tooLarge"), reason: tooLargeReasonSchema }),
-  z.object({
-    state: z.literal("unavailable"),
-    reason: unavailableReasonSchema.describe(
-      "`rateLimited`: this workspace built too many reports in the last minute.",
-    ),
-    retryAfterSeconds: z.number().optional(),
-  }),
+  notConnectedReportSchema,
+  reconnectRequiredReportSchema,
+  adAccountNotFoundReportSchema,
+  tooLargeReportSchema,
+  unavailableReportSchema,
 ] as const
 
 export const adPerformanceReportSchema = z.discriminatedUnion("state", [

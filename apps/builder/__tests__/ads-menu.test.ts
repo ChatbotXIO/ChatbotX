@@ -25,8 +25,9 @@ const BUILT = [
   "click-to-message",
   "leads",
   "tracking-links",
+  "creatives",
 ]
-const SOON = ["creatives", "audiences", "automation-rules"]
+const SOON = ["audiences", "automation-rules"]
 
 describe("buildAdsMenu", () => {
   test("a super admin sees every page and the announced ones in their groups", () => {
@@ -58,11 +59,7 @@ describe("buildAdsMenu", () => {
 
     expect(
       items.filter((item) => item.soon).map((item) => item.labelKey),
-    ).toEqual([
-      "ads.nav.creatives",
-      "ads.nav.audiences",
-      "ads.nav.automationRules",
-    ])
+    ).toEqual(["ads.nav.audiences", "ads.nav.automationRules"])
   })
 
   test("a member with ads sees every page", () => {
@@ -154,6 +151,21 @@ describe("buildAdsMenu", () => {
       "tracking-links",
       "connections",
     ])
+  })
+
+  test("Creatives is a built page of the Meta report pages: read access and ads.meta", () => {
+    const item = (
+      permissions: WorkspaceMemberPermissions,
+      hidden: HiddenFeature[] = [],
+    ) =>
+      buildAdsMenu("w1", permissions, new Set(hidden))
+        .groups.flatMap((group) => group.items)
+        .find((entry) => entry.url === "/space/w1/ads/creatives")
+
+    expect(item(only({ analytics: true }))?.soon).toBe(false)
+    expect(item(only({ ads: true }))?.labelKey).toBe("ads.nav.creatives")
+    expect(item(only({ ads: true }), ["ads.meta"])).toBeUndefined()
+    expect(item(NONE)).toBeUndefined()
   })
 
   test("hiding ads.google drops Conversions but keeps the announced pages", () => {

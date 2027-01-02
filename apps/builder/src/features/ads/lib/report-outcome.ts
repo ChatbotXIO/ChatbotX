@@ -92,7 +92,9 @@ export function reportOf(
 }
 
 /** What the ad accounts alone already say: nothing to read, or nothing usable. Null while they can still be read. */
-function blockOfAccounts(accounts: ReportingAdAccounts): AdsReportBlock | null {
+export function blockOfAccounts(
+  accounts: ReportingAdAccounts,
+): AdsReportBlock | null {
   if (accounts.data.length > 0) {
     return null
   }

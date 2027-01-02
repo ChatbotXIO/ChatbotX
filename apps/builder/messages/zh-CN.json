@@ -326,9 +326,107 @@
       "trackingLinks": "跟踪链接"
     },
     "soon": {
-      "creatives": "图片、视频和广告素材库，可按展示位置预览。",
       "audiences": "管理受众，并创建 lookalike 受众、网站受众和互动受众。",
       "automationRules": "当指标超过上限时暂停广告或调整预算，并在广告被拒或预算用尽时收到提醒。"
+    },
+    "creatives": {
+      "hint": "此广告账户的广告当前使用的素材，以及这些广告在所选日期内的成效。未使用的素材和已删除的广告不会列出。",
+      "search": "搜索素材、广告或 ID",
+      "filters": {
+        "accountPlaceholder": "选择广告账户"
+      },
+      "sort": {
+        "label": "排序方式",
+        "linkCtr": "CTR（链接）",
+        "closedOrders": "已成交订单",
+        "revenue": "收入",
+        "ascending": "当前为升序。点击反转",
+        "descending": "当前为降序。点击反转",
+        "noRevenue": "收入排序已关闭：这些素材没有订单收入。"
+      },
+      "format": {
+        "dynamic": "动态",
+        "carousel": "轮播",
+        "video": "视频",
+        "image": "图片",
+        "text": "仅文字",
+        "unknown": "未知"
+      },
+      "state": {
+        "on": "开启",
+        "off": "关闭",
+        "unknown": "未知"
+      },
+      "assets": {
+        "images": "{count, plural, one {# 张图片} other {# 张图片}}",
+        "videos": "{count, plural, one {# 个视频} other {# 个视频}}",
+        "bodies": "{count, plural, one {# 段文字} other {# 段文字}}",
+        "titles": "{count, plural, one {# 个标题} other {# 个标题}}"
+      },
+      "card": {
+        "noImage": "无图片",
+        "imageAlt": "素材",
+        "ads": "{count, plural, one {# 条广告} other {# 条广告}}"
+      },
+      "fatigue": {
+        "wearingOut": "效果下降中",
+        "title": "最近 7 天的 CTR 与之前 7 天的对比",
+        "detail": "{last} 对比 {previous}（{lastImpressions, number} 次和 {previousImpressions, number} 次展示）。最近：{lastFrom} – {lastTo}。之前：{previousFrom} – {previousTo}。",
+        "unknown": "CTR 趋势未知",
+        "reasons": {
+          "notCovered": "我们保存的每日数据未覆盖此广告账户的这两周。",
+          "notEnoughImpressions": "两周中有一周的展示次数过少。",
+          "noBaselineClicks": "前一周没有点击，因此没有可比较的 CTR。",
+          "stale": "我们保存的每日数据有延迟，暂时无法判断。",
+          "missingMetrics": "某个已保存的日期缺少点击或展示数据，CTR 会不准确。",
+          "unknown": "数据不足，无法判断趋势。"
+        }
+      },
+      "missing": {
+        "partlyCounted": "对话并未计入整个时间范围。",
+        "timezoneMismatch": "我们的日期与 Meta 的日期按不同时区划分，因此两个数字对应的日期不同。",
+        "noConversations": "此时间范围内没有对话。",
+        "notEnoughData": "展示次数过少，无法为此素材排名。",
+        "notCounted": "此时间范围内未计入。",
+        "noValue": "此时间范围内没有数值。"
+      },
+      "groups": {
+        "notEnoughData": {
+          "title": "数据不足",
+          "body": "不按{sort}排名：在这些日期内展示次数少于 {count, number}，或此指标没有数值。",
+          "bodyNoValue": "不按{sort}排名：此指标没有数值。"
+        }
+      },
+      "notices": {
+        "stale": "无法连接 Meta。显示的是 {time} 读取的数据。"
+      },
+      "detailsWarning": {
+        "title": "无法加载素材的图片和文字",
+        "accountThrottled": "Meta 正在限制对此广告账户的访问。数据仍会显示；请在约 {minutes} 分钟后重试。",
+        "appThrottled": "Meta 正在限制请求。数据仍会显示；请在约 {minutes} 分钟后重试。",
+        "rateLimited": "此工作区发出的请求过多。数据仍会显示；请几分钟后重试。",
+        "providerUnavailable": "无法连接 Meta。数据仍会显示；请稍后重试。",
+        "reconnectRequired": "Meta 连接已过期。请重新连接以查看图片和文字。",
+        "adAccountNotFound": "Meta 不再允许访问此广告账户。",
+        "busy": "另一个请求正在读取此广告账户的素材。请稍后重试。"
+      },
+      "states": {
+        "noAccounts": {
+          "title": "未选择广告账户",
+          "body": "请选择广告所使用的 Meta 广告账户，以查看其素材。",
+          "action": "选择广告账户"
+        },
+        "noMatch": "没有符合筛选条件的素材",
+        "empty": {
+          "title": "暂无素材",
+          "body": "此广告账户的广告在这些日期内没有可显示的素材。"
+        }
+      },
+      "pager": {
+        "range": "第 {from}–{to} 个，共 {total, plural, one {# 个素材} other {# 个素材}}"
+      },
+      "summedNote": "素材的数据是其广告在所选范围内的数据之和。",
+      "withoutCreativeNote": "{count, plural, one {有 # 条广告没有来自 Meta 的素材（花费 {spend}），不计入此处。} other {有 # 条广告没有来自 Meta 的素材（花费 {spend}），不计入此处。}}"
     },
     "conversionEvents": {
       "dedupeNote": "每个会话对每条规则每天最多发送 1 个事件。",
@@ -914,6 +1012,8 @@
         "label": "筛选条件",
         "clear": "清除"
       },
+      "creativeChip": "广告素材：{name}",
+      "creativeChipClear": "移除",
       "summedAdsNote": "按渠道或收件箱筛选时，广告系列或广告组的网络数字是其匹配广告的合计，因此无法显示覆盖人数和频次。",
       "performanceMaxNote": "Google 的效果最大化广告系列（{count}）没有广告组或广告，所以此标签页的合计小于“广告系列”。",
       "tiktokNote": "TikTok：不包括 GMV Max 广告系列（TikTok 单独报告），购买只统计网站购买。",

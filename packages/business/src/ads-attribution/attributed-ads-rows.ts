@@ -150,6 +150,9 @@ export type RowDraft = AttributedRowKey & {
   campaignName: string | null
   adSetName: string | null
   adAccountId: string | null
+  /** `level: ad`, Meta: the ad's creative (from the ad snapshot); null elsewhere. */
+  creativeId: string | null
+  creativeName: string | null
   unnamedAd: AttributedAdsRow["unnamedAd"]
   /** Listed when the report is narrowed: some fact of the range is credited to it, or it runs from the selected Page (`scopedAds`). */
   isInScope: boolean
@@ -624,6 +627,8 @@ export function buildRowDrafts(input: {
       campaignName: null,
       adSetName: null,
       adAccountId: null,
+      creativeId: null,
+      creativeName: null,
       unnamedAd: null,
       isInScope: false,
       conversations: 0,
@@ -829,10 +834,20 @@ function fillNetworkData(input: {
   )
   const names = parentNamesOf(network)
   const accountOfParents = parentAccountsOf(network)
+  const creativeByAdId =
+    level === "ad"
+      ? new Map(network.metaAds.map((ad) => [ad.adId, ad]))
+      : undefined
   for (const draft of drafts.values()) {
     if (draft.network === null) {
       continue
     }
+    const creativeAd =
+      draft.network === "meta" && draft.adKey !== null
+        ? creativeByAdId?.get(draft.adKey)
+        : undefined
+    draft.creativeId = creativeAd?.creativeId ?? null
+    draft.creativeName = creativeAd?.creativeName ?? null
     const native = nativeByKey.get(draft.key)
     draft.name = native?.name ?? null
     // A tracking link has no ad account.
@@ -914,6 +929,8 @@ export function toRow(
     adSetId: draft.shownAdSetId,
     adSetName: draft.adSetName,
     adAccountId: draft.adAccountId,
+    creativeId: draft.creativeId,
+    creativeName: draft.creativeName,
     unnamedAd: draft.unnamedAd,
     entityStatus: draft.entityStatus,
     conversations: counted.conversations ? draft.conversations : null,
@@ -938,7 +955,7 @@ export function matchingRows(
   rows: readonly AttributedAdsRow[],
   input: Pick<
     ParsedAdsAttributedAdsInput,
-    | "adAccountId"
+    | "creativeId"
     | "campaignId"
     | "adSetId"
     | "search"
@@ -950,8 +967,7 @@ export function matchingRows(
   const status = input.status ?? "all"
   return rows.filter(
     (row) =>
-      (input.adAccountId === undefined ||
-        row.adAccountId === input.adAccountId) &&
+      (input.creativeId === undefined || row.creativeId === input.creativeId) &&
       (input.campaignId === undefined || row.campaignId === input.campaignId) &&
       (input.adSetId === undefined || row.adSetId === input.adSetId) &&
       matchesStatus(row, status) &&

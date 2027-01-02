@@ -8,7 +8,11 @@ import {
   metaMajorToMinor,
   metaMinorToMajor,
 } from "../src/apis/ad-entities"
-import { listAccountAds, listAdsByIds } from "../src/apis/ads"
+import {
+  CREATIVE_DETAILS_FIELD,
+  listAccountAds,
+  listAdsByIds,
+} from "../src/apis/ads"
 import {
   getAccountInsights,
   getAdInsights,
@@ -472,7 +476,7 @@ describe("listAccountAds", () => {
               ad_review_feedback: { global: { Policy: "Why" } },
               campaign: { id: "c", name: "C" },
               adset: { id: "s" },
-              creative: { actor_id: "page-1" },
+              creative: { id: "cr-1", name: "Summer", actor_id: "page-1" },
             },
             { id: "ad2", name: "B" },
           ],
@@ -491,7 +495,7 @@ describe("listAccountAds", () => {
       ),
     )
     expect(fields).toBe(
-      "id,name,status,effective_status,issues_info,ad_review_feedback,campaign{id,name},adset{id,name},creative{actor_id}",
+      "id,name,status,effective_status,issues_info,ad_review_feedback,campaign{id,name},adset{id,name},creative{id,name,actor_id}",
     )
     expect(data[0]).toMatchObject({
       status: "ACTIVE",
@@ -499,7 +503,7 @@ describe("listAccountAds", () => {
       adset: { id: "s" },
       issues_info: [],
       ad_review_feedback: [{ policy: "Policy", message: "Why" }],
-      creative: { actor_id: "page-1" },
+      creative: { id: "cr-1", name: "Summer", actor_id: "page-1" },
     })
     expect(data[1]?.creative).toBeUndefined()
     expect(truncated).toBe(false)
@@ -522,7 +526,11 @@ describe("listAdsByIds", () => {
         seen.ids = JSON.parse(params.get("filtering") ?? "[]")[0]?.value ?? []
         return HttpResponse.json({
           data: [
-            { id: "1", name: "A", creative: { actor_id: "page-1" } },
+            {
+              id: "1",
+              name: "A",
+              creative: { id: "cr-1", name: "Summer", actor_id: "page-1" },
+            },
             { id: "2", name: "B" },
           ],
         })
@@ -544,13 +552,13 @@ describe("listAdsByIds", () => {
     ],
     [
       "the Page identity for a report",
-      { withPageIdentity: true },
-      "id,name,status,effective_status,creative{actor_id}",
+      { creative: "identity" as const },
+      "id,name,status,effective_status,creative{id,name,actor_id}",
     ],
     [
       "parents and the Page identity",
-      { withParents: true, withPageIdentity: true },
-      "id,name,status,effective_status,campaign{id,name},adset{id,name},creative{actor_id}",
+      { withParents: true, creative: "identity" as const },
+      "id,name,status,effective_status,campaign{id,name},adset{id,name},creative{id,name,actor_id}",
     ],
   ])("requests %s", async (_name, options, fields) => {
     const seen = captureRequest()
@@ -571,13 +579,106 @@ describe("listAdsByIds", () => {
     expect(seen.ids).toEqual(["1", "2"])
   })
 
-  test("parses the creative's Page when present and leaves it absent otherwise", async () => {
+  test("parses the creative's id, name and Page when present and leaves it absent otherwise", async () => {
     captureRequest()
 
-    const ads = await listAdsByIds({ ...lookup, withPageIdentity: true })
+    const ads = await listAdsByIds({ ...lookup, creative: "identity" })
 
-    expect(ads[0]?.creative).toEqual({ actor_id: "page-1" })
+    expect(ads[0]?.creative).toEqual({
+      id: "cr-1",
+      name: "Summer",
+      actor_id: "page-1",
+    })
     expect(ads[1]?.creative).toBeUndefined()
+  })
+
+  test("asks for the creative's content with the thumbnail size on the creative field itself, in this exact form", async () => {
+    const seen = captureRequest()
+
+    await listAdsByIds({ ...lookup, creative: "details" })
+
+    // Meta accepts a thumbnail size as params of the edge or as `thumbnail_url.width()` and silently ignores both:
+    // only the modifiers on `creative` change the image, so the string is pinned.
+    expect(seen.fields).toBe(
+      "id,name,status,effective_status,creative.thumbnail_width(320).thumbnail_height(320){id,name,body,title,image_url,thumbnail_url,video_id,object_type,object_story_spec,asset_feed_spec}",
+    )
+    expect(CREATIVE_DETAILS_FIELD).toContain("thumbnail_width(320)")
+  })
+
+  test("parses a creative's content and drops a spec in a shape it does not read instead of failing the lookup", async () => {
+    server.use(
+      http.get(`${BASE}/act_9/ads`, () =>
+        HttpResponse.json({
+          data: [
+            {
+              id: "1",
+              creative: {
+                id: "cr-1",
+                body: "Hello",
+                thumbnail_url: "https://cdn/t.jpg",
+                object_type: "SHARE",
+                object_story_spec: {
+                  link_data: {
+                    message: "Story",
+                    picture: "https://cdn/p.jpg",
+                    child_attachments: [{ picture: "https://cdn/c.jpg" }],
+                  },
+                },
+                asset_feed_spec: { bodies: [{ text: "A" }] },
+              },
+            },
+            {
+              id: "2",
+              creative: {
+                id: "cr-2",
+                object_story_spec: "not an object",
+                asset_feed_spec: [1],
+              },
+            },
+          ],
+        }),
+      ),
+    )
+
+    const ads = await listAdsByIds({ ...lookup, creative: "details" })
+
+    expect(ads[0]?.creative).toMatchObject({
+      body: "Hello",
+      thumbnail_url: "https://cdn/t.jpg",
+      object_story_spec: { link_data: { message: "Story" } },
+      asset_feed_spec: { bodies: [{ text: "A" }] },
+    })
+    expect(ads[1]?.creative).toEqual({ id: "cr-2" })
+  })
+
+  test("announces every physical request to the attempt control (each id chunk) and stops when it refuses", async () => {
+    let calls = 0
+    server.use(
+      http.get(`${BASE}/act_9/ads`, () => {
+        calls++
+        return HttpResponse.json({ data: [] })
+      }),
+    )
+    const adIds = Array.from({ length: 120 }, (_, i) => String(i + 1))
+    let announced = 0
+    const onAttempt = () => {
+      announced++
+      return announced === 3
+        ? Promise.reject(new Error("refused"))
+        : Promise.resolve()
+    }
+
+    await expect(
+      listAdsByIds({
+        ...lookup,
+        adIds,
+        attempts: { onAttempt, retryTransient: false },
+      }),
+    ).rejects.toThrow()
+
+    // 120 ids are three chunks of 50: the third request is refused before it is sent.
+    expect(announced).toBe(3)
+    expect(calls).toBe(2)
   })
 
   test("returns fewer ads than asked when Meta leaves a deleted one out", async () => {

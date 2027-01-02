@@ -218,6 +218,42 @@ describe("Page identity and cache versions", () => {
     })
   })
 
+  test("every row carries the id and name of its creative: the inventory's, else the lookup's, else null", async () => {
+    mocks.inventory.mockResolvedValue({
+      data: [
+        adRow("1", { creative: { id: "cr-inv", name: "Inventory creative" } }),
+        adRow("2"),
+      ],
+      truncated: false,
+    })
+    mocks.adInsights.mockResolvedValue({
+      data: [insightRow("1"), insightRow("3"), insightRow("4")],
+      truncated: false,
+    })
+    mocks.lookup.mockResolvedValue([
+      { id: "3", name: "Old", creative: { id: "cr-look", name: "Looked" } },
+      { id: "4", name: "No creative" },
+    ])
+
+    const report = await ready({ perPage: 100 })
+
+    const creativeOf = Object.fromEntries(
+      report.rows.map((row) => [
+        row.adId,
+        [
+          (row as { creativeId?: unknown }).creativeId,
+          (row as { creativeName?: unknown }).creativeName,
+        ],
+      ]),
+    )
+    expect(creativeOf).toEqual({
+      "1": ["cr-inv", "Inventory creative"],
+      "2": [null, null],
+      "3": ["cr-look", "Looked"],
+      "4": [null, null],
+    })
+  })
+
   test("the status lookup asks for the Page identity; a lookup that returns fewer ads than asked still builds every row", async () => {
     mocks.inventory.mockResolvedValue({ data: [adRow("1")], truncated: false })
     mocks.adInsights.mockResolvedValue({
@@ -241,7 +277,7 @@ describe("Page identity and cache versions", () => {
 
     expect(mocks.lookup.mock.calls[0][0]).toMatchObject({
       adIds: expect.arrayContaining(["gone", "kept"]),
-      withPageIdentity: true,
+      creative: "identity",
     })
     expect(report.rows.map((row) => row.adId).sort()).toEqual([
       "1",
@@ -269,7 +305,7 @@ describe("Page identity and cache versions", () => {
     )
     expect(inventoryKeys).toHaveLength(1)
     expect(
-      inventoryKeys[0]?.startsWith("ads:report:inventory:v2:1:act_1:"),
+      inventoryKeys[0]?.startsWith("ads:report:inventory:v3:1:act_1:"),
     ).toBe(true)
   })
 
@@ -292,8 +328,8 @@ describe("Page identity and cache versions", () => {
     ) as unknown[]
     // `reportKeyHash`: the fields version is the ninth part of the key.
     const versionAt = 8
-    expect(payload[versionAt]).toBe(9)
-    const oldHash = `hash:${JSON.stringify(payload.map((part, at) => (at === versionAt ? 8 : part)))}`
+    expect(payload[versionAt]).toBe(10)
+    const oldHash = `hash:${JSON.stringify(payload.map((part, at) => (at === versionAt ? 9 : part)))}`
     const oldSnapshot = {
       ...envelope.snapshot,
       id: "old-snapshot",
