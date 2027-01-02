@@ -14,6 +14,7 @@ import {
   readPaymentRequestField,
   type SendWaTemplateMessageStepSchema,
   type TemplateComponent,
+  type WaTemplateButtonParam,
 } from "@chatbotx.io/flow-config"
 import {
   contactVariableService,
@@ -94,8 +95,15 @@ export async function replaceWhatsappTemplateVariables(props: {
   }
 
   if (templateParams.button) {
+    // A stored broadcast can hold null holes: drop them, with every entry's
+    // position written as its `index` so none of them moves.
+    const storedButtons: Array<WaTemplateButtonParam | null> =
+      templateParams.button
+    const buttons = storedButtons.flatMap((param, position) =>
+      param ? [{ ...param, index: param.index ?? position }] : [],
+    )
     replacedParams.button = await Promise.all(
-      templateParams.button.map(async (param) => ({
+      buttons.map(async (param) => ({
         ...param,
         text: await contactVariableService.replaceAll({
           text: param.text || "",

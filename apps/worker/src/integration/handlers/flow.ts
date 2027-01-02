@@ -26,7 +26,6 @@ import {
   type FlowNode,
   findWhatsappFlowStepByButtonId,
   flowActionTargetTypes,
-  flowEventTypeSchema,
   isQuickReplyCarrierStep,
   type MetadataPayload,
   resolveFlowActionTarget,
@@ -62,6 +61,7 @@ import {
   isDurableFlowExecutionKey,
   mintRandomFlowExecutionKey,
 } from "../flow-execution-key"
+import { emitButtonClick } from "./button-click"
 import {
   type ContinuationChain,
   createContinuationChain,
@@ -1239,11 +1239,13 @@ async function tryRunRichButtonFallback(props: {
 const flowActionHandlers = {
   postback: {
     name: "runFlowPostback",
+    clickType: "button",
     triggerType: "contact_postback",
     failedTriggerType: "contact_postback_failed",
   },
   quickReply: {
     name: "runFlowQuickReply",
+    clickType: "quick_reply",
     triggerType: "contact_quick_reply",
     failedTriggerType: "contact_quick_reply_failed",
   },
@@ -1324,7 +1326,20 @@ async function runFlowAction(
   )
 
   const { buttonId } = parsedAction
+  // A tap that names its send is credited to it even when no flow can answer.
+  // The flow statistics of the same tap need a node and are written only by
+  // the resolved path below.
+  const click = {
+    webhookType: data.webhookType,
+    conversation,
+    contactInbox,
+    clickType: handler.clickType,
+    source: parsedAction,
+    flowId: parsedAction.flowId,
+    buttonId,
+  }
   if (!buttonId) {
+    await emitButtonClick(click)
     // A bare flow-ID payload (Messenger ad) can point at a since-deleted or
     // unpublished flow. Resolve it first so a missing flow is a graceful skip
     // rather than a thrown job that retries and dead-letters to no effect.
@@ -1392,6 +1407,7 @@ async function runFlowAction(
     flowVersion = resolved.flowVersion
   } catch (error) {
     if (error instanceof SdkException) {
+      await emitButtonClick(click)
       logger.warn(
         {
           ...createFlowActionWarningContext(data),
@@ -1412,6 +1428,7 @@ async function runFlowAction(
   // reply, so the flow decides — and drives the target type from here on.
   const target = resolveFlowActionTarget(nodes, buttonId)
   if (!target) {
+    await emitButtonClick(click)
     logger.warn(
       {
         ...createFlowActionWarningContext(data),
@@ -1443,27 +1460,11 @@ async function runFlowAction(
     }
   }
 
-  if (data.webhookType !== IntegrationJobAction.messageStatus) {
-    await emit(flowEventTypeSchema.enum["flow:clicked"], {
-      nodeId: targetNodeId,
-      context: {
-        workspaceId: conversation.workspaceId,
-        contactId: conversation.contactId,
-        conversationId: conversation.id,
-        channel: contactInbox.channel,
-        contactInboxId: contactInbox.id,
-      },
-      action: {
-        flowId: parsedAction.flowId,
-        buttonId,
-        broadcastId: parsedAction.broadcastId,
-        sequenceStepId: parsedAction.sequenceStepId ?? "",
-        commentAutomationId: parsedAction.commentAutomationId,
-        clickType: flowActionClickTypes[target.targetType],
-      },
-      occurredAt: new Date(),
-    })
-  }
+  await emitButtonClick({
+    ...click,
+    nodeId: targetNodeId,
+    clickType: flowActionClickTypes[target.targetType],
+  })
 
   const startTime = Date.now()
   try {

@@ -178,13 +178,14 @@ export class FlowAnalyticsService {
 
     const items: FlowNodeStatItem[] = flowPayloads
       .map((p) => {
-        const analyticsId = analyticsMap.get(p.action?.flowId ?? "")
+        const { flowId = "" } = p.action
+        const analyticsId = analyticsMap.get(flowId)
         if (!analyticsId) {
           return null
         }
         return {
           workspaceId: p.context.workspaceId,
-          flowId: p.action.flowId,
+          flowId,
           analyticsId,
           nodeId: p.nodeId ?? "",
           contactId: p.context.contactId,

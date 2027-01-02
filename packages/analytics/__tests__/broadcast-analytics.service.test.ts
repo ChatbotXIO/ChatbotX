@@ -1,6 +1,7 @@
-import type {
-  MessageFailedPayload,
-  MessageSeenPayload,
+import {
+  clickedPayloadSchema,
+  type MessageFailedPayload,
+  type MessageSeenPayload,
 } from "@chatbotx.io/flow-config"
 import { beforeEach, describe, expect, test, vi } from "vitest"
 
@@ -8,6 +9,7 @@ const getUnreadBroadcastsWithWorkspace = vi.fn()
 const getUnreadBroadcastsForContactInboxes = vi.fn()
 const updateOccurredAtBulk = vi.fn()
 const updateFailedBulk = vi.fn()
+const updateClickedBulk = vi.fn()
 
 vi.mock("@chatbotx.io/database/partials", () => ({
   channelTypes: { enum: { whatsapp: "whatsapp" } },
@@ -21,7 +23,7 @@ vi.mock("../src/repositories/postgres", () => ({
     getStats: vi.fn(),
     getUnreadBroadcastsForContactInboxes,
     getUnreadBroadcastsWithWorkspace,
-    updateClickedBulk: vi.fn(),
+    updateClickedBulk,
     updateFailedBulk,
     updateOccurredAtBulk,
   },
@@ -45,6 +47,7 @@ beforeEach(() => {
   getUnreadBroadcastsForContactInboxes.mockReset()
   updateOccurredAtBulk.mockReset().mockResolvedValue(undefined)
   updateFailedBulk.mockReset().mockResolvedValue(undefined)
+  updateClickedBulk.mockReset().mockResolvedValue(undefined)
 })
 
 const failedPayload = (willRetry?: boolean) =>
@@ -111,6 +114,30 @@ describe("BroadcastAnalyticsService", () => {
         broadcastId: "broadcast-1",
         contactInboxId: "contact-inbox-1",
       }),
+    ])
+  })
+
+  test("credits the broadcast for a click that names it but no flow", async () => {
+    const click = clickedPayloadSchema.parse({
+      context: {
+        workspaceId: "workspace-1",
+        contactId: "contact-1",
+        conversationId: "conversation-1",
+        channel: "messenger",
+        contactInboxId: "contact-inbox-1",
+      },
+      action: { broadcastId: "broadcast-1", clickType: "button" },
+      occurredAt: new Date("2026-12-30T10:00:00.000Z"),
+    })
+
+    await broadcastAnalyticsService.onClicked([click])
+
+    expect(updateClickedBulk).toHaveBeenCalledWith([
+      {
+        broadcastId: "broadcast-1",
+        contactInboxId: "contact-inbox-1",
+        occurredAt: new Date("2026-12-30T10:00:00.000Z"),
+      },
     ])
   })
 })

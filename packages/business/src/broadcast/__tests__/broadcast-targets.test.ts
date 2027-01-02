@@ -478,6 +478,84 @@ describe("broadcastService.create", () => {
     )
   })
 
+  test("keeps a page's button bindings when it sends no template params", async () => {
+    const buttons = [{ id: "b1", label: "Go", flowId: "flow-1" }]
+    mocks.inboxFindMany.mockResolvedValue([
+      { id: "inbox-a" },
+      { id: "inbox-b" },
+    ])
+    mocks.selectRows = [
+      whatsappTemplateRow("template-a", "inbox-a"),
+      whatsappTemplateRow("template-b", "inbox-b"),
+    ]
+
+    await broadcastService.create({
+      workspaceId: "ws-1",
+      canViewEmailAndPhone: true,
+      ...baseData,
+      targets: [
+        { inboxId: "inbox-a", templateId: "template-a", buttons },
+        { inboxId: "inbox-b", templateId: "template-b", buttons: [] },
+      ],
+    })
+
+    expect(mocks.insertValues).toHaveBeenNthCalledWith(2, [
+      expect.objectContaining({
+        inboxId: "inbox-a",
+        templateData: { buttons },
+      }),
+      expect.objectContaining({ inboxId: "inbox-b", templateData: null }),
+    ])
+  })
+
+  test("keeps the button bindings of a single-page send without template params", async () => {
+    const buttons = [{ id: "b1", label: "Go" }]
+    mocks.integrationWhatsappFindFirst.mockResolvedValue({ id: "wa-1" })
+    mocks.selectRows = [whatsappTemplateRow("template-1", "inbox-1")]
+
+    await broadcastService.create({
+      workspaceId: "ws-1",
+      canViewEmailAndPhone: true,
+      ...baseData,
+      saveAsDraft: true,
+      templateId: "template-1",
+      integrationWhatsappId: "wa-1",
+      buttons,
+    })
+
+    expect(mocks.insertValues).toHaveBeenCalledWith(
+      expect.objectContaining({
+        templateId: "template-1",
+        templateData: { buttons },
+      }),
+    )
+  })
+
+  test("drops button bindings of a flow send", async () => {
+    mocks.inboxFindMany.mockResolvedValue([{ id: "inbox-a" }])
+    mocks.flowFindMany.mockResolvedValue([
+      flowWithStart("flow-a", "Promo A", "tpl-a"),
+    ])
+    mocks.selectRows = [whatsappTemplateRow("tpl-a", "inbox-a")]
+
+    await broadcastService.create({
+      workspaceId: "ws-1",
+      canViewEmailAndPhone: true,
+      ...baseData,
+      targets: [
+        {
+          inboxId: "inbox-a",
+          flowId: "flow-a",
+          buttons: [{ id: "b1", label: "Go", flowId: "flow-1" }],
+        },
+      ],
+    })
+
+    expect(mocks.insertValues).toHaveBeenNthCalledWith(2, [
+      expect.objectContaining({ inboxId: "inbox-a", templateData: null }),
+    ])
+  })
+
   test("nulls every legacy single-page column when the payload carries targets", async () => {
     mocks.integrationWhatsappFindFirst.mockResolvedValue({ id: "wa-stale" })
 
@@ -799,6 +877,29 @@ describe("broadcastService.updateDraft", () => {
     expect(mocks.insertValues).toHaveBeenCalledWith([
       expect.objectContaining({ inboxId: "inbox-a", templateId: "template-a" }),
       expect.objectContaining({ inboxId: "inbox-b", templateId: "template-b" }),
+    ])
+  })
+
+  test("keeps a page's button bindings on an edit that sends no template params", async () => {
+    const buttons = [{ id: "b1", label: "Go", flowId: "flow-1" }]
+    mocks.inboxFindMany.mockResolvedValue([{ id: "inbox-a" }])
+    mocks.selectRows = [whatsappTemplateRow("template-a", "inbox-a")]
+
+    await broadcastService.updateDraft({
+      workspaceId: "ws-1",
+      broadcastId: "broadcast-1",
+      canViewEmailAndPhone: true,
+      data: {
+        ...baseData,
+        targets: [{ inboxId: "inbox-a", templateId: "template-a", buttons }],
+      },
+    })
+
+    expect(mocks.insertValues).toHaveBeenCalledWith([
+      expect.objectContaining({
+        inboxId: "inbox-a",
+        templateData: { buttons },
+      }),
     ])
   })
 

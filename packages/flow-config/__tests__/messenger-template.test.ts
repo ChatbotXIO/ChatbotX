@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest"
+import type { ButtonStepProps } from "../src/steps/button"
 import {
   extractMessengerFlowButtons,
   extractMessengerParameterInfos,
@@ -8,6 +9,7 @@ import {
   mergeMessengerFlowButtonsWithExisting,
   messengerTemplateButtonParamSchema,
   normalizeMessengerTokenUrl,
+  pairMessengerFlowButtonsWithTemplate,
   sendMessengerTemplateMessageStepDefaultFn,
   sendMessengerTemplateMessageStepSchema,
   suggestMessengerUrlSuffixVariable,
@@ -912,6 +914,168 @@ describe("mergeMessengerFlowButtonsWithExisting", () => {
       id: "new-button",
       label: "New template label",
       buttonType: null,
+    })
+  })
+})
+
+describe("pairMessengerFlowButtonsWithTemplate", () => {
+  const templateWith = (...labels: string[]): MessengerTemplateComponent[] => [
+    {
+      type: "BUTTONS",
+      buttons: labels.map((label) => ({
+        type: "POSTBACK",
+        text: label,
+        payload: "p_{{1}}",
+      })),
+    },
+  ]
+  const binding = (id: string, label: string): ButtonStepProps => ({
+    id,
+    label,
+    buttonType: null,
+    beforeStep: null,
+    steps: [],
+  })
+  const ids = (buttons: ButtonStepProps[]) => buttons.map((button) => button.id)
+
+  test("puts each binding on the template button with its label", () => {
+    const components = templateWith("Yes", "No")
+
+    const paired = pairMessengerFlowButtonsWithTemplate(components, [
+      binding("2", "No"),
+      binding("1", "Yes"),
+    ])
+
+    expect(ids(paired)).toEqual(["1", "2"])
+  })
+
+  test("keeps a binding's id and routing while moving it", () => {
+    const withFlow: ButtonStepProps = {
+      id: "7",
+      label: "No",
+      buttonType: "startExternalFlow",
+      beforeStep: {
+        id: "s",
+        stepType: "startExternalFlow",
+        flowId: "99",
+        viewOnly: true,
+      },
+      steps: [],
+    } as ButtonStepProps
+
+    const paired = pairMessengerFlowButtonsWithTemplate(
+      templateWith("Yes", "No"),
+      [withFlow, binding("1", "Yes")],
+    )
+
+    expect(paired[1]).toBe(withFlow)
+  })
+
+  test("pairs renamed buttons by position once no label matches", () => {
+    const paired = pairMessengerFlowButtonsWithTemplate(
+      templateWith("Interested", "Not now"),
+      [binding("1", "Old one"), binding("2", "Old two")],
+    )
+
+    expect(ids(paired)).toEqual(["1", "2"])
+  })
+
+  test("keeps bindings that no template button claims, after the paired ones", () => {
+    const paired = pairMessengerFlowButtonsWithTemplate(templateWith("Yes"), [
+      binding("1", "Extra"),
+      binding("2", "Yes"),
+    ])
+
+    expect(ids(paired)).toEqual(["2", "1"])
+  })
+
+  test("leaves the list as it is when the template has no dynamic reply button", () => {
+    const buttons = [binding("2", "B"), binding("1", "A")]
+
+    expect(pairMessengerFlowButtonsWithTemplate([], buttons)).toEqual(buttons)
+  })
+
+  describe("completing the template's positions", () => {
+    // A button added for a position no binding took has a fresh id: show it
+    // as its label, so a row reads as "binding id" or "added label".
+    const slots = (paired: ButtonStepProps[], boundIds: string[]) =>
+      paired.map((button) =>
+        boundIds.includes(button.id) ? button.id : `added:${button.label}`,
+      )
+
+    test("adds a button for every position when nothing is bound", () => {
+      const paired = pairMessengerFlowButtonsWithTemplate(
+        templateWith("Yes", "No"),
+        [],
+      )
+
+      expect(slots(paired, [])).toEqual(["added:Yes", "added:No"])
+      expect(paired.map((button) => button.buttonType)).toEqual([null, null])
+    })
+
+    test("keeps every position's button when all are bound", () => {
+      const bound = [binding("1", "Yes"), binding("2", "No")]
+
+      const paired = pairMessengerFlowButtonsWithTemplate(
+        templateWith("Yes", "No"),
+        bound,
+      )
+
+      expect(paired).toEqual(bound)
+    })
+
+    test("a binding keeps its own position when the template is reordered and fewer are bound", () => {
+      const paired = pairMessengerFlowButtonsWithTemplate(
+        templateWith("Maybe", "No", "Yes"),
+        [binding("1", "Yes")],
+      )
+
+      expect(slots(paired, ["1"])).toEqual(["added:Maybe", "added:No", "1"])
+    })
+
+    test("a renamed binding takes the first free position and never loses it to an added button", () => {
+      const paired = pairMessengerFlowButtonsWithTemplate(
+        templateWith("New", "No"),
+        [binding("1", "Old")],
+      )
+
+      expect(slots(paired, ["1"])).toEqual(["1", "added:No"])
+    })
+
+    test("a label that differs only in case is not a label match: it pairs by position", () => {
+      const paired = pairMessengerFlowButtonsWithTemplate(
+        templateWith("Yes", "No"),
+        [binding("1", "yes")],
+      )
+
+      expect(slots(paired, ["1"])).toEqual(["1", "added:No"])
+    })
+
+    test("labels unique on both sides are reserved before the others are paired in order", () => {
+      const withDuplicates = pairMessengerFlowButtonsWithTemplate(
+        templateWith("Later", "Buy", "Later"),
+        [binding("1", "Later"), binding("2", "Later"), binding("3", "Buy")],
+      )
+      const withFreePosition = pairMessengerFlowButtonsWithTemplate(
+        templateWith("Yes", "No", "Maybe"),
+        [binding("3", "Maybe"), binding("9", "Renamed")],
+      )
+
+      expect(ids(withDuplicates)).toEqual(["1", "3", "2"])
+      expect(slots(withFreePosition, ["3", "9"])).toEqual([
+        "9",
+        "added:No",
+        "3",
+      ])
+    })
+
+    test("surplus bindings stay after the completed positions", () => {
+      const paired = pairMessengerFlowButtonsWithTemplate(templateWith("Yes"), [
+        binding("1", "Extra"),
+        binding("2", "Other"),
+      ])
+
+      expect(slots(paired, ["1", "2"])).toEqual(["1", "2"])
     })
   })
 })
