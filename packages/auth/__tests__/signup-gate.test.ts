@@ -34,7 +34,6 @@ vi.mock("better-auth/next-js", () => ({
 }))
 
 vi.mock("better-auth/plugins", () => ({
-  anonymous: () => ({ id: "anonymous" }),
   bearer: () => ({ id: "bearer" }),
   genericOAuth: () => ({ id: "generic-oauth" }),
   jwt: () => ({ id: "jwt" }),
@@ -329,7 +328,7 @@ describe("signup lockdown", () => {
     ).resolves.toBeUndefined()
   })
 
-  test("rejects non-anonymous user creation without an active invitation", async () => {
+  test("rejects user creation without an active invitation", async () => {
     vi.stubEnv("AUTH_DISABLE_SIGNUP", "true")
     findActiveByCodeMock.mockResolvedValue(null)
     const { userCreateBefore } = await getHooks()
@@ -339,13 +338,13 @@ describe("signup lockdown", () => {
     })
   })
 
-  test("keeps anonymous sessions available during signup lockdown", async () => {
+  test("rejects a user flagged anonymous during signup lockdown", async () => {
     vi.stubEnv("AUTH_DISABLE_SIGNUP", "true")
     const { userCreateBefore } = await getHooks()
 
     await expect(
       userCreateBefore({ isAnonymous: true }, null),
-    ).resolves.toBeUndefined()
+    ).rejects.toMatchObject({ message: "signup_disabled" })
   })
 
   test("allows only a live invitation cookie during signup lockdown", async () => {

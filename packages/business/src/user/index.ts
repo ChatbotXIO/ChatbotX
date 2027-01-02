@@ -1,3 +1,4 @@
+export * from "./anonymous-account"
 export * from "./entitlements"
 export * from "./resolve-admin-tenant"
 export * from "./service"

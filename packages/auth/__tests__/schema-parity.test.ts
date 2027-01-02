@@ -14,7 +14,7 @@ import {
   userModel,
   verificationModel,
 } from "@chatbotx.io/database/schema"
-import { anonymous, jwt } from "better-auth/plugins"
+import { jwt } from "better-auth/plugins"
 import { getTableColumns } from "drizzle-orm"
 import { describe, expect, test } from "vitest"
 import { buildMcpPluginOptions } from "../src/mcp-config"
@@ -45,7 +45,6 @@ describe("Better Auth OAuth schema parity", () => {
       },
       database: {} as never,
       plugins: [
-        anonymous(),
         jwt(),
         mcp(buildMcpPluginOptions("https://app.example.com/mcp")),
       ],
