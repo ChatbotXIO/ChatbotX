@@ -261,7 +261,7 @@ const ownMetricsShape = {
   revenueByCurrency: countedFromOrders(orderShape.revenueByCurrency),
 }
 
-const ownMetricsSchema = z.object(ownMetricsShape)
+export const ownMetricsSchema = z.object(ownMetricsShape)
 export type AttributedAdsOwnMetrics = z.infer<typeof ownMetricsSchema>
 
 const deliveryShape = {
@@ -595,7 +595,7 @@ const rangeSchema = z.object({
 })
 
 /** The coverage of this report: a range starting before the marker is counted from it (`countedFrom`), not skipped. */
-const attributedCoverageSchema = (what: string) =>
+export const attributedCoverageSchema = (what: string) =>
   coverageSchema(what).extend({
     countedFrom: z.iso
       .datetime()

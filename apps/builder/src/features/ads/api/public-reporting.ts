@@ -5,6 +5,7 @@ import {
   getAdsTimeReport,
   integrationFacebookAdsService,
   integrationTiktokAdsService,
+  listAdsCreatives,
 } from "@chatbotx.io/business"
 import {
   adPerformanceReportQuerySchema,
@@ -31,10 +32,15 @@ import {
   adsTimeReportSchema,
 } from "@chatbotx.io/business/ads-attribution/time-report-schema"
 import {
+  adsCreativesQuerySchema,
+  adsCreativesSchema,
+} from "@chatbotx.io/business/ads-creatives/schema"
+import {
   adsSettingsSchema,
   updateAdsSettingsSchema,
 } from "@chatbotx.io/business/ads-settings/schema"
 import { z } from "zod"
+import { mcpSpec } from "@/lib/orpc/mcp-annotations"
 import {
   possibleErrorsOnAdsConversationsReport,
   possibleErrorsOnAdsReport,
@@ -701,6 +707,192 @@ export const adsReportingPublicRouter = {
     .errors(possibleErrorsOnAdsConversationsReport)
     .handler(({ context, input }) =>
       getAdsAttributedAds({ ...input, workspaceId: context.workspace.id }),
+    ),
+
+  listCreatives: workspaceTokenAuthAPI
+    .route({
+      method: "GET",
+      path: "/v1/ads/creatives",
+      summary: "List creatives with their results",
+      description:
+        "The creatives currently used by the ads of ONE Meta ad account (`adAccountId`, from `ads.listReportingAdAccounts`), each with its content (`format`, `text`, `title`, `thumbnailUrl`, `videoId`), the ads that use it, its state and the summed results of those ads over the range, best first by `sortBy`. A creative is the one Meta lists on an ad now (Meta exposes an ad's current creative, not its history): creatives no ad uses, and ads Meta no longer returns, are not listed. The scope and counting are those of `ads.getAttributedAds` at `level: ad` for Meta: the range is widened to whole days of the workspace timezone (`effectiveRange`), `channel` and `inboxIds` keep the ads with our numbers there or run by the inbox's Facebook Page, our numbers are credited to the newest ad click within 7 days, and each family counts from its own `countedFrom`. A creative's `metrics` are Meta's numbers summed over its scoped ads in the account's currency (ratios recomputed; `source.metricBasis` is `summedAds`), never mixed with `ours` (conversations, phones, orders, revenue, close rate, counted by us). `phones` follow `phoneCountMode`; with `perContact` they are not additive, so `ours.phones` is null and `phonesUnavailable` says why. `ours.costPerConversation` is spend over our conversations, given only when our conversations are counted for the whole range and the workspace timezone (`attributionTimezone`) is the ad account's (`adAccount.timezone`), else null with its `reason`. `status`, `search` and the order apply to the creatives before paging: `search` matches the creative's and its ads' names and ids; `statusCounts` counts the creatives of every filter but `status`; `totals` covers every matching creative. Ratio sort keys rank only creatives with enough impressions (`rankRule`); the others follow with `rankEligible: false`, creatives with no value last. The content of the page's creatives is read from Meta once for the page (one representative ad each, cached for 30 minutes, at most 48 per page) through the account's throttle gates: when it cannot be read now the cards still carry their numbers with `detailsStatus: notLoaded` and `detailsWarning` says why and when to retry; `creativeChanged` means the ad now uses another creative than the report's. `thumbnailUrl` is a transient https URL that can stop working; small images are normal for share posts. `fatigue` flags a falling CTR: the last 7 complete days (ending yesterday in the account's timezone) against the 7 before, from our stored daily numbers only, `wearingOut` at a fall of 30 % or more with enough impressions in both windows, else `steady` or `unknown` with a `reason`. `adsWithoutCreative` counts the scoped ads whose creative Meta did not return. `source.insights` says where the ads' delivery numbers came from and whether the stored copy is late (`isDelayed`); see `ads.getAdPerformanceReport`. The reply is always 200 with a `state`: `ready`, `notConnected`, `reconnectRequired`, `adAccountNotFound` (no connection sees the account, or it is not one of the workspace's selected ad accounts), `tooLarge` (`reason`) or `unavailable` (temporary, retry after `retryAfterSeconds` when given). A range that starts before today minus 37 calendar months is a 4xx `rangeTooOld`.",
+      tags: ["Ads"],
+      spec: mcpSpec({
+        readOnlyHint: true,
+        destructiveHint: false,
+        idempotentHint: true,
+      }),
+    })
+    .input(
+      adsCreativesQuerySchema.meta({
+        examples: [
+          {
+            adAccountId: "act_1234567890",
+            from: "2026-12-01T00:00:00+07:00",
+            to: "2026-12-08T00:00:00+07:00",
+          },
+          {
+            adAccountId: "act_1234567890",
+            from: "2026-12-01T00:00:00+07:00",
+            to: "2026-12-31T00:00:00+07:00",
+            sortBy: "costPerConversation",
+            status: "on",
+            perPage: 48,
+          },
+        ],
+      }),
+    )
+    .output(
+      adsCreativesSchema.meta({
+        examples: [
+          {
+            state: "ready",
+            adAccount: {
+              id: "act_1234567890",
+              name: "Acme Shop",
+              currency: "USD",
+              timezone: "Asia/Ho_Chi_Minh",
+            },
+            attributionTimezone: "Asia/Ho_Chi_Minh",
+            effectiveRange: {
+              from: "2026-11-30T17:00:00.000Z",
+              to: "2026-12-07T17:00:00.000Z",
+            },
+            expandedToWholeDays: false,
+            phoneCountMode: "perAdClick",
+            coverage: {
+              countedSince: "2026-11-01T00:00:00.000Z",
+              complete: true,
+              countedFrom: "2026-11-30T17:00:00.000Z",
+            },
+            orderCoverage: {
+              countedSince: "2026-11-01T00:00:00.000Z",
+              complete: true,
+              countedFrom: "2026-11-30T17:00:00.000Z",
+            },
+            isStale: false,
+            dataAsOf: "2026-12-08T03:00:00.000Z",
+            source: {
+              state: "connected",
+              dataAsOf: "2026-12-08T03:00:00.000Z",
+              isStale: false,
+              metricBasis: "summedAds",
+              insights: {
+                coverage: "complete",
+                delivery: { source: "stored", dataAsOf: 1_796_700_000_000 },
+                isDelayed: false,
+              },
+            },
+            statusCounts: { on: 1, off: 0, unknown: 0 },
+            totals: {
+              currency: "USD",
+              metrics: {
+                spend: 40,
+                impressions: 4000,
+                clicks: 60,
+                ctr: 1.5,
+                cpc: 0.6667,
+                cpm: 10,
+                linkClicks: null,
+                linkCtr: null,
+                linkCpc: null,
+                messagingConversationsStarted: 4,
+                purchases: null,
+                purchaseValue: null,
+              },
+              ours: {
+                conversations: 8,
+                phones: 3,
+                newOrders: 2,
+                closedOrders: 1,
+                unknownOrders: 0,
+                closeRate: 0.5,
+                revenueByCurrency: [{ currency: "USD", amount: "14.75" }],
+                costPerConversation: { value: 5, reason: null },
+              },
+              phonesUnavailable: null,
+            },
+            adsWithoutCreative: { count: 0, spend: 0 },
+            rankRule: { sortBy: "spend", minImpressions: null },
+            detailsWarning: null,
+            creatives: [
+              {
+                creativeId: "120210000000001",
+                name: "Summer sale",
+                format: "image",
+                text: "Free shipping this week",
+                title: "Summer sale",
+                thumbnailUrl: "https://scontent.example.net/summer.jpg",
+                videoId: null,
+                assetCounts: null,
+                detailsStatus: "ready",
+                state: "on",
+                deliveredInRange: true,
+                ads: {
+                  count: 2,
+                  items: [
+                    { adKey: "120210000000101", name: "Banner A", state: "on" },
+                    {
+                      adKey: "120210000000102",
+                      name: "Banner B",
+                      state: "off",
+                    },
+                  ],
+                },
+                metrics: {
+                  spend: 40,
+                  impressions: 4000,
+                  clicks: 60,
+                  ctr: 1.5,
+                  cpc: 0.6667,
+                  cpm: 10,
+                  linkClicks: null,
+                  linkCtr: null,
+                  linkCpc: null,
+                  messagingConversationsStarted: 4,
+                  purchases: null,
+                  purchaseValue: null,
+                },
+                ours: {
+                  conversations: 8,
+                  phones: 3,
+                  newOrders: 2,
+                  closedOrders: 1,
+                  unknownOrders: 0,
+                  closeRate: 0.5,
+                  revenueByCurrency: [{ currency: "USD", amount: "14.75" }],
+                  costPerConversation: { value: 5, reason: null },
+                },
+                phonesUnavailable: null,
+                rankEligible: true,
+                rankReason: null,
+                fatigue: {
+                  state: "wearingOut",
+                  lastCtr: 0.7,
+                  previousCtr: 1,
+                  lastImpressions: 5000,
+                  previousImpressions: 5000,
+                  windows: {
+                    last: { from: "2026-12-01", to: "2026-12-07" },
+                    previous: { from: "2026-11-24", to: "2026-11-30" },
+                  },
+                  accountTimezone: "Asia/Ho_Chi_Minh",
+                  dataAsOf: 1_796_700_000_000,
+                  ruleVersion: 1,
+                },
+              },
+            ],
+            page: 1,
+            perPage: 24,
+            totalCount: 1,
+            pageCount: 1,
+          },
+        ],
+      }),
+    )
+    .errors(possibleErrorsOnAdsConversationsReport)
+    .handler(({ context, input }) =>
+      listAdsCreatives({ ...input, workspaceId: context.workspace.id }),
     ),
 
   getSettings: workspaceTokenAuthAPI

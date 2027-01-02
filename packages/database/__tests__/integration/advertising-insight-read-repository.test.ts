@@ -41,6 +41,7 @@ const dayRow = (input: {
   metricSetVersion?: number
   spend?: string | null
   impressions?: number | null
+  clicksAll?: number | null
   leads?: string | null
   reach?: number | null
 }) => ({
@@ -58,6 +59,7 @@ const dayRow = (input: {
   dataAsOf: READ_AT,
   spend: input.spend === undefined ? "1.500000000" : input.spend,
   impressions: input.impressions === undefined ? 10 : input.impressions,
+  clicksAll: input.clicksAll ?? null,
   leads: input.leads ?? null,
   reach: input.reach ?? null,
 })
@@ -219,6 +221,106 @@ describe.skipIf(!realDatabaseUrl())(
           purchases: null,
         })
         expect(byAd.get("2")).toMatchObject({ spend: null, impressions: "7" })
+      })
+    })
+
+    test("sums two windows of clicks and impressions per ad and counts the days that lack either, for the asked ads only", async () => {
+      await run(async ({ tx, workspaceId, accountId, otherAccountId }) => {
+        const base = { workspaceId, accountId }
+        const day = (
+          entityKey: string,
+          date: string,
+          clicksAll: number | null,
+          impressions: number | null,
+        ) =>
+          dayRow({
+            ...base,
+            entityKey,
+            localDate: date,
+            bucketStart: `${date}T00:00:00Z`,
+            clicksAll,
+            impressions,
+          })
+        await tx.insert(schema.advertisingInsightDailyModel).values([
+          // Ad 1: two days of the earlier window, two of the last.
+          day("1", "2026-12-01", 10, 1000),
+          day("1", "2026-12-02", 20, 1000),
+          day("1", "2026-12-08", 1, 500),
+          day("1", "2026-12-09", 2, 500),
+          // Ad 2: a last-window day with no clicks value (unknown, not 0) and a genuine zero.
+          day("2", "2026-12-08", null, 400),
+          day("2", "2026-12-09", 0, 400),
+          day("2", "2026-12-02", 0, 300),
+          // Ad 3 is not asked for; another account's ad 1 and a day out of both windows never add in.
+          day("3", "2026-12-08", 99, 99),
+          day("1", "2026-11-30", 99, 99),
+          dayRow({
+            workspaceId,
+            accountId: otherAccountId,
+            entityKey: "1",
+            localDate: "2026-12-08",
+            bucketStart: "2026-12-08T00:00:00Z",
+            clicksAll: 99,
+            impressions: 99,
+          }),
+        ])
+
+        const rows = await advertisingInsightReadRepository.sumDailyCtrWindows(
+          {
+            ...range({
+              workspaceId,
+              accountId,
+              from: "2026-12-01",
+              to: "2026-12-09",
+              fromAt: "2026-12-01T00:00:00Z",
+              toAt: "2026-12-10T00:00:00Z",
+            }),
+            entityKeys: ["1", "2", "4"],
+            lastFromDate: "2026-12-08",
+          },
+          tx,
+        )
+
+        const byAd = new Map(rows.map((row) => [row.entityKey, row]))
+        expect([...byAd.keys()].sort()).toEqual(["1", "2"])
+        expect(byAd.get("1")).toEqual({
+          entityKey: "1",
+          lastClicks: "3",
+          lastImpressions: "1000",
+          lastMissing: 0,
+          previousClicks: "30",
+          previousImpressions: "2000",
+          previousMissing: 0,
+        })
+        expect(byAd.get("2")).toMatchObject({
+          lastClicks: "0",
+          lastImpressions: "800",
+          lastMissing: 1,
+          previousClicks: "0",
+          previousMissing: 0,
+        })
+      })
+    })
+
+    test("no ads asked for reads nothing", async () => {
+      await run(async ({ tx, workspaceId, accountId }) => {
+        const rows = await advertisingInsightReadRepository.sumDailyCtrWindows(
+          {
+            ...range({
+              workspaceId,
+              accountId,
+              from: "2026-12-01",
+              to: "2026-12-09",
+              fromAt: "2026-12-01T00:00:00Z",
+              toAt: "2026-12-10T00:00:00Z",
+            }),
+            entityKeys: [],
+            lastFromDate: "2026-12-08",
+          },
+          tx,
+        )
+
+        expect(rows).toEqual([])
       })
     })
 

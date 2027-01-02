@@ -3,6 +3,7 @@ import {
   adsSettingsService,
   getAdsAttributedAds,
   getAdsTimeReport,
+  listAdsCreatives,
 } from "@chatbotx.io/business"
 import {
   adPerformanceReportInputSchema,
@@ -28,6 +29,10 @@ import {
   adsTimeReportInputSchema,
   adsTimeReportSchema,
 } from "@chatbotx.io/business/ads-attribution/time-report-schema"
+import {
+  adsCreativesInputSchema,
+  adsCreativesSchema,
+} from "@chatbotx.io/business/ads-creatives/schema"
 import {
   adsSettingsSchema,
   updateAdsSettingsSchema,
@@ -145,6 +150,20 @@ export const adsReportingAuthenticatedAPI = {
     .output(adsAttributedAdsSchema)
     .errors(possibleErrorsOnAdsConversationsReport)
     .handler(({ input }) => getAdsAttributedAds(input)),
+
+  listCreatives: authorizedAPI
+    .route({
+      method: "GET",
+      path: "/workspaces/{workspaceId}/ads/creatives",
+      summary: "List creatives with their results",
+      tags: ["Ads"],
+    })
+    .input(adsCreativesInputSchema)
+    .use(workspaceAuthorizedMidddleware, workspaceIdOf)
+    .use(workspaceAdsReadMiddleware, workspaceIdOf)
+    .output(adsCreativesSchema)
+    .errors(possibleErrorsOnAdsConversationsReport)
+    .handler(({ input }) => listAdsCreatives(input)),
 
   listReportingAdAccounts: authorizedAPI
     .route({

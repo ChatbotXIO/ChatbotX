@@ -8,6 +8,7 @@ import {
   inArray,
   lt,
   max,
+  type SQL,
   sql,
 } from "../../client"
 import {
@@ -90,6 +91,50 @@ export const advertisingInsightReadRepository = {
       })
       .from(daily)
       .where(rangeCondition(input))
+      .groupBy(daily.entityKey)
+  },
+
+  /**
+   * One row per ad of `entityKeys`: clicks and impressions summed over the
+   * last window (`lastFromDate` to `toDate`) and the one before it (`fromDate`
+   * to the day before `lastFromDate`), with how many stored days of each window
+   * lack clicks or impressions. A sum over days with a missing number is a
+   * partial sum: the caller must not compute a CTR from it.
+   */
+  async sumDailyCtrWindows(
+    input: StoredDailyRange & {
+      entityKeys: readonly string[]
+      lastFromDate: string
+    },
+    tx: DatabaseClient = db,
+  ) {
+    if (input.entityKeys.length === 0) {
+      return []
+    }
+    const isLast = sql`${daily.providerLocalDate} >= ${input.lastFromDate}::date`
+    const isPrevious = sql`${daily.providerLocalDate} < ${input.lastFromDate}::date`
+    const isMissing = sql`(${daily.clicksAll} is null or ${daily.impressions} is null)`
+    const windowSum = (column: AnyColumn, window: SQL) =>
+      sql<string | null>`sum(${column}) filter (where ${window})::text`
+    const windowMissing = (window: SQL) =>
+      sql<number>`count(*) filter (where ${window} and ${isMissing})::int`
+    return await tx
+      .select({
+        entityKey: daily.entityKey,
+        lastClicks: windowSum(daily.clicksAll, isLast),
+        lastImpressions: windowSum(daily.impressions, isLast),
+        lastMissing: windowMissing(isLast),
+        previousClicks: windowSum(daily.clicksAll, isPrevious),
+        previousImpressions: windowSum(daily.impressions, isPrevious),
+        previousMissing: windowMissing(isPrevious),
+      })
+      .from(daily)
+      .where(
+        and(
+          rangeCondition(input),
+          inArray(daily.entityKey, [...input.entityKeys]),
+        ),
+      )
       .groupBy(daily.entityKey)
   },
 

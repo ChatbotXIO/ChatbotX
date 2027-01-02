@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   disconnectTiktokAds: vi.fn(),
   getAdsTimeReport: vi.fn(),
   getAdsAttributedAds: vi.fn(),
+  listAdsCreatives: vi.fn(),
   getAdsSettings: vi.fn(),
   updateAdsSettings: vi.fn(),
 }))
@@ -49,6 +50,7 @@ vi.mock("@chatbotx.io/business", async (importOriginal) => ({
   integrationTiktokAdsService: { disconnect: mocks.disconnectTiktokAds },
   getAdsTimeReport: mocks.getAdsTimeReport,
   getAdsAttributedAds: mocks.getAdsAttributedAds,
+  listAdsCreatives: mocks.listAdsCreatives,
   adsSettingsService: {
     get: mocks.getAdsSettings,
     update: mocks.updateAdsSettings,
@@ -294,6 +296,17 @@ const reads = [
       to: "2026-12-08T00:00:00+07:00",
     },
     ATTRIBUTED_ADS,
+  ],
+  [
+    "listCreatives",
+    adsReportingPublicRouter.listCreatives,
+    mocks.listAdsCreatives,
+    {
+      adAccountId: "act_1234567890",
+      from: "2026-12-01T00:00:00+07:00",
+      to: "2026-12-08T00:00:00+07:00",
+    },
+    { state: "notConnected" },
   ],
   [
     "listReportingAdAccounts",
@@ -860,6 +873,133 @@ describe("ads attributed ads input", () => {
   })
 })
 
+describe("ads creatives", () => {
+  const range = {
+    adAccountId: "act_1234567890",
+    from: "2026-12-01T00:00:00+07:00",
+    to: "2026-12-08T00:00:00+07:00",
+  }
+
+  beforeEach(() => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    mocks.listAdsCreatives.mockResolvedValue({ state: "notConnected" })
+  })
+
+  test("reads the token's workspace whatever workspace the request names", async () => {
+    await invoke(adsReportingPublicRouter.listCreatives, {
+      ...range,
+      workspaceId: "ws-other",
+    })
+
+    expect(mocks.listAdsCreatives).toHaveBeenCalledTimes(1)
+    expect(mocks.listAdsCreatives).toHaveBeenCalledWith(
+      expect.objectContaining({
+        workspaceId: "ws-1",
+        adAccountId: range.adAccountId,
+      }),
+    )
+    expect(mocks.listAdsCreatives.mock.calls[0]?.[0]).not.toMatchObject({
+      workspaceId: "ws-other",
+    })
+  })
+
+  test("a token that is not the workspace's is refused before any read", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(null)
+
+    await expect(
+      invoke(adsReportingPublicRouter.listCreatives, range),
+    ).rejects.toMatchObject({ code: "INVALID_CHATBOT_TOKEN" })
+    expect(mocks.listAdsCreatives).not.toHaveBeenCalled()
+  })
+
+  test("a token that has only a narrower scope is refused before any read", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["adsAdmin"]))
+
+    await expect(
+      invoke(adsReportingPublicRouter.listCreatives, range),
+    ).rejects.toMatchObject({
+      code: "FORBIDDEN",
+      message: "Token is not authorized for the 'ads' scope",
+    })
+    expect(mocks.listAdsCreatives).not.toHaveBeenCalled()
+  })
+
+  test.each([
+    ["no ad account", { from: range.from, to: range.to }],
+    [
+      "an ad account that is not a Meta account id",
+      { ...range, adAccountId: "1234" },
+    ],
+    ["revenue sort with no currency", { ...range, sortBy: "revenue" }],
+    ["a page bigger than 48", { ...range, perPage: 49 }],
+    ["an unknown sort key", { ...range, sortBy: "reach" }],
+  ])("%s is a bad request", async (_name, input) => {
+    await expect(
+      invoke(adsReportingPublicRouter.listCreatives, input),
+    ).rejects.toMatchObject({ code: "invalidRequestData" })
+    expect(mocks.listAdsCreatives).not.toHaveBeenCalled()
+  })
+
+  test("the defaults are the documented ones and the filters reach the service as asked", async () => {
+    await invoke(adsReportingPublicRouter.listCreatives, {
+      ...range,
+      channel: "messenger",
+      search: "summer",
+    })
+
+    expect(mocks.listAdsCreatives).toHaveBeenCalledWith(
+      expect.objectContaining({
+        status: "allButDeleted",
+        sortBy: "spend",
+        page: 1,
+        perPage: 24,
+        channel: "messenger",
+        search: "summer",
+      }),
+    )
+  })
+
+  test("a range Meta no longer keeps is a 4xx, as in the ad report", async () => {
+    mocks.listAdsCreatives.mockRejectedValue(
+      new ConversionsRequestError("rangeTooOld"),
+    )
+
+    await expect(
+      invoke(adsReportingPublicRouter.listCreatives, range),
+    ).rejects.toMatchObject({ code: "rangeTooOld", status: 400 })
+  })
+
+  test("the route is a read-only tool for an agent and says what its numbers are", async () => {
+    const spec = await new OpenAPIGenerator({
+      schemaConverters: [new ZodToJsonSchemaConverter()],
+    }).generate(
+      { ads: adsReportingPublicRouter },
+      { info: { title: "t", version: "1" } },
+    )
+    type Operation = {
+      operationId: string
+      description?: string
+      "x-mcp"?: Record<string, unknown>
+    }
+    const operation = Object.values(spec.paths ?? {})
+      .flatMap(
+        (methods) =>
+          Object.values(methods as Record<string, unknown>) as Operation[],
+      )
+      .find((op) => op.operationId === "ads.listCreatives")
+
+    expect(Object.keys(spec.paths ?? {})).toContain("/v1/ads/creatives")
+    expect(operation?.["x-mcp"]).toMatchObject({
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+    })
+    expect(operation?.description).toContain("summedAds")
+    expect(operation?.description).toContain("ads.listReportingAdAccounts")
+    expect(operation?.description).toContain("costPerConversation")
+  })
+})
+
 describe("ads TikTok authorization disconnect", () => {
   const disconnect = adsReportingPublicRouter.disconnectTikTokAds
 
@@ -962,6 +1102,7 @@ describe("OpenAPI", () => {
       "ads.getSettings",
       "ads.getTimeReport",
       "ads.listConnectionStatuses",
+      "ads.listCreatives",
       "ads.listReportingAdAccounts",
       "ads.updateSettings",
     ])

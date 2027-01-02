@@ -50,6 +50,8 @@ export const mocks = {
   storedStates: vi.fn(),
   storedSums: vi.fn(),
   storedDailySpend: vi.fn(),
+  /** The last and previous window sums of the creatives' fatigue (`sumDailyCtrWindows`). */
+  storedCtrWindows: vi.fn(),
   failing: new Set<string>(),
   bodyReads: { count: 0 },
 }
@@ -102,6 +104,18 @@ export const redisModule = {
           }),
         ),
       ),
+    putMany: (
+      entries: { key: string; value: unknown; ttlInSeconds?: number }[],
+    ) => {
+      guard("putMany")
+      for (const { key, value, ttlInSeconds } of entries) {
+        mocks.kv.set(key, {
+          value: JSON.stringify(value),
+          expiresAt: ttlInSeconds ? Date.now() + ttlInSeconds * 1000 : null,
+        })
+      }
+      return Promise.resolve()
+    },
     delete: (keys: string | string[]) => {
       for (const key of [keys].flat()) {
         mocks.kv.delete(key)
@@ -283,6 +297,7 @@ export const insightReadsModule = {
     findDailyAdReadStates: mocks.storedStates,
     sumDailyByEntity: mocks.storedSums,
     sumDailySpendByDay: mocks.storedDailySpend,
+    sumDailyCtrWindows: mocks.storedCtrWindows,
   },
 }
 
@@ -411,6 +426,7 @@ export function resetAdsReportMocks(): void {
   mocks.storedStates.mockReset().mockResolvedValue(new Map())
   mocks.storedSums.mockReset().mockResolvedValue([])
   mocks.storedDailySpend.mockReset().mockResolvedValue([])
+  mocks.storedCtrWindows.mockReset().mockResolvedValue([])
   mocks.funnel.mockReset().mockResolvedValue([])
   mocks.dailyFunnel.mockReset().mockResolvedValue([])
   mocks.dailyEvents.mockReset().mockResolvedValue([])
