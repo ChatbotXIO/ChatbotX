@@ -251,7 +251,7 @@ export function ThreadsCommentsTable({
   })
 
   return (
-    <Card>
+    <Card pageFrame>
       <CardHeader>
         <CardTitle>{t("threadsCommentAutomation.title")}</CardTitle>
       </CardHeader>

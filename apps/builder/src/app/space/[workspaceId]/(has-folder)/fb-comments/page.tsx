@@ -30,7 +30,7 @@ export default async function FbCommentsPage(props: {
   const promises = Promise.all([listFbComments({ ...search, workspaceId })])
 
   return (
-    <Card>
+    <Card pageFrame>
       <CardHeader>
         <CardTitle className="font-bold text-xl">
           {t("facebookCommentAutomation.title")}

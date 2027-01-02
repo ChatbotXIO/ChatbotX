@@ -147,7 +147,7 @@ export function FlowsTable(props: FlowsTableProps) {
   const t = useTranslations()
 
   return (
-    <Card>
+    <Card pageFrame>
       <CardHeader>
         <CardTitle className="font-bold text-xl">{t("flows.title")}</CardTitle>
       </CardHeader>

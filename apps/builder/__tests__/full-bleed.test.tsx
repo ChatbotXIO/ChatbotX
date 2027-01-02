@@ -6,6 +6,10 @@ import { afterEach, describe, expect, test, vi } from "vitest"
 import { FullBleed } from "@/components/full-bleed"
 import { BroadcastsListShell } from "@/features/broadcasts/components/broadcasts-list-shell"
 
+vi.mock("next-intl", () => ({
+  useTranslations: () => (key: string) => key,
+}))
+
 vi.mock("@/features/broadcasts/components/broadcast-status-panel", () => ({
   BroadcastStatusPanel: () => null,
 }))

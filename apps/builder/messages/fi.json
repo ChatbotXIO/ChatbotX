@@ -787,10 +787,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "Ei vielä lähetyksiä",
       "description": "Luo ensimmäinen lähetyksesi tavoittaaksesi yhteystietosi.",
@@ -4110,7 +4106,6 @@
       "automationRules": "Automaatiosäännöt",
       "groupResources": "Resurssit",
       "soon": "Pian",
-      "backToMainMenu": "Päävalikko",
       "time": "Aika",
       "trackingLinks": "Seurantalinkit"
     },

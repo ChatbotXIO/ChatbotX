@@ -37,7 +37,6 @@ import { NavHelp } from "@/components/nav-help"
 import { NavMain } from "@/components/nav-main"
 import { NavUsage, type QuotaSummary } from "@/components/nav-usage"
 import { NavUser } from "@/components/nav-user"
-import { SidebarSectionMenu } from "@/components/sidebar-section-menu"
 import { WorkspaceSwitcher } from "@/components/workspace-switcher"
 import { buildAdsMenu } from "@/features/ads/lib/ads-menu"
 import { buildAutomationMenu } from "@/features/automation/lib/automation-menu"
@@ -84,7 +83,7 @@ export function AppSidebar({
   scheduledForDeletion = false,
   ...props
 }: ComponentProps<typeof Sidebar> & {
-  /** Hidden ad networks the workspace still holds a connection of: their management pages stay in the Ads menu. */
+  /** Hidden ad networks the workspace still holds a connection of: their management pages stay in Ads. */
   adsNetworksWithConnection: ReadonlySet<AdvertisingNetwork>
   workspaceId: string
   allWorkspaces: WorkspaceResource[]
@@ -92,7 +91,7 @@ export function AppSidebar({
    * call-capable channel. */
   callHistoryNavVisible: boolean
   canAccessManage?: boolean
-  /** Feature keys the tenant's white-label policy hides (section menus follow). */
+  /** Feature keys the tenant's white-label policy hides (the Ads item follows). */
   hiddenFeatures: ReadonlySet<HiddenFeature>
   isSuperAdmin?: boolean
   // Runtime may be a partial object (the jsonb column defaults to `{}`);
@@ -116,23 +115,6 @@ export function AppSidebar({
     permissions,
     pathname,
   })
-  const sectionMenus = [
-    {
-      routePrefix: adsMenu.routePrefix,
-      title: t("ads.title"),
-      backLabel: t("ads.nav.backToMainMenu"),
-      groups: adsMenu.groups.map((group) => ({
-        label: group.labelKey ? t(group.labelKey) : undefined,
-        items: group.items.map((item) => ({
-          title: t(item.labelKey),
-          url: item.url,
-          icon: item.icon,
-          badge: item.soon ? t("ads.nav.soon") : undefined,
-        })),
-      })),
-    },
-  ].filter((menu) => menu.groups.length > 0)
-
   const data = {
     user: {
       name: session?.user.name ?? "",
@@ -198,6 +180,7 @@ export function AppSidebar({
         url: adsMenu.firstUrl ?? "",
         icon: MegaphoneIcon,
         badge: t("fields.beta"),
+        // Every Ads page, those without a section menu included.
         isActive: pathname.startsWith(adsMenu.routePrefix),
         visible: adsMenu.firstUrl !== undefined,
       },
@@ -264,19 +247,16 @@ export function AppSidebar({
           <WorkspaceSwitcher workspaces={allWorkspaces} />
         </div>
       </SidebarHeader>
-      <SidebarContent>
-        <SidebarSectionMenu
-          disabled={scheduledForDeletion}
+      {/* The rail's 40px rows outgrow a short screen: let it scroll too. */}
+      <SidebarContent className="group-data-[collapsible=icon]:scrollbar-hide group-data-[collapsible=icon]:overflow-y-auto">
+        <NavMain
           disabledTooltip={t("workspace.deletion.navDisabledTooltip")}
-          menus={sectionMenus}
-        >
-          <NavMain
-            disabledTooltip={t("workspace.deletion.navDisabledTooltip")}
-            items={navMain}
-          />
-        </SidebarSectionMenu>
+          isLarge
+          items={navMain}
+        />
       </SidebarContent>
-      <SidebarFooter>
+      {/* Centres the footer's 32px buttons on the workspace's wider rail. */}
+      <SidebarFooter className="group-data-[collapsible=icon]:px-3">
         <NavUsage
           metrics={quota.metrics}
           planStatus={quota.planStatus}

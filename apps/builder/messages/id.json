@@ -787,10 +787,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "Belum ada broadcast",
       "description": "Buat broadcast pertama Anda untuk menjangkau kontak.",
@@ -4110,7 +4106,6 @@
       "automationRules": "Aturan otomatisasi",
       "groupResources": "Sumber daya",
       "soon": "Segera",
-      "backToMainMenu": "Menu utama",
       "time": "Waktu",
       "trackingLinks": "Tautan pelacakan"
     },

@@ -23,7 +23,6 @@ export const BROADCAST_VIEWS = ["table", "calendar"] as const
 export type BroadcastView = (typeof BROADCAST_VIEWS)[number]
 
 export const BROADCASTS_PANEL_COOKIE = "broadcasts_panel_state"
-export const BROADCASTS_PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 /**
  * What a row's badge shows. A repeating template reuses the lifecycle

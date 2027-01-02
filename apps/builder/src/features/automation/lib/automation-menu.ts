@@ -15,7 +15,6 @@ import {
 } from "@/lib/auth/permission-routes"
 
 export const AUTOMATION_PANEL_COOKIE = "automation_panel_state"
-export const AUTOMATION_PANEL_COOKIE_MAX_AGE = 60 * 60 * 24 * 365
 
 interface AutomationMenuItem {
   icon: LucideIcon

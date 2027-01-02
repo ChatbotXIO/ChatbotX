@@ -9,6 +9,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@chatbotx.io/ui/components/ui/sidebar"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import type { LucideIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -30,12 +31,20 @@ export const navItemTooltip = (
   item: Pick<NavItem, "badge" | "title">,
 ): string => (item.badge ? `${item.title} (${item.badge})` : item.title)
 
+// The large rows of the workspace menu: 48px (taller when the label wraps) with
+// a 24px icon in a 32px box, and a 40px square on the collapsed rail.
+const LARGE_BUTTON_CLASS =
+  "h-auto min-h-12 rounded-[10px] text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-[active=true]:bg-foreground/10 data-[active=true]:font-normal data-[active=true]:text-foreground group-data-[collapsible=icon]:size-10! group-data-[collapsible=icon]:min-h-10"
+const LARGE_ROW_CLASS =
+  "flex w-full items-center gap-2 p-2 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-1"
+
 function NavItemContent({
   item,
   className,
   isActive,
   isDisabled,
   isCrossZone,
+  isLarge,
   onNavigate,
 }: {
   item: NavItem
@@ -43,15 +52,32 @@ function NavItemContent({
   isActive: boolean
   isDisabled: boolean
   isCrossZone: boolean
+  isLarge: boolean
   onNavigate: () => void
 }) {
   const label = (
     <>
-      {item.icon && <item.icon className="size-5 shrink-0" />}
-      <span className="truncate">{item.title}</span>
+      {item.icon &&
+        (isLarge ? (
+          <span className="flex size-8 shrink-0 items-center justify-center">
+            <item.icon className="size-6" />
+          </span>
+        ) : (
+          <item.icon className="size-5 shrink-0" />
+        ))}
+      <span
+        className={
+          isLarge
+            ? // Off the rail, but still the link's accessible name.
+              "min-w-0 flex-1 whitespace-normal break-words leading-5 group-data-[collapsible=icon]:sr-only"
+            : "truncate"
+        }
+      >
+        {item.title}
+      </span>
       {item.badge ? (
         <Badge
-          className="ms-auto px-1.5 text-[0.625rem] uppercase group-data-[collapsible=icon]:hidden"
+          className="ms-auto shrink-0 px-1.5 text-[0.625rem] uppercase group-data-[collapsible=icon]:hidden"
           variant="secondary"
         >
           {item.badge}
@@ -96,10 +122,13 @@ export function NavMain({
   label,
   crossZone = false,
   disabledTooltip,
+  isLarge = false,
 }: {
   items: NavItem[]
   label?: string
   crossZone?: boolean
+  /** Taller rows with larger icons and no gap between them. */
+  isLarge?: boolean
   disabledTooltip?: string
 }) {
   const pathname = usePathname()
@@ -113,16 +142,21 @@ export function NavMain({
   return (
     <SidebarGroup>
       {label && <SidebarGroupLabel>{label}</SidebarGroupLabel>}
-      <SidebarMenu>
+      <SidebarMenu className={isLarge ? "gap-0" : undefined}>
         {items.map((item) => {
           const isActive = item.isActive ?? pathname.startsWith(item.url)
-          const linkClass = `flex w-full items-center gap-2 p-2 ${isActive ? "dark:text-gray-50" : "dark:text-gray-400"}`
+          const linkClass = isLarge
+            ? LARGE_ROW_CLASS
+            : `flex w-full items-center gap-2 p-2 ${isActive ? "dark:text-gray-50" : "dark:text-gray-400"}`
           const isDisabled = Boolean(item.disabled)
           return (
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton
                 aria-disabled={isDisabled}
-                className="h-9 cursor-pointer p-0"
+                className={cn(
+                  "cursor-pointer p-0",
+                  isLarge ? LARGE_BUTTON_CLASS : "h-9",
+                )}
                 isActive={isActive}
                 tooltip={isDisabled ? disabledTooltip : navItemTooltip(item)}
               >
@@ -131,6 +165,7 @@ export function NavMain({
                   isActive={isActive}
                   isCrossZone={crossZone || Boolean(item.crossZone)}
                   isDisabled={isDisabled}
+                  isLarge={isLarge}
                   item={item}
                   onNavigate={closeMobileSidebar}
                 />

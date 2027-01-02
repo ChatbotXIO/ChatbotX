@@ -787,10 +787,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "Henüz toplu gönderim yok",
       "description": "Kişilerinize ulaşmak için ilk toplu gönderiminizi oluşturun.",
@@ -4358,7 +4354,6 @@
       "automationRules": "Otomasyon kuralları",
       "groupResources": "Kaynaklar",
       "soon": "Yakında",
-      "backToMainMenu": "Ana menü",
       "time": "Zaman",
       "trackingLinks": "İzleme bağlantıları"
     },

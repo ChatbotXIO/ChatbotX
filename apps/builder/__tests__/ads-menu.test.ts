@@ -233,3 +233,62 @@ describe("buildAdsMenu firstUrl", () => {
     ).toBeUndefined()
   })
 })
+
+describe("buildAdsMenu activeItemFor", () => {
+  const activeFor = (
+    page: string,
+    permissions = only({ superAdmin: true }),
+    hidden: readonly HiddenFeature[] = [],
+  ) =>
+    buildAdsMenu("w1", permissions, new Set(hidden))
+      .activeItemFor(`/space/w1/ads/${page}`)
+      ?.url.replace("/space/w1/ads/", "")
+
+  test.each([
+    "overview",
+    "ad-performance",
+    "time",
+    "click-to-message",
+    "leads",
+    "conversions",
+    "tracking-links",
+    "connections",
+    ...SOON,
+  ])("%s highlights itself", (page) => {
+    expect(activeFor(page)).toBe(page)
+  })
+
+  test.each([
+    ["leads/create", "leads"],
+    ["leads/42", "leads"],
+    ["campaigns", "ad-performance"],
+  ])("%s belongs to %s", (page, item) => {
+    expect(activeFor(page)).toBe(item)
+  })
+
+  test.each([
+    "connections/google-ads",
+    "overview/extra",
+    "leads-archive",
+    "analytics",
+    "unknown",
+  ])("%s has no menu item", (page) => {
+    expect(activeFor(page)).toBeUndefined()
+  })
+
+  test("a page or tab the member may not open has none", () => {
+    expect(activeFor("campaigns", NONE)).toBeUndefined()
+    expect(activeFor("overview", NONE)).toBeUndefined()
+    expect(
+      activeFor("creatives", only({ ads: true }), ["ads.meta"]),
+    ).toBeUndefined()
+    expect(activeFor("campaigns", only({ ads: true }), ["ads"])).toBeUndefined()
+  })
+
+  test("is nothing outside the section and for another workspace", () => {
+    const menu = buildAdsMenu("w1", only({ superAdmin: true }))
+
+    expect(menu.activeItemFor("/space/w1/inbox")).toBeUndefined()
+    expect(menu.activeItemFor("/space/w2/ads/overview")).toBeUndefined()
+  })
+})

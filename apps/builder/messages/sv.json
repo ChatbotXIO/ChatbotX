@@ -867,10 +867,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "Inga utskick ännu",
       "description": "Skapa ditt första utskick för att nå dina kontakter.",
@@ -2416,7 +2412,6 @@
       "automationRules": "Automatiseringsregler",
       "groupResources": "Resurser",
       "soon": "Snart",
-      "backToMainMenu": "Huvudmeny",
       "time": "Tid",
       "trackingLinks": "Spårningslänkar"
     },

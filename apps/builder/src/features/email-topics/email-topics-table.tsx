@@ -102,7 +102,7 @@ export function EmailTopicsTable(props: EmailTopicsTableProps) {
   const t = useTranslations()
 
   return (
-    <Card>
+    <Card pageFrame>
       <CardHeader>
         <CardTitle className="font-bold text-xl">
           {t("emailTopics.title")}

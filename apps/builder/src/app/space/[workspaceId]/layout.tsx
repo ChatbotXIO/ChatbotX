@@ -19,6 +19,7 @@ import { getIdFromParams } from "@chatbotx.io/utils"
 import { CALL_CAPABLE_CHANNELS } from "@chatbotx.io/utils/channel"
 import { cookies } from "next/headers"
 import { notFound } from "next/navigation"
+import type { CSSProperties } from "react"
 import { AppSidebar } from "@/components/app-sidebar"
 import { ExpiredBanner } from "@/components/expired-banner"
 import { SHELL_CONTENT_CLASS } from "@/components/full-bleed"
@@ -35,9 +36,9 @@ import { WorkspaceDeletionTabSync } from "@/components/workspace-deletion-tab-sy
 import { WorkspaceRealtimeShell } from "@/components/workspace-realtime-shell"
 import { isCloud } from "@/env"
 import { AnalyticsApiProvider } from "@/features/analytics/components/analytics-api-provider"
-import { AutomationShell } from "@/features/automation/components/automation-shell"
-import { AUTOMATION_PANEL_COOKIE } from "@/features/automation/lib/automation-menu"
 import { CouponTopicStoreProvider } from "@/features/coupons/provider/coupon-topic-store-context"
+import { resolveOpenSections } from "@/features/section-menus/sections"
+import { WorkspaceSectionShell } from "@/features/section-menus/workspace-section-shell"
 import { getTenantSettings } from "@/features/tenant/utils"
 import { WorkspaceDisplaySettingsProvider } from "@/features/workspaces/provider/workspace-display-settings-provider"
 import { WorkspaceSettingsAccessProvider } from "@/features/workspaces/provider/workspace-settings-access-provider"
@@ -53,6 +54,12 @@ import { resolveAdsNetworksWithConnection } from "@/lib/workspace/resolve-ads-ne
 import { resolveHiddenFeatures } from "@/lib/workspace/resolve-hidden-features"
 import { resolveWorkspaceRealtimeGates } from "@/lib/workspace/resolve-workspace-realtime-gates"
 import { getWorkspaceBlockStateForRender } from "@/lib/workspace-quota"
+
+/** The workspace menu's widths: expanded, and a rail that fits its 40px rows. */
+const WORKSPACE_SIDEBAR_STYLE = {
+  "--sidebar-width": "215px",
+  "--sidebar-width-icon": "3.5rem",
+} as CSSProperties
 
 export default async function WorkspaceLayout({
   children,
@@ -163,8 +170,7 @@ export default async function WorkspaceLayout({
   const cookieStore = await cookies()
   const defaultOpen = cookieStore.get("sidebar_state")?.value === "true"
 
-  const automationPanelOpen =
-    cookieStore.get(AUTOMATION_PANEL_COOKIE)?.value !== "false"
+  const defaultOpenSections = resolveOpenSections(cookieStore)
 
   const scheduledForDeletion = isWorkspaceScheduledForDeletion(targetWorkspace)
 
@@ -188,6 +194,7 @@ export default async function WorkspaceLayout({
       <SidebarProvider
         className="has-data-full-bleed:h-svh"
         defaultOpen={defaultOpen}
+        style={WORKSPACE_SIDEBAR_STYLE}
       >
         <AppSidebar
           adsNetworksWithConnection={adsNetworksWithConnection}
@@ -252,15 +259,18 @@ export default async function WorkspaceLayout({
                     <WorkspaceSettingsAccessProvider
                       canManageSettings={canManageSettings}
                     >
-                      <AutomationShell
-                        defaultPanelOpen={automationPanelOpen}
+                      <WorkspaceSectionShell
+                        defaultOpenSections={defaultOpenSections}
+                        hiddenFeatures={hiddenFeatures}
+                        networksWithConnection={adsNetworksWithConnection}
                         permissions={targetWorkspaceMember.permissions}
+                        scheduledForDeletion={scheduledForDeletion}
                         workspaceId={workspaceId}
                       >
                         <NavigationPendingBoundary>
                           {children}
                         </NavigationPendingBoundary>
-                      </AutomationShell>
+                      </WorkspaceSectionShell>
                     </WorkspaceSettingsAccessProvider>
                   </WorkspaceDisplaySettingsProvider>
                 </WorkspaceRealtimeShell>

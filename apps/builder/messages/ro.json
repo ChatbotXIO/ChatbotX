@@ -887,7 +887,6 @@
       "automationRules": "Reguli de automatizare",
       "groupResources": "Resurse",
       "soon": "În curând",
-      "backToMainMenu": "Meniu principal",
       "time": "Timp",
       "trackingLinks": "Linkuri de urmărire"
     },
@@ -3935,10 +3934,6 @@
     "views": {
       "table": "Table",
       "calendar": "Calendar"
-    },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
     },
     "empty": {
       "title": "Nicio difuzare încă",

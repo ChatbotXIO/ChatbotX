@@ -44,7 +44,7 @@ export default async function WebhookDeliveriesPage({
           { label: t("webhooks.history.title"), href: "" },
         ]}
       />
-      <Card>
+      <Card pageFrame>
         <WebhookPageHeader
           action={
             <Link

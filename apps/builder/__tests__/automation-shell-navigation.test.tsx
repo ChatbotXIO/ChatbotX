@@ -39,8 +39,8 @@ const { AppTab } = await import("@/components/app-tab")
 const { NavigationPendingBoundary, NavigationPendingProvider } = await import(
   "@/components/navigation-pending"
 )
-const { AutomationShell } = await import(
-  "@/features/automation/components/automation-shell"
+const { WorkspaceSectionShell } = await import(
+  "@/features/section-menus/workspace-section-shell"
 )
 
 class FakeResizeObserver {
@@ -48,7 +48,7 @@ class FakeResizeObserver {
   disconnect = vi.fn()
 }
 
-describe("AutomationShell inside the navigation boundary", () => {
+describe("WorkspaceSectionShell inside the navigation boundary", () => {
   let container: HTMLDivElement
   let root: Root
 
@@ -68,10 +68,16 @@ describe("AutomationShell inside the navigation boundary", () => {
         <NavigationPendingProvider>
           {link("/space/1/inbox")}
           {/* As in the sidebar: outside the shell. */}
-          <div data-testid="sidebar">{link("/space/1/flows")}</div>
-          <AutomationShell
-            defaultPanelOpen
+          <div data-testid="sidebar">
+            {link("/space/1/flows")}
+            {link("/space/1/ads/overview")}
+          </div>
+          <WorkspaceSectionShell
+            defaultOpenSections={{ ads: true, automation: true }}
+            hiddenFeatures={new Set()}
+            networksWithConnection={new Set()}
             permissions={{ superAdmin: true }}
+            scheduledForDeletion={false}
             workspaceId="1"
           >
             <NavigationPendingBoundary>
@@ -85,7 +91,7 @@ describe("AutomationShell inside the navigation boundary", () => {
               {link("/space/1/flows/12")}
               {link("/space/1/triggers/create")}
             </NavigationPendingBoundary>
-          </AutomationShell>
+          </WorkspaceSectionShell>
         </NavigationPendingProvider>,
       )
     })
@@ -169,6 +175,7 @@ describe("AutomationShell inside the navigation boundary", () => {
     follow("/space/1/flows/12")
 
     expect(panel()).toBeNull()
+    expect(container.querySelector("h2")).toBeNull()
     expect(container.querySelector("nav")).toBeNull()
     expect(skeleton()?.parentElement?.hasAttribute("data-full-bleed")).toBe(
       true,
@@ -198,6 +205,30 @@ describe("AutomationShell inside the navigation boundary", () => {
 
     expect(currentInPanel()).toBe("flows.title")
     expect(skeleton()).not.toBeNull()
+    expect(page()).toBe(input)
+    expect(input.value).toBe("draft")
+  })
+
+  test("moves between Automation and Ads without remounting the page", () => {
+    render("/space/1/flows")
+    const input = typeDraft()
+    const title = () => container.querySelector("h2")?.textContent
+
+    follow("/space/1/ads/overview", element('[data-testid="sidebar"]'))
+
+    expect(title()).toBe("ads.title")
+    expect(currentInPanel()).toBe("ads.nav.overview")
+    expect(skeleton()).not.toBeNull()
+    expect(page()).toBe(input)
+
+    follow("/space/1/flows", element('[data-testid="sidebar"]'))
+    render("/space/1/ads/overview")
+
+    expect(page()).toBe(input)
+    follow("/space/1/flows", element('[data-testid="sidebar"]'))
+
+    expect(title()).toBe("automation.title")
+    expect(currentInPanel()).toBe("flows.title")
     expect(page()).toBe(input)
     expect(input.value).toBe("draft")
   })

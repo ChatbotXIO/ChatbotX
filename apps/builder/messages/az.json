@@ -829,10 +829,6 @@
       "table": "Cədvəl",
       "calendar": "Təqvim"
     },
-    "panel": {
-      "collapse": "Paneli yığ",
-      "expand": "Paneli genişləndir"
-    },
     "empty": {
       "title": "Hələ kütləvi göndəriş yoxdur",
       "description": "Kontaktlarınıza çatmaq üçün ilk kütləvi göndərişinizi yaradın.",
@@ -5096,7 +5092,6 @@
       "automationRules": "Avtomatlaşdırma qaydaları",
       "groupResources": "Resurslar",
       "soon": "Tezliklə",
-      "backToMainMenu": "Əsas menyu",
       "time": "Vaxt",
       "trackingLinks": "İzləmə linkləri"
     },

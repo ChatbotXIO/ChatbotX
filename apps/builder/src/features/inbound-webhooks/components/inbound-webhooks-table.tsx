@@ -235,7 +235,7 @@ export const InboundWebhooksTable = ({
       rows={data}
       workspaceId={workspaceId}
     >
-      <Card>
+      <Card pageFrame>
         <CardHeader>
           <CardTitle className="font-bold text-xl">
             {t("inboundWebhooks.title")}

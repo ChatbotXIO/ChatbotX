@@ -787,10 +787,6 @@
       "table": "Table",
       "calendar": "Calendar"
     },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
-    },
     "empty": {
       "title": "Nog geen broadcasts",
       "description": "Maak je eerste broadcast om je contacten te bereiken.",
@@ -4110,7 +4106,6 @@
       "automationRules": "Automatiseringsregels",
       "groupResources": "Bronnen",
       "soon": "Binnenkort",
-      "backToMainMenu": "Hoofdmenu",
       "time": "Tijd",
       "trackingLinks": "Trackinglinks"
     },

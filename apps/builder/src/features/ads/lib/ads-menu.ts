@@ -38,6 +38,14 @@ type AdsNavGroupKey =
   | "ads.nav.groupTracking"
   | "ads.nav.groupSettings"
 
+export const ADS_PANEL_COOKIE = "ads_panel_state"
+
+/** The Campaigns page is a tab of the Ads page: the menu and the page's tab strip read it from here. */
+export const ADS_CAMPAIGNS_TAB = {
+  path: "campaigns",
+  tabOf: "ad-performance",
+} as const
+
 interface AdsMenuContext {
   hiddenFeatures: ReadonlySet<HiddenFeature>
   /** Hidden networks the workspace still holds a connection of: their management pages stay reachable. */
@@ -46,6 +54,8 @@ interface AdsMenuContext {
 }
 
 interface AdsMenuItemRule {
+  /** Its sub-pages (create, detail) belong to it in the menu. */
+  hasDescendants?: true
   icon: LucideIcon
   /** Page visibility from the Ads permission matrix; menu visibility is not authorization. */
   isVisible: (context: AdsMenuContext) => boolean
@@ -55,8 +65,11 @@ interface AdsMenuItemRule {
   path: string
   /** Announced, not built yet: shown with a "Soon" badge and never the first page. */
   soon?: true
-  /** A tab of another page: reachable by its URL and from that page's tabs, never listed in the sidebar (the page guard still checks this rule). */
-  tab?: true
+}
+
+/** A tab of the listed page `tabOf`: reachable by its URL and from that page's tabs, never listed in the menu (the page guard still checks this rule). */
+interface AdsTabPageRule extends AdsMenuItemRule {
+  tabOf: AdsListedPath
 }
 
 interface AdsMenuGroupRule {
@@ -111,15 +124,16 @@ const isClickToMessageVisible = (context: AdsMenuContext) =>
   (isMetaVisible(context) || context.networksWithConnection.has("meta"))
 
 /** A "Soon" page follows the Meta report pages. */
-const soonItem = (slug: AdsSoonSlug): AdsMenuItemRule => ({
-  labelKey: ADS_SOON_PAGES[slug].labelKey,
-  icon: ADS_SOON_PAGES[slug].icon,
-  path: slug,
-  soon: true,
-  isVisible: isMetaReportVisible,
-})
+const soonItem = <Slug extends AdsSoonSlug>(slug: Slug) =>
+  ({
+    labelKey: ADS_SOON_PAGES[slug].labelKey,
+    icon: ADS_SOON_PAGES[slug].icon,
+    path: slug,
+    soon: true,
+    isVisible: isMetaReportVisible,
+  }) as const
 
-const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
+const ADS_MENU_GROUPS = [
   {
     items: [
       {
@@ -155,6 +169,7 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
         icon: UsersIcon,
         // Lead Ads stay open to every member, as before the Ads section.
         isVisible: isMetaVisible,
+        hasDescendants: true,
       },
     ],
   },
@@ -193,21 +208,23 @@ const ADS_MENU_GROUPS: readonly AdsMenuGroupRule[] = [
       },
     ],
   },
-]
+] as const satisfies readonly AdsMenuGroupRule[]
 
-/** Pages that are tabs of a listed page: not in the sidebar, but guarded by the same rules. */
-const ADS_TAB_PAGES: readonly AdsMenuItemRule[] = [
+type AdsListedPath = (typeof ADS_MENU_GROUPS)[number]["items"][number]["path"]
+
+/** Pages that are tabs of a listed page: not in the menu, but guarded by the same rules. */
+const ADS_TAB_PAGES: readonly AdsTabPageRule[] = [
   {
+    ...ADS_CAMPAIGNS_TAB,
     labelKey: "ads.nav.campaigns",
-    path: "campaigns",
     icon: LayersIcon,
     // The tree of every network's campaigns, ad sets and ads: one read rule, any visible network.
     isVisible: isAnyNetworkVisible,
-    tab: true,
   },
 ]
 
 interface AdsMenuItem {
+  hasDescendants: boolean
   icon: LucideIcon
   labelKey: AdsNavLabelKey
   soon: boolean
@@ -219,7 +236,7 @@ interface AdsMenuGroup {
   labelKey?: AdsNavGroupKey
 }
 
-/** The Ads sidebar menu for one member: only the pages they may see, empty groups dropped. `firstUrl` is the first visible built page, never a "Soon" one (undefined when there is none). */
+/** The Ads section menu for one member: only the pages they may see, empty groups dropped. `firstUrl` is the first visible built page, never a "Soon" one (undefined when there is none). */
 export function buildAdsMenu(
   workspaceId: string,
   permissions: PermissionsInput,
@@ -227,8 +244,10 @@ export function buildAdsMenu(
   networksWithConnection: ReadonlySet<AdvertisingNetwork> = new Set(),
 ): {
   firstUrl: string | undefined
-  /** Every page the member may open: the sidebar's and the tabs'. */
+  /** Every page the member may open: the menu's and the tabs'. */
   pageUrls: ReadonlySet<string>
+  /** The menu item `pathname` belongs to: its own page, a sub-page of one with descendants, or one of its tabs. */
+  activeItemFor: (pathname: string) => AdsMenuItem | undefined
   routePrefix: string
   groups: AdsMenuGroup[]
 } {
@@ -242,24 +261,38 @@ export function buildAdsMenu(
   const isItemAllowed = (item: AdsMenuItemRule) =>
     !isHidden(context, "ads") ||
     (item.managesConnections === true && networksWithConnection.size > 0)
-  const groups = ADS_MENU_GROUPS.map((group) => ({
-    labelKey: group.labelKey,
-    items: group.items
-      .filter((item) => isItemAllowed(item) && item.isVisible(context))
-      .map((item) => ({
-        labelKey: item.labelKey,
-        url: `${routePrefix}${item.path}`,
-        icon: item.icon,
-        soon: item.soon === true,
-      })),
-  })).filter((group) => group.items.length > 0)
+  // Widened: not every group or item states every optional property.
+  const rules: readonly AdsMenuGroupRule[] = ADS_MENU_GROUPS
+  const groups = rules
+    .map((group) => ({
+      labelKey: group.labelKey,
+      items: group.items
+        .filter((item) => isItemAllowed(item) && item.isVisible(context))
+        .map((item) => ({
+          labelKey: item.labelKey,
+          url: `${routePrefix}${item.path}`,
+          icon: item.icon,
+          soon: item.soon === true,
+          hasDescendants: item.hasDescendants === true,
+        })),
+    }))
+    .filter((group) => group.items.length > 0)
   const items = groups.flatMap((group) => group.items)
   const firstUrl = items.find((item) => !item.soon)?.url
-  const pageUrls = new Set([
-    ...items.map((item) => item.url),
-    ...ADS_TAB_PAGES.filter(
-      (item) => isItemAllowed(item) && item.isVisible(context),
-    ).map((item) => `${routePrefix}${item.path}`),
-  ])
-  return { firstUrl, pageUrls, routePrefix, groups }
+  const tabs = ADS_TAB_PAGES.filter(
+    (tab) => isItemAllowed(tab) && tab.isVisible(context),
+  ).map((tab) => ({
+    url: `${routePrefix}${tab.path}`,
+    parentUrl: `${routePrefix}${tab.tabOf}`,
+  }))
+  const pageUrls = new Set([...items, ...tabs].map((page) => page.url))
+  const activeItemFor = (pathname: string) => {
+    const url = tabs.find((tab) => tab.url === pathname)?.parentUrl ?? pathname
+    return items.find(
+      (item) =>
+        item.url === url ||
+        (item.hasDescendants && url.startsWith(`${item.url}/`)),
+    )
+  }
+  return { firstUrl, pageUrls, activeItemFor, routePrefix, groups }
 }

@@ -38,7 +38,7 @@ export default async function SequencesPage(props: {
   ])
 
   return (
-    <Card>
+    <Card pageFrame>
       <CardHeader>
         <CardTitle className="font-bold text-xl">
           {t("sequences.title")}

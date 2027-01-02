@@ -78,7 +78,7 @@ export default async function InboundWebhookAnalyticsPage({
           { label: t("inboundWebhooks.analytics.title"), href: "" },
         ]}
       />
-      <Card>
+      <Card pageFrame>
         <CardHeader>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>

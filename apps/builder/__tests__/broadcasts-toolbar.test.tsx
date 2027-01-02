@@ -73,9 +73,7 @@ afterEach(() => {
 describe("BroadcastsToolbar", () => {
   test("commits the debounced search value once after typing", () => {
     vi.useFakeTimers()
-    const el = renderToolbar(
-      <BroadcastsToolbar onOpenPanel={vi.fn()} panelOpen />,
-    )
+    const el = renderToolbar(<BroadcastsToolbar />)
 
     typeSearch(getSearchInput(el), "sale")
     act(() => {
@@ -87,14 +85,12 @@ describe("BroadcastsToolbar", () => {
   })
 
   test("resyncs the input when the URL name changes externally", () => {
-    const el = renderToolbar(
-      <BroadcastsToolbar onOpenPanel={vi.fn()} panelOpen />,
-    )
+    const el = renderToolbar(<BroadcastsToolbar />)
     expect(getSearchInput(el).value).toBe("")
 
     currentName = "other"
     act(() => {
-      root?.render(<BroadcastsToolbar onOpenPanel={vi.fn()} panelOpen />)
+      root?.render(<BroadcastsToolbar />)
     })
 
     expect(getSearchInput(el).value).toBe("other")
@@ -102,9 +98,7 @@ describe("BroadcastsToolbar", () => {
 
   test("does not reset the input when the external name matches what it just committed", () => {
     vi.useFakeTimers()
-    const el = renderToolbar(
-      <BroadcastsToolbar onOpenPanel={vi.fn()} panelOpen />,
-    )
+    const el = renderToolbar(<BroadcastsToolbar />)
     const input = getSearchInput(el)
 
     typeSearch(input, "sale")
@@ -119,7 +113,7 @@ describe("BroadcastsToolbar", () => {
     typeSearch(input, "sale extra")
     currentName = "sale"
     act(() => {
-      root?.render(<BroadcastsToolbar onOpenPanel={vi.fn()} panelOpen />)
+      root?.render(<BroadcastsToolbar />)
     })
 
     expect(input.value).toBe("sale extra")

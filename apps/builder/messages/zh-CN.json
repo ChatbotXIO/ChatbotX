@@ -322,7 +322,6 @@
       "automationRules": "自动化规则",
       "groupResources": "资源",
       "soon": "即将推出",
-      "backToMainMenu": "主菜单",
       "time": "时间",
       "trackingLinks": "跟踪链接"
     },
@@ -2722,10 +2721,6 @@
     "views": {
       "table": "Table",
       "calendar": "Calendar"
-    },
-    "panel": {
-      "collapse": "Collapse panel",
-      "expand": "Expand panel"
     },
     "empty": {
       "title": "暂无广播",

@@ -6,6 +6,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@chatbotx.io/ui/components/ui/tooltip"
+import { cn } from "@chatbotx.io/ui/lib/utils"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
@@ -23,10 +24,20 @@ type AppTabProps = {
   }[]
 }
 
+// In a flat section the strip is an underline bar of rows as tall as the
+// section menu's.
+// The arbitrary variant, not `in-data-*`: it adds specificity, which these need
+// to win over the framed `md:py-6`.
+export const FLAT_TAB_CLASS =
+  "[[data-card-surface=flat]_&]:flex [[data-card-surface=flat]_&]:h-9 [[data-card-surface=flat]_&]:items-center [[data-card-surface=flat]_&]:py-0"
+
 function getTabClassName(tab: AppTabProps["tabs"][number]) {
   // `shrink-0` + `whitespace-nowrap` keep each tab at its natural width so
   // the strip overflows (and scrolls) instead of squeezing labels.
-  const base = "shrink-0 whitespace-nowrap border-b-2 py-4 text-sm md:py-6"
+  const base = cn(
+    "shrink-0 whitespace-nowrap border-b-2 py-4 text-sm md:py-6",
+    FLAT_TAB_CLASS,
+  )
   if (tab.disabled) {
     const disabledPresentation =
       tab.disabledPresentation === "normal"
@@ -49,7 +60,11 @@ export function AppTab({ tabs }: AppTabProps) {
   return (
     <>
       {/* `data-local-navigation-pending`: this strip shows its own pending UI, so the workspace-wide skeleton ignores its links. */}
-      <Card className="py-0" data-local-navigation-pending="">
+      <Card
+        className="in-data-[card-surface=flat]:border-b py-0"
+        data-local-navigation-pending=""
+        pageFrame
+      >
         {/*
         Several surfaces render 5-6 tabs, which cannot fit a phone. Scrolling
         the strip keeps every tab reachable without pushing the page itself
@@ -57,7 +72,8 @@ export function AppTab({ tabs }: AppTabProps) {
         sits directly under a card edge, where a persistent bar reads as a
         rendering artefact; touch scrolling needs no visible track.
       */}
-        <CardContent className="scrollbar-hide flex flex-nowrap items-center gap-4 overflow-x-auto px-4 md:gap-8 md:px-8">
+        {/* Flat, the active underline sits on the strip's own border. */}
+        <CardContent className="scrollbar-hide in-data-[card-surface=flat]:-mb-px flex flex-nowrap items-center gap-4 overflow-x-auto px-4 md:gap-8 md:px-8">
           {tabs.map((tab) =>
             tab.disabled ? (
               <Tooltip key={tab.href}>
