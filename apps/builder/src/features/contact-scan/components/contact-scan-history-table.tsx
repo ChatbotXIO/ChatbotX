@@ -9,6 +9,7 @@ import type { ColumnDef } from "@tanstack/react-table"
 import { useFormatter, useTranslations } from "next-intl"
 import { use, useMemo } from "react"
 import {
+  contactScanErrorLabelKey,
   contactScanStatusCopy,
   contactScanStatusToneClassName,
 } from "../lib/status-copy"
@@ -55,9 +56,27 @@ function ContactScanHistoryStatusCell({
   )
 }
 
+function ContactScanHistoryFilledCell({
+  phone,
+  email,
+}: {
+  phone: number | null
+  email: number | null
+}) {
+  if (phone === null || email === null) {
+    return <span className="text-muted-foreground">—</span>
+  }
+  return <span className="tabular-nums">{`${phone} / ${email}`}</span>
+}
+
 function ContactScanHistoryErrorCell({ error }: { error: string | null }) {
+  const t = useTranslations()
   if (!error) {
     return <span className="text-muted-foreground">—</span>
+  }
+  const labelKey = contactScanErrorLabelKey(error)
+  if (labelKey) {
+    return <span className="text-muted-foreground">{t(labelKey)}</span>
   }
   const truncated =
     error.length > ERROR_PREVIEW_LENGTH
@@ -114,6 +133,19 @@ export function ContactScanHistoryTable({
           <span className="tabular-nums">
             {row.original.importedContactCount}
           </span>
+        ),
+        enableSorting: false,
+        enableHiding: false,
+      },
+      {
+        id: "filled",
+        size: 150,
+        header: t("contactScan.histories.columns.filled"),
+        cell: ({ row }) => (
+          <ContactScanHistoryFilledCell
+            email={row.original.emailFilledCount}
+            phone={row.original.phoneFilledCount}
+          />
         ),
         enableSorting: false,
         enableHiding: false,

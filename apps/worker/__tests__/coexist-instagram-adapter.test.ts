@@ -1,12 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
 const {
-  mockExtractContactInfo,
   mockFetchConversationMessages,
   mockFetchParticipantProfile,
   mockListConversations,
 } = vi.hoisted(() => ({
-  mockExtractContactInfo: vi.fn(),
   mockFetchConversationMessages: vi.fn(),
   mockFetchParticipantProfile: vi.fn(),
   mockListConversations: vi.fn(),
@@ -20,7 +18,6 @@ vi.mock("@chatbotx.io/integration-instagram/apis/sync", () => ({
 
 vi.mock("@chatbotx.io/business", () => ({
   coexistService: { findIntegrationForCoexist: vi.fn() },
-  extractContactInfo: mockExtractContactInfo,
   inboxService: { find: vi.fn() },
   workspaceService: { find: vi.fn() },
 }))
@@ -150,60 +147,59 @@ describe("instagramCoexistAdapter", () => {
     expect(message).toBeNull()
   })
 
-  it("discovers contact enrichment from imported message text once per field", () => {
-    mockExtractContactInfo
-      .mockReturnValueOnce({ phoneNumber: "+84901234567" })
-      .mockReturnValueOnce({ email: "person@example.com" })
-
-    const enrichment = instagramCoexistAdapter.discoverContactEnrichment({
+  it("maps the contact's message to a customer discovery row", () => {
+    const row = instagramCoexistAdapter.toDiscoveryRow({
       context,
-      messages: [
-        {
-          sourceId: "msg-1",
-          messageType: "incoming",
-          contentType: "text",
-          text: "phone +84 901 234 567",
-        },
-        {
-          sourceId: "msg-2",
-          messageType: "incoming",
-          contentType: "text",
-          text: "email person@example.com",
-        },
-      ],
+      peerId: "ig-user-1",
+      message: {
+        id: "msg-1",
+        message: "phone +84 901 234 567",
+        from: { id: "ig-user-1" },
+        created_time: "2025-01-01T10:00:00+0000",
+      },
     })
 
-    expect(enrichment).toEqual({
-      phoneNumber: "+84901234567",
-      email: "person@example.com",
+    expect(row).toEqual({
+      createdAt: new Date("2025-01-01T10:00:00+0000"),
+      text: "phone +84 901 234 567",
+      fromCustomer: true,
+      hasContent: true,
     })
-    expect(mockExtractContactInfo).toHaveBeenCalledWith(
-      "phone +84 901 234 567",
-      "VN",
-      { skipPhone: false, skipEmail: false },
-    )
-    expect(mockExtractContactInfo).toHaveBeenCalledWith(
-      "email person@example.com",
-      "VN",
-      { skipPhone: true, skipEmail: false },
-    )
   })
 
-  it("never reads the account's own replies for the contact's details", () => {
-    const enrichment = instagramCoexistAdapter.discoverContactEnrichment({
+  it.each([
+    ["the account's own reply", { id: "ig-business-1" }],
+    ["another participant", { id: "ig-other" }],
+    ["a message without an author", undefined],
+  ])("does not treat %s as the customer", (_name, from) => {
+    const row = instagramCoexistAdapter.toDiscoveryRow({
       context,
-      messages: [
-        {
-          sourceId: "msg-1",
-          messageType: "outgoing",
-          contentType: "text",
-          text: "Hotline 0901 234 567",
-        },
-      ],
+      peerId: "ig-user-1",
+      message: { id: "msg-2", message: "Hotline 0901 234 567", from },
     })
 
-    expect(enrichment).toEqual({})
-    expect(mockExtractContactInfo).not.toHaveBeenCalled()
+    expect(row.fromCustomer).toBe(false)
+  })
+
+  it("follows the stored-message content rule for hasContent", () => {
+    const rowOf = (message: object) =>
+      instagramCoexistAdapter.toDiscoveryRow({
+        context,
+        peerId: "ig-user-1",
+        message: { id: "m", ...message },
+      })
+
+    expect(rowOf({}).hasContent).toBe(false)
+    expect(
+      rowOf({
+        attachments: {
+          data: [{ id: "a", image_data: { url: "https://cdn.example/a.png" } }],
+        },
+      }).hasContent,
+    ).toBe(true)
+    expect(
+      rowOf({ attachments: { data: [{ id: "no-url" }] } }).hasContent,
+    ).toBe(false)
   })
 })
 

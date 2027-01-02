@@ -13,6 +13,7 @@ import {
   type CoexistActivityUpdate,
   createHistoricalIdFactory,
 } from "@chatbotx.io/business/coexist/historical-message-import"
+import { initialDiscoveryState } from "@chatbotx.io/business/contact-info-discovery"
 import {
   ChatbotXException,
   conflictException,
@@ -276,6 +277,7 @@ const resyncInstagramThread = async <Ctx, Msg>(
   let cursor: string | undefined
   let totalSeen = 0
   let pagesRead = 0
+  let discovery = initialDiscoveryState()
   do {
     const page = await adapter.fetchConversationMessages({
       context,
@@ -289,11 +291,15 @@ const resyncInstagramThread = async <Ctx, Msg>(
       workspaceId: input.workspaceId,
       runId: input.runId,
       link: input.link,
-      messages: page.messages,
+      pages: [page.messages],
+      peerId: input.sourceId,
+      discovery,
+      defaultCountry: input.defaultCountry,
       cutoff: input.cutoff,
       totalSeen,
       idFactory,
     })
+    discovery = written.discovery
     totalSeen += written.messagesRead
     input.progress.importedMessages += written.importedMessages
     if (written.activity) {

@@ -1,5 +1,12 @@
-import { extractContactInfo } from "@chatbotx.io/business"
 import type { HistoricalMessage } from "@chatbotx.io/business/coexist/historical-message-import"
+import {
+  CONTACT_INFO_DISCOVERY,
+  type ContactInfoDiscoveryState,
+  type DiscoveryRow,
+  initialDiscoveryState,
+  readDiscoveryPage,
+} from "@chatbotx.io/business/contact-info-discovery"
+import type { ExtractedContactInfo } from "@chatbotx.io/business/extract-contact"
 import {
   isSharesRequestRejected,
   listMessages,
@@ -197,7 +204,7 @@ const listMessagesPage = async (props: {
   return await listMessages(listProps)
 }
 
-const parseApiDate = (value: string | undefined): Date | undefined => {
+export const parseApiDate = (value: string | undefined): Date | undefined => {
   if (!value) {
     return
   }
@@ -212,14 +219,7 @@ const parseApiDate = (value: string | undefined): Date | undefined => {
  * messages are still scanned for phone/email discovery but not persisted.
  * 90 days ≈ 3 months — matches the product spec.
  */
-export const STORE_WINDOW_MS = 90 * 24 * 60 * 60 * 1000
-
-/**
- * Maximum number of message pages to scan beyond the 3-month storage window
- * purely for phone/email discovery. Prevents unbounded Graph API calls when
- * a conversation never contains extractable contact info.
- */
-export const MAX_DISCOVERY_PAGES = 10
+export const STORE_WINDOW_MS = CONTACT_INFO_DISCOVERY.windowMs
 
 const WHITESPACE_RE = /\s+/
 
@@ -250,19 +250,20 @@ export const splitName = (
 export type FetchConvMessagesResult = {
   /** Always empty when `onPage` is provided — messages are flushed per page. */
   messages: HistoricalMessage[]
-  discovered: { phoneNumber?: string; email?: string }
+  /** Everything found over the whole walk. */
+  discovered: ExtractedContactInfo
 }
 
 /**
  * Called after each Graph `/messages` page with the messages collected from
- * that page. `discovered` is the live contact-enrichment object mutated by
- * all pages so far — callers may read it inside the callback. Allows the
- * caller to flush to the database incrementally, preventing unbounded
- * in-memory accumulation across many pages.
+ * that page. `newlyFound` holds only the phone/email this page found for the
+ * first time, so the caller writes each value once. Allows the caller to flush
+ * to the database incrementally, preventing unbounded in-memory accumulation
+ * across many pages.
  */
 export type OnMessagePageFn = (
   messages: HistoricalMessage[],
-  discovered: { phoneNumber?: string; email?: string },
+  newlyFound: ExtractedContactInfo,
   /** When each order the Page created on this page was made, stored or not. */
   channelOrderTimes: Date[],
 ) => Promise<void>
@@ -273,11 +274,11 @@ export type OnMessagePageFn = (
  *
  *  - `ceiling` (cross-run boundary): messages with `created_time <= ceiling`
  *    were imported by a previous successful run; skipped from both storage
- *    and discovery. Setting `hitOlderBoundary=true` enables the discovery
- *    pagination budget.
+ *    and discovery. It also marks the end of the storage window.
  *  - `cutoff` (per-conv 3-month boundary): messages older than cutoff are
  *    skipped from storage but still scanned for phone/email discovery
- *    until `MAX_DISCOVERY_PAGES` is hit or both fields are found.
+ *    until `CONTACT_INFO_DISCOVERY.pagesPastWindow` is hit or both fields are
+ *    found (the policy lives in `readDiscoveryPage`).
  *  - `totalMsg <= 100`: keep at least the 100 most recent regardless of
  *    cutoff — a brand-new conversation with no recent activity should still
  *    surface in the inbox UI.
@@ -289,9 +290,8 @@ export type OnMessagePageFn = (
  * Discovery reads the customer's messages only: a Page reply often carries the
  * business's own hotline or email, never the contact's.
  *
- * Discovery uses libphonenumber and basic email regex via
- * `extractContactInfo`. Once a field is found we skip its extractor on every
- * subsequent message to avoid the dominant CPU cost.
+ * Storage keeps the author check `from.id !== pageId`; the shared discovery
+ * policy gets the same answer as `fromCustomer`.
  */
 export const fetchConvMessages = async (props: {
   conversationId: string
@@ -323,10 +323,8 @@ export const fetchConvMessages = async (props: {
   } = props
 
   const messages: HistoricalMessage[] = []
-  const discovered: { phoneNumber?: string; email?: string } = {}
+  let discovery: ContactInfoDiscoveryState = initialDiscoveryState()
   let messageCursor: string | undefined
-  let hitOlderBoundary = false
-  let discoveryPages = 0
   let pagesRead = 0
   let totalMsg = 0
 
@@ -346,6 +344,7 @@ export const fetchConvMessages = async (props: {
     // Collect messages for this page only; flush or accumulate below.
     const pageMessages: HistoricalMessage[] = []
     const channelOrderTimes: Date[] = []
+    const discoveryRows: DiscoveryRow[] = []
 
     for (const m of page.data as MessengerHistoryMessage[]) {
       const attachments = extractAttachments(m)
@@ -370,30 +369,22 @@ export const fetchConvMessages = async (props: {
         continue
       }
       totalMsg++
+      discoveryRows.push({
+        createdAt: createdAt ?? null,
+        text: m.message ?? null,
+        fromCustomer: !isFromPage,
+        hasContent: true,
+      })
 
       if (createdAt && ceiling && createdAt <= ceiling) {
-        hitOlderBoundary = true
         continue
       }
 
-      if (m.message && !isFromPage) {
-        const needsPhone = !discovered.phoneNumber
-        const needsEmail = !discovered.email
-        if (needsPhone || needsEmail) {
-          const ex = extractContactInfo(m.message, defaultCountry, {
-            skipPhone: !needsPhone,
-            skipEmail: !needsEmail,
-          })
-          if (ex.phoneNumber && needsPhone) {
-            discovered.phoneNumber = ex.phoneNumber
-          }
-          if (ex.email && needsEmail) {
-            discovered.email = ex.email
-          }
-        }
-      }
-
-      if (!createdAt || createdAt >= cutoff || totalMsg <= 100) {
+      if (
+        !createdAt ||
+        createdAt >= cutoff ||
+        totalMsg <= CONTACT_INFO_DISCOVERY.alwaysReadNewest
+      ) {
         pageMessages.push({
           sourceId: m.id,
           messageType: isFromPage ? "outgoing" : "incoming",
@@ -411,15 +402,23 @@ export const fetchConvMessages = async (props: {
               }
             : {}),
         })
-      } else {
-        hitOlderBoundary = true
       }
     }
+
+    const read = readDiscoveryPage({
+      state: discovery,
+      rows: discoveryRows,
+      cutoff,
+      ceiling,
+      gaps: { phoneNumber: true, email: true },
+      defaultCountry,
+    })
+    discovery = read.state
 
     // Flush this page's messages: either via the per-page callback (M3) or
     // accumulate into the return array for callers that don't provide onPage.
     if (onPage) {
-      await onPage(pageMessages, discovered, channelOrderTimes)
+      await onPage(pageMessages, read.newlyFound, channelOrderTimes)
     } else {
       for (const msg of pageMessages) {
         messages.push(msg)
@@ -432,16 +431,10 @@ export const fetchConvMessages = async (props: {
       break
     }
 
-    if (hitOlderBoundary) {
-      discoveryPages += 1
-      if (
-        (discovered.phoneNumber && discovered.email) ||
-        discoveryPages >= MAX_DISCOVERY_PAGES
-      ) {
-        break
-      }
+    if (!read.wantsMore) {
+      break
     }
   }
 
-  return { messages, discovered }
+  return { messages, discovered: discovery.found }
 }

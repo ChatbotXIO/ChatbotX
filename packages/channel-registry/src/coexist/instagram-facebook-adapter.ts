@@ -14,10 +14,10 @@ import {
 import { z } from "zod"
 import {
   buildHistoricalMessage,
-  discoverContactEnrichment,
   findCustomerParticipant,
   parseInstagramApiDate,
   toAppUsageSignal,
+  toDiscoveryRow,
   toIncomingContact,
 } from "./instagram-normalize"
 import type { PullCoexistAdapter } from "./pull-adapter"
@@ -170,12 +170,7 @@ export const instagramFacebookCoexistAdapter = {
       totalMessagesSeen,
     })
   },
-  discoverContactEnrichment({ context, messages }) {
-    return discoverContactEnrichment({
-      messages,
-      defaultCountry: context.defaultCountry,
-    })
-  },
+  toDiscoveryRow,
   getConversationUpdatedAt({ conversation }) {
     return parseInstagramApiDate(conversation.updated_time)
   },

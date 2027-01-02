@@ -840,11 +840,17 @@ export const bulkImportMessages = async (props: {
   // Contact enrichment — routed through the repository so it gets the exact
   // same COALESCE/WHERE-guarded semantics in its own main-DB transaction.
   if (hasEnrichment && contactEnrichment) {
-    await contactRepository.enrichIfNull({
+    const filled = await contactRepository.enrichIfNull({
       contactId,
       phoneNumber: contactEnrichment.phoneNumber,
       email: contactEnrichment.email,
     })
+    if (filled) {
+      await contactService.invalidateAfterCommittedWrite({
+        workspaceId,
+        id: contactId,
+      })
+    }
   }
 
   // Insert Attachment rows for newly-inserted messages only via repository so

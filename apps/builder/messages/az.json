@@ -10030,7 +10030,8 @@
     },
     "hint": {
       "range": "Sistem {from} tarixindən indiyədək səhifəyə mesaj göndərmiş müştəriləri yoxlayacaq.",
-      "beforeChoose": "Yoxlamadan sonra bu funksiyadan yenidən istifadə etmək üçün daha 24 saat gözləməlisiniz."
+      "beforeChoose": "Yoxlamadan sonra bu funksiyadan yenidən istifadə etmək üçün daha 24 saat gözləməlisiniz.",
+      "phoneEmail": "Hər söhbət üçün skan, təxminən son 3 aylıq mesajlarda telefon nömrəsi və e-poçt axtarır, tapılmadıqda bir qədər də geriyə baxır. Müştərinin artıq malik olduğu məlumat heç vaxt əvəz edilmir."
     },
     "status": {
       "idle": "Bu gələnlər qutusu hələ yoxlanmayıb. Başlama tarixini seçin və müştərilərin ilk avtomatik yoxlanmasını işə salın.",
@@ -10041,7 +10042,9 @@
       "waitCooldown": "Bu funksiyadan yenidən istifadə etmək üçün daha 24 saat gözləməlisiniz.",
       "failed": "Son yoxlama uğursuz oldu. Gözləmə müddəti bitdikdən sonra yenidən cəhd edə bilərsiniz.",
       "partial": "Son yoxlama qismən tamamlandı, bəzi söhbətləri idxal etmək mümkün olmadı.",
-      "cancelled": "Son skan bitmədən ləğv edildi."
+      "cancelled": "Son skan bitmədən ləğv edildi.",
+      "filled": "{phone, plural, one {# telefon nömrəsi} other {# telefon nömrəsi}} və {email, plural, one {# e-poçt} other {# e-poçt}} əlavə edildi.",
+      "limitedCoverage": "Son skan başa çatdı, lakin bəzi söhbətlərdə bütün köhnə mesajları oxumaq mümkün olmadı (kanal onları qaytarmadı və ya skanın oxuma limitinə çatıldı), ona görə orada telefon nömrəsi və ya e-poçt buraxılmış ola bilər."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Yoxlanacaq dövrün başlama vaxtı keçmişdə olmalıdır.",
@@ -10060,7 +10063,8 @@
         "importedContacts": "İdxal edilmiş kontaktlar",
         "scannedConversations": "Yoxlanmış söhbətlər",
         "finishedAt": "Tamamlanma vaxtı",
-        "error": "Xəta"
+        "error": "Xəta",
+        "filled": "Doldurulan telefon / e-poçt"
       },
       "status": {
         "init": "Növbədə",
@@ -10070,7 +10074,8 @@
         "failed": "Uğursuz",
         "cancelled": "Ləğv edildi"
       },
-      "empty": "Hələ yoxlama aparılmayıb."
+      "empty": "Hələ yoxlama aparılmayıb.",
+      "limitedCoverage": "Bəzi köhnə mesajları oxumaq mümkün olmadı"
     },
     "cancel": {
       "button": "Skanı ləğv et",

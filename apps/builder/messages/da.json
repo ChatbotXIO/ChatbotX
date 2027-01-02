@@ -9292,7 +9292,8 @@
     },
     "hint": {
       "range": "Systemet scanner kunder, der har skrevet til siden fra {from} og til nu.",
-      "beforeChoose": "Efter en scanning skal du vente yderligere 24 timer, før du kan bruge denne funktion igen."
+      "beforeChoose": "Efter en scanning skal du vente yderligere 24 timer, før du kan bruge denne funktion igen.",
+      "phoneEmail": "For hver samtale leder scanningen også efter et telefonnummer og en e-mail i cirka de seneste 3 måneders beskeder og lidt længere tilbage, hvis intet er fundet endnu. Oplysninger, en kunde allerede har, bliver aldrig erstattet."
     },
     "status": {
       "idle": "Der er endnu ikke kørt nogen scanning for denne indbakke. Vælg en startdato, og kør din første automatiske kundescanning.",
@@ -9303,7 +9304,9 @@
       "waitCooldown": "Du skal vente yderligere 24 timer, før du kan bruge denne funktion igen.",
       "failed": "Den seneste scanning mislykkedes. Du kan prøve igen, når nedkølingsperioden er slut.",
       "partial": "Den seneste scanning blev kun delvist gennemført — nogle samtaler kunne ikke importeres.",
-      "cancelled": "Den seneste scanning blev annulleret, før den var færdig."
+      "cancelled": "Den seneste scanning blev annulleret, før den var færdig.",
+      "filled": "Udfyldt: {phone, plural, one {# telefonnummer} other {# telefonnumre}} og {email, plural, one {# e-mail} other {# e-mails}}.",
+      "limitedCoverage": "Den seneste scanning er færdig, men for nogle samtaler kunne ikke alle ældre beskeder læses (kanalen returnerede dem ikke, eller scanningens læsegrænse blev nået), så et telefonnummer eller en e-mail kan være blevet overset der."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Starttidspunktet for scanningen skal ligge i fortiden.",
@@ -9322,7 +9325,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Telefon / e-mail udfyldt"
       },
       "status": {
         "init": "Queued",
@@ -9332,7 +9336,8 @@
         "failed": "Failed",
         "cancelled": "Annulleret"
       },
-      "empty": "Der er endnu ikke kørt nogen scanninger."
+      "empty": "Der er endnu ikke kørt nogen scanninger.",
+      "limitedCoverage": "Nogle ældre beskeder kunne ikke læses"
     },
     "cancel": {
       "button": "Annuller scanning",

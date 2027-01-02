@@ -5,11 +5,15 @@ const {
   mockFindInbox,
   mockListInstagramConversations,
   mockListInstagramFacebookConversations,
+  mockFetchInstagramMessages,
+  mockFetchInstagramFacebookMessages,
 } = vi.hoisted(() => ({
   mockFindByIdForWorkspace: vi.fn(),
   mockFindInbox: vi.fn(),
   mockListInstagramConversations: vi.fn(),
   mockListInstagramFacebookConversations: vi.fn(),
+  mockFetchInstagramMessages: vi.fn(),
+  mockFetchInstagramFacebookMessages: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
@@ -24,10 +28,13 @@ vi.mock("@chatbotx.io/business", () => ({
 
 vi.mock("@chatbotx.io/integration-instagram/apis/sync", () => ({
   listInstagramConversations: mockListInstagramConversations,
+  fetchInstagramConversationMessages: mockFetchInstagramMessages,
 }))
 
 vi.mock("@chatbotx.io/integration-instagram-facebook/apis/sync", () => ({
   listInstagramFacebookConversations: mockListInstagramFacebookConversations,
+  fetchInstagramFacebookConversationMessages:
+    mockFetchInstagramFacebookMessages,
 }))
 
 // The adapter now imports `withInlineRetry` from the Messenger coexist
@@ -279,6 +286,7 @@ describe("instagramContactScanAdapter", () => {
 
       expect(page.entries).toEqual([
         {
+          conversationId: "conv-1",
           contact: {
             sourceId: "user-1",
             firstName: "Bob",
@@ -497,5 +505,189 @@ describe("instagramContactScanAdapter", () => {
         }),
       ).toBeNull()
     })
+  })
+})
+
+describe("instagramContactScanAdapter — page size and message reads", () => {
+  const customerMessage = {
+    id: "m1",
+    message: "call me 0912 345 678",
+    from: { id: "user-1" },
+    created_time: "2026-06-01T00:00:00+0000",
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it.each([
+    ["native login", nativeContext, mockListInstagramConversations],
+    [
+      "Facebook-linked",
+      facebookContext,
+      mockListInstagramFacebookConversations,
+    ],
+  ])("lists with the given page size (%s)", async (_name, context, list) => {
+    list.mockResolvedValue({ data: [] })
+
+    await instagramContactScanAdapter.listPage({ context, limit: 25 })
+
+    expect(list.mock.calls[0][0].limit).toBe(25)
+  })
+
+  it("passes the page size together with the Unified Login type", async () => {
+    mockListInstagramConversations.mockResolvedValue({ data: [] })
+
+    await instagramContactScanAdapter.listPage({
+      context: { ...nativeContext, loginType: "unified" as const },
+      limit: 25,
+    })
+
+    expect(mockListInstagramConversations).toHaveBeenCalledWith(
+      expect.objectContaining({ loginType: "unified", limit: 25 }),
+    )
+  })
+
+  it.each([
+    [
+      "native Instagram Login",
+      nativeContext,
+      mockFetchInstagramMessages,
+      { loginType: undefined },
+    ],
+    [
+      "Meta Unified Login",
+      { ...nativeContext, loginType: "unified" as const },
+      mockFetchInstagramMessages,
+      { loginType: "unified" },
+    ],
+    [
+      "Instagram via Facebook",
+      facebookContext,
+      mockFetchInstagramFacebookMessages,
+      {},
+    ],
+  ])("reads messages without looking up details (%s)", async (_name, context, fetchMessages, extra) => {
+    fetchMessages.mockResolvedValue({
+      data: [customerMessage],
+      after: "next",
+      appUsage: { call_count: 10, total_time: 30 },
+    })
+
+    const page = await instagramContactScanAdapter.readMessagePage({
+      context,
+      conversationId: "conv-1",
+      peerId: "user-1",
+      cursor: "cur",
+    })
+
+    expect(fetchMessages).toHaveBeenCalledWith(
+      expect.objectContaining({
+        conversationId: "conv-1",
+        accessToken: "token",
+        after: "cur",
+        hydrateDetails: false,
+        ...extra,
+      }),
+    )
+    expect(page.rows).toEqual([
+      {
+        createdAt: new Date("2026-06-01T00:00:00+0000"),
+        text: "call me 0912 345 678",
+        fromCustomer: true,
+        hasContent: true,
+      },
+    ])
+    expect(page.after).toBe("next")
+    expect(page.complete).toBe(true)
+    expect(page.usageSignal).toMatchObject({ usagePercent: 30 })
+  })
+
+  it("a ref-only message makes the page incomplete, and is not counted as content", async () => {
+    mockFetchInstagramMessages.mockResolvedValue({
+      data: [customerMessage, { id: "m0" }],
+    })
+
+    const page = await instagramContactScanAdapter.readMessagePage({
+      context: nativeContext,
+      conversationId: "conv-1",
+      peerId: "user-1",
+    })
+
+    expect(page.complete).toBe(false)
+    expect(page.rows[1]).toMatchObject({ hasContent: false, text: null })
+  })
+
+  it("only a message authored by the contact is the customer's", async () => {
+    mockFetchInstagramMessages.mockResolvedValue({
+      data: [
+        { id: "a", message: "x1234", from: { id: igId } },
+        { id: "b", message: "x1234", from: { id: "another" } },
+        { id: "c", message: "x1234" },
+      ],
+    })
+
+    const page = await instagramContactScanAdapter.readMessagePage({
+      context: nativeContext,
+      conversationId: "conv-1",
+      peerId: "user-1",
+    })
+
+    expect(page.rows.map((row) => row.fromCustomer)).toEqual([
+      false,
+      false,
+      false,
+    ])
+  })
+
+  describe("isConversationUnavailable", () => {
+    // The Facebook package's mapper reads the raw `{ httpStatus, errorBody }` origin shape.
+    const facebookError = (httpStatus: number, code: number) => ({
+      httpStatus,
+      errorBody: { error: { code, type: "OAuthException" } },
+    })
+    const gone = (error: unknown, context = facebookContext) =>
+      instagramContactScanAdapter.isConversationUnavailable({ error, context })
+
+    it("Instagram via Facebook: HTTP 400 code 9000001 (message deleted) is gone", () => {
+      expect(gone(facebookError(400, 9_000_001))).toBe(true)
+    })
+
+    it.each([
+      ["the same code on another status", facebookError(500, 9_000_001)],
+      ["the ambiguous 100/33 answer", facebookError(400, 100)],
+      ["a token error", facebookError(400, 190)],
+      ["a transient 500 code 1", facebookError(500, 1)],
+      ["a plain error", new Error("boom")],
+    ])("Instagram via Facebook: %s is not gone", (_name, error) => {
+      expect(gone(error)).toBe(false)
+    })
+
+    it("Instagram Login has no proven answer: even 9000001 stays systemic", () => {
+      const error = new InstagramAPIException(
+        "deleted",
+        400,
+        9_000_001,
+        undefined,
+        "OAuthException",
+      )
+
+      expect(gone(error, nativeContext)).toBe(false)
+      expect(
+        gone(error, { ...nativeContext, loginType: "unified" as const }),
+      ).toBe(false)
+    })
+  })
+
+  it("a failed read reaches the engine unchanged", async () => {
+    const failure = new Error("graph down")
+    mockFetchInstagramMessages.mockRejectedValue(failure)
+    await expect(
+      instagramContactScanAdapter.readMessagePage({
+        context: nativeContext,
+        conversationId: "conv-1",
+        peerId: "user-1",
+      }),
+    ).rejects.toBe(failure)
   })
 })

@@ -9292,7 +9292,8 @@
     },
     "hint": {
       "range": "Järjestelmä skannaa asiakkaat, jotka ovat lähettäneet sivulle viestin ajalta {from} nykyhetkeen.",
-      "beforeChoose": "Skannauksen jälkeen sinun on odotettava vielä 24 tuntia, ennen kuin voit käyttää tätä ominaisuutta uudelleen."
+      "beforeChoose": "Skannauksen jälkeen sinun on odotettava vielä 24 tuntia, ennen kuin voit käyttää tätä ominaisuutta uudelleen.",
+      "phoneEmail": "Jokaisesta keskustelusta haku etsii myös puhelinnumeroa ja sähköpostiosoitetta noin viimeisen 3 kuukauden viesteistä ja hieman kauempaa, jos mitään ei ole vielä löytynyt. Asiakkaalla jo olevia tietoja ei koskaan korvata."
     },
     "status": {
       "idle": "Tälle saapuneet-kansiolle ei ole vielä ajettu skannausta. Valitse aloituspäivä ja aja ensimmäinen automaattinen asiakasskannaus.",
@@ -9303,7 +9304,9 @@
       "waitCooldown": "Sinun on odotettava vielä 24 tuntia, ennen kuin voit käyttää tätä ominaisuutta uudelleen.",
       "failed": "Viimeisin skannaus epäonnistui. Voit yrittää uudelleen, kun odotusaika päättyy.",
       "partial": "Viimeisin skannaus valmistui osittain — joitakin keskusteluja ei voitu tuoda.",
-      "cancelled": "Viimeisin skannaus peruttiin ennen valmistumista."
+      "cancelled": "Viimeisin skannaus peruttiin ennen valmistumista.",
+      "filled": "Täydennetty: {phone, plural, one {# puhelinnumero} other {# puhelinnumeroa}} ja {email, plural, one {# sähköposti} other {# sähköpostia}}.",
+      "limitedCoverage": "Viimeisin skannaus valmistui, mutta joissakin keskusteluissa kaikkia vanhempia viestejä ei voitu lukea (kanava ei palauttanut niitä tai skannauksen lukemisraja täyttyi), joten puhelinnumero tai sähköposti on voinut jäädä löytymättä."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Skannauksen aloitusajan on oltava menneisyydessä.",
@@ -9322,7 +9325,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Täydennetty puhelin / sähköposti"
       },
       "status": {
         "init": "Queued",
@@ -9332,7 +9336,8 @@
         "failed": "Failed",
         "cancelled": "Peruttu"
       },
-      "empty": "Skannauksia ei ole vielä ajettu."
+      "empty": "Skannauksia ei ole vielä ajettu.",
+      "limitedCoverage": "Joitakin vanhempia viestejä ei voitu lukea"
     },
     "cancel": {
       "button": "Peruuta skannaus",

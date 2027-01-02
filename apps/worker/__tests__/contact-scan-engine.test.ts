@@ -19,6 +19,7 @@ const {
   mockLowQueueAddBulk,
   mockQueueAdd,
   mockEnqueueProfileSnapshots,
+  mockEnableDiscovery,
 } = vi.hoisted(() => ({
   mockClaim: vi.fn(),
   mockFinish: vi.fn(),
@@ -38,12 +39,14 @@ const {
   mockLowQueueAddBulk: vi.fn(),
   mockQueueAdd: vi.fn(),
   mockEnqueueProfileSnapshots: vi.fn(),
+  mockEnableDiscovery: vi.fn(),
 }))
 
 vi.mock("@chatbotx.io/business", () => ({
   bulkImportChannelContacts: mockBulkImportChannelContacts,
   contactScanService: {
     claim: mockClaim,
+    enableDiscovery: mockEnableDiscovery,
     finish: mockFinish,
     incrementProgress: mockIncrementProgress,
     updateProgress: mockUpdateProgress,
@@ -158,6 +161,9 @@ const EXPECT_GUARD = { status: "running" as const, claimToken: CLAIM_TOKEN }
 const CEILING = new Date("2026-01-01T00:00:00Z")
 const FRONTIER = new Date("2026-03-01T00:00:00Z")
 
+const LEGACY_CURSOR = "legacy-cursor"
+const LEGACY_PAGE = 3
+
 const baseRun = (overrides: Record<string, unknown> = {}) => ({
   id: RUN_ID,
   workspaceId: WORKSPACE_ID,
@@ -167,8 +173,15 @@ const baseRun = (overrides: Record<string, unknown> = {}) => ({
   attempts: 2,
   scanFromAt: CEILING,
   lastSyncedAt: FRONTIER,
-  resumeCursor: null,
-  currentPageNumber: 0,
+  // The plain walk: a run an older worker already started (counters NULL, no
+  // checkpoint, pages walked and a cursor stored), so this worker does not turn
+  // discovery on for it.
+  resumeCursor: LEGACY_CURSOR,
+  currentPageNumber: LEGACY_PAGE,
+  phoneFilledCount: null,
+  emailFilledCount: null,
+  limitedCoverageCount: null,
+  progressCheckpoint: null,
   importedContactCount: 0,
   skippedCount: 0,
   failedCount: 0,
@@ -378,6 +391,56 @@ describe("runContactScan", () => {
         context,
         cursor: "persisted-cursor",
       })
+    })
+
+    it("a run an older worker started resumes from its cursor, keeps counting pages, finishes succeeded, keeps its counters NULL and reads no messages", async () => {
+      mockClaim.mockResolvedValue(baseRun())
+      mockListPage
+        .mockResolvedValueOnce({ entries: [], after: "next-cursor" })
+        .mockResolvedValueOnce({ entries: [], after: undefined })
+
+      await runContactScan({ runId: RUN_ID, workspaceId: WORKSPACE_ID })
+
+      expect(mockListPage.mock.calls).toEqual([
+        [{ context, cursor: LEGACY_CURSOR }],
+        [{ context, cursor: "next-cursor" }],
+      ])
+      expect(
+        mockIncrementProgress.mock.calls.map(
+          ([write]) => write.fields.currentPageNumber,
+        ),
+      ).toEqual([LEGACY_PAGE + 1, LEGACY_PAGE + 2])
+      // Only the plain walk's counters: no phone, email or limited coverage.
+      for (const [write] of mockIncrementProgress.mock.calls) {
+        expect(Object.keys(write.increments).sort()).toEqual([
+          "currentScan",
+          "importedContactCount",
+          "skippedCount",
+        ])
+      }
+      expect(mockEnableDiscovery).not.toHaveBeenCalled()
+      expect(mockFinish).toHaveBeenCalledWith(
+        expect.objectContaining({ runId: RUN_ID, status: "succeeded" }),
+      )
+      expect(mockRetryOrFail).not.toHaveBeenCalled()
+    })
+
+    it("a run with NULL counters and only a checkpoint (never written by an older worker) is also left on the plain walk", async () => {
+      mockClaim.mockResolvedValue(
+        baseRun({
+          resumeCursor: null,
+          currentPageNumber: 0,
+          progressCheckpoint: { v: 1, batch: null, discoveryRequests: 0 },
+        }),
+      )
+      mockListPage.mockResolvedValue({ entries: [], after: undefined })
+
+      await runContactScan({ runId: RUN_ID, workspaceId: WORKSPACE_ID })
+
+      expect(mockEnableDiscovery).not.toHaveBeenCalled()
+      expect(mockFinish).toHaveBeenCalledWith(
+        expect.objectContaining({ status: "succeeded" }),
+      )
     })
 
     it("a rejected resume cursor is cleared once and the walk restarts from page 1", async () => {
@@ -624,7 +687,7 @@ describe("runContactScan", () => {
           data: { runId: RUN_ID, workspaceId: WORKSPACE_ID },
         },
         expect.objectContaining({
-          jobId: "contact-scan-run-1-4-page-2",
+          jobId: `contact-scan-run-1-4-page-${LEGACY_PAGE + 2}`,
           delay: 5000,
           attempts: 1,
           removeOnComplete: true,
@@ -684,7 +747,7 @@ describe("runContactScan", () => {
         expect.anything(),
         expect.objectContaining({
           delay: 5000,
-          jobId: "contact-scan-run-1-2-page-6",
+          jobId: `contact-scan-run-1-2-page-${LEGACY_PAGE + 6}`,
         }),
       )
       expect(mockFinish).not.toHaveBeenCalled()

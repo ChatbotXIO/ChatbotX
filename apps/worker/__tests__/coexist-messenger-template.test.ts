@@ -5,19 +5,14 @@ import { beforeEach, describe, expect, test, vi } from "vitest"
 // stored messages: text = title, buttons in contentAttributes (type "template",
 // templateType "button") so the inbox renders text + buttons.
 //
-// Mock the Graph sync API + break the @chatbotx.io/business pino import chain.
+// Mock the Graph sync API.
 // ---------------------------------------------------------------------------
 
-const { mockListMessages, mockExtractContactInfo } = vi.hoisted(() => ({
+const { mockListMessages } = vi.hoisted(() => ({
   mockListMessages: vi.fn(),
-  mockExtractContactInfo: vi.fn(() => ({})),
 }))
 vi.mock("@chatbotx.io/integration-messenger/apis/sync", () => ({
   listMessages: mockListMessages,
-}))
-
-vi.mock("@chatbotx.io/business", () => ({
-  extractContactInfo: mockExtractContactInfo,
 }))
 
 vi.mock("../src/lib/logger", () => ({
@@ -199,12 +194,12 @@ describe("fetchConvMessages — contact details", () => {
       bucUsage: null,
     })
 
-    await fetchConvMessages(baseProps)
+    const result = await fetchConvMessages({
+      ...baseProps,
+      defaultCountry: "VN",
+    })
 
-    expect(mockExtractContactInfo).toHaveBeenCalledOnce()
-    expect(mockExtractContactInfo.mock.calls[0][0]).toBe(
-      "my phone 0912 345 678",
-    )
+    expect(result.discovered).toEqual({ phoneNumber: "+84912345678" })
   })
 
   test("a page cap stops the walk, discovery included", async () => {

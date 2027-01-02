@@ -1,3 +1,4 @@
+import type { ContactScanHistoryItem } from "@chatbotx.io/business"
 import {
   contactScanRunStatuses,
   contactScanViewStatuses,
@@ -37,6 +38,24 @@ export const contactScanRunResource = z.object({
   importedContactCount: z.number(),
   currentScan: z.number(),
   currentError: z.string().nullable(),
+  phoneFilledCount: z
+    .number()
+    .nullable()
+    .describe(
+      "Phone numbers this scan filled into contacts from the customer's messages. A value the contact already had is never replaced. `null` for scans made before this was available.",
+    ),
+  emailFilledCount: z
+    .number()
+    .nullable()
+    .describe(
+      "Emails this scan filled into contacts from the customer's messages. A value the contact already had is never replaced. `null` for scans made before this was available.",
+    ),
+  limitedCoverageCount: z
+    .number()
+    .nullable()
+    .describe(
+      "Conversations whose older messages could not all be read (the channel did not return them, or the scan's reading limit was reached), so a phone number or email there may have been missed. `null` for scans made before this was available.",
+    ),
 })
 export type ContactScanRunResource = z.infer<typeof contactScanRunResource>
 
@@ -75,20 +94,11 @@ export type ListContactScanHistoryRequest = z.infer<
   typeof listContactScanHistoryRequest
 >
 
-export type ListContactScanHistoryItem = {
-  id: string
-  workspaceId: string
-  channel: ContactScanChannel
-  status: ContactScanRunStatus
-  scanFromAt: Date | null
-  importedContactCount: number
-  currentScan: number
-  startedAt: Date | null
-  finishedAt: Date | null
-  createdAt: Date
-  requestedByUserId: string | null
-  currentError: string | null
-}
+/** A scan row can only carry a scan channel, so the wire narrows `channel`. */
+export type ListContactScanHistoryItem = Omit<
+  ContactScanHistoryItem,
+  "channel"
+> & { channel: ContactScanChannel }
 
 export const listContactScanHistorySearchParamsCache = createSearchParamsCache({
   page: parseAsInteger.withDefault(1),

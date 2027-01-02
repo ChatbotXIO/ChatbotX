@@ -27,7 +27,7 @@ export const contactScanPublicRouter = {
       path: "/v1/contact-scans/status",
       summary: "Get latest Automatic Customer Scan status for inbox",
       description:
-        "Returns the most recent scan's progress and result for an inbox. Use `contactScans.create` to start a new scan, or `contactScans.list` for the full history.",
+        "Returns the most recent scan's progress and result for an inbox, including how many phone numbers and emails it filled into contacts (`phoneFilledCount`, `emailFilledCount`) and how many conversations it could not read fully (`limitedCoverageCount`); each is `null` for a scan made before they were available. Use `contactScans.create` to start a new scan, or `contactScans.list` for the full history.",
       tags: ["Contacts"],
     })
     .input(getContactScanStatusPublicRequest)
@@ -70,7 +70,7 @@ export const contactScanPublicRouter = {
       path: "/v1/contact-scans",
       summary: "Schedule Automatic Customer Scan for inbox",
       description:
-        "Starts a scan that walks the inbox's existing conversations and imports contacts that never messaged first. `scanFromAt` must be in the past. Only one scan may run per inbox, with a cooldown between runs — both are rejected with 409.",
+        "Starts a scan that walks the inbox's existing conversations, imports contacts that never messaged first, and reads each conversation's messages to fill an EMPTY phone number or email on its contact — including contacts that already exist. A value a contact already has is never replaced. `scanFromAt` filters conversations by their last activity (not by message date) and must be in the past. Only one scan may run per inbox, with a cooldown between runs — both are rejected with 409.",
       successStatus: 202,
       tags: ["Contacts"],
     })

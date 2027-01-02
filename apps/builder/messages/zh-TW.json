@@ -9338,7 +9338,8 @@
     },
     "hint": {
       "range": "系統將掃描自 {from} 起至現在曾傳訊息給此粉絲專頁的客戶。",
-      "beforeChoose": "掃描後，您必須再等待 24 小時才能再次使用此功能。"
+      "beforeChoose": "掃描後，您必須再等待 24 小時才能再次使用此功能。",
+      "phoneEmail": "對於每個對話，掃描還會在大約最近 3 個月的訊息中尋找電話號碼和電子郵件，如果還沒找到，會再往前多找一點。客戶已有的資訊絕不會被取代。"
     },
     "status": {
       "idle": "此收件匣尚未執行過掃描。請選擇起始日期，執行您的第一次自動掃描客戶。",
@@ -9349,7 +9350,9 @@
       "waitCooldown": "您必須再等待 24 小時才能再次使用此功能。",
       "failed": "上一次掃描失敗。冷卻期結束後您可以再試一次。",
       "partial": "上一次掃描僅部分完成 — 部分對話無法匯入。",
-      "cancelled": "上一次掃描在完成前已被取消。"
+      "cancelled": "上一次掃描在完成前已被取消。",
+      "filled": "已補充 {phone, plural, one {# 個電話號碼} other {# 個電話號碼}} 和 {email, plural, one {# 個電子郵件} other {# 個電子郵件}}。",
+      "limitedCoverage": "上次掃描已完成，但部分對話無法讀取全部較早的訊息（頻道未回傳，或已達到掃描的讀取上限），因此那裡的電話號碼或電子郵件可能被遺漏。"
     },
     "errors": {
       "contactScanFromTimeInvalid": "掃描起始時間必須是過去的時間。",
@@ -9368,7 +9371,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "已補充電話 / 信箱"
       },
       "status": {
         "init": "Queued",
@@ -9378,7 +9382,8 @@
         "failed": "Failed",
         "cancelled": "已取消"
       },
-      "empty": "尚未執行任何掃描。"
+      "empty": "尚未執行任何掃描。",
+      "limitedCoverage": "部分較早的訊息無法讀取"
     },
     "cancel": {
       "button": "取消掃描",

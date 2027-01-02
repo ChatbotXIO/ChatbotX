@@ -90,13 +90,18 @@ export const listInstagramConversations = (props: {
   loginType?: "direct" | "unified"
   /** An IGSID: narrows the list to the account's one thread with that user. */
   userId?: string
+  /** Conversations per page (default: the sync's own page size). */
+  limit?: number
 }): Promise<GraphSyncPaginatedResult<InstagramConversation>> =>
   (props.loginType === "unified" ? unifiedSync : sync).listConversations({
     node: props.igUserId,
     accessToken: props.accessToken,
     version: props.version,
     after: props.after,
-    ...(props.userId ? { searchParams: { user_id: props.userId } } : {}),
+    searchParams: {
+      ...(props.limit ? { limit: String(props.limit) } : {}),
+      ...(props.userId ? { user_id: props.userId } : {}),
+    },
   })
 
 export const fetchInstagramConversationMessages = (props: {
@@ -105,6 +110,8 @@ export const fetchInstagramConversationMessages = (props: {
   version?: string
   after?: string
   loginType?: "direct" | "unified"
+  /** Look up ref-only messages' details (default true). */
+  hydrateDetails?: boolean
 }): Promise<GraphSyncPaginatedResult<InstagramHistoryMessage>> =>
   (props.loginType === "unified"
     ? unifiedSync

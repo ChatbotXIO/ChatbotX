@@ -10,6 +10,14 @@
 export const CONTACT_SCAN_ETA_MS = 4 * 60 * 60 * 1000
 
 /**
+ * `currentError` of a scan that finished but could not read every conversation
+ * fully. Mirrors `CONTACT_SCAN_ERRORS.limitedCoverage` in
+ * `packages/business/src/contact-scan/constants.ts` (duplicated for the same
+ * client-bundle reason as `CONTACT_SCAN_ETA_MS`; a test pins them together).
+ */
+export const LIMITED_COVERAGE_ERROR = "limitedCoverage"
+
+/**
  * Date-time format used across the scan form and its status panel. Rendered
  * through `useFormatter().dateTime`, so the viewer's locale/timezone applies.
  */

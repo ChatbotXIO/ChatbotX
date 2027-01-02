@@ -1,11 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-const { mockFindByIdForWorkspace, mockFindInbox, mockListConversations } =
-  vi.hoisted(() => ({
-    mockFindByIdForWorkspace: vi.fn(),
-    mockFindInbox: vi.fn(),
-    mockListConversations: vi.fn(),
-  }))
+const {
+  mockFindByIdForWorkspace,
+  mockFindInbox,
+  mockListConversations,
+  mockListMessages,
+} = vi.hoisted(() => ({
+  mockFindByIdForWorkspace: vi.fn(),
+  mockFindInbox: vi.fn(),
+  mockListConversations: vi.fn(),
+  mockListMessages: vi.fn(),
+}))
 
 vi.mock("@chatbotx.io/business", () => ({
   messengerIntegrationService: {
@@ -19,6 +24,7 @@ vi.mock("@chatbotx.io/business", () => ({
 
 vi.mock("@chatbotx.io/integration-messenger/apis/sync", () => ({
   listConversations: mockListConversations,
+  listMessages: mockListMessages,
 }))
 
 import { MessengerAPIException } from "@chatbotx.io/integration-messenger/exception"
@@ -149,6 +155,7 @@ describe("messengerContactScanAdapter", () => {
 
       expect(page.entries).toEqual([
         {
+          conversationId: "conv-1",
           contact: {
             sourceId: "user-1",
             firstName: "Bob",
@@ -385,5 +392,141 @@ describe("messengerContactScanAdapter", () => {
         }),
       ).toBeNull()
     })
+  })
+})
+
+describe("messengerContactScanAdapter — page size and message reads", () => {
+  const context = {
+    inbox: fakeInbox,
+    accessToken: "token",
+    version: "v20.0",
+    pageId,
+  }
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+  })
+
+  it("lists with the given page size, and without one keeps the provider default", async () => {
+    mockListConversations.mockResolvedValue({ data: [] })
+
+    await messengerContactScanAdapter.listPage({ context, limit: 25 })
+    await messengerContactScanAdapter.listPage({ context })
+
+    expect(mockListConversations.mock.calls[0][0].limit).toBe(25)
+    expect(mockListConversations.mock.calls[1][0].limit).toBeUndefined()
+  })
+
+  it("reads one page of messages with the light fields, as discovery rows", async () => {
+    mockListMessages.mockResolvedValue({
+      data: [
+        {
+          id: "m2",
+          message: "call me 0912 345 678",
+          from: { id: "user-1" },
+          created_time: "2026-06-01T00:00:00+0000",
+        },
+        {
+          id: "m1",
+          message: "Hotline 0901 234 567",
+          from: { id: pageId },
+          created_time: "2026-05-31T00:00:00+0000",
+        },
+        { id: "m0", message: "who?", created_time: "not a date" },
+      ],
+      after: "next",
+      bucUsage: { callCount: 10, totalCpuTime: 40, totalTime: 20 },
+    })
+
+    const page = await messengerContactScanAdapter.readMessagePage({
+      context,
+      conversationId: "t_1",
+      peerId: "user-1",
+      cursor: "cur",
+    })
+
+    expect(mockListMessages).toHaveBeenCalledWith({
+      conversationId: "t_1",
+      accessToken: "token",
+      version: "v20.0",
+      after: "cur",
+      light: true,
+    })
+    expect(page.rows).toEqual([
+      {
+        createdAt: new Date("2026-06-01T00:00:00+0000"),
+        text: "call me 0912 345 678",
+        fromCustomer: true,
+        hasContent: true,
+      },
+      {
+        createdAt: new Date("2026-05-31T00:00:00+0000"),
+        text: "Hotline 0901 234 567",
+        fromCustomer: false,
+        hasContent: true,
+      },
+      { createdAt: null, text: "who?", fromCustomer: false, hasContent: true },
+    ])
+    expect(page.after).toBe("next")
+    expect(page.complete).toBe(true)
+    expect(page.usageSignal).toMatchObject({ usagePercent: 40 })
+  })
+
+  it("never treats the Page, another author or a missing author as the customer", async () => {
+    mockListMessages.mockResolvedValue({
+      data: [
+        { id: "a", message: "x1234", from: { id: pageId } },
+        { id: "b", message: "x1234", from: { id: "someone-else" } },
+        { id: "c", message: "x1234" },
+      ],
+    })
+
+    const page = await messengerContactScanAdapter.readMessagePage({
+      context,
+      conversationId: "t_1",
+      peerId: "user-1",
+    })
+
+    expect(page.rows.map((row) => row.fromCustomer)).toEqual([
+      false,
+      false,
+      false,
+    ])
+  })
+
+  it("lets a failed read reach the engine unchanged", async () => {
+    const failure = new Error("graph down")
+    mockListMessages.mockRejectedValue(failure)
+
+    await expect(
+      messengerContactScanAdapter.readMessagePage({
+        context,
+        conversationId: "t_1",
+        peerId: "user-1",
+      }),
+    ).rejects.toBe(failure)
+  })
+
+  it("never calls a thread gone: Messenger has no proven answer, 100/33 included", () => {
+    const permissionOrMissing = new MessengerAPIException(
+      "Unsupported get request",
+      400,
+      100,
+      33,
+      "GraphMethodException",
+    )
+
+    expect(
+      messengerContactScanAdapter.isConversationUnavailable({
+        error: permissionOrMissing,
+        context,
+      }),
+    ).toBe(false)
+    expect(
+      messengerContactScanAdapter.isConversationUnavailable({
+        error: new Error("x"),
+        context,
+      }),
+    ).toBe(false)
   })
 })

@@ -1,16 +1,12 @@
-import {
-  bulkImportChannelContacts,
-  contactScanService,
-  quotaEnforcementService,
-  workspaceService,
-} from "@chatbotx.io/business"
+import { contactScanService, workspaceService } from "@chatbotx.io/business"
 import {
   CONTACT_SCAN_ERRORS,
+  CONTACT_SCAN_MAX_DISCOVERY_PAGES,
   CONTACT_SCAN_MAX_PAGES,
+  readContactScanCheckpoint,
 } from "@chatbotx.io/business/contact-scan"
 import { logProviderError } from "@chatbotx.io/business/error-log"
 import { sanitizePublicText } from "@chatbotx.io/business/errors"
-import { supportsProfileSnapshot } from "@chatbotx.io/database/partials"
 import type { CoexistRunWriteGuard } from "@chatbotx.io/database/repositories"
 import type { CoexistSyncRunModel } from "@chatbotx.io/database/types"
 import { isContactScanChannel } from "@chatbotx.io/utils/channel"
@@ -22,13 +18,17 @@ import {
 } from "@chatbotx.io/worker-config"
 import { logger } from "../../../lib/logger"
 import { filterConversationWindow } from "../coexist/conversation-window"
-import { enqueueProfileSnapshotJobs } from "../profile-snapshot/queue"
 import type { ContactScanErrorClassification } from "./adapter"
 import { contactScanAdapters } from "./adapter"
+import {
+  type BatchWalkDeps,
+  emptyCheckpoint,
+  importPageContacts,
+  listNextPage,
+  type WalkState,
+  walkDiscoveryPage,
+} from "./batch-walk"
 import { CONTACT_SCAN_PACING, resolveScanPacing } from "./pacing"
-
-const sleep = (ms: number): Promise<void> =>
-  new Promise((resolve) => setTimeout(resolve, ms))
 
 type ContinuationInput = {
   runId: string
@@ -238,28 +238,88 @@ export const runContactScan = async (
     return
   }
 
+  // Discovery (phone and email from messages) is on for a run whose counters
+  // are set. A run created without them (by an older builder, or before any
+  // worker turned it on) is switched on here, in one claim-fenced write, only
+  // while it has not started: it then has nothing imported yet. One that
+  // already walked pages with NULL counters (an older worker) keeps the plain
+  // walk, so a deploy of builder and worker in either order is safe, except
+  // a run an old worker takes over after this worker turned discovery on (see
+  // docs/contact-scan.md, "The one window left").
+  let discoveryEnabled = run.phoneFilledCount != null
+  const notStarted =
+    run.currentPageNumber === 0 &&
+    run.resumeCursor == null &&
+    run.progressCheckpoint == null
+  if (!discoveryEnabled && notStarted) {
+    let enabledRows: number
+    try {
+      enabledRows = await contactScanService.enableDiscovery({ runId, expect })
+    } catch (error) {
+      logger.error(
+        { err: error, runId },
+        "[contact-scan] enabling discovery threw — retrying",
+      )
+      await contactScanService.retryOrFail({ runId, expect })
+      return
+    }
+    if (enabledRows === 0) {
+      logger.warn(
+        { runId },
+        "[contact-scan] claim lost while enabling discovery — abandoning",
+      )
+      return
+    }
+    discoveryEnabled = true
+  }
+
   // Step 3 — chunk state.
   const ownerId = workspace?.ownerId
-  const ceiling = run.scanFromAt
-  const frontier = run.lastSyncedAt
-  let cursor = run.resumeCursor ?? undefined
-  let pageNumber = run.currentPageNumber
-  let oldestProcessed = frontier
+  const walk: WalkState = {
+    cursor: run.resumeCursor ?? undefined,
+    pageNumber: run.currentPageNumber,
+    oldestProcessed: run.lastSyncedAt,
+    pagesInChunk: 0,
+    // Only the FIRST page fetch of this chunk may trigger the
+    // rejected-resume-cursor recovery (clear + restart from page 1); every
+    // later page failure goes straight to the outer error classification.
+    cursorRecoveryAvailable: Boolean(run.resumeCursor),
+    // After a cursor restart the page numbers count again from 1, so a later
+    // continuation id could equal one used earlier in this run.
+    walkRestarted: false,
+    checkpoint: emptyCheckpoint(),
+  }
   let continueLater = false
   let abandoned = false
-  // Only the FIRST page fetch of this chunk may trigger the
-  // rejected-resume-cursor recovery (clear + restart from page 1); every
-  // later page failure goes straight to the outer error classification.
-  let firstPageCursorRecoveryAvailable = Boolean(cursor)
-  // After a cursor restart the page numbers count again from 1, so a later
-  // continuation id could equal one used earlier in this run.
-  let walkRestarted = false
 
-  // Pages walked in THIS chunk, and a wait the pacing asked for after a page.
-  let pagesInChunk = 0
+  // A wait the pacing asked for after a page.
   let nextChunkDelayMs: number = CONTACT_SCAN_PACING.chunkGapMs
 
+  // The same ~2.5M-conversation ceiling, counted in the pages this run lists.
+  const maxPages = discoveryEnabled
+    ? CONTACT_SCAN_MAX_DISCOVERY_PAGES
+    : CONTACT_SCAN_MAX_PAGES
+  const pacing = { waitMs: 0 }
+  // A wait or the chunk deadline in the middle of a batch continues the SAME page.
+  let yieldedSamePage = false
+  const batchDeps: BatchWalkDeps = {
+    adapter,
+    context,
+    runId,
+    workspaceId,
+    expect,
+    defaultCountry: workspace?.targetCountry ?? null,
+    deadline: jobStart + CONTACT_SCAN_PACING.chunkBudgetMs,
+    frontier: run.lastSyncedAt,
+    ceiling: run.scanFromAt,
+    pacing,
+    ownerId,
+  }
+
   try {
+    if (discoveryEnabled && run.progressCheckpoint != null) {
+      walk.checkpoint = readContactScanCheckpoint(run.progressCheckpoint)
+    }
     while (true) {
       // Runaway guard (v1 ported its own hard lookback cap): bound the total
       // number of pages a single run may walk across every chunk
@@ -267,9 +327,9 @@ export const runContactScan = async (
       // can't turn into unbounded Graph calls / DB writes. Checked BEFORE the
       // chunk-budget check so a run that is already at the ceiling stops with
       // a clear reason instead of silently yielding one more continuation.
-      if (pageNumber >= CONTACT_SCAN_MAX_PAGES) {
+      if (walk.pageNumber >= maxPages) {
         logger.warn(
-          { runId, pageNumber },
+          { runId, pageNumber: walk.pageNumber },
           "[contact-scan] hit CONTACT_SCAN_MAX_PAGES — stopping as partial",
         )
         await contactScanService.finish({
@@ -284,138 +344,67 @@ export const runContactScan = async (
       // A chunk is a few pages (not the whole budget), so a big inbox is walked
       // as a steady trickle of short jobs rather than one long burst.
       if (
-        pagesInChunk >= CONTACT_SCAN_PACING.chunkMaxPages ||
+        walk.pagesInChunk >= CONTACT_SCAN_PACING.chunkMaxPages ||
         Date.now() - jobStart >= CONTACT_SCAN_PACING.chunkBudgetMs
       ) {
         continueLater = true
         break
       }
 
-      if (pagesInChunk > 0) {
-        await sleep(CONTACT_SCAN_PACING.pageGapMs)
-      }
-      pageNumber += 1
-
-      let page: Awaited<ReturnType<typeof adapter.listPage>>
-      try {
-        page = await adapter.listPage({ context, cursor })
-      } catch (error) {
-        // Only a cursor the provider REJECTS is cleared: a rate limit or a
-        // transient failure says nothing about the cursor.
-        const failure = adapter.classifyError({ error, context })
-        if (
-          firstPageCursorRecoveryAvailable &&
-          failure !== "retryable" &&
-          failure !== "rateLimited"
-        ) {
-          firstPageCursorRecoveryAvailable = false
-          const clearedRows = await contactScanService.updateProgress({
-            runId,
-            fields: { resumeCursor: null },
-            expect,
-          })
-          if (clearedRows === 0) {
-            abandoned = true
-            break
-          }
-          logger.warn(
-            { runId, error },
-            "[contact-scan] persisted resumeCursor rejected — restarting from page 1",
-          )
-          cursor = undefined
-          pageNumber = 0
-          walkRestarted = true
-          continue
+      if (discoveryEnabled) {
+        const outcome = await walkDiscoveryPage(batchDeps, walk)
+        if (outcome.kind === "stopped") {
+          return
         }
-        throw error
+        if (outcome.kind === "abandoned") {
+          abandoned = true
+          break
+        }
+        if (outcome.kind === "later") {
+          nextChunkDelayMs = outcome.delayMs
+          yieldedSamePage = outcome.samePage
+          continueLater = true
+          break
+        }
+        continue
       }
-      firstPageCursorRecoveryAvailable = false
-      pagesInChunk += 1
+
+      const listed = await listNextPage(batchDeps, walk)
+      if (listed.kind === "abandoned") {
+        abandoned = true
+        break
+      }
+      if (listed.kind === "restarted") {
+        continue
+      }
+      const { page } = listed
 
       const filtered = filterConversationWindow({
         items: page.entries,
         getUpdatedAt: (entry) => entry.updatedAt,
-        frontier,
-        ceiling,
-        currentOldest: oldestProcessed,
+        frontier: run.lastSyncedAt,
+        ceiling: run.scanFromAt,
+        currentOldest: walk.oldestProcessed,
       })
 
       // Core import call, fenced on its own: a throw here means nothing for
       // this page was durably persisted as "processed" yet, so the ONLY safe
       // move is to retry the SAME page from the last-good `resumeCursor` —
       // never advance `cursor`/`page.after` past contacts we never actually
-      // imported. `retryOrFail` hands the run back to the scheduler (or fails
-      // it on the last attempt), which re-fetches this exact page next time.
-      let pageResult: Awaited<
-        ReturnType<typeof bulkImportChannelContacts>
-      > | null = null
+      // imported. `importPageContacts` hands the run back to the scheduler
+      // (`retryOrFail`) on a throw, which re-fetches this exact page next time.
+      let pageResult: Awaited<ReturnType<typeof importPageContacts>> = null
       if (filtered.itemsToProcess.length > 0) {
-        try {
-          pageResult = await bulkImportChannelContacts({
-            captureProfileSnapshot: supportsProfileSnapshot(
-              context.inbox.channel,
-            ),
-            inbox: context.inbox,
-            workspaceId,
-            contacts: filtered.itemsToProcess.map((entry) => entry.contact),
-          })
-        } catch (error) {
-          logger.error(
-            { err: error, runId, pageNumber },
-            "[contact-scan] bulk import threw — retrying this page",
-          )
-          const outcome = await contactScanService.retryOrFail({
-            runId,
-            expect,
-            retryError: CONTACT_SCAN_ERRORS.pageImportFailed,
-          })
-          if (outcome === null) {
-            logger.warn(
-              { runId },
-              "[contact-scan] retry reset lost the claim — abandoning",
-            )
-          }
+        pageResult = await importPageContacts(batchDeps, {
+          contacts: filtered.itemsToProcess.map((entry) => entry.contact),
+          pageNumber: walk.pageNumber,
+        })
+        if (!pageResult) {
           return
         }
       }
 
-      // Contacts for this page are already durably committed at this point.
-      // Quota accounting is best-effort and must never fail or skip the page;
-      // avatars hydrate lazily through the media proxy when viewed.
-      if (pageResult && pageResult.importedContacts > 0 && ownerId) {
-        await quotaEnforcementService
-          .incrementBy({
-            userId: ownerId,
-            metric: "contacts",
-            count: pageResult.importedContacts,
-          })
-          .catch((error) => {
-            logger.error(
-              { err: error, runId, pageNumber },
-              "[contact-scan] quota increment failed — continuing (info-only)",
-            )
-          })
-      }
-
-      if (
-        supportsProfileSnapshot(context.inbox.channel) &&
-        pageResult?.newContactInboxIds.size
-      ) {
-        await enqueueProfileSnapshotJobs({
-          contactInboxIds: [...pageResult.newContactInboxIds.values()].map(
-            (link) => link.contactInboxId,
-          ),
-          inboxId: context.inbox.id,
-          workspaceId,
-        }).catch((err) => {
-          logger.warn(
-            { err, inboxId: context.inbox.id, workspaceId },
-            "[contact-scan] Profile snapshot enqueue failed; recovery will retry",
-          )
-        })
-      }
-
-      oldestProcessed = filtered.oldestProcessed
+      walk.oldestProcessed = filtered.oldestProcessed
 
       const writeRows = await contactScanService.incrementProgress({
         runId,
@@ -425,10 +414,10 @@ export const runContactScan = async (
           skippedCount: pageResult?.skippedContacts ?? 0,
         },
         fields: {
-          lastSyncedAt: oldestProcessed,
+          lastSyncedAt: walk.oldestProcessed,
           resumeCursor: page.after ?? null,
-          currentPageNumber: pageNumber,
-          currentStep: `page ${pageNumber} processed (${filtered.itemsToProcess.length} in window)`,
+          currentPageNumber: walk.pageNumber,
+          currentStep: `page ${walk.pageNumber} processed (${filtered.itemsToProcess.length} in window)`,
           currentError: null,
           // A finished page ends any run of failures. `attempts` counts the
           // sweeper's picks, so a claim that is running counts as 1; reset to
@@ -444,8 +433,8 @@ export const runContactScan = async (
         break
       }
 
-      cursor = page.after
-      if (!(cursor && !filtered.stopAll)) {
+      walk.cursor = page.after
+      if (!(walk.cursor && !filtered.stopAll)) {
         break
       }
 
@@ -472,10 +461,11 @@ export const runContactScan = async (
         runId,
         workspaceId,
         attempts: run.attempts,
-        pageNumber,
+        pageNumber: walk.pageNumber,
         expect,
         delayMs: nextChunkDelayMs,
-        retriesSamePage: walkRestarted,
+        retriesSamePage: walk.walkRestarted || yieldedSamePage,
+        resetAttempts: yieldedSamePage,
       })
       return
     }
@@ -499,7 +489,7 @@ export const runContactScan = async (
     await CLASSIFICATION_HANDLERS[classification]({
       run,
       workspaceId,
-      pageNumber,
+      pageNumber: walk.pageNumber,
       expect,
       message,
       waitMs: resolveScanPacing({

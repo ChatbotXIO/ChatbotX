@@ -117,6 +117,35 @@ describe("importMessengerConversation tally", () => {
     expect(mocks.recordActivity.mock.calls[1]?.[0].entries).toHaveLength(1)
   })
 
+  it("writes only what each page newly found as contact enrichment", async () => {
+    mocks.bulkImportMessages.mockResolvedValue(
+      written(0, "1", "2026-12-01T00:00:00Z"),
+    )
+    const foundPerPage = [
+      { phoneNumber: "+84912345678" },
+      {},
+      { email: "a@b.co" },
+    ]
+    mocks.fetchConvMessages.mockImplementation(
+      async (props: {
+        onPage: (m: never[], d: object, orders: Date[]) => Promise<void>
+      }) => {
+        for (const found of foundPerPage) {
+          await props.onPage([], found, [])
+        }
+        return { messages: [], discovered: {} }
+      },
+    )
+
+    await importMessengerConversation(input())
+
+    expect(
+      mocks.bulkImportMessages.mock.calls.map(
+        ([call]) => call.contactEnrichment,
+      ),
+    ).toEqual(foundPerPage)
+  })
+
   it("a failed activity write fails the walk, like any other write", async () => {
     mocks.recordActivity.mockRejectedValueOnce(new Error("db down"))
     mocks.bulkImportMessages.mockResolvedValue(

@@ -3626,7 +3626,8 @@
     },
     "hint": {
       "range": "系统将扫描从 {from} 至今向该主页发过消息的客户。",
-      "beforeChoose": "扫描完成后，您需要再等待 24 小时才能再次使用此功能。"
+      "beforeChoose": "扫描完成后，您需要再等待 24 小时才能再次使用此功能。",
+      "phoneEmail": "对于每个会话，扫描还会在大约最近 3 个月的消息中查找电话号码和电子邮件，如果还没找到，会再往前多找一点。客户已有的信息绝不会被替换。"
     },
     "status": {
       "idle": "此收件箱尚未运行过扫描。请选择开始日期并运行您的第一次自动客户扫描。",
@@ -3637,7 +3638,9 @@
       "waitCooldown": "您需要再等待 24 小时才能再次使用此功能。",
       "failed": "上次扫描失败。冷却结束后您可以重试。",
       "partial": "上次扫描部分完成 — 部分会话无法导入。",
-      "cancelled": "上一次扫描在完成前已被取消。"
+      "cancelled": "上一次扫描在完成前已被取消。",
+      "filled": "已补充 {phone, plural, one {# 个电话号码} other {# 个电话号码}} 和 {email, plural, one {# 个电子邮件} other {# 个电子邮件}}。",
+      "limitedCoverage": "上次扫描已完成，但部分会话无法读取全部较早的消息（渠道未返回，或已达到扫描的读取上限），因此那里的电话号码或电子邮件可能被遗漏。"
     },
     "errors": {
       "contactScanFromTimeInvalid": "扫描起始时间必须早于当前时间。",
@@ -3656,7 +3659,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "已补充电话 / 邮箱"
       },
       "status": {
         "init": "Queued",
@@ -3666,7 +3670,8 @@
         "failed": "Failed",
         "cancelled": "已取消"
       },
-      "empty": "尚未运行任何扫描。"
+      "empty": "尚未运行任何扫描。",
+      "limitedCoverage": "部分较早的消息无法读取"
     },
     "cancel": {
       "button": "取消扫描",

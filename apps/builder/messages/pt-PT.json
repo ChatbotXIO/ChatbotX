@@ -9288,7 +9288,8 @@
     },
     "hint": {
       "range": "O sistema analisará os clientes que enviaram mensagens à página desde {from} até agora.",
-      "beforeChoose": "Após a análise, tem de aguardar mais 24 horas antes de poder usar novamente esta funcionalidade."
+      "beforeChoose": "Após a análise, tem de aguardar mais 24 horas antes de poder usar novamente esta funcionalidade.",
+      "phoneEmail": "Em cada conversa, a análise também procura um número de telefone e um e-mail nas mensagens dos últimos 3 meses, aproximadamente, e um pouco mais atrás se ainda não encontrar. As informações que um cliente já tem nunca são substituídas."
     },
     "status": {
       "idle": "Ainda não foi executada nenhuma análise para esta caixa de entrada. Escolha uma data de início e execute a sua primeira Análise automática de clientes.",
@@ -9299,7 +9300,9 @@
       "waitCooldown": "Tem de aguardar mais 24 horas antes de poder usar novamente esta funcionalidade.",
       "failed": "A última análise falhou. Pode tentar novamente quando o período de espera terminar.",
       "partial": "A última análise terminou parcialmente — não foi possível importar algumas conversas.",
-      "cancelled": "A última verificação foi cancelada antes de terminar."
+      "cancelled": "A última verificação foi cancelada antes de terminar.",
+      "filled": "{phone, plural, one {# número de telefone preenchido} other {# números de telefone preenchidos}} e {email, plural, one {# e-mail preenchido} other {# e-mails preenchidos}}.",
+      "limitedCoverage": "A última análise terminou, mas em algumas conversas não foi possível ler todas as mensagens mais antigas (o canal não as devolveu ou o limite de leitura da análise foi atingido), pelo que um número de telefone ou e-mail pode ter passado despercebido."
     },
     "errors": {
       "contactScanFromTimeInvalid": "A hora de início da análise tem de estar no passado.",
@@ -9318,7 +9321,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Telefone / e-mail preenchidos"
       },
       "status": {
         "init": "Queued",
@@ -9328,7 +9332,8 @@
         "failed": "Failed",
         "cancelled": "Cancelada"
       },
-      "empty": "Ainda não foi executada nenhuma análise."
+      "empty": "Ainda não foi executada nenhuma análise.",
+      "limitedCoverage": "Algumas mensagens antigas não puderam ser lidas"
     },
     "cancel": {
       "button": "Cancelar verificação",

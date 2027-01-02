@@ -1,5 +1,5 @@
-import { extractContactInfo } from "@chatbotx.io/business"
 import type { HistoricalMessage } from "@chatbotx.io/business/coexist/historical-message-import"
+import type { DiscoveryRow } from "@chatbotx.io/business/contact-info-discovery"
 import {
   guessFileTypeFromMimeType,
   type IncomingAttachment,
@@ -217,26 +217,20 @@ export const buildHistoricalMessage = (props: {
   }
 }
 
-export const discoverContactEnrichment = (props: {
-  messages: HistoricalMessage[]
-  defaultCountry: string | null
-}): { phoneNumber?: string; email?: string } => {
-  const discovered: { phoneNumber?: string; email?: string } = {}
-  for (const message of props.messages) {
-    // The account's own replies carry the business's contact details.
-    if (
-      message.messageType !== "incoming" ||
-      !message.text ||
-      (discovered.phoneNumber && discovered.email)
-    ) {
-      continue
-    }
-    const extracted = extractContactInfo(message.text, props.defaultCountry, {
-      skipPhone: Boolean(discovered.phoneNumber),
-      skipEmail: Boolean(discovered.email),
-    })
-    discovered.phoneNumber ??= extracted.phoneNumber
-    discovered.email ??= extracted.email
+// A message as the shared discovery policy reads it. `hasContent` follows the
+// same rule as `buildHistoricalMessage`; only the contact's own messages
+// (`from.id === peerId`) can carry the contact's phone or email — the account's
+// replies carry the business's, and a missing author is unknown.
+export const toDiscoveryRow = (props: {
+  message: GraphHistoryMessage
+  peerId: string
+}): DiscoveryRow => {
+  const { message, peerId } = props
+  return {
+    createdAt: parseInstagramApiDate(message.created_time) ?? null,
+    text: message.message ?? null,
+    fromCustomer: message.from?.id === peerId,
+    hasContent:
+      Boolean(message.message) || extractAttachments(message).length > 0,
   }
-  return discovered
 }

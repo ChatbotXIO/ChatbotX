@@ -83,6 +83,12 @@ vi.mock("../src/schema", () => ({
     requestedByUserId: "requestedByUserId",
     resumeCursor: "resumeCursor",
     workspaceId: "workspaceId",
+    progressCheckpoint: "progressCheckpoint",
+    limitedCoverageCount: "limitedCoverageCount",
+    currentError: "currentError",
+    finishedAt: "finishedAt",
+    currentPageNumber: "currentPageNumber",
+    lastSyncedAt: "lastSyncedAt",
   },
   integrationInstagramModel: {
     id: "instagramId",
@@ -361,6 +367,147 @@ describe("CoexistSyncRun type-discriminator scoping", () => {
     expect(values).toHaveBeenCalledWith(
       expect.objectContaining({ type: "contact_scan" }),
     )
+  })
+
+  test("createContactScanRun writes NULL counters (as an older builder does) and no batch", async () => {
+    const returning = vi.fn().mockResolvedValue([{ id: "scan-1" }])
+    const onConflictDoNothing = vi.fn(() => ({ returning }))
+    const values = vi.fn(() => ({ onConflictDoNothing }))
+    const insert = vi.fn(() => ({ values }))
+
+    await new CoexistSyncRunRepository().createContactScanRun({
+      workspaceId: "workspace-1",
+      integrationId: "integration-1",
+      channel: "messenger",
+      requestedByUserId: null,
+      scanFromAt: new Date("2026-01-01T00:00:00Z"),
+      triggerSource: "manual",
+      tx: { insert } as never,
+    })
+
+    expect(values).toHaveBeenCalledWith(
+      expect.objectContaining({
+        phoneFilledCount: null,
+        emailFilledCount: null,
+        limitedCoverageCount: null,
+        progressCheckpoint: null,
+      }),
+    )
+  })
+
+  test("createRun (coexist) writes no scan counters, only an empty checkpoint", async () => {
+    const returning = vi.fn().mockResolvedValue([{ id: "run-1" }])
+    const onConflictDoNothing = vi.fn(() => ({ returning }))
+    const values = vi.fn(() => ({ onConflictDoNothing }))
+    const insert = vi.fn(() => ({ values }))
+
+    await new CoexistSyncRunRepository().createRun({
+      workspaceId: "workspace-1",
+      integrationId: "integration-1",
+      channel: "messenger",
+      triggerSource: "manual",
+      tx: { insert } as never,
+    })
+
+    const written = values.mock.calls[0]?.[0] as Record<string, unknown>
+    expect(written).toMatchObject({ type: "coexist", progressCheckpoint: null })
+    expect(written).not.toHaveProperty("phoneFilledCount")
+    expect(written).not.toHaveProperty("limitedCoverageCount")
+  })
+
+  test("lockContactScanRun locks a type + claim fenced row", async () => {
+    const forUpdate = vi.fn().mockResolvedValue([{ progressCheckpoint: null }])
+    const where = vi.fn(() => ({ for: forUpdate }))
+    const from = vi.fn(() => ({ where }))
+    const select = vi.fn(() => ({ from }))
+
+    await new CoexistSyncRunRepository().lockContactScanRun({
+      runId: "scan-1",
+      expect: { status: "running", claimToken: "tok-1" },
+      tx: { select } as never,
+    })
+
+    expect(forUpdate).toHaveBeenCalledWith("update")
+    expect(where).toHaveBeenCalledWith(
+      expect.objectContaining({
+        and: expect.arrayContaining([
+          { eq: ["type", "contact_scan"] },
+          { eq: ["runId", "scan-1"] },
+          { eq: ["status", "running"] },
+          { eq: ["claimToken", "tok-1"] },
+        ]),
+      }),
+    )
+  })
+
+  test("completeContactScanPage is type + claim fenced and ends only when asked", async () => {
+    const returning = vi.fn().mockResolvedValue([{ status: "running" }])
+    const where = vi.fn(() => ({ returning }))
+    const set = vi.fn(() => ({ where }))
+    const update = vi.fn(() => ({ set }))
+    const repository = new CoexistSyncRunRepository()
+    const input = {
+      runId: "scan-1",
+      expect: { status: "running" as const, claimToken: "tok-1" },
+      resumeCursor: "next",
+      currentPageNumber: 4,
+      limitedCoverageError: "limitedCoverage",
+      tx: { update } as never,
+    }
+
+    await repository.completeContactScanPage({ ...input, terminal: false })
+    await repository.completeContactScanPage({ ...input, terminal: true })
+
+    const [live, ended] = set.mock.calls.map(
+      (call) => call[0] as Record<string, unknown>,
+    )
+    expect(live).toMatchObject({ resumeCursor: "next", currentPageNumber: 4 })
+    expect(live).not.toHaveProperty("status")
+    expect(ended).toMatchObject({
+      resumeCursor: null,
+      progressCheckpoint: null,
+    })
+    expect(ended).toHaveProperty("status")
+    for (const call of where.mock.calls) {
+      expect(call[0]).toEqual(
+        expect.objectContaining({
+          and: expect.arrayContaining([
+            { eq: ["type", "contact_scan"] },
+            { eq: ["runId", "scan-1"] },
+            { eq: ["claimToken", "tok-1"] },
+          ]),
+        }),
+      )
+    }
+  })
+
+  test("every terminal write clears the scan batch", async () => {
+    const returning = vi.fn().mockResolvedValue([{ id: "scan-1" }])
+    const where = vi.fn(() => ({ returning }))
+    const set = vi.fn(() => ({ where }))
+    const update = vi.fn(() => ({ set }))
+    const repository = new CoexistSyncRunRepository()
+    const tx = { update } as never
+
+    await repository.markFailed({ runId: "r", currentError: "x", tx })
+    await repository.markPartial({ runId: "r", tx })
+    await repository.markSucceeded({ runId: "r", tx })
+    await repository.cancelActiveContactScanRuns({
+      channel: "messenger",
+      integrationId: "i",
+      currentError: "cancelled",
+      tx,
+    })
+    await repository.markMaxAttemptsFailed({
+      type: "contact_scan",
+      maxAttempts: 5,
+      tx,
+    })
+
+    expect(set).toHaveBeenCalledTimes(5)
+    for (const call of set.mock.calls) {
+      expect(call[0]).toMatchObject({ progressCheckpoint: null })
+    }
   })
 
   test("findLatestContactScanRun filters type: contact_scan", async () => {

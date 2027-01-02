@@ -18,6 +18,7 @@ const {
   mockQueueAddBulk,
   mockResolveContact,
   mockResolveContactProfile,
+  mockToDiscoveryRow,
   mockToHistoricalMessage,
   mockUpdateProgress,
 } = vi.hoisted(() => ({
@@ -38,6 +39,7 @@ const {
   mockQueueAddBulk: vi.fn(),
   mockResolveContact: vi.fn(),
   mockResolveContactProfile: vi.fn(),
+  mockToDiscoveryRow: vi.fn(),
   mockToHistoricalMessage: vi.fn(),
   mockUpdateProgress: vi.fn(),
 }))
@@ -101,7 +103,7 @@ vi.mock("@chatbotx.io/business/coexist/historical-message-import", () => ({
 vi.mock("../src/integration/handlers/coexist/instagram-adapter", () => ({
   instagramCoexistAdapter: {
     channel: "instagram",
-    discoverContactEnrichment: vi.fn(() => ({})),
+    toDiscoveryRow: mockToDiscoveryRow,
     fetchConversationMessages: mockFetchConversationMessages,
     getConversationUpdatedAt: vi.fn(() => new Date("2026-08-01T00:00:00Z")),
     listConversations: mockListConversations,
@@ -119,7 +121,7 @@ vi.mock(
   () => ({
     instagramFacebookCoexistAdapter: {
       channel: "instagram",
-      discoverContactEnrichment: vi.fn(() => ({})),
+      toDiscoveryRow: vi.fn(),
       fetchConversationMessages: vi.fn(),
       getConversationUpdatedAt: vi.fn(),
       listConversations: vi.fn(),
@@ -158,6 +160,7 @@ describe("coexistInstagramSync", () => {
       inbox: { id: "inbox-1" },
       workspaceId: "workspace-1",
       integration: { coexistAiReadsSyncedHistory: false },
+      defaultCountry: "VN",
     })
     mockClaimRun.mockResolvedValue({
       attempts: 1,
@@ -181,6 +184,16 @@ describe("coexistInstagramSync", () => {
       sourceId: "customer-1",
       firstName: "Customer",
     })
+    // A message in these tests carries the discovery row it maps to.
+    mockToDiscoveryRow.mockImplementation(
+      ({ message }: { message: { row?: unknown } }) =>
+        message.row ?? {
+          createdAt: null,
+          text: null,
+          fromCustomer: false,
+          hasContent: false,
+        },
+    )
     // Default: no display name resolved → keep the participant fallback.
     mockResolveContactProfile.mockResolvedValue(null)
     mockBulkImportContacts.mockResolvedValue({
@@ -462,5 +475,111 @@ describe("coexistInstagramSync", () => {
     expect(mockMarkFailed).toHaveBeenCalledWith(
       expect.objectContaining({ runId: "run-ig-1" }),
     )
+  })
+
+  describe("contact discovery over buffered pages", () => {
+    const OLD = new Date(Date.now() - 200 * 24 * 60 * 60 * 1000)
+    const oldRow = (text: string, fromCustomer = true) => ({
+      createdAt: OLD,
+      text,
+      fromCustomer,
+      hasContent: true,
+    })
+    const pageOf = (count: number, text = "hello there") =>
+      Array.from({ length: count }, (_, index) => ({
+        id: `m-${index}`,
+        row: oldRow(text),
+      }))
+
+    /** `pages` provider pages; the contact resolves only on the last one. */
+    const serve = (pages: Array<Array<{ id: string; row: object }>>) => {
+      pages.forEach((messages, index) => {
+        mockFetchConversationMessages.mockResolvedValueOnce({
+          messages,
+          after: index < pages.length - 1 ? `cursor-${index + 1}` : undefined,
+        })
+      })
+      for (let index = 0; index < pages.length - 1; index += 1) {
+        mockResolveContact.mockReturnValueOnce(null)
+      }
+      mockToHistoricalMessage.mockReturnValue(null)
+    }
+
+    const enrichment = () =>
+      mockBulkImportMessages.mock.calls.map(([call]) => call.contactEnrichment)
+
+    it("reads a customer message older than the window, past the 100 newest, and passes only what it found", async () => {
+      serve([
+        [...pageOf(101), { id: "m-phone", row: oldRow("call 0912 345 678") }],
+      ])
+
+      await coexistInstagramSync(syncData)
+
+      expect(enrichment()).toEqual([{ phoneNumber: "+84912345678" }])
+    })
+
+    it("feeds every buffered page once and in order, with the resolved peer", async () => {
+      serve([pageOf(101), pageOf(2), pageOf(3)])
+
+      await coexistInstagramSync(syncData)
+
+      expect(mockToDiscoveryRow).toHaveBeenCalledTimes(101 + 2 + 3)
+      expect(
+        new Set(mockToDiscoveryRow.mock.calls.map(([call]) => call.peerId)),
+      ).toEqual(new Set(["customer-1"]))
+      expect(mockBulkImportMessages).toHaveBeenCalledOnce()
+    })
+
+    it("counts the page budget per provider page, not per flush: page 10 past the window is read", async () => {
+      const pages = [pageOf(101), ...Array.from({ length: 9 }, () => pageOf(1))]
+      pages[9] = [{ id: "m-late", row: oldRow("call 0912 345 678") }]
+      serve(pages)
+
+      await coexistInstagramSync(syncData)
+
+      expect(enrichment()).toEqual([{ phoneNumber: "+84912345678" }])
+    })
+
+    it("counts the page budget per provider page, not per flush: page 11 past the window is not read", async () => {
+      const pages = [
+        pageOf(101),
+        ...Array.from({ length: 10 }, () => pageOf(1)),
+      ]
+      pages[10] = [{ id: "m-late", row: oldRow("call 0912 345 678") }]
+      serve(pages)
+
+      await coexistInstagramSync(syncData)
+
+      expect(enrichment()).toEqual([{}])
+    })
+
+    it("ignores messages not written by the contact", async () => {
+      serve([
+        [
+          { id: "m-business", row: oldRow("Hotline 0901 234 568", false) },
+          { id: "m-customer", row: oldRow("my mail buyer@example.com") },
+        ],
+      ])
+
+      await coexistInstagramSync(syncData)
+
+      expect(enrichment()).toEqual([{ email: "buyer@example.com" }])
+    })
+
+    it("keeps the discovery state across pages: a value is written once", async () => {
+      mockFetchConversationMessages
+        .mockResolvedValueOnce({
+          messages: [{ id: "a", row: oldRow("call 0912 345 678") }],
+          after: "cursor-2",
+        })
+        .mockResolvedValueOnce({
+          messages: [{ id: "b", row: oldRow("again 0987 654 321") }],
+        })
+      mockToHistoricalMessage.mockReturnValue(null)
+
+      await coexistInstagramSync(syncData)
+
+      expect(enrichment()).toEqual([{ phoneNumber: "+84912345678" }, {}])
+    })
   })
 })

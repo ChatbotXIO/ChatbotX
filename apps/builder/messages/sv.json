@@ -1771,7 +1771,8 @@
     },
     "hint": {
       "range": "Systemet skannar kunder som har skickat meddelanden till sidan från {from} till nu.",
-      "beforeChoose": "Efter en skanning måste du vänta ytterligare 24 timmar innan du kan använda funktionen igen."
+      "beforeChoose": "Efter en skanning måste du vänta ytterligare 24 timmar innan du kan använda funktionen igen.",
+      "phoneEmail": "För varje konversation letar skanningen också efter ett telefonnummer och en e-postadress i ungefär de senaste 3 månadernas meddelanden, och lite längre tillbaka om inget hittats ännu. Uppgifter som en kund redan har ersätts aldrig."
     },
     "status": {
       "idle": "Ingen skanning har körts för den här inkorgen ännu. Välj ett startdatum och kör din första automatiska kundskanning.",
@@ -1782,7 +1783,9 @@
       "waitCooldown": "Du måste vänta ytterligare 24 timmar innan du kan använda funktionen igen.",
       "failed": "Den senaste skanningen misslyckades. Du kan försöka igen när väntetiden har gått ut.",
       "partial": "Den senaste skanningen slutfördes delvis — vissa konversationer kunde inte importeras.",
-      "cancelled": "Den senaste skanningen avbröts innan den var klar."
+      "cancelled": "Den senaste skanningen avbröts innan den var klar.",
+      "filled": "Ifyllt: {phone, plural, one {# telefonnummer} other {# telefonnummer}} och {email, plural, one {# e-postadress} other {# e-postadresser}}.",
+      "limitedCoverage": "Den senaste skanningen är klar, men i vissa konversationer gick det inte att läsa alla äldre meddelanden (kanalen returnerade dem inte, eller skanningens läsgräns nåddes), så ett telefonnummer eller en e-postadress kan ha missats där."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Starttiden för skanningen måste ligga i det förflutna.",
@@ -1801,7 +1804,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Telefon / e-post ifyllt"
       },
       "status": {
         "init": "Queued",
@@ -1811,7 +1815,8 @@
         "failed": "Failed",
         "cancelled": "Avbruten"
       },
-      "empty": "Inga skanningar har körts ännu."
+      "empty": "Inga skanningar har körts ännu.",
+      "limitedCoverage": "Vissa äldre meddelanden kunde inte läsas"
     },
     "cancel": {
       "button": "Avbryt skanning",

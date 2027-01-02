@@ -154,6 +154,9 @@ const RUN_BASE = {
   startedAt: new Date("2024-01-01T00:00:00Z"),
   currentScan: 5,
   currentError: null as string | null,
+  phoneFilledCount: null as number | null,
+  emailFilledCount: null as number | null,
+  limitedCoverageCount: null as number | null,
 }
 
 let container: HTMLDivElement | null = null
@@ -336,6 +339,191 @@ describe("ContactScanForm", () => {
 
     const el = renderForm()
     expect(el.textContent).toContain("contactScan.status.partial")
+  })
+
+  test("a partial scan that could not read every conversation says so, not the generic partial copy", () => {
+    currentQueryData = {
+      status: "partial",
+      latest: {
+        ...RUN_BASE,
+        status: "partial",
+        finishedAt: new Date("2024-01-01T01:00:00Z"),
+        importedContactCount: 2,
+        currentError: "limitedCoverage",
+        phoneFilledCount: 1,
+        emailFilledCount: 0,
+        limitedCoverageCount: 4,
+      },
+      availability: { canScan: true },
+    }
+
+    const el = renderForm()
+    expect(el.textContent).toContain("contactScan.status.limitedCoverage")
+    expect(el.textContent).not.toContain("contactScan.status.partial")
+  })
+
+  test("a partial scan with any other reason keeps the generic partial copy", () => {
+    currentQueryData = {
+      status: "partial",
+      latest: {
+        ...RUN_BASE,
+        status: "partial",
+        finishedAt: new Date("2024-01-01T01:00:00Z"),
+        importedContactCount: 2,
+        currentError: "scanLimitReached",
+      },
+      availability: { canScan: true },
+    }
+
+    const el = renderForm()
+    expect(el.textContent).toContain("contactScan.status.partial")
+    expect(el.textContent).not.toContain("contactScan.status.limitedCoverage")
+  })
+
+  test("a partial scan whose free-text error looks like an object key keeps the generic copy", () => {
+    currentQueryData = {
+      status: "partial",
+      latest: {
+        ...RUN_BASE,
+        status: "partial",
+        finishedAt: new Date("2024-01-01T01:00:00Z"),
+        importedContactCount: 2,
+        currentError: "constructor",
+      },
+      availability: { canScan: true },
+    }
+
+    const el = renderForm()
+    expect(el.textContent).toContain("contactScan.status.partial")
+  })
+
+  test("shows how many phone numbers and emails were filled, zero included", () => {
+    currentQueryData = {
+      status: "succeeded",
+      latest: {
+        ...RUN_BASE,
+        status: "succeeded",
+        finishedAt: new Date("2024-01-01T01:00:00Z"),
+        importedContactCount: 7,
+        phoneFilledCount: 12,
+        emailFilledCount: 0,
+        limitedCoverageCount: 0,
+      },
+      availability: { canScan: true },
+    }
+
+    const el = renderForm()
+    expect(el.textContent).toContain(
+      `contactScan.status.filled:${JSON.stringify({ phone: 12, email: 0 })}`,
+    )
+  })
+
+  test.each([
+    ["both counters", null, null],
+    ["the email counter", 3, null],
+    ["the phone counter", null, 3],
+  ])("hides the filled line when %s is null (a scan made before this existed)", (_name, phone, email) => {
+    currentQueryData = {
+      status: "succeeded",
+      latest: {
+        ...RUN_BASE,
+        status: "succeeded",
+        finishedAt: new Date("2024-01-01T01:00:00Z"),
+        importedContactCount: 7,
+        phoneFilledCount: phone,
+        emailFilledCount: email,
+      },
+      availability: { canScan: true },
+    }
+
+    const el = renderForm()
+    expect(el.textContent).not.toContain("contactScan.status.filled")
+  })
+
+  describe.each([
+    ["running"],
+    ["partial"],
+    ["cancelled"],
+  ] as const)("a %s scan", (status) => {
+    const renderRun = (phone: number | null, email: number | null) => {
+      currentQueryData = {
+        status,
+        latest: {
+          ...RUN_BASE,
+          status,
+          finishedAt:
+            status === "running" ? null : new Date("2024-01-01T01:00:00Z"),
+          importedContactCount: 2,
+          phoneFilledCount: phone,
+          emailFilledCount: email,
+        },
+        availability: {
+          canScan: false,
+          blockedReason: status === "running" ? "running" : "cooldown",
+          nextScanAt: new Date("2024-01-02T00:00:00Z"),
+        },
+      }
+      return renderForm()
+    }
+
+    test("shows the filled line when both counters are set", () => {
+      expect(renderRun(5, 2).textContent).toContain(
+        `contactScan.status.filled:${JSON.stringify({ phone: 5, email: 2 })}`,
+      )
+    })
+
+    test("hides the filled line when the counters are null", () => {
+      expect(renderRun(null, null).textContent).not.toContain(
+        "contactScan.status.filled",
+      )
+    })
+  })
+
+  test("the estimated finish stays the fixed 4 hours after the scan was created", () => {
+    currentQueryData = {
+      status: "running",
+      latest: {
+        ...RUN_BASE,
+        status: "running",
+        finishedAt: null,
+        importedContactCount: 0,
+        phoneFilledCount: 0,
+        emailFilledCount: 0,
+        limitedCoverageCount: 0,
+      },
+      availability: {
+        canScan: false,
+        blockedReason: "running",
+        nextScanAt: new Date("2024-01-02T00:00:00Z"),
+      },
+    }
+
+    const el = renderForm()
+    expect(el.textContent).toContain(
+      `contactScan.status.running:${JSON.stringify({ eta: "2024-01-01T04:00:00.000Z" })}`,
+    )
+  })
+
+  test("shows the phone and email search hint next to the date hint", () => {
+    const el = renderForm()
+    expect(el.textContent).toContain("contactScan.hint.phoneEmail")
+    expect(el.textContent).toContain("contactScan.hint.beforeChoose")
+  })
+
+  test("offers no delete action", () => {
+    currentQueryData = {
+      status: "succeeded",
+      latest: {
+        ...RUN_BASE,
+        status: "succeeded",
+        finishedAt: new Date("2024-01-01T01:00:00Z"),
+        importedContactCount: 7,
+      },
+      availability: { canScan: true },
+    }
+
+    const el = renderForm()
+    expect(el.textContent?.toLowerCase()).not.toContain("delete")
   })
 
   test("shows the failed status copy", () => {

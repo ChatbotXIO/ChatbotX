@@ -112,9 +112,9 @@ export const importMessengerConversation = async (
     applyBucThrottle: input.applyBucThrottle,
     respectPause: input.respectPause,
     maxPages: input.maxPages,
-    // Flush each Graph page at once; `pageDiscovered` is the live enrichment
-    // object, so everything found so far is passed.
-    onPage: async (pageMessages, pageDiscovered, channelOrderTimes) => {
+    // Flush each Graph page at once; only what this page newly found is
+    // written as enrichment.
+    onPage: async (pageMessages, newlyFound, channelOrderTimes) => {
       // One batch per page. History only records the activity: it never
       // emits trigger or webhook events.
       if (channelOrderTimes.length > 0) {
@@ -136,7 +136,7 @@ export const importMessengerConversation = async (
         contactId: link.contactId,
         conversationId: link.conversationId,
         messages: pageMessages,
-        contactEnrichment: pageDiscovered,
+        contactEnrichment: newlyFound,
         idFactory: input.idFactory,
       })
       importedMessages += result.importedMessages

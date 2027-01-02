@@ -9292,7 +9292,8 @@
     },
     "hint": {
       "range": "Het systeem scant klanten die de pagina een bericht hebben gestuurd van {from} tot nu.",
-      "beforeChoose": "Na het scannen moet je nog 24 uur wachten voordat je deze functie opnieuw kunt gebruiken."
+      "beforeChoose": "Na het scannen moet je nog 24 uur wachten voordat je deze functie opnieuw kunt gebruiken.",
+      "phoneEmail": "Voor elk gesprek zoekt de scan ook naar een telefoonnummer en een e-mailadres in ongeveer de laatste 3 maanden aan berichten, en iets verder terug als er nog niets is gevonden. Gegevens die een klant al heeft, worden nooit vervangen."
     },
     "status": {
       "idle": "Er is nog geen scan uitgevoerd voor deze inbox. Kies een startdatum en voer je eerste automatische klantenscan uit.",
@@ -9303,7 +9304,9 @@
       "waitCooldown": "Je moet nog 24 uur wachten voordat je deze functie opnieuw kunt gebruiken.",
       "failed": "De laatste scan is mislukt. Je kunt het opnieuw proberen zodra de wachttijd voorbij is.",
       "partial": "De laatste scan is gedeeltelijk voltooid — sommige gesprekken konden niet worden geïmporteerd.",
-      "cancelled": "De laatste scan is geannuleerd voordat hij klaar was."
+      "cancelled": "De laatste scan is geannuleerd voordat hij klaar was.",
+      "filled": "Aangevuld: {phone, plural, one {# telefoonnummer} other {# telefoonnummers}} en {email, plural, one {# e-mailadres} other {# e-mailadressen}}.",
+      "limitedCoverage": "De laatste scan is voltooid, maar bij sommige gesprekken konden niet alle oudere berichten worden gelezen (het kanaal leverde ze niet, of de leeslimiet van de scan werd bereikt), dus een telefoonnummer of e-mailadres kan daar gemist zijn."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Het starttijdstip van de scan moet in het verleden liggen.",
@@ -9322,7 +9325,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Telefoon / e-mail aangevuld"
       },
       "status": {
         "init": "Queued",
@@ -9332,7 +9336,8 @@
         "failed": "Failed",
         "cancelled": "Geannuleerd"
       },
-      "empty": "Er zijn nog geen scans uitgevoerd."
+      "empty": "Er zijn nog geen scans uitgevoerd.",
+      "limitedCoverage": "Sommige oudere berichten konden niet worden gelezen"
     },
     "cancel": {
       "button": "Scan annuleren",

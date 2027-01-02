@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   bulkImportContacts: vi.fn(),
   bulkImportMessages: vi.fn(),
   claimRun: vi.fn(),
+  findEnrichable: vi.fn(),
   findInbox: vi.fn(),
   findIntegration: vi.fn(),
   findOrCreateConversation: vi.fn(),
@@ -15,6 +16,8 @@ const mocks = vi.hoisted(() => ({
   resetForRetry: vi.fn(),
   toIncomingMessage: vi.fn(),
   updateProgress: vi.fn(),
+  workspaceFind: vi.fn(),
+  warn: vi.fn(),
 }))
 
 class SessionError extends Error {}
@@ -30,8 +33,10 @@ vi.mock("@chatbotx.io/business", () => ({
     resetForRetry: mocks.resetForRetry,
     updateProgress: mocks.updateProgress,
   },
+  contactService: { findEnrichableContactInfo: mocks.findEnrichable },
   conversationService: { findOrCreate: mocks.findOrCreateConversation },
   inboxService: { find: mocks.findInbox },
+  workspaceService: { find: mocks.workspaceFind },
 }))
 
 vi.mock("@chatbotx.io/integration-tiktok-personal", () => ({
@@ -55,7 +60,7 @@ vi.mock("@chatbotx.io/integration-tiktok-personal/schema", () => ({
 }))
 
 vi.mock("../src/lib/logger", () => ({
-  logger: { error: vi.fn(), info: vi.fn(), warn: vi.fn() },
+  logger: { error: vi.fn(), info: vi.fn(), warn: mocks.warn },
 }))
 
 vi.mock("../src/integration/handlers/coexist/bulk-historical-import", () => ({
@@ -67,6 +72,7 @@ vi.mock("../src/integration/handlers/coexist/bulk-historical-import", () => ({
 
 const {
   runTiktokPersonalHistorySync,
+  TIKTOK_HISTORY_MAX_DISCOVERY_CALLS,
   TIKTOK_HISTORY_STEPS,
   TIKTOK_HISTORY_WINDOW_MS,
 } = await import("../src/tiktok-personal/history-sync")
@@ -176,6 +182,9 @@ beforeEach(() => {
     auth: { tiktokUserId: OWN },
   })
   mocks.findInbox.mockResolvedValue({ id: "inbox-1" })
+  mocks.workspaceFind.mockResolvedValue({ targetCountry: "VN" })
+  // Default: no chat lacks a phone or email, so nothing is read past the window.
+  mocks.findEnrichable.mockResolvedValue(new Map())
   mocks.buildContext.mockResolvedValue({})
   mocks.updateProgress.mockResolvedValue(1)
   mocks.toIncomingMessage.mockImplementation(
@@ -392,5 +401,260 @@ describe("runTiktokPersonalHistorySync", () => {
           "TikTok personal account not found or old message sync off",
       }),
     )
+  })
+})
+
+describe("runTiktokPersonalHistorySync — phone and email past the window", () => {
+  const CUTOFF = NOW - TIKTOK_HISTORY_WINDOW_MS
+  const BOTH_GAPS = { phoneNumber: true, email: true }
+  const PHONE_TEXT = "call me 0912 345 678"
+
+  const withText = (
+    peer: string,
+    index: number,
+    createdAt: number,
+    text: string,
+    overrides: Partial<Message> = {},
+  ): Message => ({ ...message(peer, index, createdAt), text, ...overrides })
+
+  /** Each chat's messages as pages; `before` is the last message's index. */
+  const pagedTiktok = (
+    pages: Record<string, Message[][]>,
+    failing: Record<string, { atPage: number; error: Error }> = {},
+  ) => {
+    const api = fakeTiktok(
+      Object.fromEntries(
+        Object.entries(pages).map(([peer, list]) => [peer, list[0]]),
+      ),
+    )
+    api.getMessages.mockImplementation(
+      (ref: { conversationId: string }, options: { before?: string }) => {
+        const peer = ref.conversationId.split(":").at(-1) as string
+        const list = pages[peer]
+        const at = options.before
+          ? list.findIndex((page) => page.at(-1)?.index === options.before) + 1
+          : 0
+        const failure = failing[peer]
+        if (failure && failure.atPage === at) {
+          return Promise.reject(failure.error)
+        }
+        return Promise.resolve({
+          messages: list[at],
+          hasMore: at < list.length - 1,
+        })
+      },
+    )
+    return api
+  }
+
+  /** The chat's newest message sits in the window, so the chat is listed. */
+  const recent = (peer: string) => withText(peer, 99, NOW - DAY, "hello")
+
+  const gapsFor = (...peers: string[]) =>
+    new Map(peers.map((peer) => [`ci-${peer}`, BOTH_GAPS]))
+
+  const writesOf = () =>
+    mocks.bulkImportMessages.mock.calls.map(
+      (call) =>
+        call[0] as {
+          messages: unknown[]
+          contactEnrichment: { phoneNumber?: string; email?: string }
+        },
+    )
+
+  it("writes a phone found past the window through the guarded path, with no stored message", async () => {
+    mocks.findEnrichable.mockResolvedValue(gapsFor("1"))
+    const tiktok = pagedTiktok({
+      "1": [
+        [
+          withText("1", 30, NOW - DAY, "hello"),
+          withText("1", 29, CUTOFF - 1, "older"),
+        ],
+        [withText("1", 20, CUTOFF - DAY, PHONE_TEXT)],
+      ],
+    })
+
+    await drive(async () => tiktok)
+
+    const writes = writesOf()
+    expect(writes.map((write) => write.messages.length)).toEqual([1, 0])
+    expect(writes[0].contactEnrichment).toEqual({})
+    expect(writes[1].contactEnrichment).toEqual({ phoneNumber: "+84912345678" })
+    // The claim guard (a heartbeat write) ran right before the enrichment write.
+    const guardCalls = mocks.updateProgress.mock.invocationCallOrder
+    const enrichWrite = mocks.bulkImportMessages.mock.invocationCallOrder[1]
+    expect(guardCalls.some((order) => order < enrichWrite)).toBe(true)
+    expect(mocks.findEnrichable).toHaveBeenCalledWith({
+      workspaceId: "ws-1",
+      inboxId: "inbox-1",
+      contactInboxIds: ["ci-1"],
+    })
+    expect(mocks.markSucceeded).toHaveBeenCalled()
+  })
+
+  it("asks for the gaps of a whole group of chats once", async () => {
+    const tiktok = fakeTiktok({
+      "1": [message("1", 1, NOW - DAY)],
+      "2": [message("2", 1, NOW - DAY)],
+    })
+
+    await drive(async () => tiktok)
+
+    expect(mocks.findEnrichable).toHaveBeenCalledTimes(1)
+    expect(mocks.findEnrichable.mock.calls[0][0].contactInboxIds).toEqual([
+      "ci-1",
+      "ci-2",
+    ])
+  })
+
+  it("never reads past the window for a chat with no gap", async () => {
+    const tiktok = pagedTiktok({
+      "1": [
+        [recent("1"), withText("1", 30, CUTOFF - 1, "older")],
+        [withText("1", 20, CUTOFF - DAY, PHONE_TEXT)],
+      ],
+    })
+
+    await drive(async () => tiktok)
+
+    expect(tiktok.getMessages).toHaveBeenCalledTimes(1)
+    expect(writesOf().map((write) => write.messages.length)).toEqual([1])
+  })
+
+  it("passes the workspace country: a local number outside Vietnam is read", async () => {
+    mocks.workspaceFind.mockResolvedValue({ targetCountry: "GB" })
+    mocks.findEnrichable.mockResolvedValue(gapsFor("1"))
+    const tiktok = pagedTiktok({
+      "1": [
+        [
+          recent("1"),
+          withText("1", 30, CUTOFF - 1, "my number is 07911 123456"),
+        ],
+      ],
+    })
+
+    await drive(async () => tiktok)
+
+    expect(writesOf().at(-1)?.contactEnrichment).toEqual({
+      phoneNumber: "+447911123456",
+    })
+  })
+
+  it("reads only the peer's words, never the account owner's", async () => {
+    mocks.findEnrichable.mockResolvedValue(gapsFor("1"))
+    const tiktok = pagedTiktok({
+      "1": [
+        [
+          recent("1"),
+          withText("1", 30, CUTOFF - 1, "Hotline 0901 234 568", {
+            isSelf: true,
+            senderId: OWN,
+          }),
+        ],
+      ],
+    })
+
+    await drive(async () => tiktok)
+
+    expect(writesOf().map((write) => write.contactEnrichment)).toEqual([{}])
+  })
+
+  it("a read error past the window keeps the import successful and ends discovery for that chat", async () => {
+    mocks.findEnrichable.mockResolvedValue(gapsFor("1"))
+    const tiktok = pagedTiktok(
+      {
+        "1": [
+          [
+            withText("1", 30, NOW - DAY, "hello"),
+            withText("1", 29, CUTOFF - 1, "older"),
+          ],
+          [withText("1", 20, CUTOFF - DAY, PHONE_TEXT)],
+        ],
+      },
+      { "1": { atPage: 1, error: new Error("proxy blip") } },
+    )
+
+    await drive(async () => tiktok)
+
+    expect(writesOf()).toHaveLength(1)
+    expect(mocks.warn).toHaveBeenCalled()
+    expect(mocks.markSucceeded).toHaveBeenCalled()
+    expect(mocks.markPartial).not.toHaveBeenCalled()
+    expect(progressFields().at(-1)).toMatchObject({ failedCount: 0 })
+  })
+
+  it("a dead session past the window still fails the whole run", async () => {
+    mocks.findEnrichable.mockResolvedValue(gapsFor("1"))
+    const tiktok = pagedTiktok(
+      {
+        "1": [
+          [recent("1"), withText("1", 30, CUTOFF - 1, "older")],
+          [withText("1", 20, CUTOFF - DAY, PHONE_TEXT)],
+        ],
+      },
+      { "1": { atPage: 1, error: new SessionError("expired") } },
+    )
+
+    await drive(async () => tiktok)
+
+    expect(mocks.markFailed).toHaveBeenCalledWith(
+      expect.objectContaining({ currentError: "session_expired" }),
+    )
+  })
+
+  it("a failed enrichment write is a failed chat, not a swallowed discovery error", async () => {
+    mocks.findEnrichable.mockResolvedValue(gapsFor("1"))
+    // The stored page is written; the enrichment-only write then fails.
+    const storeWrite = mocks.bulkImportMessages.getMockImplementation()
+    mocks.bulkImportMessages
+      .mockImplementationOnce(storeWrite as never)
+      .mockRejectedValueOnce(new Error("db down"))
+    const tiktok = pagedTiktok({
+      "1": [
+        [recent("1"), withText("1", 30, CUTOFF - 1, "older")],
+        [withText("1", 20, CUTOFF - DAY, PHONE_TEXT)],
+      ],
+    })
+
+    await drive(async () => tiktok)
+
+    // The chat counts as failed (the first page was stored: the run is partial).
+    expect(mocks.markPartial).toHaveBeenCalledWith(
+      expect.objectContaining({ currentError: "db down" }),
+    )
+  })
+
+  it("stops reading past the window after the run-wide call cap", async () => {
+    // Each chat would spend about 29 past-window reads, so 200 chats reach the cap.
+    // (Peer ids start at 1000: "100" is the account itself.)
+    const chats = 200
+    const pagesPerChat = 40
+    const pages = Object.fromEntries(
+      Array.from({ length: chats }, (_, chat) => [
+        String(chat + 1000),
+        Array.from({ length: pagesPerChat }, (_, page) =>
+          Array.from({ length: 5 }, (_, row) =>
+            page === 0 && row === 0
+              ? recent(String(chat + 1000))
+              : withText(
+                  String(chat + 1000),
+                  10_000 - page * 10 - row,
+                  CUTOFF - (page * 5 + row + 1),
+                  "no contact info here",
+                ),
+          ),
+        ),
+      ]),
+    )
+    mocks.findEnrichable.mockResolvedValue(gapsFor(...Object.keys(pages)))
+    const tiktok = pagedTiktok(pages)
+
+    await drive(async () => tiktok)
+
+    // One first read per chat, plus every past-window read the cap allowed.
+    expect(tiktok.getMessages).toHaveBeenCalledTimes(
+      chats + TIKTOK_HISTORY_MAX_DISCOVERY_CALLS,
+    )
+    expect(mocks.markSucceeded).toHaveBeenCalled()
   })
 })

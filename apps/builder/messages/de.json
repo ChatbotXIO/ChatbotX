@@ -9292,7 +9292,8 @@
     },
     "hint": {
       "range": "Das System scannt Kunden, die der Seite von {from} bis jetzt geschrieben haben.",
-      "beforeChoose": "Nach dem Scan müssen Sie weitere 24 Stunden warten, bevor Sie diese Funktion erneut nutzen können."
+      "beforeChoose": "Nach dem Scan müssen Sie weitere 24 Stunden warten, bevor Sie diese Funktion erneut nutzen können.",
+      "phoneEmail": "Für jede Unterhaltung sucht der Scan auch nach einer Telefonnummer und einer E-Mail in den Nachrichten der letzten ca. 3 Monate und etwas weiter zurück, wenn noch nichts gefunden wurde. Angaben, die ein Kunde bereits hat, werden nie ersetzt."
     },
     "status": {
       "idle": "Für diesen Posteingang wurde noch kein Scan ausgeführt. Wählen Sie ein Startdatum und führen Sie Ihren ersten automatischen Kundenscan aus.",
@@ -9303,7 +9304,9 @@
       "waitCooldown": "Sie müssen weitere 24 Stunden warten, bevor Sie diese Funktion erneut nutzen können.",
       "failed": "Der letzte Scan ist fehlgeschlagen. Sie können es erneut versuchen, sobald die Wartezeit abgelaufen ist.",
       "partial": "Der letzte Scan wurde nur teilweise abgeschlossen – einige Konversationen konnten nicht importiert werden.",
-      "cancelled": "Der letzte Scan wurde vor dem Abschluss abgebrochen."
+      "cancelled": "Der letzte Scan wurde vor dem Abschluss abgebrochen.",
+      "filled": "Ergänzt: {phone, plural, one {# Telefonnummer} other {# Telefonnummern}} und {email, plural, one {# E-Mail} other {# E-Mails}}.",
+      "limitedCoverage": "Der letzte Scan ist abgeschlossen, aber bei einigen Unterhaltungen konnten nicht alle älteren Nachrichten gelesen werden (der Kanal hat sie nicht geliefert oder das Leselimit des Scans wurde erreicht), daher wurde dort möglicherweise eine Telefonnummer oder E-Mail übersehen."
     },
     "errors": {
       "contactScanFromTimeInvalid": "Der Startzeitpunkt des Scans muss in der Vergangenheit liegen.",
@@ -9322,7 +9325,8 @@
         "importedContacts": "Imported contacts",
         "scannedConversations": "Scanned conversations",
         "finishedAt": "Finished at",
-        "error": "Error"
+        "error": "Error",
+        "filled": "Telefon / E-Mail ergänzt"
       },
       "status": {
         "init": "Queued",
@@ -9332,7 +9336,8 @@
         "failed": "Failed",
         "cancelled": "Abgebrochen"
       },
-      "empty": "Es wurden noch keine Scans ausgeführt."
+      "empty": "Es wurden noch keine Scans ausgeführt.",
+      "limitedCoverage": "Einige ältere Nachrichten konnten nicht gelesen werden"
     },
     "cancel": {
       "button": "Scan abbrechen",

@@ -12,6 +12,7 @@ export {
   TIKTOK_HISTORY_MESSAGES_PER_PAGE,
   type TiktokHistoryApi,
   type TiktokHistoryConversation,
+  type TiktokHistoryPage,
 } from "./history"
 export {
   startTiktokListener,

@@ -12,7 +12,12 @@ import {
 } from "../../client"
 import { buildContactFilterMatchSQL } from "../../queries"
 import type { ContactFilterCriteriaInput } from "../../queries/contact-filter/types"
-import { contactModel, contactsToTagsModel, tagModel } from "../../schema"
+import {
+  contactInboxModel,
+  contactModel,
+  contactsToTagsModel,
+  tagModel,
+} from "../../schema"
 import type { ContactCustomFieldModel, ContactModel } from "../../types"
 import { userColumnsWithoutSecrets } from "../user/columns"
 import { buildContactListWhere, resolveContactOrderBy } from "./list-where"
@@ -178,6 +183,33 @@ export type LinkedContactTags = {
   /** Pairs newly linked. */
   linked: number
 }
+
+/**
+ * The SET of a fill-if-empty write: the phone only where `phoneAutoFillableSql`
+ * allows it, the email only where it is NULL. The `::text` casts are load-bearing.
+ */
+const enrichSetSql = (props: {
+  phoneNumber?: string
+  email?: string
+}): SQL => sql`
+  "phoneNumber" = CASE
+    WHEN ${phoneAutoFillableSql("Contact")}
+      THEN COALESCE("phoneNumber", ${props.phoneNumber ?? null}::text)
+    ELSE "phoneNumber"
+  END,
+  "email"       = COALESCE("email",       ${props.email ?? null}::text)`
+
+/** The row is touched only when a given value would fill something. */
+const enrichGuardSql = (props: {
+  phoneNumber?: string
+  email?: string
+}): SQL => sql`(
+  (
+    ${props.phoneNumber ?? null}::text IS NOT NULL
+    AND ${phoneAutoFillableSql("Contact")}
+  )
+  OR (${props.email ?? null}::text IS NOT NULL AND "email" IS NULL)
+)`
 
 export const contactRepository = {
   buildListWhere: buildContactListWhere,
@@ -441,7 +473,11 @@ export const contactRepository = {
    * the phone only by the shared `phoneAutoFillableSql` rule) —
    * moved VERBATIM from `bulk-historical-import.ts`'s contact-enrichment
    * transaction. The double-`::text` cast and the compound `WHERE` guard are
-   * load-bearing; do not simplify.
+   * load-bearing; do not simplify (`enrichSetSql` / `enrichGuardSql` hold them
+   * for both writers).
+   *
+   * @returns whether a row was changed (a value already set, or none given,
+   * changes nothing).
    */
   async enrichIfNull(
     props: {
@@ -450,27 +486,120 @@ export const contactRepository = {
       email?: string
     },
     tx: DatabaseClient = db,
-  ): Promise<void> {
+  ): Promise<boolean> {
     const { contactId, phoneNumber, email } = props
-    await tx.transaction(async (innerTx) => {
-      await innerTx.execute(sql`
+    return await tx.transaction(async (innerTx) => {
+      const result = await innerTx.execute<{ id: string }>(sql`
         UPDATE "Contact" SET
-          "phoneNumber" = CASE
-            WHEN ${phoneAutoFillableSql("Contact")}
-              THEN COALESCE("phoneNumber", ${phoneNumber ?? null}::text)
-            ELSE "phoneNumber"
-          END,
-          "email"       = COALESCE("email",       ${email ?? null}::text)
+          ${enrichSetSql({ phoneNumber, email })}
         WHERE "id" = ${contactId}
-          AND (
-            (
-              ${phoneNumber ?? null}::text IS NOT NULL
-              AND ${phoneAutoFillableSql("Contact")}
-            )
-            OR (${email ?? null}::text IS NOT NULL AND "email" IS NULL)
-          )
+          AND ${enrichGuardSql({ phoneNumber, email })}
+        RETURNING "id"
       `)
+      return result.rows.length > 0
     })
+  },
+  /**
+   * The same fill as `enrichIfNull`, for a caller that holds a contact INBOX
+   * (the Automatic Customer Scan), in one statement: the contact is resolved
+   * FROM the `ContactInbox` row, which must belong to this inbox, carry this
+   * `sourceId` (the conversation's participant) and whose contact must belong to
+   * this workspace, so a foreign or mixed-up id writes nothing. The
+   * contact row is locked, and the answer says which fields this call actually
+   * filled (a field already set, a phone that may not be auto-filled, or a value
+   * not given are `false`).
+   */
+  async enrichIfNullForContactInbox(
+    props: {
+      workspaceId: string
+      inboxId: string
+      contactInboxId: string
+      sourceId: string
+      phoneNumber?: string
+      email?: string
+    },
+    tx: DatabaseClient = db,
+  ): Promise<{
+    /** The contact that was written; `null` when nothing was written. */
+    contactId: string | null
+    phoneNumber: boolean
+    email: boolean
+  }> {
+    const {
+      workspaceId,
+      inboxId,
+      contactInboxId,
+      sourceId,
+      phoneNumber,
+      email,
+    } = props
+    const result = await tx.execute<{
+      contactId: string
+      phoneFilled: boolean
+      emailFilled: boolean
+    }>(
+      sql`
+        WITH target AS (
+          SELECT "Contact"."id" AS "contactId",
+            ${phoneAutoFillableSql("Contact")} AS "phoneFillable",
+            "Contact"."email" IS NULL AS "emailFillable"
+          FROM "Contact"
+          JOIN "ContactInbox" ci ON ci."contactId" = "Contact"."id"
+          WHERE ci."id" = ${contactInboxId}
+            AND ci."inboxId" = ${inboxId}
+            AND ci."sourceId" = ${sourceId}
+            AND "Contact"."workspaceId" = ${workspaceId}
+          FOR UPDATE OF "Contact"
+        )
+        UPDATE "Contact" SET
+          ${enrichSetSql({ phoneNumber, email })}
+        FROM target
+        WHERE "Contact"."id" = target."contactId"
+          AND ${enrichGuardSql({ phoneNumber, email })}
+        RETURNING
+          target."contactId" AS "contactId",
+          (${phoneNumber ?? null}::text IS NOT NULL AND target."phoneFillable") AS "phoneFilled",
+          (${email ?? null}::text IS NOT NULL AND target."emailFillable") AS "emailFilled"
+      `,
+    )
+    const row = result.rows[0]
+    return {
+      contactId: row?.contactId ?? null,
+      phoneNumber: Boolean(row?.phoneFilled),
+      email: Boolean(row?.emailFilled),
+    }
+  },
+  /**
+   * Which of these contact inboxes still lack a phone or an email, in one query:
+   * the fields a history read may fill. A phone counts only when
+   * `phoneAutoFillableSql` allows the fill (the writer's own rule), an email when
+   * it is NULL. Scoped by workspace (through the contact) and inbox, so an id of
+   * another inbox or workspace is simply absent from the result.
+   */
+  async findEnrichableContactInfo(
+    props: { workspaceId: string; inboxId: string; contactInboxIds: string[] },
+    tx: DatabaseClient = db,
+  ): Promise<
+    Array<{ contactInboxId: string; phoneNumber: boolean; email: boolean }>
+  > {
+    if (props.contactInboxIds.length === 0) {
+      return []
+    }
+    return await tx
+      .select({
+        contactInboxId: contactInboxModel.id,
+        phoneNumber: sql<boolean>`${phoneAutoFillableSql("Contact")}`,
+        email: sql<boolean>`${contactModel.email} IS NULL`,
+      })
+      .from(contactInboxModel)
+      .innerJoin(contactModel, eq(contactModel.id, contactInboxModel.contactId))
+      .where(
+        and(
+          eq(contactModel.workspaceId, props.workspaceId),
+          eq(contactInboxModel.inboxId, props.inboxId),
+          inArray(contactInboxModel.id, props.contactInboxIds),
+        ),
+      )
   },
   /**
    * Move `Contact.createdAt` back to a known earlier time — one statement for

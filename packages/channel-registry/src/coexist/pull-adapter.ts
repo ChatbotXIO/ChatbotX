@@ -1,4 +1,5 @@
 import type { HistoricalMessage } from "@chatbotx.io/business/coexist/historical-message-import"
+import type { DiscoveryRow } from "@chatbotx.io/business/contact-info-discovery"
 import type { PullCoexistChannel } from "@chatbotx.io/database/repositories"
 import type { IncomingContact } from "@chatbotx.io/sdk"
 
@@ -29,11 +30,6 @@ export type PullMessagePage<MessageDetail> = {
   messages: MessageDetail[]
   after?: string
   usageSignal?: CoexistUsageSignal | null
-}
-
-export type ContactEnrichment = {
-  phoneNumber?: string
-  email?: string
 }
 
 export type PullCoexistAdapter<Context, Conversation, MessageDetail> = {
@@ -78,10 +74,15 @@ export type PullCoexistAdapter<Context, Conversation, MessageDetail> = {
     cutoff: Date
     totalMessagesSeen: number
   }): HistoricalMessage | null
-  discoverContactEnrichment(input: {
+  /**
+   * One provider message as a discovery row, whether or not it is stored.
+   * `peerId` is the contact's channel id: only its messages are the customer's.
+   */
+  toDiscoveryRow(input: {
     context: Context
-    messages: HistoricalMessage[]
-  }): ContactEnrichment
+    message: MessageDetail
+    peerId: string
+  }): DiscoveryRow
   getConversationUpdatedAt(input: {
     conversation: Conversation
   }): Date | undefined

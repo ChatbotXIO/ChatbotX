@@ -71,6 +71,7 @@ import {
   emitContactInfoChangeEvents,
   phoneClearMarkerPatch,
 } from "./contact-info-changes"
+import type { ContactInfoGaps } from "./contact-info-discovery"
 import { createContactWithInbox } from "./create-with-inbox"
 import { assertMayWriteEmailAndPhone } from "./email-phone-write-guard"
 import {
@@ -1004,6 +1005,27 @@ class ContactService extends BaseService {
   }
 
   /**
+   * The fields a history read may still fill, per contact inbox, in one query.
+   * A contact inbox with nothing to fill (or outside this workspace and inbox)
+   * is absent from the map.
+   */
+  async findEnrichableContactInfo(props: {
+    workspaceId: string
+    inboxId: string
+    contactInboxIds: string[]
+  }): Promise<Map<string, ContactInfoGaps>> {
+    const rows = await contactRepository.findEnrichableContactInfo(props)
+    return new Map(
+      rows
+        .filter((row) => row.phoneNumber || row.email)
+        .map((row) => [
+          row.contactInboxId,
+          { phoneNumber: row.phoneNumber, email: row.email },
+        ]),
+    )
+  }
+
+  /**
    * Fills a phone the contact never had (NULL, no clear marker, no phone
    * capture: `phoneAutoFillableSql`, the rule the identity-phone backfill
    * shares; `''` is an older member clear and stays) with one guarded UPDATE and
@@ -1413,12 +1435,13 @@ class ContactService extends BaseService {
   }
 
   /**
-   * Cache drop for a profile write that is already committed. The row is
-   * written, so a Redis failure must not reach the caller: it would discard
-   * the avatar the row now references and report the refresh as failed. The
-   * stale entry expires on its own with the cache TTL (24 hours by default).
+   * Cache drop for a write that is already committed (a profile refresh, a
+   * phone or email filled from messages). The row is written, so a Redis
+   * failure must not reach the caller: it would discard what the row now holds
+   * (an avatar) or retry a write that is done. The stale entry expires on its
+   * own with the cache TTL (24 hours by default).
    */
-  private async invalidateAfterCommittedWrite(ctx: {
+  async invalidateAfterCommittedWrite(ctx: {
     workspaceId: string
     id: string
   }): Promise<void> {
@@ -1428,7 +1451,7 @@ class ContactService extends BaseService {
     }).catch((err) => {
       logger.warn(
         { err, workspaceId: ctx.workspaceId, contactId: ctx.id },
-        "contact profile written but its cache could not be invalidated",
+        "contact written but its cache could not be invalidated",
       )
     })
   }

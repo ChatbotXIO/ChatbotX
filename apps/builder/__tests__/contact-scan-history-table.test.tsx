@@ -125,6 +125,9 @@ const ROW: ListContactScanHistoryItem = {
   createdAt: new Date("2026-01-01T00:00:00Z"),
   requestedByUserId: "user-1",
   currentError: null,
+  phoneFilledCount: 12,
+  emailFilledCount: 3,
+  limitedCoverageCount: 0,
 }
 
 describe("ContactScanHistoryTable", () => {
@@ -151,6 +154,70 @@ describe("ContactScanHistoryTable", () => {
     expect(el.querySelector('[data-testid="cell-status"]')?.textContent).toBe(
       "contactScan.histories.status.succeeded",
     )
+  })
+
+  test("shows the phone and email fills as one column, `12 / 3`", async () => {
+    const el = await renderTable(Promise.resolve({ data: [ROW], pageCount: 1 }))
+
+    expect(el.querySelector('[data-testid="cell-filled"]')?.textContent).toBe(
+      "12 / 3",
+    )
+  })
+
+  test("shows zeros as zeros, not as a dash", async () => {
+    const el = await renderTable(
+      Promise.resolve({
+        data: [{ ...ROW, phoneFilledCount: 0, emailFilledCount: 0 }],
+        pageCount: 1,
+      }),
+    )
+
+    expect(el.querySelector('[data-testid="cell-filled"]')?.textContent).toBe(
+      "0 / 0",
+    )
+  })
+
+  test.each([
+    ["both counters", null, null],
+    ["the email counter", 4, null],
+    ["the phone counter", null, 4],
+  ])("shows a dash when %s is null (a scan made before this existed)", async (_name, phone, email) => {
+    const el = await renderTable(
+      Promise.resolve({
+        data: [{ ...ROW, phoneFilledCount: phone, emailFilledCount: email }],
+        pageCount: 1,
+      }),
+    )
+
+    expect(el.querySelector('[data-testid="cell-filled"]')?.textContent).toBe(
+      "—",
+    )
+  })
+
+  test("a scan with limited coverage shows plain wording, not the raw reason", async () => {
+    const el = await renderTable(
+      Promise.resolve({
+        data: [
+          {
+            ...ROW,
+            status: "partial",
+            currentError: "limitedCoverage",
+            limitedCoverageCount: 3,
+          },
+        ],
+        pageCount: 1,
+      }),
+    )
+
+    const cell = el.querySelector('[data-testid="cell-currentError"]')
+    expect(cell?.textContent).toBe("contactScan.histories.limitedCoverage")
+    expect(cell?.textContent).not.toBe("limitedCoverage")
+  })
+
+  test("a history row offers no delete action", async () => {
+    const el = await renderTable(Promise.resolve({ data: [ROW], pageCount: 1 }))
+
+    expect(el.querySelector("button")).toBeNull()
   })
 
   test("truncates a long scan error and keeps the full text in the title attribute", async () => {

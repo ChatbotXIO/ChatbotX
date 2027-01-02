@@ -3,7 +3,11 @@ import { contactScanChannels } from "@chatbotx.io/utils/channel"
 import { z } from "zod"
 import { publicListRequest, publicListResponse } from "@/lib/public-api/list"
 import { cancelContactScanResponse } from "./action"
-import { contactScanRunStatus, getContactScanStatusRequest } from "./query"
+import {
+  contactScanRunResource,
+  contactScanRunStatus,
+  getContactScanStatusRequest,
+} from "./query"
 
 export const getContactScanStatusPublicRequest =
   getContactScanStatusRequest.omit({
@@ -43,6 +47,15 @@ export const scheduleContactScanPublicResponse = z.object({
   runId: z.string(),
 })
 
+/** The counters of the run resource, shared with the status response so one description serves both. */
+const { phoneFilledCount, emailFilledCount, limitedCoverageCount } =
+  contactScanRunResource.shape
+const contactScanFilledCounts = {
+  phoneFilledCount,
+  emailFilledCount,
+  limitedCoverageCount,
+}
+
 /** No `workspaceId` — `public-spec-operations.test.ts` fails any public response carrying one. */
 export const contactScanRunPublicResource = z.object({
   id: zodBigintAsString(),
@@ -56,6 +69,7 @@ export const contactScanRunPublicResource = z.object({
   createdAt: z.date(),
   requestedByUserId: z.string().nullable(),
   currentError: z.string().nullable(),
+  ...contactScanFilledCounts,
 })
 
 export const listContactScansPublicRequest = publicListRequest.extend({

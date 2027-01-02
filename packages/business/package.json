@@ -116,6 +116,7 @@
     "./contact-utils": "./src/contact/utils.ts",
     "./post-ai-model-choice": "./src/social-post-ai/model-choice.ts",
     "./extract-contact": "./src/contact/extract-contact.ts",
+    "./contact-info-discovery": "./src/contact/contact-info-discovery.ts",
     "./detect-contact-info": "./src/contact/detect-contact-info.ts",
     "./contact-scan": "./src/contact-scan/index.ts",
     "./contact-sync": "./src/contact-sync/index.ts",
