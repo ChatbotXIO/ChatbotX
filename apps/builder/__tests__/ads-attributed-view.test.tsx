@@ -1128,4 +1128,16 @@ describe("AdsAttributedView", () => {
     expect(name).toContain('ads.attributed.status.review {"count":1}')
     expect(container.querySelector("tbody [role=switch]")).toBeNull()
   })
+
+  test("a tracking link row shows no delivery line", async () => {
+    mocks.getAttributedAds.mockResolvedValue(
+      report({ rows: [row({ entityStatus: null })], totalCount: 1 }),
+    )
+
+    render()
+    await waitForTable()
+
+    const name = container.querySelector("tbody th")?.textContent ?? ""
+    expect(name).not.toContain("ads.attributed.status.delivery")
+  })
 })

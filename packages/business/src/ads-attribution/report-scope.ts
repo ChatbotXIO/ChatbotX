@@ -75,14 +75,9 @@ export const assertWorkspaceInboxes = async (
  * run from (`Inbox.sourceId`, a Messenger inbox's Facebook Page id). Instagram
  * stays facts-only until its ad identity is verified.
  */
-export const AD_PAGE_IDENTITY_CHANNELS: ReadonlySet<ChannelType> = new Set([
+export const AD_PAGE_IDENTITY_CHANNELS: ReadonlySet<string> = new Set([
   "messenger",
 ])
-
-const hasPageIdentity = (channel: string): boolean =>
-  [...AD_PAGE_IDENTITY_CHANNELS].some(
-    (identityChannel) => identityChannel === channel,
-  )
 
 /**
  * The Page ids a narrowed report also lists the ads of: those of the
@@ -103,7 +98,7 @@ export const adPageIdsOf = async (input: {
       : [])
   return new Set(
     inboxes
-      .filter((inbox) => hasPageIdentity(inbox.channel))
+      .filter((inbox) => AD_PAGE_IDENTITY_CHANNELS.has(inbox.channel))
       .map((inbox) => inbox.sourceId),
   )
 }

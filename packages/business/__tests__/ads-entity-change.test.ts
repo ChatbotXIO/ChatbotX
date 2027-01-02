@@ -6,6 +6,7 @@ import {
 } from "./helpers/ads-change-fake"
 import {
   account,
+  adRow,
   mocks,
   resetAdsReportMocks,
   sourcesOf,
@@ -332,6 +333,25 @@ describe("rename", () => {
 
     expect(result).toMatchObject({ outcome: "rejected", code: "stale" })
     expect(meta.update).not.toHaveBeenCalled()
+  })
+
+  test("the ad lookup asks only for the ad's own fields: no Page identity, no parents", async () => {
+    mocks.inventory.mockResolvedValue({
+      data: [adRow("11", { name: "Old ad" })],
+      truncated: false,
+    })
+    mocks.lookup.mockResolvedValue([{ id: "11", name: "Old ad" }])
+
+    await apply(
+      { level: "ad", id: "11" },
+      change({ kind: "rename", name: "New ad" }),
+    )
+
+    expect(mocks.lookup).toHaveBeenCalled()
+    for (const [lookup] of mocks.lookup.mock.calls) {
+      expect(lookup).not.toHaveProperty("withPageIdentity")
+      expect(lookup).not.toHaveProperty("withParents")
+    }
   })
 
   test("a foreign id and another network are refused without a send", async () => {

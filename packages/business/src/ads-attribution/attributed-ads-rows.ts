@@ -841,7 +841,11 @@ function fillNetworkData(input: {
       accountOfParentsOf(accountOfParents, draft, level) ||
       null
     draft.unnamedAd = unnamedAdOf(native)
-    draft.entityStatus = native ? entityStatusOf(native) : null
+    // A tracking link has no delivery state; the status filter counts it as on.
+    draft.entityStatus =
+      native && !isTrackingLinkNetwork(native.network)
+        ? entityStatusOf(native)
+        : null
     draft.campaignName =
       native?.campaignName ??
       (draft.shownCampaignId === null

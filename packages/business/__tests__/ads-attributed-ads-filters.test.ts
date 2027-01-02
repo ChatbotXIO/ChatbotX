@@ -513,6 +513,14 @@ describe("the status filter and statusCounts", () => {
     )
   })
 
+  test("a tracking link row has no entityStatus, yet the status filter still counts it as on", async () => {
+    const { rows } = await ready()
+    expect(rows.find((row) => row.key === "zalo:at:1")?.entityStatus).toBeNull()
+    expect(
+      rows.find((row) => row.key === "meta:on")?.entityStatus,
+    ).not.toBeNull()
+  })
+
   test("the counts ignore status, respect every other filter; total count and totals follow status", async () => {
     const all = await ready()
     expect(all.statusCounts).toEqual({ on: 4, off: 3, deleted: 2, unknown: 1 })
