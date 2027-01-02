@@ -29,6 +29,9 @@ import {
   ROOT_TENANT_ID,
   tenantModel,
   userModel,
+  userQuotaModel,
+  workspaceMemberModel,
+  workspaceModel,
 } from "../../schema"
 import type { UserModel } from "../../types"
 import { userColumnsWithoutSecrets } from "./columns"
@@ -41,6 +44,18 @@ export type WhitelabelAccount = {
   tenantId: string
   /** The whitelabel's active custom domain. */
   domain: string
+}
+
+/** An anonymous user with what tells an empty account from a used one. */
+export type AnonymousUser = {
+  id: string
+  tenantId: string
+  createdAt: Date
+  ownedWorkspaces: number
+  memberships: number
+  linkedAccounts: number
+  ownsTenant: boolean
+  hasQuota: boolean
 }
 
 class UserRepository {
@@ -263,6 +278,53 @@ class UserRepository {
       .where(
         and(
           inArray(userModel.tenantId, input.tenantIds),
+          isNull(userModel.deletionRequestedAt),
+          input.afterUserId ? gt(userModel.id, input.afterUserId) : undefined,
+        ),
+      )
+      .orderBy(asc(userModel.id))
+      .limit(input.limit)
+  }
+
+  /**
+   * Anonymous users who have not asked for deletion, keyset-paged by id. No
+   * index covers `isAnonymous`: one-off cleanup only. `userId` reads one user.
+   *
+   * The two joins are one-to-one (unique `ownerId` / `userId`). They must stay
+   * joins: drizzle drops table names from a single-table select, which would
+   * break the correlation of the counts.
+   */
+  async listAnonymous(
+    input: { afterUserId: string | null; limit: number; userId?: string },
+    client: DatabaseClient = db,
+  ): Promise<AnonymousUser[]> {
+    return await client
+      .select({
+        id: userModel.id,
+        tenantId: userModel.tenantId,
+        createdAt: userModel.createdAt,
+        ownedWorkspaces: client.$count(
+          workspaceModel,
+          eq(workspaceModel.ownerId, userModel.id),
+        ),
+        memberships: client.$count(
+          workspaceMemberModel,
+          eq(workspaceMemberModel.userId, userModel.id),
+        ),
+        linkedAccounts: client.$count(
+          accountModel,
+          eq(accountModel.userId, userModel.id),
+        ),
+        ownsTenant: sql<boolean>`${tenantModel.id} IS NOT NULL`,
+        hasQuota: sql<boolean>`${userQuotaModel.id} IS NOT NULL`,
+      })
+      .from(userModel)
+      .leftJoin(tenantModel, eq(tenantModel.ownerId, userModel.id))
+      .leftJoin(userQuotaModel, eq(userQuotaModel.userId, userModel.id))
+      .where(
+        and(
+          eq(userModel.isAnonymous, true),
+          input.userId ? eq(userModel.id, input.userId) : undefined,
           isNull(userModel.deletionRequestedAt),
           input.afterUserId ? gt(userModel.id, input.afterUserId) : undefined,
         ),

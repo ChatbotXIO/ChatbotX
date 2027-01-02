@@ -49,7 +49,7 @@ export const authMiddleware = base.middleware(async ({ context, next }) => {
       user: {
         ...sessionData.user,
         image: sessionData.user.image || null,
-        isAnonymous: sessionData.user.isAnonymous ?? false,
+        isAnonymous: false,
         mustChangePassword: sessionData.user.mustChangePassword ?? false,
         // stripeCustomerId: sessionData.user.stripeCustomerId || null,
       },

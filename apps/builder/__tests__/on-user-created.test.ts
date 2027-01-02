@@ -36,7 +36,6 @@ const user = (overrides: Partial<AuthCreatedUser> = {}) =>
   ({
     email: "user@example.com",
     id: "user-1",
-    isAnonymous: false,
     ...overrides,
   }) as AuthCreatedUser
 
@@ -61,12 +60,6 @@ describe("onUserCreated platform admin bootstrap", () => {
     expect(provisionBootstrapAdmin).toHaveBeenCalledWith(createdUser)
     expect(ensureBootstrapPlan).not.toHaveBeenCalled()
     expect(quotaQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("skips platform administration provisioning for anonymous users", async () => {
-    await onUserCreated(user({ isAnonymous: true }))
-
-    expect(provisionBootstrapAdmin).not.toHaveBeenCalled()
   })
 })
 
@@ -100,12 +93,6 @@ describe("onUserCreated quota bootstrap", () => {
 
     await onUserCreated(user())
 
-    expect(ensureBootstrapPlan).not.toHaveBeenCalled()
-    expect(quotaQueueAdd).not.toHaveBeenCalled()
-  })
-
-  test("skips bootstrap and enqueue for anonymous users", async () => {
-    await onUserCreated(user({ isAnonymous: true }))
     expect(ensureBootstrapPlan).not.toHaveBeenCalled()
     expect(quotaQueueAdd).not.toHaveBeenCalled()
   })
