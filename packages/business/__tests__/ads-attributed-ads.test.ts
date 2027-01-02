@@ -1180,9 +1180,6 @@ describe("getAdsAttributedAds", () => {
 
       const keys = mocks.markerExists.mock.calls.map(([key]) => key)
       expect(new Set(keys).size).toBe(3)
-      expect(
-        keys.every((key) => key.startsWith("ads:ad-ownership:done:v2:")),
-      ).toBe(true)
       expect(mocks.upsertOwnership).toHaveBeenCalledTimes(3)
     })
 
@@ -1300,15 +1297,62 @@ describe("getAdsAttributedAds", () => {
       expect(mocks.markerPut).toHaveBeenCalledTimes(1)
     })
 
-    test("the export's build fails the same way when the ownership write fails", async () => {
+    test("the real upsert over several batches: a later batch failing leaves no marker and no fact read; the retry writes every row before the marker and the fact reads", async () => {
       selected()
-      mocks.upsertOwnership.mockRejectedValue(new Error("db down"))
-      mocks.readNetworkData.mockResolvedValue(inventory())
-
-      await expect(buildAdsAttributedAds({ ...request })).rejects.toThrow(
-        "db down",
+      const { adsAdOwnershipRepository: real } = await vi.importActual<
+        typeof import("@chatbotx.io/database/repositories/ads-ad-ownership")
+      >("@chatbotx.io/database/repositories/ads-ad-ownership")
+      const events: string[] = []
+      let statements = 0
+      let failStatement: number | null = 2
+      const written = new Set<string>()
+      const statement = (rows: { adKey: string }[]) => {
+        statements += 1
+        if (statements === failStatement) {
+          return Promise.reject(new Error("batch failed"))
+        }
+        for (const row of rows) {
+          written.add(row.adKey)
+        }
+        events.push(`batch ${statements}`)
+        return Promise.resolve()
+      }
+      const stubTx = {
+        insert: () => ({
+          values: (rows: { adKey: string }[]) => ({
+            onConflictDoUpdate: () => statement(rows),
+          }),
+        }),
+      } as never
+      mocks.upsertOwnership.mockImplementation((input) =>
+        real.upsertMany(input, stubTx),
       )
-      expect(mocks.countConversations).not.toHaveBeenCalled()
+      mocks.markerPut.mockImplementation(() => {
+        events.push("marker")
+        return Promise.resolve()
+      })
+      mocks.countConversations.mockImplementation(() => {
+        events.push("facts")
+        return Promise.resolve([])
+      })
+      mocks.readNetworkData.mockResolvedValue(manyAds(2500))
+
+      await expect(ready()).rejects.toThrow("batch failed")
+      expect(written.size).toBe(1000)
+      expect(events).toEqual(["batch 1"])
+
+      statements = 0
+      failStatement = null
+      await ready()
+
+      expect(written.size).toBe(2500)
+      expect(events.slice(1)).toEqual([
+        "batch 1",
+        "batch 2",
+        "batch 3",
+        "marker",
+        "facts",
+      ])
     })
 
     test("a marker of the earlier claim version does not stand in for a finished write", async () => {

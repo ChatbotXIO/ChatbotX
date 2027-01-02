@@ -95,7 +95,7 @@ const isRecorded = async (
  */
 export async function recordAdOwnership(input: {
   workspaceId: string
-  network: Pick<NetworkData, "metaAds" | "tiktokAdRefs" | "coverage">
+  network: Pick<NetworkData, "metaAds" | "tiktokAdRefs">
   selections: readonly AdAccountSelection[]
 }): Promise<void> {
   const { workspaceId } = input
