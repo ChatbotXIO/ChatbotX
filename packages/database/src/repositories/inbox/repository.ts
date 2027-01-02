@@ -60,6 +60,9 @@ export type InboxIdentity = {
   status: string
 }
 
+/** An inbox identity with the id the channel knows the account by (`Inbox.sourceId`: a Messenger inbox's Facebook Page id). */
+export type InboxSourceIdentity = InboxIdentity & { sourceId: string }
+
 export const inboxRepository = {
   /**
    * The workspace's inboxes among `ids`, as the lean identity a template
@@ -68,13 +71,39 @@ export const inboxRepository = {
   async listIdentitiesByIds(
     input: { workspaceId: string; ids: readonly string[] },
     tx: DatabaseClient = db,
-  ): Promise<InboxIdentity[]> {
+  ): Promise<InboxSourceIdentity[]> {
     if (input.ids.length === 0) {
       return []
     }
     return await tx.query.inboxModel.findMany({
-      columns: { id: true, name: true, channel: true, status: true },
+      columns: {
+        id: true,
+        name: true,
+        channel: true,
+        status: true,
+        sourceId: true,
+      },
       where: { workspaceId: input.workspaceId, id: { in: [...input.ids] } },
+    })
+  },
+
+  /**
+   * Every inbox of one channel in the workspace, connected or not (an ad
+   * report still lists the ads of a Page whose inbox was disconnected).
+   */
+  async listIdentitiesByChannel(
+    input: { workspaceId: string; channel: string },
+    tx: DatabaseClient = db,
+  ): Promise<InboxSourceIdentity[]> {
+    return await tx.query.inboxModel.findMany({
+      columns: {
+        id: true,
+        name: true,
+        channel: true,
+        status: true,
+        sourceId: true,
+      },
+      where: { workspaceId: input.workspaceId, channel: input.channel },
     })
   },
 

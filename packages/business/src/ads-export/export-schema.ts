@@ -42,6 +42,7 @@ const attributed = adsAttributedAdsQuerySchema.shape
 const ATTRIBUTED_ONLY_FIELDS = [
   "level",
   "adAccountId",
+  "status",
   "campaignId",
   "adSetId",
   "search",
@@ -73,8 +74,12 @@ const exportQueryObject = z.object({
       "`tab: time` only, and required there: the bucket size, as `ads.getTimeReport`.",
     ),
   network: time.network,
-  channel: time.channel,
-  inboxIds: time.inboxIds,
+  channel: time.channel.describe(
+    "Count only this channel. `tab: time`: the credited click's channel, else the conversation's own. `tab: attributed`: as `ads.getAttributedAds`: Messenger also lists the rows of the ads run by the Facebook Pages of all your Messenger inboxes; other channels, the rows with our numbers there.",
+  ),
+  inboxIds: time.inboxIds.describe(
+    "Count only these inboxes, as `id` from `inboxes.list` (an array, or comma-separated in a query string), at most 50. `tab: time`: any channel, the credited click's inbox, else the conversation's own. `tab: attributed`: as `ads.getAttributedAds`: Messenger inboxes also list the rows of the ads run by their Facebook Page, other channels the rows with our numbers there; with `channel`, all must be inboxes of it. An id that is not the workspace's (or is off `channel`, `tab: attributed`) is a 400 `invalidInboxIds`.",
+  ),
   phoneCountMode: time.phoneCountMode,
   level: attributedAdsLevels
     .optional()
@@ -82,6 +87,7 @@ const exportQueryObject = z.object({
       "`tab: attributed` only: `campaign`, `adSet` or `ad` (default), as `ads.getAttributedAds`.",
     ),
   adAccountId: attributed.adAccountId,
+  status: attributed.status,
   campaignId: attributed.campaignId,
   adSetId: attributed.adSetId,
   search: attributed.search,
@@ -136,6 +142,7 @@ export const attributedReportInputOf = (input: ExportQueryObject) => ({
   level: input.level,
   network: input.network,
   adAccountId: input.adAccountId,
+  status: input.status,
   channel: input.channel,
   inboxIds: input.inboxIds,
   phoneCountMode: input.phoneCountMode,

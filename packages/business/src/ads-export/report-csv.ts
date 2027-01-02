@@ -189,6 +189,7 @@ function filterNotes(input: AdsReportExportQuery): Row[] {
   const filters: [string, string | boolean | undefined][] = [
     ["network", input.network],
     ["adAccountId", input.adAccountId],
+    ["status", input.status],
     ["channel", input.channel],
     ["inboxIds", input.inboxIds?.join(" ")],
     ["campaignId", input.campaignId],
@@ -360,8 +361,10 @@ function attributedNotes(
     ["phoneCountMode", report.phoneCountMode],
     ["conversationsCountedSince", report.coverage.countedSince],
     ["conversationsComplete", yesNo(report.coverage.complete)],
+    ["conversationsCountedFrom", report.coverage.countedFrom],
     ["ordersCountedSince", report.orderCoverage.countedSince],
     ["ordersComplete", yesNo(report.orderCoverage.complete)],
+    ["ordersCountedFrom", report.orderCoverage.countedFrom],
     ...filterNotes(input),
     [
       "sort",

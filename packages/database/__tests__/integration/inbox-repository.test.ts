@@ -59,6 +59,7 @@ const seedInbox = async (
   input: {
     workspaceId: string
     sourceId: string
+    channel?: "webchat" | "messenger" | "instagram"
     status?: "connected" | "disconnected"
     disconnectReason?:
       | "manual"
@@ -73,7 +74,7 @@ const seedInbox = async (
     .values({
       workspaceId: input.workspaceId,
       name: input.sourceId,
-      channel: "webchat",
+      channel: input.channel ?? "webchat",
       sourceId: input.sourceId,
       status: input.status ?? "connected",
       disconnectReason: input.disconnectReason,
@@ -193,6 +194,65 @@ describe.skipIf(!databaseUrl)("inboxRepository against Postgres", () => {
 
       expect(result.map((row) => row.id).sort()).toEqual(
         [eligibleA.id, eligibleB.id].sort(),
+      )
+    }))
+
+  test("listIdentitiesByIds carries the source id; listIdentitiesByChannel reads one channel of one workspace, connected or not", () =>
+    run(async (tx) => {
+      const { workspaceId } = await seedWorkspace(tx, "identities-a")
+      const { workspaceId: otherWorkspaceId } = await seedWorkspace(
+        tx,
+        "identities-b",
+      )
+      const connected = await seedInbox(tx, {
+        workspaceId,
+        sourceId: "page-1",
+        channel: "messenger",
+      })
+      const disconnected = await seedInbox(tx, {
+        workspaceId,
+        sourceId: "page-2",
+        channel: "messenger",
+        status: "disconnected",
+        disconnectReason: "manual",
+      })
+      const instagram = await seedInbox(tx, {
+        workspaceId,
+        sourceId: "ig-1",
+        channel: "instagram",
+      })
+      const foreign = await seedInbox(tx, {
+        workspaceId: otherWorkspaceId,
+        sourceId: "page-3",
+        channel: "messenger",
+      })
+
+      const byIds = await inboxRepository.listIdentitiesByIds(
+        {
+          workspaceId,
+          ids: [connected.id, instagram.id, foreign.id],
+        },
+        tx,
+      )
+      // A foreign workspace's inbox is not returned.
+      expect(
+        byIds.map((row) => [row.id, row.channel, row.sourceId]).sort(),
+      ).toEqual(
+        [
+          [connected.id, "messenger", "page-1"],
+          [instagram.id, "instagram", "ig-1"],
+        ].sort(),
+      )
+
+      const byChannel = await inboxRepository.listIdentitiesByChannel(
+        { workspaceId, channel: "messenger" },
+        tx,
+      )
+      expect(byChannel.map((row) => [row.id, row.sourceId]).sort()).toEqual(
+        [
+          [connected.id, "page-1"],
+          [disconnected.id, "page-2"],
+        ].sort(),
       )
     }))
 })

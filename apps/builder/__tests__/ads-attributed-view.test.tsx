@@ -396,6 +396,7 @@ describe("AdsAttributedView", () => {
     const notCounted = {
       countedSince: "2026-12-11T00:00:00.000Z",
       complete: false,
+      countedFrom: null,
     }
     mocks.getAttributedAds.mockResolvedValue(
       report({

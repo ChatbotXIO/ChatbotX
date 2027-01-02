@@ -28,9 +28,12 @@ vi.mock("../src/audit/service", () => ({
 }))
 
 const { exportAdsReport } = await import("../src/ads-export/service")
-const { adsReportExportInputSchema, MAX_ADS_EXPORT_BYTES } = await import(
-  "../src/ads-export/export-schema"
-)
+const {
+  adsReportExportInputSchema,
+  adsReportExportQuerySchema,
+  MAX_ADS_EXPORT_BYTES,
+} = await import("../src/ads-export/export-schema")
+const { rowColumnValue } = await import("../src/ads-export/column-values")
 
 type NetworkData = NonNullable<AttributedAdsRow["networkData"]>
 type Built = Omit<
@@ -100,6 +103,11 @@ const row = (patch: Partial<AttributedAdsRow> = {}): AttributedAdsRow => ({
   adSetName: "Women 25-34",
   adAccountId: "act_9",
   unnamedAd: null,
+  entityStatus: {
+    status: "active",
+    configuredStatus: "ACTIVE",
+    effectiveStatus: "ACTIVE",
+  },
   conversations: 4,
   phones: 3,
   newOrders: 2,
@@ -142,8 +150,17 @@ const built = (patch: Partial<Built> = {}): Built => ({
   phoneCountMode: "perAdClick",
   dataAsOf: "2026-12-24T00:00:00.000Z",
   provisionalSince: "2026-12-21T00:00:00.000Z",
-  coverage: { countedSince: "2026-12-01T00:00:00.000Z", complete: true },
-  orderCoverage: { countedSince: "2026-12-01T00:00:00.000Z", complete: true },
+  coverage: {
+    countedSince: "2026-12-01T00:00:00.000Z",
+    complete: true,
+    countedFrom: RANGE.from,
+  },
+  orderCoverage: {
+    countedSince: "2026-12-01T00:00:00.000Z",
+    complete: true,
+    countedFrom: RANGE.from,
+  },
+  statusCounts: { on: 1, off: 0, deleted: 0, unknown: 1 },
   rows: [
     row(),
     // A click without an ad id on a network that is not connected.
@@ -388,6 +405,7 @@ describe("exportAdsReport — Ads tab", () => {
         orderCoverage: {
           countedSince: "2026-12-11T00:00:00.000Z",
           complete: false,
+          countedFrom: null,
         },
         rows: [
           row({
@@ -418,6 +436,73 @@ describe("exportAdsReport — Ads tab", () => {
       '"row","meta","act_9","c1","Summer","s1","Women 25-34","111","Summer sale","USD","","","",""',
       '"total","","","","","","","","","USD","","","",""',
     ])
+  })
+
+  test("a row with a state but no network numbers leaves them empty, never 0 (spend, cost per order, totals)", async () => {
+    mocks.buildAdsAttributedAds.mockResolvedValue(
+      built({
+        rows: [
+          row({
+            networkData: null,
+            entityStatus: {
+              status: "paused",
+              configuredStatus: "PAUSED",
+              effectiveStatus: "PAUSED",
+            },
+          }),
+        ],
+        totals: { ...built().totals, networkByCurrency: [] },
+      }),
+    )
+
+    const file = await ready({
+      ...ATTRIBUTED,
+      columns: ["spend", "cpo", "closed"],
+    })
+
+    expect(tableOf(file.csv).slice(1)).toEqual([
+      '"row","meta","act_9","c1","Summer","s1","Women 25-34","111","Summer sale","","","","1"',
+      '"total","","","","","","","","","","","","2"',
+    ])
+  })
+
+  test("a partly counted range writes each family's counted start; the status filter is a note", async () => {
+    mocks.buildAdsAttributedAds.mockResolvedValue(
+      built({
+        coverage: {
+          countedSince: "2026-12-11T06:00:00.000Z",
+          complete: false,
+          countedFrom: "2026-12-11T06:00:00.000Z",
+        },
+        orderCoverage: {
+          countedSince: "2026-12-12T00:00:00.000Z",
+          complete: false,
+          countedFrom: "2026-12-12T00:00:00.000Z",
+        },
+      }),
+    )
+
+    const file = await ready({ ...ATTRIBUTED, status: "off" })
+
+    expect(notesOf(file.csv)).toEqual(
+      expect.arrayContaining([
+        '"conversationsCountedFrom","2026-12-11T06:00:00.000Z"',
+        '"ordersCountedFrom","2026-12-12T00:00:00.000Z"',
+        '"status","off"',
+      ]),
+    )
+  })
+
+  test("the status filter reaches the report build", async () => {
+    await ready({ ...ATTRIBUTED, status: "allButDeleted" })
+
+    expect(mocks.buildAdsAttributedAds.mock.calls[0]?.[0]).toMatchObject({
+      status: "allButDeleted",
+    })
+    await ready(ATTRIBUTED)
+    expect(
+      mocks.buildAdsAttributedAds.mock.calls[1]?.[0].status,
+    ).toBeUndefined()
   })
 
   test("neutralizes formulas and quotes every cell, names and ids included", async () => {
@@ -668,6 +753,23 @@ describe("adsReportExportInputSchema", () => {
     ])
   })
 
+  test("status is an Ads tab field with the report's choices", () => {
+    expect(issuesOf({ ...ATTRIBUTED, status: "deleted" })).toBeUndefined()
+    expect(issuesOf({ ...ATTRIBUTED, status: "nope" })).toEqual([
+      expect.stringContaining("status:"),
+    ])
+    expect(issuesOf({ ...TIME, status: "on" })).toEqual([
+      "status: status is only for tab attributed",
+    ])
+  })
+
+  test("the channel and inbox descriptions name both tabs", () => {
+    const { shape } = adsReportExportQuerySchema
+    expect(shape.inboxIds.description).toContain("Facebook Page")
+    expect(shape.inboxIds.description).toContain("`tab: time`")
+    expect(shape.channel.description).toContain("`tab: attributed`")
+  })
+
   test("keeps the reports' limits: 366 days, 31 days of hours, an amount sort needs its currency", () => {
     expect(
       issuesOf({ ...ATTRIBUTED, to: "2027-12-20T00:00:00+07:00" }),
@@ -678,5 +780,42 @@ describe("adsReportExportInputSchema", () => {
     expect(issuesOf({ ...ATTRIBUTED, sortBy: "spend" })).toEqual([
       "sortCurrency: sortCurrency is required to sort by spend",
     ])
+  })
+})
+
+describe("the close rate of a partly counted range", () => {
+  const closeRateOf = (
+    orderCountedFrom: string | null,
+  ): ReturnType<typeof rowColumnValue> =>
+    rowColumnValue(
+      "rate",
+      row({ newOrders: 0, closedOrders: 0, closeRate: null }),
+      {
+        report: {
+          ...built({
+            orderCoverage: {
+              countedSince: "2026-12-11T00:00:00.000Z",
+              complete: false,
+              countedFrom: orderCountedFrom,
+            },
+          }),
+          page: 1,
+          perPage: 1,
+          totalCount: 0,
+          pageCount: 0,
+        },
+        network: null,
+      },
+    )
+
+  test("a zero denominator with some of the range counted is no data, not 'not counted'", () => {
+    expect(closeRateOf("2026-12-12T00:00:00.000Z")).toEqual({ kind: "none" })
+  })
+
+  test("nothing counted is 'not counted'", () => {
+    expect(closeRateOf(null)).toEqual({
+      kind: "missing",
+      missing: { reason: "notCounted", coverage: "orders" },
+    })
   })
 })

@@ -164,8 +164,17 @@ const ATTRIBUTED_ADS = {
   phoneCountMode: "perAdClick",
   dataAsOf: "2026-12-08T03:00:00.000Z",
   provisionalSince: "2026-12-05T03:00:00.000Z",
-  coverage: { countedSince: "2026-11-01T00:00:00.000Z", complete: true },
-  orderCoverage: { countedSince: "2026-11-01T00:00:00.000Z", complete: true },
+  coverage: {
+    countedSince: "2026-11-01T00:00:00.000Z",
+    complete: true,
+    countedFrom: "2026-12-01T00:00:00.000Z",
+  },
+  orderCoverage: {
+    countedSince: "2026-11-01T00:00:00.000Z",
+    complete: true,
+    countedFrom: "2026-12-01T00:00:00.000Z",
+  },
+  statusCounts: { on: 0, off: 0, deleted: 0, unknown: 1 },
   rows: [
     {
       key: "google:",
@@ -178,6 +187,7 @@ const ATTRIBUTED_ADS = {
       adSetName: null,
       adAccountId: null,
       unnamedAd: null,
+      entityStatus: null,
       conversations: 3,
       phones: 1,
       newOrders: 1,
@@ -683,6 +693,7 @@ describe("ads attributed ads input", () => {
     ["a range over 366 days", { ...range, to: "2028-01-01T00:00:00Z" }],
     ["a naive instant", { ...range, from: "2026-12-01T00:00:00" }],
     ["an unknown level", { ...range, level: "adGroup" }],
+    ["an unknown status", { ...range, status: "running" }],
     ["a money sort without a currency", { ...range, sortBy: "revenue" }],
     ["more than 100 per page", { ...range, perPage: 101 }],
   ])("%s is a 400", async (_name, input) => {
@@ -715,6 +726,25 @@ describe("ads attributed ads input", () => {
         withConversationsOnly: false,
       }),
     )
+  })
+
+  test("passes the status filter, and leaves it out when omitted (all)", async () => {
+    mocks.findWorkspaceByTokenHash.mockResolvedValue(authResult(["ads"]))
+    mocks.getAdsAttributedAds.mockResolvedValue({
+      state: "tooLarge",
+      reason: "tooManyRows",
+    })
+
+    await invoke(adsReportingPublicRouter.getAttributedAds, range)
+    await invoke(adsReportingPublicRouter.getAttributedAds, {
+      ...range,
+      status: "allButDeleted",
+    })
+
+    expect(mocks.getAdsAttributedAds.mock.calls[0]?.[0].status).toBeUndefined()
+    expect(mocks.getAdsAttributedAds.mock.calls[1]?.[0]).toMatchObject({
+      status: "allButDeleted",
+    })
   })
 
   test("passes the ad set level and an ad set filter to the shared function", async () => {
@@ -934,5 +964,42 @@ describe("OpenAPI", () => {
         (op) => op.operationId === "ads.disconnectReportingConnection",
       )?.responses,
     ).toHaveProperty("204")
+  })
+
+  test("the attributed route says what inboxIds, channel and the counted range do; the time report keeps its own text", async () => {
+    const spec = await new OpenAPIGenerator({
+      schemaConverters: [new ZodToJsonSchemaConverter()],
+    }).generate(
+      { ads: adsReportingPublicRouter },
+      { info: { title: "t", version: "1" } },
+    )
+    type Operation = {
+      operationId: string
+      description?: string
+      parameters?: {
+        name: string
+        schema?: { description?: string }
+      }[]
+    }
+    const operations = Object.values(spec.paths ?? {}).flatMap(
+      (methods) =>
+        Object.values(methods as Record<string, unknown>) as Operation[],
+    )
+    const attributed = operations.find(
+      (op) => op.operationId === "ads.getAttributedAds",
+    )
+    const time = operations.find((op) => op.operationId === "ads.getTimeReport")
+    const describeOf = (op: Operation | undefined, name: string) =>
+      op?.parameters?.find((parameter) => parameter.name === name)?.schema
+        ?.description
+
+    expect(attributed?.description).toContain("Facebook Page")
+    expect(attributed?.description).toContain("`coverage.countedFrom`")
+    expect(attributed?.description).toContain("`statusCounts`")
+    expect(describeOf(attributed, "inboxIds")).toContain("Facebook Page")
+    expect(describeOf(attributed, "channel")).toContain("Facebook Pages")
+    expect(describeOf(attributed, "status")).toContain("allButDeleted")
+    expect(time?.description).not.toContain("Facebook Page")
+    expect(describeOf(time, "inboxIds")).not.toContain("Facebook Page")
   })
 })
