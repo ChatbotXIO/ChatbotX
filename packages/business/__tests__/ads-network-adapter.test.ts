@@ -77,11 +77,13 @@ const daily = (amountMinor: number) => ({
 async function readGroups(
   level: "campaign" | "adSet" | "ad",
   withLevelInsights = true,
+  adAccountId?: string,
 ) {
   const read = await readMetaNetworkLevel({
     ...range,
     level,
     withLevelInsights,
+    ...(adAccountId === undefined ? {} : { adAccountId }),
   })
   if ("failure" in read) {
     throw new Error(`unexpected failure ${read.failure.state}`)
@@ -316,6 +318,94 @@ describe("snapshots", () => {
       failure: { state: "unavailable", reason: "accountThrottled" },
     })
     expect(group?.ads).toHaveProperty("snapshot")
+  })
+})
+
+describe("one ad account", () => {
+  const readAccounts = () => {
+    mocks.sources.current = sourcesOf({
+      accounts: [account("act_1"), account("act_2"), account("act_3", "VND")],
+    })
+  }
+  const accountsRead = () =>
+    [
+      ...new Set(
+        mocks.inventory.mock.calls.map(
+          (call) => (call[0] as { adAccountId: string }).adAccountId,
+        ),
+      ),
+    ].sort()
+
+  test("reads only that account: one group of one, and no other account's inventory or insights", async () => {
+    readAccounts()
+
+    const groups = await readGroups("ad", false, "act_2")
+
+    expect(groups).toHaveLength(1)
+    expect(groups[0]).toMatchObject({ currency: "USD", accountCount: 1 })
+    expect(accountsRead()).toEqual(["act_2"])
+    const insightAccounts = mocks.adInsights.mock.calls.map(
+      (call) => (call[0] as { adAccountId: string }).adAccountId,
+    )
+    expect(new Set(insightAccounts)).toEqual(new Set(["act_2"]))
+  })
+
+  test("without an account every account is read, per currency (unchanged)", async () => {
+    readAccounts()
+
+    const groups = await readGroups("ad", false)
+
+    expect(groups.map((group) => group.currency).sort()).toEqual(["USD", "VND"])
+    expect(accountsRead()).toEqual(["act_1", "act_2", "act_3"])
+  })
+
+  test("an account outside the workspace's accounts or selection is not found, and nothing is read", async () => {
+    mocks.sources.current = sourcesOf({
+      accounts: [account("act_1")],
+      selectedAccountIds: new Set(["act_1"]),
+    })
+
+    const read = await readMetaNetworkLevel({
+      ...range,
+      level: "ad",
+      withLevelInsights: false,
+      adAccountId: "act_9",
+    })
+
+    expect(read).toEqual({ failure: { state: "adAccountNotFound" } })
+    expect(mocks.inventory).not.toHaveBeenCalled()
+  })
+
+  test("an account missing while the account list is incomplete is temporarily unavailable, not not found, and nothing is read", async () => {
+    mocks.sources.current = sourcesOf({
+      accounts: [account("act_1")],
+      accountsComplete: false,
+    })
+
+    const read = await readMetaNetworkLevel({
+      ...range,
+      level: "ad",
+      withLevelInsights: false,
+      adAccountId: "act_9",
+    })
+
+    expect(read).toEqual({
+      failure: { state: "unavailable", reason: "providerUnavailable" },
+    })
+    expect(mocks.inventory).not.toHaveBeenCalled()
+  })
+
+  test("an account of the workspace that the selection leaves out is not found", async () => {
+    mocks.sources.current = sourcesOf({
+      accounts: [account("act_1"), account("act_2")],
+      selectedAccountIds: new Set(["act_1"]),
+    })
+
+    const [group] = await readGroups("ad", false, "act_2")
+
+    expect(group?.ads).toEqual({ failure: { state: "adAccountNotFound" } })
+    expect(group?.rows).toBeNull()
+    expect(mocks.inventory).not.toHaveBeenCalled()
   })
 })
 

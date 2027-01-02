@@ -4765,6 +4765,8 @@
         "label": "Filtrato per",
         "clear": "Cancella"
       },
+      "creativeChip": "Creatività: {name}",
+      "creativeChipClear": "Rimuovi",
       "summedAdsNote": "Con un filtro per canale o casella, i numeri della rete di una campagna o di un gruppo di inserzioni sono la somma delle inserzioni corrispondenti, quindi copertura e frequenza non sono disponibili.",
       "performanceMaxNote": "Le campagne Performance Max di Google ({count}) non hanno gruppi di annunci né annunci, quindi questa scheda somma meno di Campagne.",
       "tiktokNote": "TikTok: le campagne GMV Max non sono incluse (TikTok le riporta a parte) e si contano solo gli acquisti sul sito web.",

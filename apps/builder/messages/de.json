@@ -4765,6 +4765,8 @@
         "label": "Gefiltert nach",
         "clear": "Löschen"
       },
+      "creativeChip": "Werbemittel: {name}",
+      "creativeChipClear": "Entfernen",
       "summedAdsNote": "Mit einem Kanal- oder Posteingangsfilter sind die Netzwerkzahlen einer Kampagne oder Anzeigengruppe die Summe ihrer passenden Anzeigen, daher werden Reichweite und Frequenz nicht gezeigt.",
       "performanceMaxNote": "Google-Performance-Max-Kampagnen ({count}) haben keine Anzeigengruppen oder Anzeigen, daher ergibt dieser Tab weniger als Kampagnen.",
       "tiktokNote": "TikTok: GMV-Max-Kampagnen sind nicht enthalten (TikTok meldet sie getrennt), und Käufe sind nur Website-Käufe.",

@@ -5751,6 +5751,8 @@
         "label": "Filtered by",
         "clear": "Clear"
       },
+      "creativeChip": "Creative: {name}",
+      "creativeChipClear": "Remove",
       "summedAdsNote": "With a channel or inbox filter, a campaign's or ad set's network numbers are the sum of its matching ads, so reach and frequency are not available.",
       "performanceMaxNote": "Google Performance Max campaigns ({count}) have no ad groups or ads, so this tab adds up to less than Campaigns.",
       "tiktokNote": "TikTok: GMV Max campaigns are not included (TikTok reports them separately), and purchases count website purchases only.",

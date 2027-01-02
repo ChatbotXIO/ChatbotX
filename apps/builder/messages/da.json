@@ -4765,6 +4765,8 @@
         "label": "Filtreret efter",
         "clear": "Ryd"
       },
+      "creativeChip": "Annoncemateriale: {name}",
+      "creativeChipClear": "Fjern",
       "summedAdsNote": "Med et kanal- eller indbakkefilter er netværkets tal for en kampagne eller et annoncesæt summen af de matchende annoncer, så rækkevidde og frekvens vises ikke.",
       "performanceMaxNote": "Googles Performance Max-kampagner ({count}) har ingen annoncegrupper eller annoncer, så denne fane summerer til mindre end Kampagner.",
       "tiktokNote": "TikTok: GMV Max-kampagner er ikke med (TikTok rapporterer dem separat), og køb er kun køb på websitet.",

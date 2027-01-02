@@ -547,6 +547,8 @@ export async function readMetaNetworkLevel(input: {
   to: string
   level: AdsLevel
   withLevelInsights: boolean
+  /** Only this ad account (one group of one): the others are never read. Without it, every account, per currency. */
+  adAccountId?: string
 }): Promise<
   | { failure: AdPerformanceReportFailure }
   | { sources: ReportingSources; groups: MetaNetworkGroup[] }
@@ -567,31 +569,20 @@ export async function readMetaNetworkLevel(input: {
     const resolved = await resolveReportAccountScope(request, sources)
     return { failure: "failure" in resolved ? resolved.failure : UNAVAILABLE }
   }
-  const defaultCurrency = defaultCurrencyOf(sources.accounts)
-  const currencies = [
-    defaultCurrency,
-    ...availableCurrenciesOf(sources.accounts).filter(
-      (currency) => currency !== defaultCurrency,
-    ),
-  ]
-  const groups: MetaNetworkGroup[] = []
-  // One group at a time, its two snapshots side by side: at most two builds
-  // (each 3 accounts at a time) run for one request, whatever the currencies.
-  for (const currency of currencies) {
-    const groupRequest = { ...request, currency }
+  const readGroup = async (
+    groupRequest: ParsedReportRangeInput,
+    currency: string,
+    accountCount: number,
+  ): Promise<MetaNetworkGroup> => {
     const resolved = await resolveReportAccountScope(groupRequest, sources)
-    const accountCount = sources.accounts.filter(
-      (account) => account.currency === currency,
-    ).length
     if ("failure" in resolved) {
-      groups.push({
+      return {
         currency,
         accountCount,
         ads: resolved,
         level: resolved,
         rows: null,
-      })
-      continue
+      }
     }
     const opening: ReportOpening = { sources, accountScope: resolved.scope }
     const [ads, level] = await Promise.all([
@@ -607,13 +598,50 @@ export async function readMetaNetworkLevel(input: {
         ),
       ),
     ])
-    groups.push({
+    return {
       currency,
       accountCount,
       ads,
       level,
       rows: rowsOf(input.level, ads, level),
-    })
+    }
+  }
+  if (input.adAccountId !== undefined) {
+    const account = sources.accounts.find(({ id }) => id === input.adAccountId)
+    if (!account) {
+      // With a source's list incomplete the account may exist: temporary, not "not found" (as `resolveReportAccountScope`).
+      return {
+        failure: sources.accountsComplete
+          ? { state: "adAccountNotFound" }
+          : UNAVAILABLE,
+      }
+    }
+    const group = await readGroup(
+      { ...request, adAccountId: account.id },
+      account.currency,
+      1,
+    )
+    return { sources, groups: [group] }
+  }
+  const defaultCurrency = defaultCurrencyOf(sources.accounts)
+  const currencies = [
+    defaultCurrency,
+    ...availableCurrenciesOf(sources.accounts).filter(
+      (currency) => currency !== defaultCurrency,
+    ),
+  ]
+  const groups: MetaNetworkGroup[] = []
+  // One group at a time, its two snapshots side by side: at most two builds
+  // (each 3 accounts at a time) run for one request, whatever the currencies.
+  for (const currency of currencies) {
+    groups.push(
+      await readGroup(
+        { ...request, currency },
+        currency,
+        sources.accounts.filter((account) => account.currency === currency)
+          .length,
+      ),
+    )
   }
   return { sources, groups }
 }

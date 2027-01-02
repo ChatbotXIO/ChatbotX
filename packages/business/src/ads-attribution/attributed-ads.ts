@@ -130,6 +130,9 @@ export async function buildAdsAttributedAds(
         level,
         isNarrowed,
         timezone,
+        ...(input.adAccountId === undefined
+          ? {}
+          : { adAccountId: input.adAccountId }),
       }),
     ])
   const phoneCountMode = input.phoneCountMode ?? settings.phoneCountMode
@@ -248,8 +251,12 @@ export async function buildAdsAttributedAds(
   const withFactsOrAll = [...drafts.values()].filter(
     (draft) => draft.isInScope || !isNarrowed,
   )
+  // The row cap counts the rows of the asked account only (the other accounts are never read).
   const listed = withFactsOrAll.filter(
-    (draft) => !isOutsideAccountSelection(draft, level, accountScopedNetworks),
+    (draft) =>
+      !isOutsideAccountSelection(draft, level, accountScopedNetworks) &&
+      (input.adAccountId === undefined ||
+        draft.adAccountId === input.adAccountId),
   )
   // Facts of the rows left out are in the distinct-phone scan unless it is told which rows count.
   const hasHiddenRows = listed.length < withFactsOrAll.length

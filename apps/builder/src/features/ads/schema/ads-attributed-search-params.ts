@@ -41,7 +41,7 @@ export const ATTRIBUTED_DEFAULT_STATUS: AttributedStatusFilter = "allButDeleted"
 /**
  * The Ads page's URL state: the range (its hours only come from a link: the
  * report counts whole days), level, the campaign and ad set drilled into,
- * network, Meta ad account, status, channel, inboxes, search, sort and paging.
+ * the creative, network, Meta ad account, status, channel, inboxes, search, sort and paging.
  * Defaults stay out of the URL.
  */
 export const adsAttributedParsers = {
@@ -54,6 +54,8 @@ export const adsAttributedParsers = {
   campaignId: parseEntityId,
   /** Drilled into an ad set: its ads. */
   adSetId: parseEntityId,
+  /** Only the ads of one Meta creative (`creativeId` of the report; the ads level only). */
+  creative: parseEntityId,
   network: adsTimeParsers.network,
   /** A Meta ad account (`adAccountId` of the report); absent = every account. */
   account: parseAdAccountId,

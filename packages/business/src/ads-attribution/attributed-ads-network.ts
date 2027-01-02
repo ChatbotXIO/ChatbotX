@@ -49,6 +49,9 @@ export type MetaAd = {
   adSetName: string | null
   /** The Facebook Page that runs the ad; null when Meta did not return it. */
   pageId: string | null
+  /** The ad's creative (Meta `creative.id` and `creative.name`); null when Meta did not return them. */
+  creativeId: string | null
+  creativeName: string | null
   /** The ad's status and whether it delivered in the range: what `isListedRow` judges. */
   status: AdsNetworkRow["status"]
   hadDelivery: boolean
@@ -298,6 +301,7 @@ async function readMeta(
   days: WholeLocalDays,
   level: AdsLevel,
   isNarrowed: boolean,
+  adAccountId: string | undefined,
 ): Promise<{
   value: Pick<NetworkData, "metaAds" | "metaRows">
   coverage: Coverage
@@ -308,6 +312,7 @@ async function readMeta(
     to: days.lastDay,
     level,
     withLevelInsights: !isNarrowed,
+    ...(adAccountId === undefined ? {} : { adAccountId }),
   })
   if ("failure" in read) {
     return {
@@ -332,6 +337,8 @@ async function readMeta(
         adSetId: row.adSetId,
         adSetName: row.adSetName,
         pageId: row.pageId,
+        creativeId: row.creativeId,
+        creativeName: row.creativeName,
         status: row.status,
         hadDelivery: row.hadDelivery,
         currency: ads.snapshot.currency,
@@ -552,6 +559,8 @@ export async function readNetworkData(input: {
   isNarrowed: boolean
   /** The workspace timezone: the days of tracking-link cost entries. */
   timezone: string
+  /** Meta only: read just this ad account (the others are never read). */
+  adAccountId?: string
 }): Promise<NetworkData> {
   const { workspaceId, days, level, isNarrowed } = input
   const wants = (network: ContactActivityAdProvider): boolean =>
@@ -561,7 +570,8 @@ export async function readNetworkData(input: {
       ? readSafely(
           "meta",
           workspaceId,
-          () => readMeta(workspaceId, days, level, isNarrowed),
+          () =>
+            readMeta(workspaceId, days, level, isNarrowed, input.adAccountId),
           { metaAds: [], metaRows: [] },
         )
       : null,

@@ -4765,6 +4765,8 @@
         "label": "Suodatus",
         "clear": "Tyhjennä"
       },
+      "creativeChip": "Mainosmateriaali: {name}",
+      "creativeChipClear": "Poista",
       "summedAdsNote": "Kanava- tai saapuneet-suodattimen kanssa kampanjan tai mainossarjan verkon luvut ovat vastaavien mainosten summa, joten kattavuutta ja toistuvuutta ei näytetä.",
       "performanceMaxNote": "Googlen Performance Max -kampanjoilla ({count}) ei ole mainosryhmiä eikä mainoksia, joten tämän välilehden summa on pienempi kuin Kampanjoiden.",
       "tiktokNote": "TikTok: GMV Max -kampanjat eivät ole mukana (TikTok raportoi ne erikseen), ja ostot ovat vain verkkosivuston ostoja.",

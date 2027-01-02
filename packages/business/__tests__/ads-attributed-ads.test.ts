@@ -180,6 +180,8 @@ const network = (
       adSetId: row.adSetId,
       adSetName: row.adSetName,
       pageId: null,
+      creativeId: null,
+      creativeName: null,
       status: row.status,
       hadDelivery: row.hadDelivery,
       currency: row.currency,
@@ -834,6 +836,42 @@ describe("getAdsAttributedAds", () => {
 
     expect(report).toEqual({ state: "tooLarge", reason: "tooManyRows" })
     expect(mocks.countDistinctPhones).not.toHaveBeenCalled()
+  })
+
+  test("with an ad account, the network read is asked for that account only and the 10,000-row cap counts the rows of that account", async () => {
+    // 10,001 ads with facts, none of them in the asked account (no Meta row names their account).
+    mocks.countConversations.mockResolvedValue(
+      Array.from({ length: 10_001 }, (_, index) => ({
+        ...group({ adKey: `other${index}` }),
+        count: 1,
+      })),
+    )
+    mocks.readNetworkData.mockResolvedValue(
+      network({ ads: [metaAd({ adId: "mine", adAccountId: "act_2" })] }),
+    )
+
+    const report = await ready({ adAccountId: "act_2" })
+
+    expect(mocks.readNetworkData).toHaveBeenCalledWith(
+      expect.objectContaining({ adAccountId: "act_2" }),
+    )
+    expect(report.rows.map((row) => row.adKey)).toEqual(["mine"])
+  })
+
+  test("without an ad account the network read is not given one, and the cap still applies to every row", async () => {
+    mocks.countConversations.mockResolvedValue(
+      Array.from({ length: 10_001 }, (_, index) => ({
+        ...group({ adKey: `other${index}` }),
+        count: 1,
+      })),
+    )
+
+    const report = await getAdsAttributedAds(request)
+
+    expect(mocks.readNetworkData.mock.calls[0]?.[0]).not.toHaveProperty(
+      "adAccountId",
+    )
+    expect(report).toEqual({ state: "tooLarge", reason: "tooManyRows" })
   })
 
   test("withConversationsOnly and campaignId filter rows and totals", async () => {

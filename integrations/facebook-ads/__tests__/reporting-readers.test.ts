@@ -472,7 +472,7 @@ describe("listAccountAds", () => {
               ad_review_feedback: { global: { Policy: "Why" } },
               campaign: { id: "c", name: "C" },
               adset: { id: "s" },
-              creative: { actor_id: "page-1" },
+              creative: { id: "cr-1", name: "Summer", actor_id: "page-1" },
             },
             { id: "ad2", name: "B" },
           ],
@@ -491,7 +491,7 @@ describe("listAccountAds", () => {
       ),
     )
     expect(fields).toBe(
-      "id,name,status,effective_status,issues_info,ad_review_feedback,campaign{id,name},adset{id,name},creative{actor_id}",
+      "id,name,status,effective_status,issues_info,ad_review_feedback,campaign{id,name},adset{id,name},creative{id,name,actor_id}",
     )
     expect(data[0]).toMatchObject({
       status: "ACTIVE",
@@ -499,7 +499,7 @@ describe("listAccountAds", () => {
       adset: { id: "s" },
       issues_info: [],
       ad_review_feedback: [{ policy: "Policy", message: "Why" }],
-      creative: { actor_id: "page-1" },
+      creative: { id: "cr-1", name: "Summer", actor_id: "page-1" },
     })
     expect(data[1]?.creative).toBeUndefined()
     expect(truncated).toBe(false)
@@ -522,7 +522,11 @@ describe("listAdsByIds", () => {
         seen.ids = JSON.parse(params.get("filtering") ?? "[]")[0]?.value ?? []
         return HttpResponse.json({
           data: [
-            { id: "1", name: "A", creative: { actor_id: "page-1" } },
+            {
+              id: "1",
+              name: "A",
+              creative: { id: "cr-1", name: "Summer", actor_id: "page-1" },
+            },
             { id: "2", name: "B" },
           ],
         })
@@ -545,12 +549,12 @@ describe("listAdsByIds", () => {
     [
       "the Page identity for a report",
       { withPageIdentity: true },
-      "id,name,status,effective_status,creative{actor_id}",
+      "id,name,status,effective_status,creative{id,name,actor_id}",
     ],
     [
       "parents and the Page identity",
       { withParents: true, withPageIdentity: true },
-      "id,name,status,effective_status,campaign{id,name},adset{id,name},creative{actor_id}",
+      "id,name,status,effective_status,campaign{id,name},adset{id,name},creative{id,name,actor_id}",
     ],
   ])("requests %s", async (_name, options, fields) => {
     const seen = captureRequest()
@@ -571,12 +575,16 @@ describe("listAdsByIds", () => {
     expect(seen.ids).toEqual(["1", "2"])
   })
 
-  test("parses the creative's Page when present and leaves it absent otherwise", async () => {
+  test("parses the creative's id, name and Page when present and leaves it absent otherwise", async () => {
     captureRequest()
 
     const ads = await listAdsByIds({ ...lookup, withPageIdentity: true })
 
-    expect(ads[0]?.creative).toEqual({ actor_id: "page-1" })
+    expect(ads[0]?.creative).toEqual({
+      id: "cr-1",
+      name: "Summer",
+      actor_id: "page-1",
+    })
     expect(ads[1]?.creative).toBeUndefined()
   })
 

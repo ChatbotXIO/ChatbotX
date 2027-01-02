@@ -4765,6 +4765,8 @@
         "label": "絞り込み",
         "clear": "クリア"
       },
+      "creativeChip": "クリエイティブ: {name}",
+      "creativeChipClear": "解除",
       "summedAdsNote": "チャネルや受信トレイで絞り込むと、キャンペーンや広告セットのネットワーク数値は該当する広告の合計になるため、リーチとフリークエンシーは利用できません。",
       "performanceMaxNote": "Google の P-MAX キャンペーン（{count}）には広告グループや広告がないため、このタブの合計はキャンペーンより少なくなります。",
       "tiktokNote": "TikTok：GMV Maxキャンペーンは含まれません（TikTokが別途レポート）。購入にはウェブサイトでの購入のみが含まれます。",

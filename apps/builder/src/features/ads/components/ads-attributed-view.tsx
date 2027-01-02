@@ -541,6 +541,7 @@ export function AdsAttributedView({
             </div>
           </div>
           <DrillPath report={ready} scope={scope} />
+          <CreativeChip report={ready} scope={scope} />
           {content()}
         </CardContent>
       </Card>
@@ -674,5 +675,36 @@ function DrillPath({
         {t("ads.attributed.drill.clear")}
       </Button>
     </nav>
+  )
+}
+
+/** The creative the ads are narrowed to (its name from the rows, else its id), with a way to remove it. */
+function CreativeChip({
+  report,
+  scope,
+}: {
+  report: ReadyAdsAttributedAds | null
+  scope: AdsAttributedScope
+}) {
+  const t = useTranslations()
+  const { creativeId } = scope
+  if (creativeId === null) {
+    return null
+  }
+  const name = report?.rows.find((row) => row.creativeName)?.creativeName
+  return (
+    <div className="flex flex-wrap items-center gap-2 px-4 text-sm">
+      <span className="min-w-0 truncate font-medium">
+        {t("ads.attributed.creativeChip", { name: name ?? creativeId })}
+      </span>
+      <Button
+        className="h-auto p-0"
+        onClick={scope.clearCreative}
+        type="button"
+        variant="link"
+      >
+        {t("ads.attributed.creativeChipClear")}
+      </Button>
+    </div>
   )
 }

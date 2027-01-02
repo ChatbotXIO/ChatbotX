@@ -3071,6 +3071,8 @@
         "label": "Filtrerat på",
         "clear": "Rensa"
       },
+      "creativeChip": "Annonsmaterial: {name}",
+      "creativeChipClear": "Ta bort",
       "summedAdsNote": "Med ett kanal- eller inkorgsfilter är nätverkets siffror för en kampanj eller annonsgrupp summan av de matchande annonserna, så räckvidd och frekvens är inte tillgängliga.",
       "performanceMaxNote": "Googles Performance Max-kampanjer ({count}) har inga annonsgrupper eller annonser, så den här fliken summerar till mindre än Kampanjer.",
       "tiktokNote": "TikTok: GMV Max-kampanjer ingår inte (TikTok rapporterar dem separat), och köp räknar bara köp på webbplatsen.",

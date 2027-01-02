@@ -914,6 +914,8 @@
         "label": "筛选条件",
         "clear": "清除"
       },
+      "creativeChip": "广告素材：{name}",
+      "creativeChipClear": "移除",
       "summedAdsNote": "按渠道或收件箱筛选时，广告系列或广告组的网络数字是其匹配广告的合计，因此无法显示覆盖人数和频次。",
       "performanceMaxNote": "Google 的效果最大化广告系列（{count}）没有广告组或广告，所以此标签页的合计小于“广告系列”。",
       "tiktokNote": "TikTok：不包括 GMV Max 广告系列（TikTok 单独报告），购买只统计网站购买。",

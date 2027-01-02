@@ -4765,6 +4765,8 @@
         "label": "Filtré par",
         "clear": "Effacer"
       },
+      "creativeChip": "Création : {name}",
+      "creativeChipClear": "Retirer",
       "summedAdsNote": "Avec un filtre de canal ou de boîte de réception, les chiffres du réseau d'une campagne ou d'un ensemble de publicités sont la somme de ses publicités correspondantes : la couverture et la répétition ne sont pas disponibles.",
       "performanceMaxNote": "Les campagnes Performance Max de Google ({count}) n'ont ni groupe d'annonces ni annonce : cet onglet totalise donc moins que Campagnes.",
       "tiktokNote": "TikTok : les campagnes GMV Max ne sont pas incluses (TikTok les publie à part) et seuls les achats sur le site web sont comptés.",

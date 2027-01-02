@@ -136,6 +136,15 @@ export const adsAttributedAdsQuerySchema = z
       .describe(
         "Only rows of this Meta ad account (`act_<digits>`, as `id` from `ads.listReportingAdAccounts`): the rows Meta lists in it now, with our numbers of their ads. Rows of other networks, and ads Meta does not list (no `adAccountId`), are left out; totals cover the kept rows only.",
       ),
+    creativeId: z
+      .string()
+      .trim()
+      .min(1)
+      .max(MAX_ENTITY_ID_LENGTH)
+      .optional()
+      .describe(
+        "`level: ad` only: the ads that use this creative (`creativeId` of a row, Meta's `creative.id`). The rows Meta lists now carry it; an ad Meta does not list has none and is left out. Totals cover the kept rows only.",
+      ),
     channel: timeFilters.channel.describe(
       "Only this channel. Messenger: rows of the ads run by the Facebook Pages of all your Messenger inboxes (Meta's `creative.actor_id`), plus rows with our numbers on Messenger. Other channels: rows with our numbers on that channel. Our numbers count only this channel: the credited click's channel, else the conversation's own. A Messenger ad whose Page Meta did not return is listed only when it has our numbers there.",
     ),
@@ -401,6 +410,18 @@ export const attributedAdsRowSchema = z.object({
     .nullable()
     .describe(
       "The ad account of the row when the network returned it (Meta: `act_<id>`, for an Ads Manager link; Google: the customer id; TikTok: the advertiser id); null otherwise.",
+    ),
+  creativeId: z
+    .string()
+    .nullable()
+    .describe(
+      "`level: ad`, Meta only: the id of the ad's creative as Meta lists it now (the same id on every ad that uses it; filter with `creativeId`). Null when Meta did not return it, on other networks and on every campaign and ad set row.",
+    ),
+  creativeName: z
+    .string()
+    .nullable()
+    .describe(
+      "`level: ad`, Meta only: the name of the ad's creative; null when Meta did not return it, on other networks and on every campaign and ad set row.",
     ),
   ...ownMetricsShape,
   entityStatus: z

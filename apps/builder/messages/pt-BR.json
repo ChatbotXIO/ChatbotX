@@ -4765,6 +4765,8 @@
         "label": "Filtrado por",
         "clear": "Limpar"
       },
+      "creativeChip": "Criativo: {name}",
+      "creativeChipClear": "Remover",
       "summedAdsNote": "Com filtro de canal ou caixa de entrada, os números da rede de uma campanha ou conjunto de anúncios são a soma dos anúncios correspondentes, então alcance e frequência não estão disponíveis.",
       "performanceMaxNote": "As campanhas Performance Max do Google ({count}) não têm grupos de anúncios nem anúncios, por isso esta aba soma menos que Campanhas.",
       "tiktokNote": "TikTok: campanhas GMV Max não estão incluídas (o TikTok as informa separadamente) e as compras contam apenas compras no site.",

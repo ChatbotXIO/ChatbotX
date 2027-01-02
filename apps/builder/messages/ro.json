@@ -1546,6 +1546,8 @@
         "label": "Filtrat după",
         "clear": "Șterge"
       },
+      "creativeChip": "Creație: {name}",
+      "creativeChipClear": "Elimină",
       "summedAdsNote": "Cu un filtru de canal sau inbox, cifrele rețelei pentru o campanie sau un set de reclame sunt suma reclamelor potrivite, deci acoperirea și frecvența nu sunt disponibile.",
       "performanceMaxNote": "Campaniile Performance Max ale Google ({count}) nu au grupuri de anunțuri sau anunțuri, deci această filă însumează mai puțin decât Campanii.",
       "tiktokNote": "TikTok: campaniile GMV Max nu sunt incluse (TikTok le raportează separat), iar achizițiile numără doar achizițiile pe site.",

@@ -5013,6 +5013,8 @@
         "label": "Filtre",
         "clear": "Temizle"
       },
+      "creativeChip": "Kreatif: {name}",
+      "creativeChipClear": "Kaldır",
       "summedAdsNote": "Kanal veya gelen kutusu filtresiyle, bir kampanyanın veya reklam setinin ağ sayıları eşleşen reklamlarının toplamıdır, bu yüzden erişim ve sıklık kullanılamaz.",
       "performanceMaxNote": "Google Maksimum Performans kampanyalarının ({count}) reklam grubu veya reklamı yok, bu yüzden bu sekmenin toplamı Kampanyalar'dan azdır.",
       "tiktokNote": "TikTok: GMV Max kampanyaları dahil değildir (TikTok bunları ayrı raporlar) ve satın almalar yalnızca web sitesi satın almalarını sayar.",

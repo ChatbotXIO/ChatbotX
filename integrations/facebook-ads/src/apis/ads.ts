@@ -24,8 +24,8 @@ import { adReviewFeedbackSchema, issuesInfoSchema } from "./ad-entities"
 
 const AD_FIELDS = "id,name,status,effective_status"
 const PARENT_FIELDS = "campaign{id,name},adset{id,name}"
-/** The Page that runs the ad: Ad Creative `actor_id` ("The actor ID (Page ID) of this creative"). */
-const PAGE_IDENTITY_FIELD = "creative{actor_id}"
+/** The ad's creative: its `id` and `name` (what the ads share) and `actor_id`, the Page that runs it ("The actor ID (Page ID) of this creative"). */
+const CREATIVE_IDENTITY_FIELD = "creative{id,name,actor_id}"
 
 const adSchema = z.object({
   id: z.string().trim().min(1),
@@ -37,7 +37,11 @@ const adSchema = z.object({
 const idNameSchema = z.object({ id: z.string(), name: z.string().optional() })
 
 /** `creative` is absent when the field was not asked for or Meta did not return it. */
-const creativeSchema = z.object({ actor_id: z.string().optional() })
+const creativeSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().optional(),
+  actor_id: z.string().optional(),
+})
 
 const adWithParentsSchema = adSchema.extend({
   campaign: idNameSchema.optional(),
@@ -109,7 +113,7 @@ export function listAdsByIds(input: {
   adIds: string[]
   /** Also read each ad's campaign and ad set (id and name): a report that has no insights row to take them from (its numbers are stored) needs them. */
   withParents?: boolean
-  /** Also read each ad's creative `actor_id` (the Page that runs it): the reporting lookups ask for it; management and status reads keep their minimal fields. */
+  /** Also read each ad's creative (`id`, `name` and `actor_id`, the Page that runs it): the reporting lookups ask for it; management and status reads keep their minimal fields. */
   withPageIdentity?: boolean
   /** Asked before every request (each chunk and page); true aborts the lookup with `GraphReadStoppedError`. */
   shouldStop?: () => Promise<boolean>
@@ -118,7 +122,7 @@ export function listAdsByIds(input: {
   const fields = [
     AD_FIELDS,
     ...(withParents ? [PARENT_FIELDS] : []),
-    ...(input.withPageIdentity ? [PAGE_IDENTITY_FIELD] : []),
+    ...(input.withPageIdentity ? [CREATIVE_IDENTITY_FIELD] : []),
   ].join(",")
   if (adIds.length === 0) {
     return Promise.resolve([])
@@ -148,7 +152,7 @@ export function listAdsByIds(input: {
   })
 }
 
-const ACCOUNT_AD_FIELDS = `id,name,status,effective_status,issues_info,ad_review_feedback,${PARENT_FIELDS},${PAGE_IDENTITY_FIELD}`
+const ACCOUNT_AD_FIELDS = `id,name,status,effective_status,issues_info,ad_review_feedback,${PARENT_FIELDS},${CREATIVE_IDENTITY_FIELD}`
 
 const accountAdSchema = adSchema.extend({
   campaign: idNameSchema.optional(),

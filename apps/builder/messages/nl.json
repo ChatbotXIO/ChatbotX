@@ -4765,6 +4765,8 @@
         "label": "Gefilterd op",
         "clear": "Wissen"
       },
+      "creativeChip": "Advertentiemateriaal: {name}",
+      "creativeChipClear": "Verwijderen",
       "summedAdsNote": "Met een kanaal- of inboxfilter zijn de netwerkgetallen van een campagne of advertentieset de som van de passende advertenties, dus bereik en frequentie zijn niet beschikbaar.",
       "performanceMaxNote": "Performance Max-campagnes van Google ({count}) hebben geen advertentiegroepen of advertenties, dus dit tabblad telt op tot minder dan Campagnes.",
       "tiktokNote": "TikTok: GMV Max-campagnes zijn niet inbegrepen (TikTok rapporteert ze apart) en aankopen tellen alleen websiteaankopen.",

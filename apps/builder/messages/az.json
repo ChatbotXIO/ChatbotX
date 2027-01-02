@@ -5751,6 +5751,8 @@
         "label": "Süzgəc",
         "clear": "Təmizlə"
       },
+      "creativeChip": "Kreativ: {name}",
+      "creativeChipClear": "Sil",
       "summedAdsNote": "Kanal və ya gələnlər qutusu filtri ilə kampaniyanın və ya reklam dəstinin şəbəkə rəqəmləri uyğun reklamlarının cəmidir, ona görə əhatə və tezlik göstərilmir.",
       "performanceMaxNote": "Google Performance Max kampaniyalarının ({count}) reklam qrupu və ya reklamı yoxdur, ona görə bu tabın cəmi Kampaniyalardan azdır.",
       "tiktokNote": "TikTok: GMV Max kampaniyaları daxil deyil (TikTok onları ayrıca hesabat verir), alışlar isə yalnız veb-sayt alışlarıdır.",

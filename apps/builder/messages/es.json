@@ -5013,6 +5013,8 @@
         "label": "Filtrado por",
         "clear": "Borrar"
       },
+      "creativeChip": "Creatividad: {name}",
+      "creativeChipClear": "Quitar",
       "summedAdsNote": "Con un filtro de canal o bandeja de entrada, las cifras de la red de una campaña o conjunto de anuncios son la suma de sus anuncios coincidentes, así que el alcance y la frecuencia no están disponibles.",
       "performanceMaxNote": "Las campañas Performance Max de Google ({count}) no tienen grupos de anuncios ni anuncios, así que esta pestaña suma menos que Campañas.",
       "tiktokNote": "TikTok: las campañas GMV Max no se incluyen (TikTok las informa por separado) y las compras cuentan solo compras en el sitio web.",

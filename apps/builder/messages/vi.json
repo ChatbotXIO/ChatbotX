@@ -5055,6 +5055,8 @@
         "label": "Đang lọc theo",
         "clear": "Bỏ lọc"
       },
+      "creativeChip": "Mẫu quảng cáo: {name}",
+      "creativeChipClear": "Bỏ lọc",
       "summedAdsNote": "Khi lọc theo kênh hoặc hộp thư, số liệu mạng ở chiến dịch và nhóm quảng cáo là tổng các quảng cáo khớp, nên không có số người tiếp cận và tần suất.",
       "performanceMaxNote": "Chiến dịch Performance Max của Google ({count}) không có nhóm quảng cáo hay quảng cáo, nên tổng ở tab này nhỏ hơn tab Chiến dịch.",
       "tiktokNote": "TikTok: chưa gồm chiến dịch GMV Max (TikTok báo cáo riêng), và lượt mua chỉ tính trên website.",

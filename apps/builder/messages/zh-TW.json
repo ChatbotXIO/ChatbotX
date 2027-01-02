@@ -5369,6 +5369,8 @@
         "label": "篩選條件",
         "clear": "清除"
       },
+      "creativeChip": "廣告素材：{name}",
+      "creativeChipClear": "移除",
       "summedAdsNote": "依管道或收件匣篩選時，廣告活動或廣告組合的聯播網數字是其符合廣告的合計，因此無法顯示觸及人數和頻次。",
       "performanceMaxNote": "Google 的最高成效廣告活動（{count}）沒有廣告群組或廣告，所以此分頁的總計少於「廣告活動」。",
       "tiktokNote": "TikTok：不包括 GMV Max 廣告活動（TikTok 單獨回報），購買只統計網站購買。",

@@ -4765,6 +4765,8 @@
         "label": "Difilter berdasarkan",
         "clear": "Hapus"
       },
+      "creativeChip": "Materi iklan: {name}",
+      "creativeChipClear": "Hapus",
       "summedAdsNote": "Dengan filter kanal atau kotak masuk, angka jaringan untuk kampanye atau set iklan adalah jumlah iklan yang cocok, jadi jangkauan dan frekuensi tidak tersedia.",
       "performanceMaxNote": "Kampanye Performa Maksimal Google ({count}) tidak punya grup iklan atau iklan, jadi total tab ini lebih kecil dari Kampanye.",
       "tiktokNote": "TikTok: kampanye GMV Max tidak termasuk (TikTok melaporkannya terpisah), dan hanya pembelian di situs web yang dihitung.",

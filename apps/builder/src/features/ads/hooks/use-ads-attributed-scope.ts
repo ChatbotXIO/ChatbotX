@@ -24,6 +24,7 @@ export type AdsDrillTarget = {
   level: AttributedAdsLevel
   campaignId: string | null
   adSetId: string | null
+  creative?: string | null
 }
 
 const DEFAULT_SORT: Sort = {
@@ -78,6 +79,8 @@ export function useAdsAttributedScope(
   /** A level or drill-down change: page 1, and a history entry Back returns from. */
   const navigate = (target: AdsDrillTarget) =>
     setParams({ page: 1, ...target }, { history: "push" })
+  // A creative narrows the ads only: another level shows none of it.
+  const creativeId = params.level === "ad" ? params.creative : null
   const drilled = params.campaignId !== null || params.adSetId !== null
   /**
    * An amount sort whose currency the report does not have (e.g. USD after
@@ -111,9 +114,11 @@ export function useAdsAttributedScope(
       Boolean(params.q) ||
       params.network !== null ||
       adAccountId !== null ||
+      creativeId !== null ||
       params.status !== ATTRIBUTED_DEFAULT_STATUS ||
       drilled,
     adAccountId,
+    creativeId,
     isAccountApplicable,
     input: {
       from: instants.from,
@@ -123,6 +128,7 @@ export function useAdsAttributedScope(
       adSetId: params.adSetId ?? undefined,
       network: params.network ?? undefined,
       adAccountId: adAccountId ?? undefined,
+      creativeId: creativeId ?? undefined,
       status: params.status,
       channel: params.channel ?? undefined,
       inboxIds: inboxIds.length > 0 ? inboxIds : undefined,
@@ -144,15 +150,21 @@ export function useAdsAttributedScope(
       setTable({ ...next, ...WHOLE_DAY_HOURS }),
     /** A tab shows the whole level: it leaves the campaign and ad set drilled into. */
     setLevel: (level: AttributedAdsLevel) =>
-      navigate({ level, campaignId: null, adSetId: null }),
+      navigate({ level, campaignId: null, adSetId: null, creative: null }),
     drillInto: navigate,
     /** Back to the whole level, keeping the other filters. */
     clearDrill: () =>
       navigate({ level: params.level, campaignId: null, adSetId: null }),
-    setNetwork: (network: Params["network"]) => setTable({ network }),
-    /** The drilled campaign and ad set may belong to the old account: they go. */
+    clearCreative: () => setTable({ creative: null }),
+    /** A creative is a Meta one: another network drops it. */
+    setNetwork: (network: Params["network"]) =>
+      setTable({
+        network,
+        ...(hasAdAccounts(network) ? {} : { creative: null }),
+      }),
+    /** The drilled campaign, ad set and creative may belong to the old account: they go. */
     setAdAccount: (account: Params["account"]) =>
-      setTable({ account, campaignId: null, adSetId: null }),
+      setTable({ account, campaignId: null, adSetId: null, creative: null }),
     setStatus: (status: Params["status"]) => setTable({ status }),
     /** The inboxes belong to the channel: a new channel starts with none. */
     setChannel: (channel: Params["channel"]) =>
@@ -174,6 +186,7 @@ export function useAdsAttributedScope(
       setTable({
         campaignId: null,
         adSetId: null,
+        creative: null,
         channel: null,
         inboxIds: [],
         onlyConversations: false,
