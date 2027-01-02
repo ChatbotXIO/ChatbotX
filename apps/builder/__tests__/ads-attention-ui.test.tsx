@@ -123,7 +123,8 @@ describe("AdsAttentionCard", () => {
       ]),
     )
     render(<AdsAttentionCard canManage workspaceId="ws-1" />)
-    await settled("Red dress")
+    await settled("ads.attention.showAll")
+    act(() => control("ads.attention.showAll")?.click())
     const rows = Array.from(container.querySelectorAll("li"))
     expect(rows[0]?.textContent).toContain(
       "webhooks.adsAttention.kinds.reconnect",
@@ -149,7 +150,8 @@ describe("AdsAttentionCard", () => {
       ]),
     )
     render(<AdsAttentionCard canManage={false} workspaceId="ws-1" />)
-    await settled("ads.attention.openAdsManager")
+    await settled("ads.attention.showAll")
+    act(() => control("ads.attention.showAll")?.click())
     const links = Array.from(container.querySelectorAll("a"))
     expect(links.map((a) => a.getAttribute("href"))).toEqual([
       "https://example.com/fix",
@@ -157,33 +159,50 @@ describe("AdsAttentionCard", () => {
     expect(links[0]?.getAttribute("target")).toBe("_blank")
   })
 
-  test("lists five items until Show all, which then pages through the API cursor", async () => {
-    const named = (index: number) =>
+  test("a single item is listed right away, with nothing to expand", async () => {
+    mocks.listAttention.mockResolvedValue(page([item({})]))
+    render(<AdsAttentionCard canManage workspaceId="ws-1" />)
+    await settled("Red dress")
+    expect(control("ads.attention.showAll")).toBeUndefined()
+  })
+
+  test("several items are counted by kind in one row until Show all, which then pages through the API cursor", async () => {
+    const ad = (index: number) =>
       item({
         id: String(index),
-        episodeId: String(index),
         subject: { level: "ad", key: `a${index}`, name: `Ad ${index}` },
-        openedAt: `2026-12-2${index}T10:00:00.000Z`,
       })
     mocks.listAttention
-      .mockResolvedValueOnce(page([1, 2, 3, 4, 5, 6].map(named), "next"))
-      .mockResolvedValueOnce(page([named(0)]))
+      .mockResolvedValueOnce(
+        page([ad(1), ad(2), item({ id: "acc", kind: "reconnect" })], "next"),
+      )
+      .mockResolvedValueOnce(page([ad(3)]))
     render(<AdsAttentionCard canManage workspaceId="ws-1" />)
     await settled("ads.attention.showAll")
-    expect(container.querySelectorAll("li")).toHaveLength(5)
+    const rowTexts = () =>
+      Array.from(container.querySelectorAll("li")).map((li) => li.textContent)
+    expect(rowTexts()).toEqual([
+      "webhooks.adsAttention.kinds.reconnect · 1+",
+      "webhooks.adsAttention.kinds.rejected · 2+",
+    ])
+    expect(container.textContent).not.toContain("Ad 1")
     expect(container.textContent).not.toContain("actions.loadMore")
 
     act(() => control("ads.attention.showAll")?.click())
-    expect(container.querySelectorAll("li")).toHaveLength(6)
+    expect(rowTexts()).toHaveLength(3)
     act(() => control("actions.loadMore")?.click())
-    await settled("Ad 0")
+    await settled("Ad 3")
     expect(mocks.listAttention.mock.calls[1]?.[0]).toMatchObject({
       workspaceId: "ws-1",
       cursor: "next",
     })
     expect(container.textContent).not.toContain("actions.loadMore")
+
     act(() => control("ads.attention.showLess")?.click())
-    expect(container.querySelectorAll("li")).toHaveLength(5)
+    expect(rowTexts()).toEqual([
+      "webhooks.adsAttention.kinds.reconnect · 1",
+      "webhooks.adsAttention.kinds.rejected · 3",
+    ])
   })
 })
 

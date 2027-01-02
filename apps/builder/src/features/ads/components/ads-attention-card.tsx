@@ -25,8 +25,8 @@ const PAGE_SIZE = 50
 /** Items open and close as the writers see the networks: read again every minute while the page is open. */
 const POLL_MS = 60_000
 const SKELETON_KEYS = ["a", "b"] as const
-/** Items listed before "Show all": the card must not push the report off the page. */
-const VISIBLE_ITEM_LIMIT = 5
+/** More items than this wait behind "Show all": the card must not push the report off the page. */
+const COLLAPSE_ABOVE = 1
 
 function AttentionRow({
   item,
@@ -86,11 +86,39 @@ function AttentionRow({
   )
 }
 
+/** How many items of each kind are open, in the order of `items`; "+" when later pages may hold more. */
+function AttentionSummary({
+  hasMore,
+  items,
+}: {
+  hasMore: boolean
+  items: readonly AttentionItem[]
+}) {
+  const t = useTranslations()
+  const countByKind = new Map<AttentionItem["kind"], number>()
+  for (const { kind } of items) {
+    countByKind.set(kind, (countByKind.get(kind) ?? 0) + 1)
+  }
+  return (
+    <ul className="order-last flex w-full flex-wrap gap-2 sm:order-none sm:w-auto">
+      {[...countByKind].map(([kind, count]) => (
+        <li key={kind}>
+          <StatusBadge tone={ATTENTION_KINDS[kind].tone}>
+            {t(ATTENTION_KINDS[kind].labelKey)} · {count}
+            {hasMore ? "+" : null}
+          </StatusBadge>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 /**
  * Overview's "Needs attention": every open item of the workspace
- * (`ads.listAttention`), most urgent first among the pages read so far, with
- * the action each allows. A skeleton while loading, an error with retry, and
- * nothing at all when no item is open.
+ * (`ads.listAttention`), summed up in one row until "Show all" lists them,
+ * most urgent first among the pages read so far, with the action each allows.
+ * A single item is listed right away. A skeleton while loading, an error with
+ * retry, and nothing at all when no item is open.
  */
 export function AdsAttentionCard({
   canManage,
@@ -119,12 +147,31 @@ export function AdsAttentionCard({
   if (pagesQuery.isSuccess && items.length === 0) {
     return null
   }
-  const visibleItems = isExpanded ? items : items.slice(0, VISIBLE_ITEM_LIMIT)
-  const canExpand = items.length > VISIBLE_ITEM_LIMIT || pagesQuery.hasNextPage
+  const isCollapsible = items.length > COLLAPSE_ABOVE || pagesQuery.hasNextPage
+  const isCollapsed = isCollapsible && !isExpanded
   return (
     <Card>
       <CardContent className="flex flex-col gap-3">
-        <h2 className="font-medium text-base">{t("ads.attention.title")}</h2>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h2 className="font-medium text-base">{t("ads.attention.title")}</h2>
+          {isCollapsed ? (
+            <AttentionSummary hasMore={pagesQuery.hasNextPage} items={items} />
+          ) : null}
+          {isCollapsible ? (
+            <Button
+              aria-expanded={isExpanded}
+              className="ms-auto px-0"
+              onClick={() => setIsExpanded((expanded) => !expanded)}
+              size="sm"
+              type="button"
+              variant="link"
+            >
+              {isExpanded
+                ? t("ads.attention.showLess")
+                : t("ads.attention.showAll")}
+            </Button>
+          ) : null}
+        </div>
         {pagesQuery.isPending ? (
           <div aria-busy="true" className="flex flex-col gap-2">
             {SKELETON_KEYS.map((key) => (
@@ -151,9 +198,9 @@ export function AdsAttentionCard({
             </Button>
           </div>
         ) : null}
-        {items.length > 0 ? (
+        {items.length > 0 && !isCollapsed ? (
           <ul className="flex flex-col divide-y">
-            {visibleItems.map((item) => (
+            {items.map((item) => (
               <AttentionRow
                 item={item}
                 key={item.id}
@@ -161,19 +208,6 @@ export function AdsAttentionCard({
               />
             ))}
           </ul>
-        ) : null}
-        {canExpand ? (
-          <Button
-            className="self-start px-0"
-            onClick={() => setIsExpanded((expanded) => !expanded)}
-            size="sm"
-            type="button"
-            variant="link"
-          >
-            {isExpanded
-              ? t("ads.attention.showLess")
-              : t("ads.attention.showAll")}
-          </Button>
         ) : null}
         {isExpanded && pagesQuery.hasNextPage ? (
           <Button
